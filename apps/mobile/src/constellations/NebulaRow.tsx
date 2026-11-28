@@ -9,6 +9,7 @@ import type { MentionGroups } from './roles'
 import { Attachments } from '@/chat/Attachments'
 import { Formatted } from '@/chat/Formatted'
 import { ForwardedLabel } from '@/chat/MessageRow'
+import { usePhonePrefs } from '@/state/prefs'
 import { GameCard, GifView, LinkCard, PollCard } from '@/chat/Extras'
 import { RollCard, chatRollOf } from '@/campfire/RollCard'
 import { LiveAlertCard, liveAlertBody } from './LiveAlertCard'
@@ -154,6 +155,9 @@ export const NebulaRow = memo(function NebulaRow({
   /** 4.2: @everyone / @here / @Role pills (nebulas) */
   groups?: MentionGroups
 }) {
+  // 0.12.0 (board 5): the phone's chat style; your own messages say "You" in orange
+  const moments = usePhonePrefs((p) => p.chatStyle) === 'moments'
+  const mine = row.message.senderId === meId
   const m = row.message
   const face = compact ? 32 : 36
   const size = compact ? 15 : 15
@@ -233,11 +237,19 @@ export const NebulaRow = memo(function NebulaRow({
             </Pressable>
           )
         )}
-        <View style={{ flex: 1, minWidth: 0 }}>
+        <View
+          style={[
+            { flex: 1, minWidth: 0 },
+            // 0.12.0 (board 5): Moments puts each run in a soft card (yours warm-tinted)
+            moments && !m.gif && !m.poll && !m.game
+              ? { backgroundColor: mine ? 'rgba(255,179,71,0.10)' : N.card, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 14 }
+              : null,
+          ]}
+        >
           {row.joined ? null : (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-              <Text size={compact ? 12 : 13} weight="bold" style={{ color: role?.color ?? N.ink }} numberOfLines={1}>
-                {name}
+              <Text size={compact ? 12 : 13} weight="bold" style={{ color: mine ? N.amber : (role?.color ?? N.ink) }} numberOfLines={1}>
+                {mine ? 'You' : name}
               </Text>
               {m.bridged ? (
                 <View style={{ paddingHorizontal: 7, paddingVertical: 1, borderRadius: 9, backgroundColor: '#eef0fb' }}>

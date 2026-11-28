@@ -19,9 +19,11 @@ export type PhonePrefs = {
   errorReports: boolean
   /** 0.9.3: a face hops when that person messages you (lib/hop.ts). On by default. */
   hops: boolean
+  /** 0.12.0 (board 5): how chats look on this phone. Rows (default) or Moments; no bubbles. */
+  chatStyle: 'rows' | 'moments'
 }
 
-const defaults: PhonePrefs = { notifications: true, preview: true, sounds: true, vibrate: true, messageSound: DEFAULT_PHONE_MESSAGE_SOUND, ringtone: DEFAULT_PHONE_RINGTONE, constellationSound: DEFAULT_PHONE_CONSTELLATION_SOUND, errorReports: true, hops: true }
+const defaults: PhonePrefs = { notifications: true, preview: true, sounds: true, vibrate: true, messageSound: DEFAULT_PHONE_MESSAGE_SOUND, ringtone: DEFAULT_PHONE_RINGTONE, constellationSound: DEFAULT_PHONE_CONSTELLATION_SOUND, errorReports: true, hops: true, chatStyle: 'rows' }
 
 export const usePhonePrefs = create<PhonePrefs & { loaded: boolean }>(() => ({ ...defaults, loaded: false }))
 

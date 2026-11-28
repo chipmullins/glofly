@@ -105,12 +105,7 @@ export default function WelcomeFlow({
     headingRef.current?.focus()
   }, [step])
 
-  // The last step says goodbye for a moment, then opens Glofly.
-  useEffect(() => {
-    if (step !== 4) return
-    const t = window.setTimeout(onDone, 1600)
-    return () => window.clearTimeout(t)
-  }, [step, onDone])
+  // 0.12.0: the last step shows where things are now (the new sidebar), then "Start chatting".
 
   // Esc works like "Skip for now" (never while the photo is being positioned).
   const doneRef = useRef(onDone)
@@ -440,6 +435,30 @@ export default function WelcomeFlow({
             <h2 id="wf-title" ref={headingRef} tabIndex={-1}>
               You’re all set. Glow on!
             </h2>
+            {/* 0.12.0 (sidebar canvas): find your way around the new layout */}
+            <ul className="wf-tour" aria-label="Find your way around">
+              <li>
+                <b>Friends, Groups, Constellations</b> are the tabs at the top of your sidebar.
+              </li>
+              <li>
+                Chats sit in <b>Pinned</b>, <b>Constellations</b> and <b>Chats</b>. Click a section’s
+                name to fold it, or ⋯ to hide it.
+              </li>
+              <li>
+                In a constellation, <b>Manage</b> (or <b>Options</b>) opens its menu, and <b>You</b>{' '}
+                is your own settings.
+              </li>
+              <li>
+                Drag constellations on the left to reorder them. Drop one on another to make a{' '}
+                <b>folder</b>.
+              </li>
+              <li>
+                Pick a <b>Constellations look</b> any time in Settings → Appearance.
+              </li>
+            </ul>
+            <button type="button" className="wf-button" onClick={onDone}>
+              Start chatting
+            </button>
           </div>
         )}
 
