@@ -179,7 +179,7 @@ export type HomeDockHandle = {
   openNebula: (constellationId: string, nebulaId: string, messageId?: string) => void
 }
 
-type Opened = { constellationId: string; nebulaId: string; highlight?: string }
+export type Opened = { constellationId: string; nebulaId: string; highlight?: string }
 type Panel =
   { kind: 'list'; constellationId: string } | { kind: 'mentions' } | { kind: 'voice' } | null
 
@@ -292,7 +292,13 @@ export default function HomeDock({
           const others = d.voice.filter((v) => v.nebulaId !== event.voice.nebulaId)
           return {
             ...map,
-            [d.id]: { ...d, voice: event.voice.userIds.length || event.voice.discord ? [...others, event.voice] : others }
+            [d.id]: {
+              ...d,
+              voice:
+                event.voice.userIds.length || event.voice.discord
+                  ? [...others, event.voice]
+                  : others
+            }
           }
         })
       } else if (event.type === 'constellation:removed') {
@@ -979,7 +985,7 @@ export default function HomeDock({
 }
 
 /** A constellation's nebulas, popped up above its icon (board 10). */
-function NebulaList({
+export function NebulaList({
   card,
   detail,
   place,
@@ -1084,13 +1090,24 @@ function NebulaList({
                   <li key={n.id}>
                     <div
                       // 0.12.2: drag a nebula onto Glofly's sidebar to pin it there (and to this dock)
-                      draggable={!pinned && (n.kind === 'text' || n.kind === 'announcement') && !!cxId}
+                      draggable={
+                        !pinned && (n.kind === 'text' || n.kind === 'announcement') && !!cxId
+                      }
                       onDragStart={(e) => {
-                        e.dataTransfer.setData(NEBULA_DRAG, JSON.stringify({ constellationId: cxId, nebulaId: n.id }))
+                        e.dataTransfer.setData(
+                          NEBULA_DRAG,
+                          JSON.stringify({ constellationId: cxId, nebulaId: n.id })
+                        )
                         e.dataTransfer.effectAllowed = 'copy'
-                        window.dispatchEvent(new CustomEvent('glofly:nebula-drag', { detail: true }))
+                        window.dispatchEvent(
+                          new CustomEvent('glofly:nebula-drag', { detail: true })
+                        )
                       }}
-                      onDragEnd={() => window.dispatchEvent(new CustomEvent('glofly:nebula-drag', { detail: false }))}
+                      onDragEnd={() =>
+                        window.dispatchEvent(
+                          new CustomEvent('glofly:nebula-drag', { detail: false })
+                        )
+                      }
                       className={[
                         'hd-row',
                         (unread || mention) && !muted && 'hd-row--unread',
@@ -1165,7 +1182,7 @@ function NebulaList({
 }
 
 /** A nebula's chat popped up above the dock (board 11). */
-function NebulaMini({
+export function NebulaMini({
   opened,
   detail,
   me,
@@ -1477,8 +1494,17 @@ function NebulaMini({
               <div className="hd-msg-main">
                 {!grouped && (
                   <div className="hd-msg-head">
-                    <span className="hd-msg-name" style={role && !bridged ? { color: role.light } : undefined}>
-                      {bridged ? bridged.name : m.senderId === me.id ? 'You' : sender ? firstName(sender) : 'Someone'}
+                    <span
+                      className="hd-msg-name"
+                      style={role && !bridged ? { color: role.light } : undefined}
+                    >
+                      {bridged
+                        ? bridged.name
+                        : m.senderId === me.id
+                          ? 'You'
+                          : sender
+                            ? firstName(sender)
+                            : 'Someone'}
                     </span>
                     {bridged && <span className="hd-msg-via">via Discord</span>}
                     {role && !bridged && (

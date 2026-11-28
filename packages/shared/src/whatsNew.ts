@@ -13,19 +13,33 @@ export type WhatsNewEntry = { version: string; date: string; headline: string; i
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
-    // 0.12.2: desktop/web fixes and the drag-to-pin from the home dock.
+    // 0.12.2: the polish round before 1.0 (desktop/web), on top of 0.12.0's notes.
     version: '0.12.2',
     date: '2026-11-28',
-    headline: 'Drag nebulas to pin them',
+    headline: 'Polish, and FiveM / RedM communities welcome',
     items: [
       {
+        title: 'Bring your FiveM and RedM communities',
+        text: 'Glofly works with FiveM and RedM: share a cfx.re join link and it shows as a card that takes people to your server, and the Glofly Whitelist resource lets your constellation decide who can join it. Bring your community over!'
+      },
+      {
+        title: 'Your constellations, one click away',
+        text: 'Under Constellations in the sidebar, each constellation you’re in is a little bubble. Click one for its nebulas, then click a nebula to read and reply right there. Bubbles hop when there’s something new.',
+        on: ['desktop', 'web']
+      },
+      {
         title: 'Drag a nebula to pin it',
-        text: 'Open a constellation in the dock at the bottom and drag one of its nebulas onto the sidebar. It lands in Pinned (and in your dock).',
+        text: 'Open a constellation in the dock at the bottom and drag one of its nebulas onto the sidebar. It lands in Pinned.',
+        on: ['desktop', 'web']
+      },
+      {
+        title: 'Tabs in your color',
+        text: 'The tab you’re on in the sidebar now takes your theme’s color and slides when you switch.',
         on: ['desktop', 'web']
       },
       {
         title: 'Discord messages in the dock',
-        text: 'Messages from a bridged Discord server now show who wrote them, with their Discord picture, in the dock’s little chats too.',
+        text: 'Messages from a bridged Discord server show who wrote them, with their Discord picture, in the dock’s little chats too.',
         on: ['desktop', 'web']
       }
     ]

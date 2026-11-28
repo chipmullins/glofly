@@ -1,6 +1,6 @@
 import { shortBody } from '@glofly/shared/gifs'
 import { siteName } from '@glofly/shared/connections'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type {
   ApiResult,
   ConversationSummary,
@@ -27,6 +27,7 @@ import ChatView from '../components/ChatView'
 import { ListSkeleton } from '../components/Skeleton'
 import ConfirmDialog from '../components/ConfirmDialog'
 import SidebarPins from '../constellations/SidebarPins'
+import SidebarBubbles from '../constellations/SidebarBubbles'
 import EmptyScene from '../components/EmptyScene'
 import WelcomeFlow from '../components/WelcomeFlow'
 import WhatsNew from '../components/WhatsNew'
@@ -110,7 +111,12 @@ import EventToasts from '../constellations/EventToasts'
 import { InviteJoinDialog } from '../constellations/InviteJoinDialog'
 import { lastPlaceIn, useConstellationsPhase, viewingNebula } from '../constellations/phase'
 import { GalaxyIcon } from '../constellations/sky'
-import { api as cxApi, useConstellationCards, useNebulaNews, usePinnedNebulas } from '../lib/constellations'
+import {
+  api as cxApi,
+  useConstellationCards,
+  useNebulaNews,
+  usePinnedNebulas
+} from '../lib/constellations'
 import MainNebulaView from '../components/MainNebulaView'
 import type { NebulaRowInfo } from '../components/SidebarSections'
 import HomeDock, { NEBULA_DRAG, type HomeDockHandle } from '../constellations/HomeDock'
@@ -1357,6 +1363,28 @@ export default function MainScreen({
     }
   }
 
+  const canHopNow = useCallback(() => !isDnd() && !inQuiet(), [])
+  // 0.12.2 polish: the picked tab is a pill in the theme's accent that slides between tabs.
+  const tabsRef = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    const nav = tabsRef.current
+    if (!nav) return
+    const place = (): void => {
+      const on = nav.querySelector<HTMLElement>('.nav-item--active')
+      if (!on) {
+        nav.style.setProperty('--tab-o', '0')
+        return
+      }
+      nav.style.setProperty('--tab-x', `${on.offsetLeft}px`)
+      nav.style.setProperty('--tab-w', `${on.offsetWidth}px`)
+      nav.style.setProperty('--tab-o', '1')
+    }
+    place()
+    const ro = new ResizeObserver(place)
+    ro.observe(nav)
+    return () => ro.disconnect()
+  })
+
   // 0.12.2: a nebula dragged out of the home dock and dropped on this sidebar gets pinned (the
   // same pins as the dock's "Pin to dock", shown in the sidebar's Pinned section).
   const [nebulaDrag, setNebulaDrag] = useState(false)
@@ -2135,7 +2163,8 @@ export default function MainScreen({
           </div>
 
           {/* 0.12.0 board 4: Friends, Groups and Constellations as a row of tabs */}
-          <nav className="sidebar-nav sidebar-tabs" aria-label="Main">
+          <nav className="sidebar-nav sidebar-tabs" aria-label="Main" ref={tabsRef}>
+            <span className="sidebar-tabs-pill" aria-hidden="true" />
             <button
               type="button"
               className={!openChat && page === 'friends' ? 'nav-item nav-item--active' : 'nav-item'}
@@ -2190,7 +2219,7 @@ export default function MainScreen({
               </button>
             )}
           </nav>
-            {!restricted && (
+          {!restricted && (
             <SidebarPins
               cards={cxCards.cards}
               onOpen={(card, from) =>
@@ -2260,16 +2289,38 @@ export default function MainScreen({
                     pinned: cxPins.pins
                       .filter((p) => p.nebula.kind === 'text' || p.nebula.kind === 'announcement')
                       .map((p) => ({
-                        constellation: { id: p.constellationId, name: p.constellationName, color: p.color, iconVersion: p.iconVersion },
+                        constellation: {
+                          id: p.constellationId,
+                          name: p.constellationName,
+                          color: p.color,
+                          iconVersion: p.iconVersion
+                        },
                         nebula: p.nebula,
                         line: null
                       })),
                     news: cxNews.news.map((n) => ({
                       constellation: n.constellation,
                       nebula: n.nebula,
-                      line: n.last ? `${n.last.sender ? `${n.last.sender.displayName}: ` : ''}${n.last.text}` : null
+                      line: n.last
+                        ? `${n.last.sender ? `${n.last.sender.displayName}: ` : ''}${n.last.text}`
+                        : null
                     })),
                     activeConversationId: openNebula?.nebula.conversationId ?? null,
+                    bubbles: (
+                      <SidebarBubbles
+                        me={user}
+                        cards={cxCards.cards}
+                        pins={cxPins.pins}
+                        onPins={cxPins.setPins}
+                        onEnter={(place, from) => cx.enter(from ?? cxNavRef.current, place)}
+                        onCardsChanged={() => {
+                          cxCards.reload()
+                          cxNews.reload()
+                        }}
+                        onProblem={setToast}
+                        canHop={canHopNow}
+                      />
+                    ),
                     onOpen: (row) => {
                       setOpenChatId(null)
                       setOpenNebula(row)
@@ -2350,7 +2401,10 @@ export default function MainScreen({
               onOpenInConstellations={() => {
                 const r = openNebula
                 setOpenNebula(null)
-                cx.enter(cxNavRef.current, { constellationId: r.constellation.id, nebulaId: r.nebula.id })
+                cx.enter(cxNavRef.current, {
+                  constellationId: r.constellation.id,
+                  nebulaId: r.nebula.id
+                })
               }}
             />
           ) : openChat ? (
