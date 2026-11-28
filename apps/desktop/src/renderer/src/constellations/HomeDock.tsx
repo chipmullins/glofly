@@ -16,6 +16,8 @@ import {
   type NebulaMention,
   type PinnedNebula
 } from '@glofly/shared/constellations'
+import { bridgedText } from '@glofly/shared/discord'
+import { bridgeAvatarUrl } from '../lib/media'
 import type {
   ConstellationCard,
   ConstellationDetail,
@@ -47,6 +49,8 @@ import { InboxIcon, InboxPanel } from './Inbox'
 // bottom edge, the magnify, the tooltips, panels and mini chats popped up above their item.
 
 const MAX_OPEN = 3
+/** 0.12.2: what a nebula dragged out of the dock carries (MainScreen's sidebar takes it to pin it). */
+export const NEBULA_DRAG = 'application/x-glofly-nebula'
 const firstName = (u: PublicUser): string => u.displayName.trim().split(/\s+/)[0] || u.username
 const quiet = (n: Nebula): boolean =>
   n.notify === 'none' || (!!n.mutedUntil && new Date(n.mutedUntil).getTime() > Date.now())
@@ -997,6 +1001,7 @@ function NebulaList({
   onClose: () => void
 }): React.JSX.Element {
   const name = detail?.name ?? card?.name ?? ''
+  const cxId = detail?.id ?? card?.id ?? ''
   const color = detail?.color ?? card?.color ?? 'ember'
   const theme = CONSTELLATION_THEME[color]
   const id = detail?.id ?? card?.id ?? ''
@@ -1078,6 +1083,14 @@ function NebulaList({
                 return (
                   <li key={n.id}>
                     <div
+                      // 0.12.2: drag a nebula onto Glofly's sidebar to pin it there (and to this dock)
+                      draggable={!pinned && (n.kind === 'text' || n.kind === 'announcement') && !!cxId}
+                      onDragStart={(e) => {
+                        e.dataTransfer.setData(NEBULA_DRAG, JSON.stringify({ constellationId: cxId, nebulaId: n.id }))
+                        e.dataTransfer.effectAllowed = 'copy'
+                        window.dispatchEvent(new CustomEvent('glofly:nebula-drag', { detail: true }))
+                      }}
+                      onDragEnd={() => window.dispatchEvent(new CustomEvent('glofly:nebula-drag', { detail: false }))}
                       className={[
                         'hd-row',
                         (unread || mention) && !muted && 'hd-row--unread',
@@ -1416,20 +1429,24 @@ function NebulaMini({
           const sender = personOf(m.senderId)
           const role = roleOf(m.senderId)
           const previous = visible[i - 1]
+          // 0.12.2: a Discord person (the bridge) shows as themselves, not as the Glofly Bridge bot
+          const bridged = m.bridged ?? null
           const grouped =
             previous &&
             previous.senderId === m.senderId &&
+            (previous.bridged?.name ?? null) === (bridged?.name ?? null) &&
             new Date(m.createdAt).getTime() - new Date(previous.createdAt).getTime() < 5 * 60_000
           // 0.7.1: voice messages play right here.
           const voices = m.deleted ? [] : m.attachments.filter((a) => a.kind === 'file' && a.voice)
           const others = m.attachments.filter((a) => !voices.includes(a))
+          const body = bridged && !m.deleted ? bridgedText(m.body, bridged) : m.body
           const text = m.deleted
             ? 'This message was deleted.'
             : m.poll
               ? ''
               : m.gif || m.game
-                ? shortBody(m.body)
-                : m.body || (others.length ? attachmentSummary(others) : '')
+                ? shortBody(body)
+                : body || (others.length ? attachmentSummary(others) : '')
           return (
             <div
               key={m.id}
@@ -1444,6 +1461,14 @@ function NebulaMini({
             >
               {grouped ? (
                 <span className="hd-msg-gap" aria-hidden="true" />
+              ) : bridged ? (
+                <span className="hd-face hd-face--bridged" aria-hidden="true">
+                  {bridged.avatar ? (
+                    <img src={bridgeAvatarUrl(bridged.avatar)} alt="" draggable={false} />
+                  ) : (
+                    bridged.name.slice(0, 2).toUpperCase()
+                  )}
+                </span>
               ) : sender ? (
                 <Face person={sender} size={32} />
               ) : (
@@ -1452,10 +1477,11 @@ function NebulaMini({
               <div className="hd-msg-main">
                 {!grouped && (
                   <div className="hd-msg-head">
-                    <span className="hd-msg-name" style={role ? { color: role.light } : undefined}>
-                      {m.senderId === me.id ? 'You' : sender ? firstName(sender) : 'Someone'}
+                    <span className="hd-msg-name" style={role && !bridged ? { color: role.light } : undefined}>
+                      {bridged ? bridged.name : m.senderId === me.id ? 'You' : sender ? firstName(sender) : 'Someone'}
                     </span>
-                    {role && (
+                    {bridged && <span className="hd-msg-via">via Discord</span>}
+                    {role && !bridged && (
                       <span
                         className="hd-role-badge"
                         style={{ background: role.badgeBg, color: role.badgeText }}

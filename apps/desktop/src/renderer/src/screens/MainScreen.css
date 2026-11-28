@@ -1788,3 +1788,24 @@
 .main-nebula-open:hover {
   background: var(--glo-hover);
 }
+
+/* 0.12.2: a nebula dragged from the home dock can be dropped here to pin it */
+.sidebar--pin-drop {
+  position: relative;
+  outline: 2px dashed var(--glo-accent);
+  outline-offset: -6px;
+  border-radius: 14px;
+}
+.sidebar-pin-drop {
+  position: absolute;
+  inset: 8px 8px auto;
+  z-index: 5;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--glo-accent);
+  color: var(--glo-on-accent, #2a1406);
+  font-weight: 700;
+  font-size: 13px;
+  text-align: center;
+  pointer-events: none;
+}

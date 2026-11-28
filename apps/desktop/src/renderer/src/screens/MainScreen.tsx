@@ -110,10 +110,10 @@ import EventToasts from '../constellations/EventToasts'
 import { InviteJoinDialog } from '../constellations/InviteJoinDialog'
 import { lastPlaceIn, useConstellationsPhase, viewingNebula } from '../constellations/phase'
 import { GalaxyIcon } from '../constellations/sky'
-import { useConstellationCards, useNebulaNews, usePinnedNebulas } from '../lib/constellations'
+import { api as cxApi, useConstellationCards, useNebulaNews, usePinnedNebulas } from '../lib/constellations'
 import MainNebulaView from '../components/MainNebulaView'
 import type { NebulaRowInfo } from '../components/SidebarSections'
-import HomeDock, { type HomeDockHandle } from '../constellations/HomeDock'
+import HomeDock, { NEBULA_DRAG, type HomeDockHandle } from '../constellations/HomeDock'
 import MyGamesPanel from '../components/MyGames'
 import { inQuiet, setQuietHours } from '../lib/quiet'
 import { quietHours as quietHoursApi } from '../lib/tools'
@@ -1357,6 +1357,28 @@ export default function MainScreen({
     }
   }
 
+  // 0.12.2: a nebula dragged out of the home dock and dropped on this sidebar gets pinned (the
+  // same pins as the dock's "Pin to dock", shown in the sidebar's Pinned section).
+  const [nebulaDrag, setNebulaDrag] = useState(false)
+  useEffect(() => {
+    const on = (e: Event): void => setNebulaDrag(!!(e as CustomEvent<boolean>).detail)
+    window.addEventListener('glofly:nebula-drag', on)
+    return () => window.removeEventListener('glofly:nebula-drag', on)
+  }, [])
+  async function pinDroppedNebula(raw: string): Promise<void> {
+    let drop: { constellationId?: string; nebulaId?: string } = {}
+    try {
+      drop = JSON.parse(raw)
+    } catch {
+      return
+    }
+    if (!drop.constellationId || !drop.nebulaId) return
+    if (cxPins.pins.some((p) => p.nebula.id === drop.nebulaId)) return
+    const r = await cxApi.pin(drop.constellationId, drop.nebulaId)
+    if (r.ok) cxPins.setPins(r.data.pins)
+    else setNotice(r.message)
+  }
+
   /** Pins or unpins a chat (shown right away; put back if the server says no). */
   async function togglePin(c: ConversationSummary): Promise<void> {
     const pinnedAt = c.pinnedAt ? null : new Date().toISOString()
@@ -2004,7 +2026,26 @@ export default function MainScreen({
         }
         aria-hidden={cxOpen ? true : undefined}
       >
-        <aside className="sidebar">
+        <aside
+          className={nebulaDrag ? 'sidebar sidebar--pin-drop' : 'sidebar'}
+          onDragOver={(e) => {
+            if (!e.dataTransfer.types.includes(NEBULA_DRAG)) return
+            e.preventDefault()
+            e.dataTransfer.dropEffect = 'copy'
+          }}
+          onDrop={(e) => {
+            const raw = e.dataTransfer.getData(NEBULA_DRAG)
+            if (!raw) return
+            e.preventDefault()
+            setNebulaDrag(false)
+            void pinDroppedNebula(raw)
+          }}
+        >
+          {nebulaDrag && (
+            <div className="sidebar-pin-drop" aria-hidden="true">
+              Drop to pin it here
+            </div>
+          )}
           <div className="sidebar-top">
             <div className="sidebar-logo" aria-hidden="true">
               <img src={fireflyImg} alt="" draggable={false} />
