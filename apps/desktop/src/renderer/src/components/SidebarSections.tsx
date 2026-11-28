@@ -9,53 +9,7 @@ import { MoreIcon } from './icons'
 // sections" brings it back). The Constellations ⋯ also picks "Pinned + mentions" or "Everything
 // with news". All kept on this device.
 
-export type SectionKey = 'pinned' | 'cx' | 'chats'
-export type SectionPrefs = {
-  closed: Partial<Record<SectionKey, boolean>>
-  hidden: Partial<Record<SectionKey, boolean>>
-  cxShow: 'mentions' | 'news'
-}
-const KEY = 'glofly.sidebarSections'
-const DEFAULT: SectionPrefs = { closed: {}, hidden: {}, cxShow: 'mentions' }
-
-function load(): SectionPrefs {
-  try {
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<SectionPrefs> | null
-    return raw
-      ? { closed: raw.closed ?? {}, hidden: raw.hidden ?? {}, cxShow: raw.cxShow === 'news' ? 'news' : 'mentions' }
-      : DEFAULT
-  } catch {
-    return DEFAULT
-  }
-}
-
-export function useSectionPrefs(): [SectionPrefs, (p: SectionPrefs) => void] {
-  const [prefs, setPrefs] = useState<SectionPrefs>(load)
-  useEffect(() => {
-    const on = (e: StorageEvent): void => {
-      if (e.key === KEY) setPrefs(load())
-    }
-    window.addEventListener('storage', on)
-    return () => window.removeEventListener('storage', on)
-  }, [])
-  return [
-    prefs,
-    (p) => {
-      setPrefs(p)
-      try {
-        localStorage.setItem(KEY, JSON.stringify(p))
-      } catch {
-        // storage off: just for now
-      }
-    }
-  ]
-}
-
-export const SECTION_LABEL: Record<SectionKey, string> = {
-  pinned: 'Pinned',
-  cx: 'Constellations',
-  chats: 'Chats'
-}
+import { SECTION_LABEL, type SectionKey, type SectionPrefs } from '../lib/sectionPrefs'
 
 /** A section's name (fold), how much is new when folded, its ⋯ menu and any buttons. */
 export function SectionHead({
@@ -160,11 +114,21 @@ export function SectionHead({
   )
 }
 
-export function ShowHidden({ prefs, onPrefs }: { prefs: SectionPrefs; onPrefs: (p: SectionPrefs) => void }): React.JSX.Element | null {
+export function ShowHidden({
+  prefs,
+  onPrefs
+}: {
+  prefs: SectionPrefs
+  onPrefs: (p: SectionPrefs) => void
+}): React.JSX.Element | null {
   const hidden = (Object.keys(prefs.hidden) as SectionKey[]).filter((k) => prefs.hidden[k])
   if (!hidden.length) return null
   return (
-    <button type="button" className="section-show-hidden" onClick={() => onPrefs({ ...prefs, hidden: {} })}>
+    <button
+      type="button"
+      className="section-show-hidden"
+      onClick={() => onPrefs({ ...prefs, hidden: {} })}
+    >
       Show hidden sections ({hidden.length})
     </button>
   )
@@ -172,8 +136,20 @@ export function ShowHidden({ prefs, onPrefs }: { prefs: SectionPrefs; onPrefs: (
 
 /** One nebula row (in Pinned, or under its constellation). */
 export type NebulaRowInfo = {
-  constellation: { id: string; name: string; color: PinnedNebula['color']; iconVersion: string | null }
-  nebula: { id: string; name: string; conversationId: string; unreadCount: number; mentionCount: number; kind?: string }
+  constellation: {
+    id: string
+    name: string
+    color: PinnedNebula['color']
+    iconVersion: string | null
+  }
+  nebula: {
+    id: string
+    name: string
+    conversationId: string
+    unreadCount: number
+    mentionCount: number
+    kind?: string
+  }
   line: string | null
 }
 
@@ -189,7 +165,12 @@ export function NebulaRow({
   onOpen: () => void
 }): React.JSX.Element {
   const n = row.nebula
-  const badge = n.mentionCount > 0 ? '@' : n.unreadCount > 0 ? String(n.unreadCount > 99 ? '99+' : n.unreadCount) : ''
+  const badge =
+    n.mentionCount > 0
+      ? '@'
+      : n.unreadCount > 0
+        ? String(n.unreadCount > 99 ? '99+' : n.unreadCount)
+        : ''
   return (
     <button
       type="button"
@@ -218,7 +199,15 @@ export function NebulaRow({
         </span>
       )}
       <span className="dm-text">
-        <span className={n.unreadCount > 0 || n.mentionCount > 0 || active ? 'dm-name dm-name--strong' : 'dm-name'}>{withConstellation ? `#${n.name}` : n.name}</span>
+        <span
+          className={
+            n.unreadCount > 0 || n.mentionCount > 0 || active
+              ? 'dm-name dm-name--strong'
+              : 'dm-name'
+          }
+        >
+          {withConstellation ? `#${n.name}` : n.name}
+        </span>
         {withConstellation && (
           <span className="dm-preview">
             {row.constellation.name}
@@ -226,7 +215,11 @@ export function NebulaRow({
           </span>
         )}
       </span>
-      {badge && <span className={n.mentionCount ? 'nebula-badge nebula-badge--mention' : 'nebula-badge'}>{badge}</span>}
+      {badge && (
+        <span className={n.mentionCount ? 'nebula-badge nebula-badge--mention' : 'nebula-badge'}>
+          {badge}
+        </span>
+      )}
     </button>
   )
 }
@@ -252,7 +245,13 @@ export function NebulaGroups({
       {groups.map((g) => (
         <div key={g.c.id} className="nebula-group">
           <div className="nebula-group-head">
-            <ConstellationIcon id={g.c.id} name={g.c.name} color={g.c.color} iconVersion={g.c.iconVersion} className="nebula-group-icon" />
+            <ConstellationIcon
+              id={g.c.id}
+              name={g.c.name}
+              color={g.c.color}
+              iconVersion={g.c.iconVersion}
+              className="nebula-group-icon"
+            />
             <span>{g.c.name}</span>
           </div>
           {g.rows.map((r) => (

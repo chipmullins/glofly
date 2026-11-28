@@ -410,6 +410,7 @@ function Space(props: Props): React.JSX.Element {
       {/* 0.12.0: a new Discord channel auto-bridge couldn't match (managers only) */}
       {detail && place && dialog?.kind !== 'settings' && (
         <DiscordNewChannels
+          key={detail.id}
           c={detail}
           onManual={() => setDialog({ kind: 'settings', page: 'discord' })}
           onProblem={say}

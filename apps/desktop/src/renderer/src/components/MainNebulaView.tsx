@@ -1,5 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ROLE_COLORS, type ConstellationDetail, type GroupSummary, type SignedInUser } from '@glofly/shared'
+import {
+  ROLE_COLORS,
+  type ConstellationDetail,
+  type GroupSummary,
+  type SignedInUser
+} from '@glofly/shared'
 import ChatView from './ChatView'
 import ConfirmDialog from './ConfirmDialog'
 import { api, can, outranks, topRole } from '../lib/constellations'
@@ -32,9 +37,8 @@ export default function MainNebulaView(props: Props): React.JSX.Element {
   const [clearing, setClearing] = useState(false)
   const [version, setVersion] = useState(0)
 
+  // (Keyed by nebula where it's used, so each one starts empty.)
   useEffect(() => {
-    setC(null)
-    setProblem(null)
     void api.get(row.constellation.id).then((r) => {
       if (r.ok) setC(r.data.constellation)
       else setProblem(r.message)
@@ -68,12 +72,19 @@ export default function MainNebulaView(props: Props): React.JSX.Element {
     pinnedAt: null,
     mutedUntil: null
   }
-  const roleOf = (userId: string): ReturnType<NonNullable<React.ComponentProps<typeof ChatView>['nebula']>['roleOf']> => {
+  const roleOf = (
+    userId: string
+  ): ReturnType<NonNullable<React.ComponentProps<typeof ChatView>['nebula']>['roleOf']> => {
     if (!people.has(userId)) return null
     const role = topRole(c, userId)
     if (role.kind === 'member') return null
     const colors = ROLE_COLORS[role.color] ?? ROLE_COLORS.gray
-    return { name: role.name, light: colors.light, badgeBg: colors.badgeBg, badgeText: colors.badgeText }
+    return {
+      name: role.name,
+      light: colors.light,
+      badgeBg: colors.badgeBg,
+      badgeText: colors.badgeText
+    }
   }
 
   return (
@@ -99,17 +110,28 @@ export default function MainNebulaView(props: Props): React.JSX.Element {
           sharedWith: nebula.sharedWith,
           cantPost,
           roleOf,
-          canDelete: (senderId) => can(c, 'deleteMessages') && (outranks(c, me.id, senderId) || !people.has(senderId)),
+          canDelete: (senderId) =>
+            can(c, 'deleteMessages') && (outranks(c, me.id, senderId) || !people.has(senderId)),
           membersOpen: false,
           onToggleMembers: props.onOpenInConstellations,
           voiceCards: [],
           headerExtra: (
             <span className="main-nebula-actions">
               <span className="main-nebula-crumb">
-                <ConstellationIcon id={c.id} name={c.name} color={c.color} iconVersion={c.iconVersion} className="main-nebula-icon" />
+                <ConstellationIcon
+                  id={c.id}
+                  name={c.name}
+                  color={c.color}
+                  iconVersion={c.iconVersion}
+                  className="main-nebula-icon"
+                />
                 {c.name}
               </span>
-              <button type="button" className="main-nebula-open" onClick={props.onOpenInConstellations}>
+              <button
+                type="button"
+                className="main-nebula-open"
+                onClick={props.onOpenInConstellations}
+              >
                 Open in Constellations
               </button>
               <span className="main-nebula-more">
