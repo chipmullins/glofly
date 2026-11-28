@@ -1,0 +1,277 @@
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import type { ConstellationCard, PinnedNebula } from '@glofly/shared/constellations'
+import type { ConstellationDetail, Nebula, SignedInUser } from '../../../preload/api-types'
+import { api } from '../lib/constellations'
+import { queueHop } from '../lib/hop'
+import { ConstellationIcon } from './bits'
+import { NebulaList, NebulaMini } from './HomeDock'
+import type { CxPlace } from './phase'
+import './SidebarBubbles.css'
+
+// 0.12.2 (canvas "Glofly sidebar constellation bubbles", option A): every constellation you're in
+// as a little bubble under the sidebar's Constellations heading. A click opens its side menu
+// (the dock's nebula list, beside the sidebar); a text nebula there opens its chat right in the
+// menu, so you can reply without leaving home. A bubble hops when its constellation gets news.
+
+type View = { kind: 'list' } | { kind: 'chat'; nebulaId: string }
+type Open = { id: string; view: View; back: boolean }
+
+const CHATTY = new Set(['text', 'announcement'])
+
+export default function SidebarBubbles({
+  me,
+  cards,
+  pins,
+  onPins,
+  onEnter,
+  onCardsChanged,
+  onProblem,
+  canHop
+}: {
+  me: SignedInUser
+  cards: ConstellationCard[]
+  pins: PinnedNebula[]
+  onPins: (pins: PinnedNebula[]) => void
+  onEnter: (place: NonNullable<CxPlace>, from: HTMLElement | null) => void
+  onCardsChanged: () => void
+  onProblem: (message: string) => void
+  /** Hops are off during Do not disturb / quiet hours (MainScreen knows) */
+  canHop: () => boolean
+}): React.JSX.Element | null {
+  const [open, setOpen] = useState<Open | null>(null)
+  const [closing, setClosing] = useState(false)
+  const [details, setDetails] = useState<Record<string, ConstellationDetail>>({})
+  const [place, setPlace] = useState<{ left: number; top: number; arrow: number } | null>(null)
+  const bubbles = useRef(new Map<string, HTMLButtonElement>())
+  const panelRef = useRef<HTMLDivElement>(null)
+  const pinnedIds = useMemo(() => new Set(pins.map((p) => p.nebula.id)), [pins])
+
+  const loadDetail = useCallback((id: string) => {
+    void api.get(id).then((r) => {
+      if (r.ok) setDetails((map) => ({ ...map, [id]: r.data.constellation }))
+    })
+  }, [])
+
+  // A bubble hops when its unread (or @you) count goes up, like a face on the dock.
+  const lastCounts = useRef<Map<string, number> | null>(null)
+  useEffect(() => {
+    const next = new Map(cards.map((c) => [c.id, c.unreadCount + c.mentionCount]))
+    const before = lastCounts.current
+    lastCounts.current = next
+    if (!before || !canHop()) return
+    for (const c of cards) {
+      if (open?.id === c.id) continue
+      if ((next.get(c.id) ?? 0) > (before.get(c.id) ?? 0)) queueHop(`cx:${c.id}`)
+    }
+  }, [cards, open?.id, canHop])
+
+  // Keep the open constellation's nebulas fresh while its menu is up.
+  useEffect(() => {
+    if (!open) return
+    loadDetail(open.id)
+    const stop = window.glofly.onEvent((event) => {
+      if (
+        (event.type === 'constellation:activity' ||
+          event.type === 'constellation:voice' ||
+          event.type === 'constellations:changed') &&
+        (!('constellationId' in event) || event.constellationId === open.id)
+      )
+        loadDetail(open.id)
+    })
+    return stop
+  }, [open?.id, loadDetail]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const close = useCallback((): void => {
+    if (!open || closing) return
+    setClosing(true)
+    window.setTimeout(() => {
+      setOpen(null)
+      setClosing(false)
+    }, 160)
+  }, [open, closing])
+
+  // Beside the sidebar, its little arrow on the bubble; kept on screen.
+  const position = useCallback((): void => {
+    if (!open) return
+    const b = bubbles.current.get(open.id)
+    if (!b) return
+    const r = b.getBoundingClientRect()
+    const side = b.closest('aside')?.getBoundingClientRect()
+    const h = Math.min(540, window.innerHeight - 140)
+    const mid = r.top + r.height / 2
+    const top = Math.max(12, Math.min(mid - 40, window.innerHeight - h - 12))
+    setPlace({
+      left: (side?.right ?? r.right) + 10,
+      top,
+      arrow: Math.max(18, Math.min(h - 18, mid - top))
+    })
+  }, [open])
+  useLayoutEffect(() => {
+    position()
+    if (!open) return
+    window.addEventListener('resize', position)
+    return () => window.removeEventListener('resize', position)
+  }, [open, position])
+
+  // Click away or Escape closes it (Escape in a chat goes back to the list first).
+  useEffect(() => {
+    if (!open) return
+    const down = (e: MouseEvent): void => {
+      const t = e.target as Node
+      if (panelRef.current?.contains(t)) return
+      if ([...bubbles.current.values()].some((b) => b.contains(t))) return
+      if ((t as HTMLElement).closest?.('.menu, .emoji-picker, .photo-viewer')) return
+      close()
+    }
+    const key = (e: KeyboardEvent): void => {
+      if (e.key !== 'Escape') return
+      if (open.view.kind === 'chat') setOpen({ ...open, view: { kind: 'list' }, back: true })
+      else close()
+    }
+    window.addEventListener('mousedown', down)
+    window.addEventListener('keydown', key)
+    return () => {
+      window.removeEventListener('mousedown', down)
+      window.removeEventListener('keydown', key)
+    }
+  }, [open, close])
+
+  async function togglePin(constellationId: string, nebula: { id: string }): Promise<void> {
+    const r = pinnedIds.has(nebula.id)
+      ? await api.unpin(constellationId, nebula.id)
+      : await api.pin(constellationId, nebula.id)
+    if (!r.ok) onProblem(r.message)
+    else onPins(r.data.pins)
+  }
+
+  if (!cards.length) return null
+  const card = open ? cards.find((c) => c.id === open.id) : undefined
+  const detail = open ? details[open.id] : undefined
+  const fromEl = (id: string): HTMLElement | null => bubbles.current.get(id) ?? null
+
+  return (
+    <>
+      <div className="sb-bubbles" aria-label="Your constellations">
+        {cards.map((c) => {
+          const on = open?.id === c.id && !closing
+          const news =
+            c.mentionCount > 0
+              ? '@'
+              : c.unreadCount > 0
+                ? c.unreadCount > 99
+                  ? '99+'
+                  : String(c.unreadCount)
+                : null
+          return (
+            <span
+              key={c.id}
+              className="sb-bubble-slot"
+              data-hop={`cx:${c.id}`}
+              data-hop-kind="full"
+            >
+              <button
+                type="button"
+                ref={(el) => {
+                  if (el) bubbles.current.set(c.id, el)
+                  else bubbles.current.delete(c.id)
+                }}
+                className={on ? 'sb-bubble sb-bubble--on' : 'sb-bubble'}
+                aria-label={`${c.name}${c.mentionCount ? ', mentioned you' : c.unreadCount ? `, ${c.unreadCount} new` : ''}${c.voice ? `, ${c.voice.total} in voice` : ''}`}
+                aria-expanded={on}
+                title={c.name}
+                onClick={() => {
+                  if (on) return close()
+                  setClosing(false)
+                  setOpen({ id: c.id, view: { kind: 'list' }, back: false })
+                }}
+              >
+                <ConstellationIcon
+                  id={c.id}
+                  name={c.name}
+                  color={c.color}
+                  iconVersion={c.iconVersion}
+                  className="sb-bubble-icon"
+                />
+                {news && (
+                  <span className={c.mentionCount ? 'sb-badge sb-badge--at' : 'sb-badge'}>
+                    {news}
+                  </span>
+                )}
+                {c.voice && <span className="sb-voice" aria-hidden="true" />}
+              </button>
+            </span>
+          )
+        })}
+      </div>
+      {open &&
+        card &&
+        place &&
+        createPortal(
+          <div
+            ref={panelRef}
+            className={['sb-fly', closing && 'sb-fly--closing', open.view.kind === 'chat' && 'sb-fly--chat'].filter(Boolean).join(' ')}
+            style={{
+              left: place.left,
+              top: place.top,
+              ['--sb-arrow' as string]: `${place.arrow}px`
+            }}
+          >
+            <span className="sb-fly-arrow" aria-hidden="true" />
+            <div
+              key={open.view.kind === 'chat' ? open.view.nebulaId : 'list'}
+              className={
+                open.view.kind === 'chat' || !open.back
+                  ? 'sb-fly-view'
+                  : 'sb-fly-view sb-fly-view--back'
+              }
+            >
+              {open.view.kind === 'list' ? (
+                <NebulaList
+                  card={card}
+                  detail={detail}
+                  place={{ left: 0, tail: 0 }}
+                  pinnedIds={pinnedIds}
+                  me={me}
+                  onPick={(n: Nebula) => {
+                    if (CHATTY.has(n.kind))
+                      setOpen({ id: open.id, view: { kind: 'chat', nebulaId: n.id }, back: false })
+                    else {
+                      close()
+                      onEnter({ constellationId: open.id, nebulaId: n.id }, fromEl(open.id))
+                    }
+                  }}
+                  onTogglePin={(n) => void togglePin(open.id, n)}
+                  onOpenFull={() => {
+                    close()
+                    onEnter({ constellationId: open.id, nebulaId: null }, fromEl(open.id))
+                  }}
+                  onClose={close}
+                />
+              ) : (
+                <NebulaMini
+                  opened={{ constellationId: open.id, nebulaId: open.view.nebulaId }}
+                  detail={detail}
+                  me={me}
+                  pinned={pinnedIds.has(open.view.nebulaId)}
+                  onTogglePin={(n) => void togglePin(open.id, n)}
+                  onOpenFull={() => {
+                    const nebulaId = open.view.kind === 'chat' ? open.view.nebulaId : null
+                    close()
+                    onEnter({ constellationId: open.id, nebulaId }, fromEl(open.id))
+                  }}
+                  onMinimize={() => setOpen({ ...open, view: { kind: 'list' }, back: true })}
+                  onClose={close}
+                  onRead={() => {
+                    onCardsChanged()
+                    loadDetail(open.id)
+                  }}
+                />
+              )}
+            </div>
+          </div>,
+          document.body
+        )}
+    </>
+  )
+}

@@ -1,0 +1,202 @@
+/* 0.12.2: constellation bubbles under the sidebar's Constellations heading, and their side menu
+   (canvas "Glofly sidebar constellation bubbles", option A). Motion: the menu grows from its
+   arrow with the app's open spring; swapping list ↔ chat slides; closing fades fast. */
+
+.sb-bubbles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 4px 10px 8px;
+}
+.sb-bubble-slot {
+  display: inline-flex;
+}
+.sb-bubble {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 13px;
+  background: transparent;
+  cursor: pointer;
+  transition:
+    transform 220ms var(--glo-ease-open),
+    box-shadow 200ms ease;
+}
+.sb-bubble:hover {
+  transform: translateY(-2px) scale(1.06);
+}
+.sb-bubble:active {
+  transform: scale(0.96);
+}
+.sb-bubble:focus-visible {
+  outline: 2px solid var(--glo-accent);
+  outline-offset: 3px;
+}
+.sb-bubble--on {
+  box-shadow:
+    0 0 0 3px var(--glo-sidebar, var(--glo-bg)),
+    0 0 0 5px var(--glo-accent);
+}
+.sb-bubble-icon {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--glo-font-display, inherit);
+  font-weight: 700;
+  font-size: 13px;
+}
+.sb-bubble-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sb-badge {
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border-radius: 9px;
+  background: var(--glo-accent);
+  color: var(--glo-on-accent);
+  border: 2px solid var(--glo-sidebar, var(--glo-bg));
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+}
+.sb-badge--at {
+  background: #a78bfa;
+  color: #1d0a33;
+}
+.sb-voice {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #2e9e5b;
+  border: 2px solid var(--glo-sidebar, var(--glo-bg));
+}
+
+/* The side menu: the dock's own panels, placed beside the sidebar */
+.sb-fly {
+  position: fixed;
+  z-index: 60;
+  transform-origin: 0 var(--sb-arrow, 40px);
+  animation: sb-fly-in 260ms var(--glo-ease-open) both;
+}
+.sb-fly--closing {
+  animation: sb-fly-out 160ms var(--glo-ease-close) forwards;
+  pointer-events: none;
+}
+.sb-fly-arrow {
+  position: absolute;
+  left: -6px;
+  top: calc(var(--sb-arrow, 40px) - 6px);
+  z-index: 2;
+  width: 12px;
+  height: 12px;
+  background: #1c1210;
+  border-left: 1px solid #3a2a22;
+  border-bottom: 1px solid #3a2a22;
+  transform: rotate(45deg);
+}
+.sb-fly .all-chats,
+.sb-fly .mini-chat-wrap,
+.sb-fly .mini-chat {
+  position: relative;
+  bottom: auto;
+  left: auto !important;
+  margin: 0;
+  animation: none;
+}
+.sb-fly .all-chats-tail,
+.sb-fly .mini-chat-tail,
+.sb-fly .hd-mini-tail {
+  display: none;
+}
+.sb-fly .mini-chat {
+  /* the chat sits on the same dark shelf as the list */
+  border: 1px solid #3a2a22;
+  box-shadow:
+    0 24px 60px rgba(18, 12, 10, 0.45),
+    0 0 30px rgba(255, 165, 74, 0.14);
+}
+.sb-fly-view {
+  animation: sb-view-in 240ms var(--glo-ease-open) both;
+}
+.sb-fly-view--back {
+  animation-name: sb-view-back;
+}
+
+@keyframes sb-fly-in {
+  from {
+    opacity: 0;
+    transform: translateX(-10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sb-fly-out {
+  to {
+    opacity: 0;
+    transform: translateX(-6px) scale(0.98);
+  }
+}
+@keyframes sb-view-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sb-view-back {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-bubble,
+  .sb-bubble:hover,
+  .sb-bubble:active {
+    transform: none;
+    transition: box-shadow 120ms ease;
+  }
+  .sb-fly,
+  .sb-fly--closing,
+  .sb-fly-view,
+  .sb-fly-view--back {
+    animation-name: glo-fade-in;
+    animation-duration: 120ms;
+  }
+  .sb-fly--closing {
+    animation: none;
+    opacity: 0;
+  }
+}
+.sb-fly--chat .sb-fly-arrow {
+  background: #ffffff;
+  border-color: rgba(36, 23, 15, 0.12);
+}

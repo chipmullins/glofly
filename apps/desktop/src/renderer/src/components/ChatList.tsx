@@ -35,7 +35,13 @@ import { ListSkeleton } from './Skeleton'
 import { lastMessagePreview } from '../lib/chatPreview'
 import EmptyScene from './EmptyScene'
 import { useListGlide } from '../lib/listGlide'
-import { NebulaGroups, NebulaRow, SectionHead, ShowHidden, type NebulaRowInfo } from './SidebarSections'
+import {
+  NebulaGroups,
+  NebulaRow,
+  SectionHead,
+  ShowHidden,
+  type NebulaRowInfo
+} from './SidebarSections'
 import { useSectionPrefs } from '../lib/sectionPrefs'
 
 export function PinIcon({ size = 13 }: { size?: number }): React.JSX.Element {
@@ -93,6 +99,8 @@ type ChatListProps = {
     news: NebulaRowInfo[]
     activeConversationId: string | null
     onOpen: (row: NebulaRowInfo) => void
+    /** 0.12.2: the constellation bubbles shown under the Constellations heading */
+    bubbles?: React.ReactNode
   }
 }
 
@@ -639,7 +647,8 @@ export default function ChatList({
         (() => {
           const pinnedIds = new Set(nebulas.pinned.map((r) => r.nebula.id))
           const rows = nebulas.news.filter(
-            (r) => !pinnedIds.has(r.nebula.id) && (prefs.cxShow === 'news' || r.nebula.mentionCount > 0)
+            (r) =>
+              !pinnedIds.has(r.nebula.id) && (prefs.cxShow === 'news' || r.nebula.mentionCount > 0)
           )
           return (
             <>
@@ -649,6 +658,7 @@ export default function ChatList({
                 onPrefs={setPrefs}
                 news={rows.reduce((n, r) => n + (r.nebula.mentionCount || r.nebula.unreadCount), 0)}
               />
+              {!prefs.closed.cx && nebulas.bubbles}
               {!prefs.closed.cx &&
                 (rows.length ? (
                   <NebulaGroups
@@ -699,28 +709,26 @@ export default function ChatList({
       )}
       {!prefs.hidden.chats && !prefs.closed.chats && (
         <>
-
-      {!loaded ? (
-        <ListSkeleton rows={6} label="Loading chats" />
-      ) : conversations.length === 0 ? (
-        <EmptyScene
-          kind="hello"
-          layout="small"
-          title="No chats yet"
-          text="Messages and group chats with friends will show up here."
-        />
-      ) : others.length === 0 ? (
-        <p className="search-empty">
-          {pinned.length
-            ? 'All your other chats are pinned or closed.'
-            : 'All your chats are closed. Search or a new message brings them back.'}
-        </p>
-      ) : (
-        <nav aria-label="Chats" className="dm-list" ref={chatsNav}>
-          {others.map(row)}
-        </nav>
-      )}
-
+          {!loaded ? (
+            <ListSkeleton rows={6} label="Loading chats" />
+          ) : conversations.length === 0 ? (
+            <EmptyScene
+              kind="hello"
+              layout="small"
+              title="No chats yet"
+              text="Messages and group chats with friends will show up here."
+            />
+          ) : others.length === 0 ? (
+            <p className="search-empty">
+              {pinned.length
+                ? 'All your other chats are pinned or closed.'
+                : 'All your chats are closed. Search or a new message brings them back.'}
+            </p>
+          ) : (
+            <nav aria-label="Chats" className="dm-list" ref={chatsNav}>
+              {others.map(row)}
+            </nav>
+          )}
         </>
       )}
       <ShowHidden prefs={prefs} onPrefs={setPrefs} />
