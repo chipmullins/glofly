@@ -1,6 +1,6 @@
 {
   "name": "@glofly/desktop",
-  "version": "0.11.4",
+  "version": "0.12.0",
   "description": "Glofly instant messenger",
   "main": "./out/main/index.js",
   "author": "Glofly",
