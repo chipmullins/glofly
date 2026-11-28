@@ -4,6 +4,7 @@ import type { ConstellationCard, PinnedNebula } from '@glofly/shared/constellati
 import type { ConstellationDetail, Nebula, SignedInUser } from '../../../preload/api-types'
 import { api } from '../lib/constellations'
 import { queueHop } from '../lib/hop'
+import ContextMenu from '../components/ContextMenu'
 import { ConstellationIcon } from './bits'
 import { NebulaList, NebulaMini } from './HomeDock'
 import type { CxPlace } from './phase'
@@ -13,6 +14,8 @@ import './SidebarBubbles.css'
 // as a little bubble under the sidebar's Constellations heading. A click opens its side menu
 // (the dock's nebula list, beside the sidebar); a text nebula there opens its chat right in the
 // menu, so you can reply without leaving home. A bubble hops when its constellation gets news.
+// Constellations pinned to the sidebar (0.9.3, up to 5) come first, then a thin divider; right-click
+// a bubble to pin it to the front, move it, mark it read or mute it.
 
 type View = { kind: 'list' } | { kind: 'chat'; nebulaId: string }
 type Open = { id: string; view: View; back: boolean }
@@ -41,6 +44,7 @@ export default function SidebarBubbles({
 }): React.JSX.Element | null {
   const [open, setOpen] = useState<Open | null>(null)
   const [closing, setClosing] = useState(false)
+  const [menu, setMenu] = useState<{ card: ConstellationCard; x: number; y: number } | null>(null)
   const [details, setDetails] = useState<Record<string, ConstellationDetail>>({})
   const [place, setPlace] = useState<{ left: number; top: number; arrow: number } | null>(null)
   const bubbles = useRef(new Map<string, HTMLButtonElement>())
@@ -145,6 +149,26 @@ export default function SidebarBubbles({
     else onPins(r.data.pins)
   }
 
+  // Pinned to the sidebar (0.9.3 pins) come first, in their own order; then the rest.
+  const pinnedCards = cards
+    .filter((c) => c.sidebarPin !== null && c.sidebarPin !== undefined)
+    .sort((a, b) => (a.sidebarPin ?? 0) - (b.sidebarPin ?? 0))
+  const ordered = [...pinnedCards, ...cards.filter((c) => !pinnedCards.includes(c))]
+
+  async function act(run: Promise<{ ok: boolean; message?: string }>): Promise<void> {
+    const r = await run
+    if (!r.ok) onProblem(r.message ?? 'That didn’t work. Try again.')
+    onCardsChanged()
+  }
+  function movePin(card: ConstellationCard, by: -1 | 1): void {
+    const ids = pinnedCards.map((c) => c.id)
+    const i = ids.indexOf(card.id)
+    const j = i + by
+    if (i < 0 || j < 0 || j >= ids.length) return
+    ;[ids[i], ids[j]] = [ids[j], ids[i]]
+    void act(api.orderSidebarPins(ids))
+  }
+
   if (!cards.length) return null
   const card = open ? cards.find((c) => c.id === open.id) : undefined
   const detail = open ? details[open.id] : undefined
@@ -153,7 +177,7 @@ export default function SidebarBubbles({
   return (
     <>
       <div className="sb-bubbles" aria-label="Your constellations">
-        {cards.map((c) => {
+        {ordered.map((c, index) => {
           const on = open?.id === c.id && !closing
           const news =
             c.mentionCount > 0
@@ -166,7 +190,11 @@ export default function SidebarBubbles({
           return (
             <span
               key={c.id}
-              className="sb-bubble-slot"
+              className={
+                index === pinnedCards.length - 1 && index < ordered.length - 1
+                  ? 'sb-bubble-slot sb-bubble-slot--last-pin'
+                  : 'sb-bubble-slot'
+              }
               data-hop={`cx:${c.id}`}
               data-hop-kind="full"
             >
@@ -179,7 +207,19 @@ export default function SidebarBubbles({
                 className={on ? 'sb-bubble sb-bubble--on' : 'sb-bubble'}
                 aria-label={`${c.name}${c.mentionCount ? ', mentioned you' : c.unreadCount ? `, ${c.unreadCount} new` : ''}${c.voice ? `, ${c.voice.total} in voice` : ''}`}
                 aria-expanded={on}
-                title={c.name}
+                aria-haspopup="menu"
+                title={pinnedCards.includes(c) ? `${c.name} (pinned)` : c.name}
+                onContextMenu={(e) => {
+                  e.preventDefault()
+                  setMenu({ card: c, x: e.clientX, y: e.clientY })
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) {
+                    e.preventDefault()
+                    const r = e.currentTarget.getBoundingClientRect()
+                    setMenu({ card: c, x: r.left, y: r.bottom + 4 })
+                  }
+                }}
                 onClick={() => {
                   if (on) return close()
                   setClosing(false)
@@ -204,13 +244,60 @@ export default function SidebarBubbles({
           )
         })}
       </div>
+      {menu && (
+        <ContextMenu
+          x={menu.x}
+          y={menu.y}
+          label={`${menu.card.name} options`}
+          onClose={() => setMenu(null)}
+        >
+          {(() => {
+            const c = menu.card
+            const pinIndex = pinnedCards.findIndex((x) => x.id === c.id)
+            const item = (label: string, run: () => void): React.JSX.Element => (
+              <button
+                key={label}
+                type="button"
+                role="menuitem"
+                className="menu-item"
+                onClick={() => {
+                  setMenu(null)
+                  run()
+                }}
+              >
+                {label}
+              </button>
+            )
+            return [
+              pinIndex >= 0
+                ? item('Unpin from the front', () => void act(api.sidebarPin(c.id, false)))
+                : item('Pin to the front', () => void act(api.sidebarPin(c.id, true))),
+              pinIndex > 0 ? item('Move left', () => movePin(c, -1)) : null,
+              pinIndex >= 0 && pinIndex < pinnedCards.length - 1
+                ? item('Move right', () => movePin(c, 1))
+                : null,
+              item('Mark as read', () => void act(api.readAll(c.id))),
+              item(
+                c.muted ? 'Unmute' : 'Mute for 1 hour',
+                () => void act(api.notifySettings(c.id, { mute: c.muted ? null : '1h' }))
+              )
+            ]
+          })()}
+        </ContextMenu>
+      )}
       {open &&
         card &&
         place &&
         createPortal(
           <div
             ref={panelRef}
-            className={['sb-fly', closing && 'sb-fly--closing', open.view.kind === 'chat' && 'sb-fly--chat'].filter(Boolean).join(' ')}
+            className={[
+              'sb-fly',
+              closing && 'sb-fly--closing',
+              open.view.kind === 'chat' && 'sb-fly--chat'
+            ]
+              .filter(Boolean)
+              .join(' ')}
             style={{
               left: place.left,
               top: place.top,
