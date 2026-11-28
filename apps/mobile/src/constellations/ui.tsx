@@ -95,16 +95,9 @@ export function FireflyMark({ size = 22 }: { size?: number }) {
 }
 
 /** The Home tab's firefly (32 × 28). */
-export function HomeGlyph({ width = 26, height = 22 }: { width?: number; height?: number }) {
-  return (
-    <Svg width={width} height={height} viewBox="0 0 32 28">
-      <Ellipse cx={12} cy={9} rx={5.5} ry={3.2} transform="rotate(-28 12 9)" fill="#e9d5c4" opacity={0.6} />
-      <Ellipse cx={20} cy={9} rx={5.5} ry={3.2} transform="rotate(28 20 9)" fill="#e9d5c4" opacity={0.6} />
-      <Ellipse cx={16} cy={13} rx={3} ry={5} fill="#6b5547" />
-      <Circle cx={16} cy={20} r={5} fill="#ffb347" opacity={0.35} />
-      <Circle cx={16} cy={19.5} r={3.2} fill="#ffb347" />
-    </Svg>
-  )
+/** 0.12.0 (Chip): Home is the little orange Glofly, like the app's logo (tab bar, iPad strip). */
+export function HomeGlyph({ width = 28, height = 21 }: { width?: number; height?: number }) {
+  return <Image source={require('../../assets/firefly.png')} style={{ width, height }} contentFit="contain" accessibilityIgnoresInvertColors />
 }
 
 /** "Open Glofly" (32 × 24). */

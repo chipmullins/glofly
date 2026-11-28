@@ -1394,3 +1394,78 @@ export function onboardingQuestionLine(q: Pick<OnboardingQuestion, 'multi' | 're
   const n = q.answers.length
   return [q.multi ? 'Pick any' : 'Pick one', `${n} ${n === 1 ? 'answer' : 'answers'}`, ...(q.required ? ['required'] : [])].join(' · ')
 }
+
+// ───────────── 0.12.0: folders on the constellations rail (sidebar canvas boards 2, 2b) ─────────────
+
+/** Folder colors (the folder's tint and its strip). */
+export const FOLDER_COLORS = ['#2e9e5b', '#3b6fd9', '#b57cff', '#e2650f', '#d33a2c', '#c9a227'] as const
+export type ConstellationFolder = {
+  id: string
+  /** Empty = no name (hover shows the constellations' names) */
+  name: string
+  color: (typeof FOLDER_COLORS)[number]
+  /** Its constellations, in order (2 or more) */
+  ids: string[]
+  /** Opened on the rail (kept with the account, so every device shows it the same way) */
+  open?: boolean
+}
+export const FOLDERS_MAX = 50
+export const FOLDER_NAME_MAX = 40
+
+/**
+ * Folders as saved: only my constellations, each in one folder at most, folders of fewer than two
+ * dropped (a folder with one left turns back into that constellation), names trimmed, colors
+ * from the list. GET/PUT /constellations/folders; GET /constellations also returns `folders`.
+ */
+export function cleanFolders(raw: unknown, mine: ReadonlySet<string>): ConstellationFolder[] {
+  if (!Array.isArray(raw)) return []
+  const used = new Set<string>()
+  const out: ConstellationFolder[] = []
+  for (const f of raw.slice(0, FOLDERS_MAX)) {
+    if (!f || typeof f !== 'object') continue
+    const r = f as Record<string, unknown>
+    const id = typeof r.id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(r.id) ? r.id : null
+    if (!id || out.some((x) => x.id === id)) continue
+    const ids = (Array.isArray(r.ids) ? r.ids : []).filter(
+      (x): x is string => typeof x === 'string' && mine.has(x) && !used.has(x)
+    )
+    const unique = [...new Set(ids)]
+    if (unique.length < 2) continue
+    for (const x of unique) used.add(x)
+    const color = FOLDER_COLORS.includes(r.color as (typeof FOLDER_COLORS)[number]) ? (r.color as (typeof FOLDER_COLORS)[number]) : FOLDER_COLORS[0]
+    const name = typeof r.name === 'string' ? r.name.replace(/\s+/g, ' ').trim().slice(0, FOLDER_NAME_MAX) : ''
+    out.push({ id, name, color, ids: unique, ...(r.open === true ? { open: true } : {}) })
+  }
+  return out
+}
+
+export type RailItem<T extends { id: string }> =
+  | { kind: 'one'; card: T }
+  | { kind: 'folder'; folder: ConstellationFolder; cards: T[] }
+
+/** The rail in order: each folder sits where its first constellation would be. */
+export function railItems<T extends { id: string }>(cards: T[], folders: ConstellationFolder[]): RailItem<T>[] {
+  const byId = new Map(cards.map((c) => [c.id, c]))
+  const folderOf = new Map<string, ConstellationFolder>()
+  for (const f of folders) for (const id of f.ids) if (byId.has(id)) folderOf.set(id, f)
+  const out: RailItem<T>[] = []
+  const placed = new Set<string>()
+  for (const c of cards) {
+    const f = folderOf.get(c.id)
+    if (!f) {
+      out.push({ kind: 'one', card: c })
+      continue
+    }
+    if (placed.has(f.id)) continue
+    placed.add(f.id)
+    const inside = f.ids.map((id) => byId.get(id)).filter((x): x is T => !!x)
+    if (inside.length >= 2) out.push({ kind: 'folder', folder: f, cards: inside })
+    else for (const x of inside) out.push({ kind: 'one', card: x })
+  }
+  return out
+}
+
+/** The flat order to save with PUT /constellations/order after the rail changed. */
+export function railOrder<T extends { id: string }>(items: RailItem<T>[]): string[] {
+  return items.flatMap((i) => (i.kind === 'one' ? [i.card.id] : i.cards.map((c) => c.id)))
+}

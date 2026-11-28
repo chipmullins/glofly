@@ -1463,3 +1463,28 @@ test('Discord channel ↔ nebula suggestions (Nov 28 bridge setup)', () => {
   assert.equal(s.suggestNebula('🎮', nebs), null)
   assert.equal(s.matchKey('Off Topic'), s.matchKey('off-topic'))
 })
+
+// 0.12.0: folders on the constellations rail
+test('cleanFolders keeps only my constellations, one folder each, two or more', () => {
+  const mine = new Set(['a', 'b', 'c', 'd', 'e'])
+  const out = s.cleanFolders(
+    [
+      { id: 'f1', name: '  Gaming   night ', color: '#3b6fd9', ids: ['a', 'b', 'x', 'a'] },
+      { id: 'f2', name: 'Dup', color: 'red', ids: ['b', 'c'] },
+      { id: 'f3', name: 'Ok', color: '#b57cff', ids: ['c', 'd'], open: true },
+      { id: 'bad id!', ids: ['e', 'd'] }
+    ],
+    mine
+  )
+  assert.deepEqual(out, [
+    { id: 'f1', name: 'Gaming night', color: '#3b6fd9', ids: ['a', 'b'] },
+    { id: 'f3', name: 'Ok', color: '#b57cff', ids: ['c', 'd'], open: true }
+  ])
+})
+
+test('railItems puts a folder where its first constellation is; railOrder flattens it', () => {
+  const cards = ['a', 'b', 'c', 'd'].map((id) => ({ id }))
+  const items = s.railItems(cards, [{ id: 'f', name: '', color: '#2e9e5b', ids: ['d', 'b'] }])
+  assert.deepEqual(items.map((i) => (i.kind === 'one' ? i.card.id : 'F:' + i.cards.map((c) => c.id).join(''))), ['a', 'F:db', 'c'])
+  assert.deepEqual(s.railOrder(items), ['a', 'd', 'b', 'c'])
+})

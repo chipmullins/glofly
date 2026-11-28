@@ -484,6 +484,13 @@
       "when": 1795862647468,
       "tag": "0068_clear_chat_new_channels",
       "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1795864462491,
+      "tag": "0069_constellation_folders",
+      "breakpoints": true
     }
   ]
 }

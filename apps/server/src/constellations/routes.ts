@@ -41,6 +41,8 @@ import { BAN_DELETE_WINDOWS, STAGE_SPEAKERS_MAX, FORUM_GUIDELINES_MAX, FORUM_TAG
   RULE_MAX,
   RULES_MAX,
   isConstellationAccent,
+  cleanFolders,
+  type ConstellationFolder,
 } from "@glofly/shared";
 import { db } from "../db";
 import {
@@ -100,6 +102,7 @@ import { answerOnboarding, onboardingInput, saveOnboarding, setNebulaShown } fro
 //   GET    /constellations                          my cards + friends' invites
 //   POST   /constellations                          create  { name, template, visibility, type?, tags?, color? }
 //   PUT    /constellations/order                    { ids }  my dashboard / icon strip order
+//   GET    /constellations/folders · PUT { folders }  0.12.0: folders on the rail (my account)
 //   GET    /constellations/directory?q=&type=&tag=&offset=   public ones
 //   GET    /constellations/discover                           top tags + 3 to try
 //   GET    /constellations/pins                     nebulas pinned to the home dock
@@ -278,7 +281,34 @@ async function myInvites(userId: string) {
 // GET /constellations — my dashboard.
 constellationsRouter.get("/", async (_req, res) => {
   const myId = me(res).id;
-  res.json({ constellations: await cardsFor(myId), invites: await myInvites(myId) });
+  // 0.12.0: `folders` (the rail's folders); older apps ignore it.
+  const cards = await cardsFor(myId);
+  res.json({ constellations: cards, invites: await myInvites(myId), folders: await foldersOf(myId, cards.map((c) => c.id)) });
+});
+
+// ───────────── 0.12.0: folders on the rail (sidebar canvas boards 2, 2b), kept with the account ─────────────
+
+async function foldersOf(userId: string, myIds?: string[]): Promise<ConstellationFolder[]> {
+  const [u] = await db.select({ folders: users.constellationFolders }).from(users).where(eq(users.id, userId));
+  const ids =
+    myIds ??
+    (await db.select({ id: constellationMembers.constellationId }).from(constellationMembers).where(eq(constellationMembers.userId, userId))).map((r) => r.id);
+  return cleanFolders(u?.folders ?? [], new Set(ids));
+}
+
+// GET /constellations/folders
+constellationsRouter.get("/folders", async (_req, res) => {
+  res.json({ folders: await foldersOf(me(res).id) });
+});
+
+// PUT /constellations/folders  { folders } — the whole list (made, renamed, recolored, opened, ungrouped).
+constellationsRouter.put("/folders", changeLimiter, async (req, res) => {
+  const myId = me(res).id;
+  const ids = (await db.select({ id: constellationMembers.constellationId }).from(constellationMembers).where(eq(constellationMembers.userId, myId))).map((r) => r.id);
+  const folders = cleanFolders(req.body?.folders, new Set(ids));
+  await db.update(users).set({ constellationFolders: folders }).where(eq(users.id, myId));
+  emitToUser(myId, "constellations:changed", {}, true);
+  res.json({ folders });
 });
 
 // PUT /constellations/order  { ids } — drag to reorder (dashboard and icon strip).

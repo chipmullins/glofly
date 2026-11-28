@@ -30,6 +30,7 @@ import type {
   Crosspost,
   DiscordBridgeSettings,
   DiscordNewChannel,
+  ConstellationFolder,
   GridSettings,
   LiveCard,
   MusicState,
@@ -184,6 +185,8 @@ export const users = pgTable(
       .notNull()
       .defaultNow()
       .$onUpdate(() => new Date()),
+    // 0.12.0: folders on the constellations rail (shared cleanFolders; same on every device).
+    constellationFolders: jsonb("constellation_folders").$type<ConstellationFolder[]>().notNull().default(sql`'[]'::jsonb`),
   },
   (t) => [
     // "Chip" and "chip" count as the same username / email.

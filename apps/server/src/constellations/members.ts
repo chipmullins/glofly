@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { dropFromStages } from "../stages/state";
 import { CONSTELLATION_MEMBERS_MAX, CONSTELLATIONS_JOINED_MAX } from "@glofly/shared";
 import { db } from "../db";
@@ -43,7 +43,12 @@ export async function addMember(tx: Tx, constellationId: string, userId: string,
   const mine = await tx.$count(constellationMembers, eq(constellationMembers.userId, userId));
   if (mine >= CONSTELLATIONS_JOINED_MAX) throw new TooManyConstellations();
   const now = new Date();
-  await tx.insert(constellationMembers).values({ constellationId, userId, joinedAt: now, welcomedAt: opts.welcomed ? now : null });
+  // 0.12.0: someone who has arranged their constellations gets the new one at the bottom.
+  const [{ last }] = await tx
+    .select({ last: sql<number | null>`max(${constellationMembers.position})` })
+    .from(constellationMembers)
+    .where(eq(constellationMembers.userId, userId));
+  await tx.insert(constellationMembers).values({ constellationId, userId, joinedAt: now, welcomedAt: opts.welcomed ? now : null, position: last === null ? null : last + 1 });
   // 0.8.0: only the nebulas they may see (role-only ones need the role). Everything already there
   // counts as read (a newcomer doesn't start with 500 unread).
   await syncNebulaAccess(constellationId, { userIds: [userId], tx });
