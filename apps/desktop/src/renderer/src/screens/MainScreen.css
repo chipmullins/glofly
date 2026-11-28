@@ -1557,10 +1557,11 @@
   background: var(--glo-hover);
 }
 .sidebar-tabs .nav-item {
-  flex: 1 1 0;
+  /* 0.12.2: sized by their words (then the spare room shared), so "Constellations" never touches its edges */
+  flex: 1 1 auto;
   min-width: 0;
   height: 36px;
-  padding: 0 6px;
+  padding: 0 10px;
   gap: 6px;
   justify-content: center;
   border-radius: 9px;
@@ -1585,8 +1586,8 @@
 }
 .sidebar-tabs .cx-nav-dot {
   position: absolute;
-  top: 6px;
-  right: 8px;
+  top: 4px;
+  right: 3px;
 }
 
 /* Sections you can fold (click the name) and hide (⋯) */
