@@ -72,12 +72,7 @@ function WelcomeFlow() {
   }
 
   const done = () => void finishWelcome(user.id)
-  useEffect(() => {
-    if (step !== 4) return
-    const t = setTimeout(done, 1600)
-    return () => clearTimeout(t)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step])
+  // 0.12.0: the last step shows the new layout and the chat style, then "Start chatting".
 
   async function photo() {
     const pick = await chooseFrom(
@@ -453,6 +448,23 @@ function WelcomeFlow() {
                 <Text display size={28} style={{ textAlign: 'center' }}>
                   You’re all set. Glow on!
                 </Text>
+                {/* 0.12.0: find your way around (the new layout) */}
+                <View style={{ gap: 12, alignSelf: 'stretch', paddingHorizontal: 8 }} accessibilityLabel="Find your way around">
+                  {[
+                    'Chats show everyone on the left with their picture and name. Prefer cards? Settings → Appearance → Chat style → Moments.',
+                    'Long-press a message to react, reply, edit and more. Swipe one to reply.',
+                    'In Constellations, long-press one to put it in a folder or arrange them by dragging.',
+                    'In a constellation, Manage (or Options) opens its menu.',
+                  ].map((t) => (
+                    <View key={t} style={{ flexDirection: 'row', gap: 10 }}>
+                      <View style={{ width: 7, height: 7, borderRadius: 4, marginTop: 8, backgroundColor: c.accent }} />
+                      <Text size={15} style={{ flex: 1, lineHeight: 22 }}>
+                        {t}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+                <Button label="Start chatting" onPress={done} />
               </View>
             ) : null}
           </Animated.View>

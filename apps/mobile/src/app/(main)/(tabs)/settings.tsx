@@ -69,6 +69,18 @@ export default function Settings() {
     void prefs.set('theme', pick)
   }
 
+  const chatStyle = usePhonePrefs((p) => p.chatStyle)
+  async function pickChatStyle() {
+    const pick = await chooseFrom(
+      [
+        { key: 'rows', label: 'Rows', detail: 'Everyone on the left with their picture and name', checked: chatStyle !== 'moments' },
+        { key: 'moments', label: 'Moments', detail: 'Each run of messages in a soft card', checked: chatStyle === 'moments' },
+      ],
+      'Chat style',
+    )
+    if (pick === 'rows' || pick === 'moments') void setPhonePref('chatStyle', pick)
+  }
+
   // 0.9.3: Contrast (kept on this phone). Match system follows the phone's own contrast setting.
   async function pickContrast() {
     const pick = await chooseFrom(CONTRASTS.map((t) => ({ key: t.key, label: t.label, checked: t.key === contrast })), 'Contrast')
@@ -141,6 +153,8 @@ export default function Settings() {
       <SettingsRow icon="palette" label="Theme" value={THEMES.find((t) => t.key === theme)?.label} onPress={() => void pickTheme()} />
       <SettingsRow icon="palette" label="Accent color" value={ACCENTS.find((a) => a.key === accent)?.label} onPress={() => void pickAccent()} />
       <SettingsRow icon="eye" label="Contrast" value={CONTRASTS.find((t) => t.key === contrast)?.label} onPress={() => void pickContrast()} />
+      {/* 0.12.0 (board 5): Rows is the default; Moments puts each run in a soft card. Kept on this phone. */}
+      <SettingsRow icon="chat" label="Chat style" value={chatStyle === 'moments' ? 'Moments' : 'Rows'} onPress={() => void pickChatStyle()} />
 
       {/* 0.8.0: your invite link (restricted accounts don't get one) */}
       {!user.restricted ? (

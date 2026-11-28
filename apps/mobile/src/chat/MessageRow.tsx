@@ -5,6 +5,8 @@ import { cfxJoinCodeIn } from '@glofly/shared'
 import { Animated, Linking, Pressable, View } from 'react-native'
 import { clockTime, eventText, quoteSummary, shortBody, splitMentions, type Message, type PublicUser } from '@glofly/shared'
 import { Avatar } from '@/ui/Avatar'
+import { usePhonePrefs } from '@/state/prefs'
+import { useSession } from '@/state/session'
 import { Icon } from '@/ui/icons'
 import { Text } from '@/ui/kit'
 import { SwipeTime } from './SwipeTime'
@@ -18,7 +20,7 @@ import { GameCard, GifView, LanternTag, LinkCard, PollCard, useLanternFade } fro
 import { RollCard, chatRollOf } from '@/campfire/RollCard'
 import { InviteCard, inviteCodeIn } from '@/constellations/community'
 
-// One message in a chat, drawn like the design canvas: bubbles (yours in Glow Orange), reply
+// One message in a chat (0.12.0: Rows or Moments, no bubbles; the sidebar canvas's board 5), reply
 // quotes, reactions, @mentions, event lines, "Seen", and the failed-to-send state.
 
 export type RowInfo = {
@@ -138,6 +140,12 @@ export const MessageRow = memo(function MessageRow({ row, meId, isGroup, people,
   const mine = m.senderId === meId
   const sender = people[m.senderId]
   const lanternOpacity = useLanternFade(m.lantern && !m.deleted ? m.lanternFadeAt : null)
+  // 0.12.0 (sidebar canvas board 5): no bubbles on phones. Rows (the default): everyone on the
+  // left with picture, name and time at the start of a run; yours say "You" in orange. Moments
+  // (Settings → Appearance → Chat style): each run in a soft card, yours warm-tinted.
+  const moments = usePhonePrefs((p) => p.chatStyle) === 'moments'
+  const meUser = useSession((s) => s.user)
+  const tint = false // the text keeps its normal colors (there's no orange bubble behind it)
   const nameOf = (id: string) => (id === meId ? 'You' : firstName(people[id]?.displayName ?? 'Someone', people[id]?.username))
 
   const day = row.day ? (
@@ -191,23 +199,9 @@ export const MessageRow = memo(function MessageRow({ row, meId, isGroup, people,
   }
 
   const jumbo = !m.deleted && !m.replyTo && m.attachments.length === 0 && isJumbo(m.body)
-  const showName = isGroup && !mine && !row.joinedAbove
-  const showAvatar = !mine && !row.joinedBelow
-  const r = 18
-  const small = 6
-  const radius = mine
-    ? {
-        borderTopLeftRadius: r,
-        borderBottomLeftRadius: r,
-        borderTopRightRadius: row.joinedAbove ? small : r,
-        borderBottomRightRadius: small,
-      }
-    : {
-        borderTopRightRadius: r,
-        borderBottomRightRadius: r,
-        borderTopLeftRadius: row.joinedAbove ? small : r,
-        borderBottomLeftRadius: small,
-      }
+  const first = !row.joinedAbove
+  const last = !row.joinedBelow
+  const face = mine ? (meUser ?? sender) : sender
   // A GIF, poll or game: the body is only the plain-text version for older apps.
   // Campfire (Nov 2026): a `/roll` message carries `roll` (a card); its body is the plain text.
   const roll = m.deleted ? null : chatRollOf(m)
@@ -215,23 +209,37 @@ export const MessageRow = memo(function MessageRow({ row, meId, isGroup, people,
   const lantern = !!m.lantern && !m.deleted
   const hasText = !!m.body && !m.deleted && !special
   const onlyPhotos = !hasText && !m.replyTo && m.attachments.length > 0 && m.attachments.every((a) => a.kind === 'image')
+  // Moments: stickers (and GIFs, polls, games) sit without a card
+  const cardless = special || jumbo || (onlyPhotos && m.attachments.every((a) => a.sticker))
+  const card =
+    moments && !cardless
+      ? {
+          backgroundColor: mine ? c.chipMine : c.them,
+          paddingHorizontal: 12,
+          paddingTop: first ? 9 : 2,
+          paddingBottom: last ? 9 : 2,
+          borderTopLeftRadius: first ? 16 : 0,
+          borderTopRightRadius: first ? 16 : 0,
+          borderBottomLeftRadius: last ? 16 : 0,
+          borderBottomRightRadius: last ? 16 : 0,
+        }
+      : null
 
   const label = `${mine ? 'You' : (sender?.displayName ?? 'Someone')}: ${m.deleted ? 'Message deleted' : shortBody(m.body) || 'attachment'}, ${clockTime(m.createdAt)}${m.editedAt ? ', edited' : ''}`
 
   return (
     <Rise conversationId={m.conversationId} body={m.body} sending={row.outgoing === 'sending'} mine={mine}>
-      <View style={{ marginTop: row.joinedAbove ? 2 : 8 }}>
+      <View style={{ marginTop: row.joinedAbove ? (moments ? 0 : 2) : 12 }}>
         {day}
         <SwipeTime time={clockTime(m.createdAt)}>
           <View
             style={[
               {
                 flexDirection: 'row',
-                alignItems: 'flex-end',
-                gap: 8,
+                alignItems: 'flex-start',
+                gap: 10,
                 paddingHorizontal: 12,
               },
-              mine ? { justifyContent: 'flex-end' } : null,
               row.mentionsMe
                 ? {
                     backgroundColor: c.mentionWash,
@@ -243,25 +251,25 @@ export const MessageRow = memo(function MessageRow({ row, meId, isGroup, people,
               highlight ? { backgroundColor: c.accentSoft } : null,
             ]}
           >
-            {!mine ? (
-              showAvatar && sender ? (
-                <Pressable accessibilityLabel={`${sender.displayName}'s profile`} onPress={() => onAvatarPress(sender.id)}>
-                  <Avatar user={sender} size={28} />
-                </Pressable>
-              ) : (
-                <View style={{ width: 28 }} />
-              )
-            ) : null}
+            {first && face ? (
+              <Pressable accessibilityLabel={`${mine ? 'Your' : `${face.displayName}'s`} profile`} onPress={() => onAvatarPress(face.id)}>
+                <Avatar user={face} size={36} />
+              </Pressable>
+            ) : (
+              <View style={{ width: 36 }} />
+            )}
             <View
-              style={{
-                maxWidth: '80%',
-                alignItems: mine ? 'flex-end' : 'flex-start',
-              }}
+              style={[{ flex: 1, minWidth: 0, alignItems: 'flex-start' }, card ? { alignSelf: 'stretch', ...card } : null]}
             >
-              {showName ? (
-                <Text size={13} weight="bold" tone="muted" style={{ marginLeft: 12, marginBottom: 2 }}>
-                  {sender?.displayName ?? 'Someone'}
-                </Text>
+              {first ? (
+                <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginBottom: 1 }}>
+                  <Text size={15} weight="bold" style={{ color: mine ? c.accentText : c.ink }} numberOfLines={1}>
+                    {mine ? 'You' : (sender?.displayName ?? 'Someone')}
+                  </Text>
+                  <Text size={12} tone="muted">
+                    {clockTime(m.createdAt)}
+                  </Text>
+                </View>
               ) : null}
               <Animated.View style={lantern ? { opacity: lanternOpacity } : undefined}>
                 <Pressable
@@ -289,9 +297,8 @@ export const MessageRow = memo(function MessageRow({ row, meId, isGroup, people,
                   ) : (
                     <View
                       style={[
-                        radius,
                         {
-                          backgroundColor: onlyPhotos ? 'transparent' : mine ? c.me : c.them,
+                          backgroundColor: 'transparent',
                           overflow: 'hidden',
                         },
                         lantern
@@ -304,7 +311,7 @@ export const MessageRow = memo(function MessageRow({ row, meId, isGroup, people,
                         onlyPhotos
                           ? null
                           : {
-                              padding: m.replyTo || m.attachments.length ? 7 : 0,
+                              paddingVertical: m.replyTo || m.attachments.length ? 3 : 0,
                             },
                       ]}
                     >
@@ -316,23 +323,23 @@ export const MessageRow = memo(function MessageRow({ row, meId, isGroup, people,
                             paddingVertical: 6,
                             paddingHorizontal: 10,
                             borderRadius: 12,
-                            backgroundColor: mine ? c.quoteBg : c.bg,
+                            backgroundColor: moments ? c.bg : c.them,
                             borderLeftWidth: 3,
-                            borderLeftColor: mine ? c.meInk : c.accent,
+                            borderLeftColor: c.accent,
                             gap: 1,
                           }}
                         >
-                          <Text size={13} weight="bold" style={{ color: mine ? c.meInk : c.accentText }}>
+                          <Text size={13} weight="bold" style={{ color: c.accentText }}>
                             {m.replyTo.senderId === meId ? 'You' : (people[m.replyTo.senderId]?.displayName ?? 'Someone')}
                           </Text>
-                          <Text size={13} numberOfLines={2} style={{ color: mine ? c.meInk : c.ink2 }}>
+                          <Text size={13} numberOfLines={2} style={{ color: c.ink2 }}>
                             {m.replyTo.deleted ? 'Message deleted' : [m.replyTo.attachment ? quoteSummary(m.replyTo.attachment) : '', shortBody(m.replyTo.body)].filter(Boolean).join(' · ')}
                           </Text>
                         </Pressable>
                       ) : null}
                       {m.attachments.length && !m.deleted ? (
                         <View style={{ marginTop: m.replyTo ? 6 : 0 }}>
-                          <Attachments message={m} mine={mine} onOpenPhoto={(i) => onOpenPhoto(m, i)} onLongPress={() => onLongPress(m)} />
+                          <Attachments message={m} mine={tint} onOpenPhoto={(i) => onOpenPhoto(m, i)} onLongPress={() => onLongPress(m)} />
                         </View>
                       ) : null}
                       {m.deleted ? (
@@ -340,9 +347,8 @@ export const MessageRow = memo(function MessageRow({ row, meId, isGroup, people,
                           size={15}
                           style={{
                             fontStyle: 'italic',
-                            color: mine ? c.meInk : c.muted,
-                            paddingHorizontal: 13,
-                            paddingVertical: 9,
+                            color: c.muted,
+                            paddingVertical: 1,
                           }}
                         >
                           {m.lantern ? 'A lantern message faded away' : 'Message deleted'}
@@ -350,13 +356,12 @@ export const MessageRow = memo(function MessageRow({ row, meId, isGroup, people,
                       ) : hasText ? (
                         <View
                           style={{
-                            paddingHorizontal: m.replyTo || m.attachments.length ? 6 : 13,
-                            paddingTop: m.replyTo || m.attachments.length ? 6 : 9,
-                            paddingBottom: m.replyTo || m.attachments.length || m.linkPreview ? 2 : 9,
+                            paddingTop: m.replyTo || m.attachments.length ? 6 : 1,
+                            paddingBottom: m.linkPreview ? 2 : 1,
                           }}
                         >
-                          {m.forwarded ? <ForwardedLabel forwarded={m.forwarded} color={mine ? c.meInk : c.muted} /> : null}
-                          <Body emojis={m.emojis} text={m.body} members={members} mine={mine} />
+                          {m.forwarded ? <ForwardedLabel forwarded={m.forwarded} color={c.muted} /> : null}
+                          <Body emojis={m.emojis} text={m.body} members={members} mine={tint} />
                         </View>
                       ) : special && m.gif ? (
                         <View style={{ marginTop: 6 }}>
@@ -364,8 +369,8 @@ export const MessageRow = memo(function MessageRow({ row, meId, isGroup, people,
                         </View>
                       ) : null}
                       {m.linkPreview && !m.deleted ? (
-                        <View style={{ paddingHorizontal: 6, paddingBottom: 6 }}>
-                          <LinkCard message={m} preview={m.linkPreview} mine={mine} />
+                        <View style={{ paddingTop: 4, paddingBottom: 4 }}>
+                          <LinkCard message={m} preview={m.linkPreview} mine={tint} />
                         </View>
                       ) : null}
                     </View>
@@ -374,11 +379,11 @@ export const MessageRow = memo(function MessageRow({ row, meId, isGroup, people,
               </Animated.View>
               {/* 0.7.5: a constellation invite link becomes a card */}
               {!m.deleted && inviteCodeIn(m.body) ? (
-                <View style={{ alignSelf: mine ? 'flex-end' : 'flex-start' }}>
+                <View style={{ alignSelf: 'flex-start' }}>
                   <InviteCard code={inviteCodeIn(m.body)!} />
                 </View>
               ) : !m.deleted && cfxJoinCodeIn(m.body) ? (
-                <View style={{ alignSelf: mine ? 'flex-end' : 'flex-start' }}>
+                <View style={{ alignSelf: 'flex-start' }}>
                   <CfxCard code={cfxJoinCodeIn(m.body)!} />
                 </View>
               ) : null}
@@ -390,8 +395,7 @@ export const MessageRow = memo(function MessageRow({ row, meId, isGroup, people,
                       flexDirection: 'row',
                       flexWrap: 'wrap',
                       gap: 4,
-                      marginTop: -4,
-                      [mine ? 'marginRight' : 'marginLeft']: 10,
+                      marginTop: 4,
                     } as object
                   }
                 >
@@ -434,7 +438,7 @@ export const MessageRow = memo(function MessageRow({ row, meId, isGroup, people,
                   Sending…
                 </Text>
               ) : m.editedAt && !m.deleted ? (
-                <Text size={11} tone="faint" style={{ marginTop: 2, marginHorizontal: 6 }}>
+                <Text size={11} tone="faint" style={{ marginTop: 2 }}>
                   edited
                 </Text>
               ) : null}
@@ -445,7 +449,6 @@ export const MessageRow = memo(function MessageRow({ row, meId, isGroup, people,
                     alignItems: 'center',
                     gap: 5,
                     marginTop: 3,
-                    paddingRight: 4,
                   }}
                 >
                   {row.receipt.startsWith('Seen') ? <Icon name="checkDouble" size={15} color={c.accentText} strokeWidth={2.2} /> : <Icon name="check" size={14} color={c.muted} strokeWidth={2.2} />}

@@ -435,3 +435,33 @@
     animation: none;
   }
 }
+
+/* 0.12.0: "Find your way around" on the last step */
+.wf-tour {
+  margin: 4px 0 8px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 460px;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--glo-ink-2, var(--glo-ink));
+}
+.wf-tour li {
+  position: relative;
+  padding-left: 22px;
+}
+.wf-tour li::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 8px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--glo-accent);
+  box-shadow: 0 0 8px var(--glo-accent);
+}
