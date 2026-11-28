@@ -1,0 +1,1 @@
+ALTER TABLE "users" ADD COLUMN "constellation_folders" jsonb DEFAULT '[]'::jsonb NOT NULL;

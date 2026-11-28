@@ -50,6 +50,7 @@ import fireflyImg from '../assets/firefly.png'
 import { hexA } from './colors'
 import { LockIcon, gateLabel } from './RoleVisibility'
 import { GalaxyIcon } from './sky'
+import StripRail from './StripRail'
 import VoiceStage from './VoiceStage'
 import StageView, { MegaphoneIcon } from './StageView'
 import { FollowButton } from './Follow'
@@ -884,45 +885,14 @@ export default function ConstellationView(props: ConstellationViewProps): React.
         <GalaxyIcon size={24} color="#d9c2b1" />
       </button>
       <div className="cx-strip-list">
-        {cards.map((card) => {
-          const current = card.id === c.id
-          const dot = !current && (card.mentionCount > 0 || card.unreadCount > 0)
-          return (
-            <button
-              key={card.id}
-              type="button"
-              className={current ? 'cx-strip-item cx-strip-item--current' : 'cx-strip-item'}
-              aria-label={`${card.name}${current ? ' (open)' : ''}${card.mentionCount ? `, ${card.mentionCount} mentions` : card.unreadCount ? ', new messages' : ''}`}
-              aria-current={current ? 'page' : undefined}
-              title={card.name}
-              onClick={() => props.onOpenConstellation(card.id)}
-              onMouseEnter={() => !current && void preloadConstellation(card.id)}
-            >
-              <ConstellationIcon
-                id={card.id}
-                name={card.name}
-                color={card.color}
-                iconVersion={card.iconVersion}
-                className="cx-strip-icon"
-                style={
-                  card.color === 'ember' && !card.iconVersion
-                    ? { background: current ? '#2a1c17' : '#2a1c17', color: '#ffb347' }
-                    : undefined
-                }
-              />
-              {dot && (
-                <span
-                  className={
-                    card.mentionCount ? 'cx-strip-dot cx-strip-dot--mention' : 'cx-strip-dot'
-                  }
-                  aria-hidden="true"
-                >
-                  {card.mentionCount || ''}
-                </span>
-              )}
-            </button>
-          )
-        })}
+        {/* 0.12.0 boards 2/2b: drag to reorder, folders, the swirl (StripRail) */}
+        <StripRail
+          cards={cards}
+          currentId={c.id}
+          onOpen={(id) => props.onOpenConstellation(id)}
+          onPreload={(id) => void preloadConstellation(id)}
+          onProblem={props.onProblem}
+        />
         <button
           type="button"
           className="cx-strip-add"

@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { Pressable, ScrollView, View, type View as RNView } from 'react-native'
 import { useCall } from '@/calls/controller'
 import { InVoiceCount, StackedFaces, TalkingFace, useTalking, VOICE_LIST_MAX } from './feel'
-import { CONSTELLATION_THEME, stageLine, voiceLine, type ConstellationCard, type ConstellationDetail, type Nebula, type PublicUser, type VoiceNebulaState } from '@glofly/shared'
+import { CONSTELLATION_THEME, SETTINGS_PERMISSIONS, stageLine, voiceLine, type ConstellationCard, type ConstellationDetail, type Nebula, type PublicUser, type VoiceNebulaState } from '@glofly/shared'
 import { useStore } from '@/state/store'
 import { useCx } from '@/state/constellations'
 import { firstName } from '@/lib/format'
@@ -12,7 +12,7 @@ import { measure } from './ContextMenu'
 import { BannerArt } from './community'
 import { haptic } from './motion'
 import { nebulaMenu } from './nebulaActions'
-import { gateLabel, isQuiet, sectionsOf } from './roles'
+import { can, gateLabel, isQuiet, sectionsOf } from './roles'
 import { BannerStars, ConstellationIcon, CountBadge, HomeGlyph, GalaxyIcon, Live, N, SpeakerGlyph, StarGlyph } from './ui'
 import { Megaphone } from './Stage'
 import { DiscordVoice } from './DiscordVoice'
@@ -115,7 +115,20 @@ export function ConstellationBanner({ c, width, onInvite, onSettings }: { c: Con
         )}
         <View style={{ position: 'absolute', right: 10, top: 10, flexDirection: 'row', gap: 6 }}>
           {onInvite ? <BannerButton label="Invite people" icon="addPerson" onPress={onInvite} /> : null}
-          <BannerButton label={`${c.name} settings`} icon="gear" onPress={onSettings} />
+          {/* 0.12.0 board 1: a labeled button instead of a gear: "Manage" for people who can
+              change things, "Options" for everyone else (same place: notifications, leave…) */}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${SETTINGS_PERMISSIONS.some((p) => can(c, p)) ? 'Manage' : 'Options for'} ${c.name}`}
+            onPress={onSettings}
+            hitSlop={4}
+            style={{ height: 40, paddingHorizontal: 14, borderRadius: 20, backgroundColor: 'rgba(18,12,10,0.72)', borderWidth: 1, borderColor: 'rgba(255,179,71,0.45)', flexDirection: 'row', alignItems: 'center', gap: 6 }}
+          >
+            <Icon name="sliders" size={15} color="#ffd38f" />
+            <Text size={13} weight="bold" style={{ color: '#ffd38f' }}>
+              {SETTINGS_PERMISSIONS.some((p) => can(c, p)) ? 'Manage' : 'Options'}
+            </Text>
+          </Pressable>
         </View>
       </View>
       <View style={{ paddingHorizontal: 24, flexDirection: 'row', alignItems: 'flex-end', gap: 12, marginTop: -24 }}>
@@ -133,7 +146,7 @@ export function ConstellationBanner({ c, width, onInvite, onSettings }: { c: Con
   )
 }
 
-function BannerButton({ label, icon, onPress }: { label: string; icon: 'addPerson' | 'gear'; onPress: () => void }) {
+function BannerButton({ label, icon, onPress }: { label: string; icon: 'addPerson'; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={4} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(18,12,10,0.7)', alignItems: 'center', justifyContent: 'center' }}>
       <Icon name={icon} size={18} color={N.ink} />

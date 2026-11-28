@@ -4,7 +4,7 @@ import { router, useIsFocused, useLocalSearchParams } from 'expo-router'
 import Animated, { FadeIn, SlideInLeft, SlideInRight } from 'react-native-reanimated'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import type { ConstellationDetail, Nebula } from '@glofly/shared'
+import { SETTINGS_PERMISSIONS, type ConstellationDetail, type Nebula } from '@glofly/shared'
 import { useSession } from '@/state/session'
 import { useStore } from '@/state/store'
 import { loadDetail, onRemovedFrom, useCx } from '@/state/constellations'
@@ -233,8 +233,12 @@ function WideLayout({ c, nebulaParam, onAdd, sheet, closeSheet }: { c: Constella
               <Icon name={micOn ? 'mic' : 'micOff'} size={18} color={N.ink2} />
             </Pressable>
           ) : null}
-          <Pressable accessibilityRole="button" accessibilityLabel={`${c.name} settings`} onPress={() => router.push({ pathname: '/constellations/[cid]/settings', params: { cid: c.id } })} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: N.card2, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="gear" size={18} color={N.ink2} />
+          {/* 0.12.0 board 1 (iPad sidebar): labeled Manage / Options instead of a gear */}
+          <Pressable accessibilityRole="button" accessibilityLabel={`${SETTINGS_PERMISSIONS.some((p) => can(c, p)) ? 'Manage' : 'Options for'} ${c.name}`} onPress={() => router.push({ pathname: '/constellations/[cid]/settings', params: { cid: c.id } })} style={{ height: 40, paddingHorizontal: 12, borderRadius: 20, backgroundColor: N.card2, borderWidth: 1, borderColor: 'rgba(255,179,71,0.4)', flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <Icon name="sliders" size={15} color="#ffd38f" />
+            <Text size={13} weight="bold" style={{ color: '#ffd38f' }}>
+              {SETTINGS_PERMISSIONS.some((p) => can(c, p)) ? 'Manage' : 'Options'}
+            </Text>
           </Pressable>
         </View>
         <SideBanner c={c} />
