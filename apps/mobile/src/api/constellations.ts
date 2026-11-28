@@ -27,6 +27,7 @@ import type { CfxServerCard, NebulaNews,
   CallJoin,
   InvitePreview,
   MemberCardInfo,
+  ConstellationFolder,
 } from '@glofly/shared'
 import { request, upload, type Upload } from './http'
 
@@ -37,7 +38,10 @@ type Detail = { constellation: ConstellationDetail }
 const base = (id: string) => `/constellations/${id}`
 
 export const cx = {
-  dashboard: () => request<{ constellations: ConstellationCard[]; invites: ConstellationInvite[] }>('GET', '/constellations'),
+  dashboard: () =>
+    request<{ constellations: ConstellationCard[]; invites: ConstellationInvite[]; folders?: ConstellationFolder[] }>('GET', '/constellations'),
+  /** 0.12.0: folders on the rail / Constellations tab (the whole list; saved to the account) */
+  saveFolders: (folders: ConstellationFolder[]) => request<{ folders: ConstellationFolder[] }>('PUT', '/constellations/folders', { folders }),
   order: (ids: string[]) => request<null>('PUT', '/constellations/order', { ids }),
   create: (values: {
     name: string

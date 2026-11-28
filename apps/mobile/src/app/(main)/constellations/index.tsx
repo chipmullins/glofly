@@ -19,6 +19,7 @@ import { haptic } from '@/constellations/motion'
 import { BannerStars, Caps, StarChart, Chip, ChipRow, ConstellationIcon, FireflyMark, Face, Live, MemberLine, N, NightButton, SpeakerGlyph, StarGlyph, hexA } from '@/constellations/ui'
 import { StatusDot } from '@/ui/Avatar'
 import { YourBans } from '@/constellations/YourBans'
+import { ArrangeList, FolderCard, folderChoices, folderMenuItems, useRail } from '@/constellations/Folders'
 
 // Board 2: your constellations (full-width cards), invites, and "Adventure to new
 // constellations" (kinds, popular tags, three to try). Scrolling down tucks the header into a bar.
@@ -33,6 +34,9 @@ export default function Dashboard() {
   const invites = useCx((s) => s.invites)
   const loaded = useCx((s) => s.loaded)
   const [sheet, setSheet] = useState<Sheet>(null)
+  // 0.12.0: the same order and folders as the desktop rail; Arrange = long-press and drag
+  const rail = useRail()
+  const [arranging, setArranging] = useState(false)
   const [discover, setDiscover] = useState<{ tags: string[]; suggestions: DirectoryEntry[] } | null>(null)
   const content = useContentInStyle()
   const scrollY = useSharedValue(0)
@@ -87,9 +91,11 @@ export default function Dashboard() {
         ...(card.unreadCount || card.mentionCount ? [{ key: 'read', label: 'Mark everything read', icon: 'checkDouble' as const }] : []),
         ...(index > 0 ? [{ key: 'up', label: 'Move up', icon: 'arrowUp' as const }] : []),
         ...(index < cards.length - 1 ? [{ key: 'down', label: 'Move down', icon: 'arrowDown' as const }] : []),
+        ...folderMenuItems(card, rail),
       ],
       card.name,
     )
+    if (await folderChoices(card, rail, pick, () => setArranging(true))) return
     if (pick === 'open') open(card.id)
     if (pick === 'read') {
       await cx.readAll(card.id)
@@ -141,9 +147,22 @@ export default function Dashboard() {
             <NightButton kind="outline" label="Join with an invite" icon="link" style={{ flex: 1 }} onPress={() => setSheet({ kind: 'join' })} />
             <NightButton label="Create" icon="plus" style={{ flex: 1 }} onPress={() => setSheet({ kind: 'create' })} />
           </View>
-          {cards.map((card, i) => (
-            <Card key={card.id} card={card} onPress={() => open(card.id)} onLongPress={() => void cardMenu(card, i)} />
-          ))}
+          {arranging ? (
+            <ArrangeList onDone={() => setArranging(false)} />
+          ) : (
+            rail.map((item) =>
+              item.kind === 'one' ? (
+                <Card key={item.card.id} card={item.card} onPress={() => open(item.card.id)} onLongPress={() => void cardMenu(item.card, cards.indexOf(item.card))} />
+              ) : (
+                <FolderCard
+                  key={item.folder.id}
+                  item={item}
+                  onOpenCard={open}
+                  renderCard={(card) => <Card card={card} onPress={() => open(card.id)} onLongPress={() => void cardMenu(card, cards.indexOf(card))} />}
+                />
+              ),
+            )
+          )}
           {loaded && cards.length === 0 ? (
             <View style={{ borderRadius: 20, borderWidth: 1, borderStyle: 'dashed', borderColor: N.edge, padding: 20, gap: 6, alignItems: 'center' }}>
               <StarGlyph size={22} color={N.amber} />
