@@ -35,6 +35,7 @@ import type {
   NebulaMention,
   NebulaVisibility,
   PinnedNebula,
+  NebulaNews,
   WelcomeSettings
 } from '@glofly/shared/constellations'
 
@@ -69,6 +70,8 @@ export const api = {
   /** The dashboard's "Adventure to new constellations": top tags and up to 3 to try */
   // The nebula dock on Glofly home (2.0)
   pins: () => call<{ pins: PinnedNebula[] }>('GET', '/constellations/pins'),
+  /** Nebulas with news (0.12.0: the main sidebar's Constellations section) */
+  news: () => call<{ news: NebulaNews[] }>('GET', '/constellations/news'),
   pin: (id: string, nebulaId: string) =>
     call<{ pins: PinnedNebula[] }>('PUT', `${base(id)}/nebulas/${nebulaId}/pin`),
   unpin: (id: string, nebulaId: string) =>
@@ -427,4 +430,37 @@ export function usePinnedNebulas(enabled: boolean): {
     }
   }, [enabled, load, reload])
   return { pins, reload, setPins }
+}
+
+/** 0.12.0 (board 4): nebulas with news for the main sidebar's Constellations section. */
+export function useNebulaNews(enabled: boolean): { news: NebulaNews[]; reload: () => void } {
+  const [news, setNews] = useState<NebulaNews[]>([])
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const load = useCallback((): void => {
+    void api.news().then((r) => r.ok && setNews(r.data.news))
+  }, [])
+  useEffect(() => {
+    if (!enabled) return
+    load()
+    const stop = window.glofly.onEvent((event) => {
+      if (
+        event.type === 'constellations:changed' ||
+        event.type === 'constellation:activity' ||
+        event.type === 'constellation:removed' ||
+        (event.type === 'connection' && event.connected)
+      ) {
+        if (timer.current) return
+        timer.current = setTimeout(() => {
+          timer.current = null
+          load()
+        }, 500)
+      }
+    })
+    return () => {
+      stop()
+      if (timer.current) clearTimeout(timer.current)
+      timer.current = null
+    }
+  }, [enabled, load])
+  return { news, reload: load }
 }
