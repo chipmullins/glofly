@@ -13,8 +13,9 @@ export type WhatsNewEntry = { version: string; date: string; headline: string; i
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
-    // 0.12.2: the polish round before 1.0 (desktop/web), on top of 0.12.0's notes.
-    version: '0.12.2',
+    // 0.12.1: the polish round before 1.0 — desktop/web (bubbles, drag to pin, accent tabs) and the
+    // cleaner phone layout (phones, over the air), on top of 0.12.0's notes.
+    version: '0.12.1',
     date: '2026-11-28',
     headline: 'Polish, and FiveM / RedM communities welcome',
     items: [
@@ -41,15 +42,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
         title: 'Discord messages in the dock',
         text: 'Messages from a bridged Discord server show who wrote them, with their Discord picture, in the dock’s little chats too.',
         on: ['desktop', 'web']
-      }
-    ]
-  },
-  {
-    // 0.12.1: the cleaner phone layout (canvas "Glofly cleaner phone layout"); phones only, JS only.
-    version: '0.12.1',
-    date: '2026-11-28',
-    headline: 'A cleaner Glofly on your phone',
-    items: [
+      },
       {
         title: 'A floating dock',
         text: 'The tabs at the bottom float now and take your theme’s colors. Hold Constellations (or swipe up on it) for your nebula dock, like before.',
