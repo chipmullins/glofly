@@ -13,6 +13,34 @@ export type WhatsNewEntry = { version: string; date: string; headline: string; i
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    // 0.12.1: the cleaner phone layout (canvas "Glofly cleaner phone layout"); phones only, JS only.
+    version: '0.12.1',
+    date: '2026-11-28',
+    headline: 'A cleaner Glofly on your phone',
+    items: [
+      {
+        title: 'A floating dock',
+        text: 'The tabs at the bottom float now and take your theme’s colors. Hold Constellations (or swipe up on it) for your nebula dock, like before.',
+        on: ['phone']
+      },
+      {
+        title: 'Filters in Chats',
+        text: 'Tap All, Unread, Friends, Groups or Nebulas at the top of Chats to narrow the list. New chat is the pencil next to search.',
+        on: ['phone']
+      },
+      {
+        title: 'Groups and nebulas live in Friends',
+        text: 'The Friends tab switches between Friends, Groups and Constellations. Constellations shows the nebulas with something new for you, and you can reply right there.',
+        on: ['phone']
+      },
+      {
+        title: 'Fresh constellation cards',
+        text: 'Each card glows in its constellation’s color, shows your role next to its name, and has quick ways into a mention or the voice nebula people are in.',
+        on: ['phone']
+      }
+    ]
+  },
+  {
     // 0.12.0 (the visual overhaul) also carries the Discord bridge round that was going to be 0.11.5.
     version: '0.12.0',
     date: '2026-11-28',

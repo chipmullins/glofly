@@ -321,3 +321,13 @@
   **Main sidebar** (board 4): tabs, sections (`components/SidebarSections.tsx`, prefs in `lib/sectionPrefs.ts`),
   nebulas open in `components/MainNebulaView.tsx`. **Phones**: chat style Rows (default) / Moments
   (`usePhonePrefs().chatStyle`; `chat/MessageRow.tsx`, `constellations/NebulaRow.tsx`), no bubbles.
+- **0.12.1 (Nov 28, 2026): the cleaner phone layout** (project doc `glofly-release-0.12.1.md`; phones only, JS only, ships as an
+  over-the-air update). Approved canvas "Glofly cleaner phone layout" (boards E and F); keep screens matching it. Tabs are a
+  floating dock (`ui/Dock.tsx`: `dockColors` follows accent + light/dark + high contrast; `useDockSpace()` = the bottom room
+  every tab list needs; `useChipColors()` for picked filter chips): Chats · Friends · Constellations (tap = fly in, hold/swipe
+  up = nebula dock) · Settings. Groups moved inside Friends (switch Friends / Groups / Constellations, `useFriendsSide`;
+  `GroupsList` exported from `(tabs)/groups.tsx`, whose route stays for links and the iPad). Friends → Constellations =
+  `constellations/NewsReplies.tsx` (nebula news + quick reply via `sendText`). Chats: search pill + pencil, chips All /
+  Unread / Friends / Groups / Nebulas, no FAB. Night side: `NightTabBar` is a floating dark dock (night colors, not the
+  accent), `FireflyMark` is the real firefly image, dashboard cards redone (`Card` in constellations/index.tsx). The What's
+  new entry 0.12.1 is phone-only: the next desktop release is 0.12.2 or later.

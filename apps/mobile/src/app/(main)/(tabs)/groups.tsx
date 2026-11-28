@@ -15,17 +15,35 @@ import { joinCallIn } from '@/calls/controller'
 import { ChatRow } from '@/ui/ChatRow'
 import { chooseFrom, inform, type SheetItem } from '@/ui/dialogs'
 import { Icon } from '@/ui/icons'
-import { Spinner, Text, webNoOutline } from '@/ui/kit'
-import { Fab } from '@/ui/Fab'
+import { IconButton, Spinner, Text, webNoOutline } from '@/ui/kit'
+import { useDockSpace } from '@/ui/Dock'
 import { ReorderList, reorderActive } from '@/ui/Reorder'
 import { font, useTheme } from '@/ui/theme'
 
 const pressGroup = (g: ConversationSummary) => void openChat(g.id)
 const joinGroup = (g: ConversationSummary) => void joinCallIn(g.id, false)
 
+/** The Groups page (0.12.1: reached from Friends → Groups; this route stays for links and the iPad). */
 export default function Groups() {
   const { c } = useTheme()
   const insets = useSafeAreaInsets()
+  return (
+    <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingTop: 8 }}>
+        <Text display size={28} style={{ flex: 1, marginHorizontal: 4, marginTop: 4 }} accessibilityRole="header">
+          Groups
+        </Text>
+        <IconButton name="plus" label="Create group" onPress={() => router.push('/new-group')} color={c.ink} />
+      </View>
+      <GroupsList />
+    </View>
+  )
+}
+
+/** Search + the groups (hold to drag or for the menu). Also the Friends tab's "Groups" side. */
+export function GroupsList() {
+  const { c } = useTheme()
+  const dockSpace = useDockSpace()
   const meId = useSession((s) => s.user?.id ?? '')
   const conversations = useStore((s) => s.conversations)
   const synced = useStore((s) => s.synced.conversations)
@@ -88,11 +106,8 @@ export default function Groups() {
   const holdGroup = useCallback((g: ConversationSummary) => !reorderActive() && void menuRef.current(g as GroupSummary), [])
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top }}>
+    <View style={{ flex: 1 }}>
       <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 4, gap: 10 }}>
-        <Text display size={28} style={{ marginHorizontal: 4, marginTop: 4 }} accessibilityRole="header">
-          Groups
-        </Text>
         <View style={{ height: 56, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, borderRadius: 28, backgroundColor: c.surface }}>
           <Icon name="search" size={22} color={c.muted} />
           <TextInput
@@ -106,7 +121,7 @@ export default function Groups() {
           />
         </View>
       </View>
-      <ScrollView contentContainerStyle={{ paddingTop: 6, paddingBottom: 96 }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ paddingTop: 6, paddingBottom: dockSpace }} keyboardShouldPersistTaps="handled">
         {shown.length === 0 && !synced && !query ? (
           <View style={{ padding: 40, alignItems: 'center' }}>
             <Spinner />
@@ -149,7 +164,6 @@ export default function Groups() {
           )}
         />
       </ScrollView>
-      <Fab label="Create group" icon="addPerson" onPress={() => router.push('/new-group')} />
     </View>
   )
 }

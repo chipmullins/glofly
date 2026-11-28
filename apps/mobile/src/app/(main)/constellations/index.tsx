@@ -226,9 +226,22 @@ function Card({ card, onPress, onLongPress }: { card: ConstellationCard; onPress
   const t = CONSTELLATION_THEME[card.color] ?? CONSTELLATION_THEME.ember
   const role = card.role.owner ? "You're the Owner" : card.role.name
   const roleColor = card.role.owner ? N.amber : (ROLE_COLORS[card.role.color] ?? ROLE_COLORS.gray).dark
-  const glow = card.unreadCount > 0 || card.mentionCount > 0
-  const label = `${card.name}. ${card.memberCount} members, ${card.onlineCount} online. ${role}.${card.mentionCount ? ` ${card.mentionCount} mentions of you.` : card.unreadCount ? ` ${card.unreadCount} new.` : ''}${card.voice ? ` ${voiceLine(card.voice.people, card.voice.nebulaName, card.voice.total)}.` : ''}`
+  const mention = card.mentionCount > 0
+  const glow = card.unreadCount > 0 || mention
+  const nebulas = useCx((s) => s.details[card.id]?.nebulas)
+  // A strip opens its own nebula when the constellation's nebulas are known (by name), else the constellation.
+  const openNebula = (name: string, kind?: 'voice') => {
+    const n = nebulas?.find((x) => x.name === name && (!kind || x.kind === kind))
+    if (!n) return onPress()
+    haptic.select()
+    router.push({ pathname: '/constellations/[cid]/nebula/[nid]', params: { cid: card.id, nid: n.id } })
+  }
+  const label = `${card.name}. ${card.memberCount} members, ${card.onlineCount} online. ${role}.${mention ? ` ${card.mentionCount} mentions of you.` : card.unreadCount ? ` ${card.unreadCount} new.` : ''}${card.voice ? ` ${voiceLine(card.voice.people, card.voice.nebulaName, card.voice.total)}.` : ''}`
+  const edge = mention ? hexA(N.violet, 0.45) : glow ? hexA(t.accent, 0.4) : N.line2
   return (
+    // 0.12.1 (canvas "Glofly cleaner phone layout", board F): a soft wash of its color from the top
+    // corner under its star pattern, the role next to the name, one badge, and strips for a mention
+    // (violet) or who's in voice (green, with Join) that open that nebula.
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
@@ -236,47 +249,85 @@ function Card({ card, onPress, onLongPress }: { card: ConstellationCard; onPress
       onPress={onPress}
       onLongPress={onLongPress}
       delayLongPress={380}
-      style={({ pressed }) => ({ borderRadius: 20, backgroundColor: '#1c1512', borderWidth: 1, borderColor: N.edge, overflow: 'hidden', transform: [{ scale: pressed ? 0.985 : 1 }], boxShadow: glow ? '0 0 0 1px rgba(255,179,71,0.16), 0 0 26px rgba(255,165,74,0.16)' : '0 0 0 1px rgba(255,179,71,0.08)' })}
+      style={({ pressed }) =>
+        ({
+          borderRadius: 22,
+          backgroundColor: '#1c1512',
+          experimental_backgroundImage: `linear-gradient(160deg, ${hexA(t.accent, 0.2)} 0%, rgba(28,21,18,0.96) 48%)`,
+          borderWidth: 1,
+          borderColor: edge,
+          overflow: 'hidden',
+          transform: [{ scale: pressed ? 0.985 : 1 }],
+          boxShadow: glow ? `0 0 26px ${hexA(mention ? N.violet : t.accent, 0.16)}` : 'none',
+        }) as object
+      }
     >
-      {/* Nov 6, 2026: no colored banner. Its own star pattern sits top right, the icon glows in a
-          ring of its color (the night sky and fireflies stay behind the cards). */}
       <StarChart id={card.id} sky={card.sky} color={t.accent} />
-      {card.mentionCount > 0 ? (
-        <View style={{ position: 'absolute', right: 12, top: 12, zIndex: 2, paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, backgroundColor: N.violet }}>
-          <Text size={12} weight="bold" style={{ color: N.violetInk }}>@you</Text>
-        </View>
-      ) : card.unreadCount > 0 ? (
-        <View style={{ position: 'absolute', right: 12, top: 12, zIndex: 2, paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, backgroundColor: t.badge }}>
-          <Text size={12} weight="bold" style={{ color: t.badgeText }}>{card.unreadCount > 99 ? '99+' : card.unreadCount} new</Text>
-        </View>
-      ) : null}
-      <View style={{ padding: 14, gap: 10 }}>
+      <View style={{ padding: 14, gap: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <View style={{ padding: 3, borderRadius: 21, borderWidth: 2, borderColor: hexA(t.accent, 0.75), boxShadow: `0 0 18px ${hexA(t.accent, 0.35)}` }}>
-            <ConstellationIcon c={card} size={54} radius={16} />
+            <ConstellationIcon c={card} size={50} radius={15} />
           </View>
-          <View style={{ flex: 1, gap: 3 }}>
-            <Text display size={19} numberOfLines={1}>{card.name}</Text>
-            <MemberLine members={card.memberCount} online={card.onlineCount} />
-            <View style={{ alignSelf: 'flex-start', marginTop: 3, paddingHorizontal: 9, paddingVertical: 2, borderRadius: 10, backgroundColor: card.role.owner ? hexA(N.amber, 0.14) : 'rgba(255,255,255,0.07)' }}>
-              <Text size={12} weight="bold" style={{ color: roleColor }}>{card.role.owner ? 'Owner' : card.role.name}</Text>
+          <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Text display size={19} numberOfLines={1} style={{ flexShrink: 1 }}>
+                {card.name}
+              </Text>
+              <View style={{ paddingHorizontal: 8, paddingVertical: 2, borderRadius: 9, backgroundColor: card.role.owner ? hexA(N.amber, 0.14) : 'rgba(255,255,255,0.07)' }}>
+                <Text size={11.5} weight="bold" numberOfLines={1} style={{ color: roleColor }}>
+                  {card.role.owner ? 'Owner' : card.role.name}
+                </Text>
+              </View>
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              {card.onlineCount > 0 ? <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: N.online }} /> : null}
+              <MemberLine members={card.memberCount} online={card.onlineCount} />
             </View>
           </View>
+          {mention ? (
+            <View style={{ paddingHorizontal: 10, height: 24, justifyContent: 'center', borderRadius: 12, backgroundColor: N.violet }}>
+              <Text size={12} weight="bold" style={{ color: N.violetInk }}>@you</Text>
+            </View>
+          ) : card.unreadCount > 0 ? (
+            <View style={{ paddingHorizontal: 10, height: 24, justifyContent: 'center', borderRadius: 12, backgroundColor: t.badge }}>
+              <Text size={12} weight="bold" style={{ color: t.badgeText }}>{card.unreadCount > 99 ? '99+' : card.unreadCount} new</Text>
+            </View>
+          ) : null}
         </View>
-        {card.voice ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 12, backgroundColor: N.card2 }}>
-            <SpeakerGlyph size={15} color={N.greenText} />
-            <Text size={13} numberOfLines={1} style={{ flex: 1 }}>{voiceLine(card.voice.people, card.voice.nebulaName, card.voice.total)}</Text>
-            {card.voice.live ? <Live /> : null}
-          </View>
-        ) : null}
-        {card.lastMention && card.mentionCount > 0 ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 12, backgroundColor: N.card2 }}>
+        {card.lastMention && mention ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${card.lastMention.by.displayName} mentioned you in ${card.lastMention.nebulaName}. Open it`}
+            onPress={() => openNebula(card.lastMention!.nebulaName)}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 14, backgroundColor: hexA(N.violet, 0.12), borderWidth: 1, borderColor: hexA(N.violet, 0.28) }}
+          >
             <StarGlyph size={15} color={N.violetText} />
-            <Text size={13} numberOfLines={1} style={{ flex: 1 }}>
+            <Text size={13.5} numberOfLines={1} style={{ flex: 1 }}>
               {card.lastMention.by.displayName.split(/\s+/)[0]} mentioned you in {card.lastMention.nebulaName}
             </Text>
-          </View>
+            <Text size={13} weight="bold" style={{ color: N.violetText }}>Open</Text>
+          </Pressable>
+        ) : null}
+        {card.voice ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${voiceLine(card.voice.people, card.voice.nebulaName, card.voice.total)}. Join`}
+            onPress={() => openNebula(card.voice!.nebulaName, 'voice')}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 10, paddingRight: 6, paddingVertical: 6, borderRadius: 14, backgroundColor: hexA(N.green, 0.12), borderWidth: 1, borderColor: N.greenEdge }}
+          >
+            <View style={{ flexDirection: 'row' }}>
+              {card.voice.people.slice(0, 3).map((u, i) => (
+                <Face key={u.id} user={u} size={24} style={{ marginLeft: i ? -7 : 0, borderWidth: 2, borderColor: '#162018', borderRadius: 12 }} />
+              ))}
+            </View>
+            <Text size={13.5} numberOfLines={1} style={{ flex: 1, color: N.greenText }}>
+              {voiceLine(card.voice.people, card.voice.nebulaName, card.voice.total)}
+            </Text>
+            {card.voice.live ? <Live /> : null}
+            <View style={{ height: 30, paddingHorizontal: 12, borderRadius: 15, backgroundColor: N.green, justifyContent: 'center' }}>
+              <Text size={13} weight="bold" style={{ color: '#FFFFFF' }}>Join</Text>
+            </View>
+          </Pressable>
         ) : null}
       </View>
     </Pressable>

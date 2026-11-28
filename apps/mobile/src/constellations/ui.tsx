@@ -16,7 +16,7 @@ import { font } from '@/ui/theme'
 // dark in every theme (like the night sky).
 
 /** The night tab bar's height above the safe area (sheets that sit over it leave this much room). */
-export const NIGHT_TAB_HEIGHT = 58
+export const NIGHT_TAB_HEIGHT = 68
 
 export const N = {
   bg: '#120c0a',
@@ -81,17 +81,9 @@ export function GalaxyIcon({ size = 24, color = N.amber, strokeWidth = 1.3, star
   )
 }
 
-/** The little firefly on the "Glofly" pill and nebula headers (32 × 32). */
+/** The Glofly logo on the "Glofly" pill and nebula headers (0.12.1: the app's own orange firefly). */
 export function FireflyMark({ size = 22 }: { size?: number }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 32 32">
-      <Ellipse cx={12} cy={11} rx={5.5} ry={3.2} transform="rotate(-28 12 11)" fill="#e9d5c4" opacity={0.55} />
-      <Ellipse cx={20} cy={11} rx={5.5} ry={3.2} transform="rotate(28 20 11)" fill="#e9d5c4" opacity={0.55} />
-      <Ellipse cx={16} cy={15} rx={3} ry={5} fill="#4a372b" />
-      <Circle cx={16} cy={22} r={5} fill="#ffb347" opacity={0.35} />
-      <Circle cx={16} cy={21.5} r={3.2} fill="#ffb347" />
-    </Svg>
-  )
+  return <Image source={require('../../assets/firefly.png')} style={{ width: size * 1.2, height: size * 0.89 }} contentFit="contain" accessibilityIgnoresInvertColors />
 }
 
 /** The Home tab's firefly (32 × 28). */
