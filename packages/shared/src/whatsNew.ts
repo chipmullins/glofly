@@ -24,7 +24,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       },
       {
         title: 'Your constellations, one click away',
-        text: 'Under Constellations in the sidebar, each constellation you’re in is a little bubble. Click one for its nebulas, then click a nebula to read and reply right there. Bubbles hop when there’s something new.',
+        text: 'Under Constellations in the sidebar, each constellation you’re in is a little bubble. Click one for its nebulas, then click a nebula to read and reply right there. Bubbles hop when there’s something new. Right-click one to pin it to the front.',
         on: ['desktop', 'web']
       },
       {

@@ -335,7 +335,8 @@
   (option A). `constellations/SidebarBubbles.tsx` = every constellation as a bubble under the sidebar's Constellations
   heading (ChatList `nebulas.bubbles`); a click opens a side menu that reuses HomeDock's exported `NebulaList` /
   `NebulaMini` (text nebulas open their chat right there); bubbles hop via `queueHop('cx:<id>')` when a card's
-  unread+mentions go up. Drag a nebula from the home dock onto the sidebar to pin it (`NEBULA_DRAG` in HomeDock,
+  unread+mentions go up. Sidebar-pinned constellations (`sidebarPin`, max 5) come first in the row (SidebarPins.tsx is
+  gone; right-click a bubble to pin/unpin/move). Drag a nebula from the home dock onto the sidebar to pin it (`NEBULA_DRAG` in HomeDock,
   drop in MainScreen). Sidebar tabs: the picked tab is a sliding pill in `--glo-accent` (`.sidebar-tabs-pill`,
   positioned from MainScreen), Constellations has no colour of its own. Dock mini chats show Discord-bridged
   authors. What's new 0.12.2 is on top of 0.12.0's notes (desktop/web), with the FiveM/RedM line for everyone.

@@ -200,3 +200,18 @@
   background: #ffffff;
   border-color: rgba(36, 23, 15, 0.12);
 }
+/* After the pinned bubbles: a thin divider */
+.sb-bubble-slot--last-pin {
+  position: relative;
+  margin-right: 8px;
+}
+.sb-bubble-slot--last-pin::after {
+  content: '';
+  position: absolute;
+  right: -10px;
+  top: 8px;
+  bottom: 8px;
+  width: 1.5px;
+  border-radius: 1px;
+  background: var(--glo-line);
+}
