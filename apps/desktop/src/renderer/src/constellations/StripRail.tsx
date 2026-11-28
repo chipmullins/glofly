@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import {
   FOLDER_COLORS,
   railItems,
@@ -331,6 +332,7 @@ export default function StripRail({
               gulping ? 'cx-folder--gulp' : ''
             ].join(' ')}
             style={{ ['--folder' as string]: f.color }}
+            data-folder-id={f.id}
             aria-label={`${name} folder, ${item.cards.length} constellations${news ? `, ${news} new` : ''}`}
             aria-expanded={!!f.open}
             title={name}
@@ -392,7 +394,7 @@ export default function StripRail({
                 {news > 99 ? '99+' : news}
               </span>
             )}
-            {gulping && !reduced() && <SwirlArt card={swirl.card} />}
+            {gulping && !reduced() && <SwirlArt card={swirl.card} folderId={f.id} />}
           </button>
         )
         if (renaming === f.id)
@@ -541,9 +543,24 @@ export default function StripRail({
 }
 
 /** Board 2b: an accretion ring spins up, the constellation spirals in with star dust, the folder gulps. */
-function SwirlArt({ card }: { card: ConstellationCard }): React.JSX.Element {
-  return (
-    <span className="cx-swirl" aria-hidden="true">
+// 0.12.2: drawn over the whole window at the folder (a portal), so the rail's scrolling list
+// doesn't clip the ring at its top or sides.
+function SwirlArt({
+  card,
+  folderId
+}: {
+  card: ConstellationCard
+  folderId: string
+}): React.JSX.Element | null {
+  // The folder is already on screen when it gulps: measure it once, as the swirl starts.
+  const [at] = useState<{ x: number; y: number } | null>(() => {
+    const el = document.querySelector<HTMLElement>(`[data-folder-id="${CSS.escape(folderId)}"]`)
+    const r = el?.getBoundingClientRect()
+    return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null
+  })
+  if (!at) return null
+  return createPortal(
+    <span className="cx-swirl cx-swirl--fixed" aria-hidden="true" style={{ left: at.x, top: at.y }}>
       <span className="cx-swirl-disk" />
       <span className="cx-swirl-flash" />
       <span className="cx-swirl-spin">
@@ -563,6 +580,7 @@ function SwirlArt({ card }: { card: ConstellationCard }): React.JSX.Element {
           />
         </span>
       ))}
-    </span>
+    </span>,
+    document.body
   )
 }

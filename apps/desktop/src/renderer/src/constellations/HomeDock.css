@@ -840,3 +840,89 @@
   background: #eef0fb;
   color: #3b45a8;
 }
+
+/* 0.12.2: in dark mode a nebula's mini chat (dock and sidebar side menu) is dark too, in the
+   night colours of the nebula list beside it. */
+:root[data-theme='dark'] .hd-mini {
+  background: #1c1210;
+  color: #f5ede6;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.55),
+    0 0 0 1px #3a2a22,
+    0 0 30px rgba(255, 165, 74, 0.12);
+}
+:root[data-theme='dark'] .hd-mini .mini-chat-head {
+  border-bottom-color: #2a1c17;
+}
+:root[data-theme='dark'] .hd-mini .mini-chat-status,
+:root[data-theme='dark'] .hd-mini .hd-msg-time,
+:root[data-theme='dark'] .hd-mini .mini-chat-note,
+:root[data-theme='dark'] .hd-mini .hd-msg-body--deleted {
+  color: #b8a699;
+}
+:root[data-theme='dark'] .hd-mini .mini-chat-button {
+  color: #d9c2b1;
+}
+:root[data-theme='dark'] .hd-mini .mini-chat-button:hover {
+  background: #2a1c17;
+}
+:root[data-theme='dark'] .hd-mini .hd-msg-name,
+:root[data-theme='dark'] .hd-mini .hd-msg-body {
+  color: #f5ede6;
+}
+:root[data-theme='dark'] .hd-mini .hd-at {
+  background: rgba(255, 179, 71, 0.18);
+  color: #ffc596;
+}
+:root[data-theme='dark'] .hd-mini .hd-poll {
+  background: #241712;
+}
+:root[data-theme='dark'] .hd-mini .mini-chat-input,
+:root[data-theme='dark'] .hd-mini .mini-chat-attach {
+  background: #241712;
+  color: #b8a699;
+}
+:root[data-theme='dark'] .hd-mini .mini-chat-input input {
+  color: #f5ede6;
+}
+:root[data-theme='dark'] .hd-mini .mini-chat-input input::placeholder {
+  color: #9c8a7d;
+}
+:root[data-theme='dark'] .hd-mini .hd-msg-via {
+  background: rgba(88, 101, 242, 0.22);
+  color: #c7ccff;
+}
+:root[data-theme='dark'] .hd-mini .hd-face--blank,
+:root[data-theme='dark'] .hd-mini .hd-face:not(.hd-face--bridged) {
+  box-shadow: 0 0 0 1px #3a2a22;
+}
+:root[data-theme='dark'] .hd-mini .mini-chat-problem {
+  color: #ffb0a8;
+}
+/* 0.12.2: a chat opened from a constellation's list sits beside the list (same height, no tail) */
+.hd-mini-wrap--beside .mini-chat-tail,
+.hd-mini-wrap--beside .hd-mini-tail {
+  display: none;
+}
+.hd-mini-wrap--beside .hd-mini {
+  animation: hd-beside-in 240ms var(--glo-ease-open) both;
+}
+@keyframes hd-beside-in {
+  from {
+    opacity: 0;
+    transform: translateX(-16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hd-mini-wrap--beside .hd-mini {
+    animation: glo-fade-in 120ms ease both;
+  }
+}
+:root[data-theme='dark'] .hd-mini .hd-pin-on {
+  background: rgba(255, 179, 71, 0.18);
+  color: #ffb347;
+}

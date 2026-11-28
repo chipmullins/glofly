@@ -334,21 +334,7 @@ export default function HomeDock({
   }
 
   // ---- What's open ----
-  function openNebula(constellationId: string, nebulaId: string, highlight?: string): void {
-    ensureDetail(constellationId)
-    setOpen((list) => {
-      const rest = list.filter((o) => o.nebulaId !== nebulaId)
-      return [...rest, { constellationId, nebulaId, highlight }].slice(-MAX_OPEN)
-    })
-    setExpanded(nebulaId)
-    setPanel(null)
-    setShown(true)
-  }
-  function closeNebula(nebulaId: string): void {
-    setOpen((list) => list.filter((o) => o.nebulaId !== nebulaId))
-    setExpanded((e) => (e === nebulaId ? null : e))
-  }
-  useImperativeHandle(handleRef, () => ({ openNebula }))
+  const [beside, setBeside] = useState<string | null>(null)
 
   const expandedOpen = open.find((o) => o.nebulaId === expanded) ?? null
   const up = shown || !!panel || !!expandedOpen
@@ -401,7 +387,7 @@ export default function HomeDock({
         if (e.key === 'Escape') setPanel(null)
         return
       }
-      if ((e.target as HTMLElement).closest?.('.hd-panel, .hd-trigger')) return
+      if ((e.target as HTMLElement).closest?.('.hd-panel, .hd-trigger, .hd-mini-wrap')) return
       setPanel(null)
     }
     document.addEventListener('mousedown', close)
@@ -418,6 +404,42 @@ export default function HomeDock({
     const left = Math.max(12, Math.min(window.innerWidth - width - 12, Math.round(x - width / 2)))
     return { left, tail: Math.max(18, Math.min(width - 36, Math.round(x - left - 9))) }
   }
+
+  /** Where a chat opened from a constellation's list goes (its centre), or null without room. */
+  const besideLeft = (constellationId: string): number | null => {
+    const list = placeFor(`c:${constellationId}`, 360)
+    const right = list.left + 360 + 12
+    if (right + 380 + 12 <= window.innerWidth) return right + 190
+    const left = list.left - 12 - 380
+    if (left >= 12) return left + 190
+    return null
+  }
+
+  // 0.12.2: a nebula picked from a constellation's list opens beside the list (the list stays, and
+  // closing the chat leaves you on it), when the window has room; otherwise it replaces the list.
+  function openNebula(
+    constellationId: string,
+    nebulaId: string,
+    highlight?: string,
+    fromList = false
+  ): void {
+    ensureDetail(constellationId)
+    setOpen((list) => {
+      const rest = list.filter((o) => o.nebulaId !== nebulaId)
+      return [...rest, { constellationId, nebulaId, highlight }].slice(-MAX_OPEN)
+    })
+    setExpanded(nebulaId)
+    const room = fromList && besideLeft(constellationId) !== null
+    setBeside(room ? nebulaId : null)
+    if (!room) setPanel(null)
+    setShown(true)
+  }
+  function closeNebula(nebulaId: string): void {
+    setOpen((list) => list.filter((o) => o.nebulaId !== nebulaId))
+    setExpanded((e) => (e === nebulaId ? null : e))
+    setBeside((b) => (b === nebulaId ? null : b))
+  }
+  useImperativeHandle(handleRef, () => ({ openNebula }))
 
   const togglePanel = (next: NonNullable<Panel>): void => {
     setExpanded(null)
@@ -627,7 +649,7 @@ export default function HomeDock({
             if (n.kind === 'voice') {
               setPanel(null)
               onEnter({ constellationId: listCx, nebulaId: n.id })
-            } else openNebula(listCx, n.id)
+            } else openNebula(listCx, n.id, undefined, true)
           }}
           onTogglePin={(n) => void togglePin(listCx, n)}
           onOpenFull={() => {
@@ -827,9 +849,19 @@ export default function HomeDock({
 
       {expandedOpen && (
         <div
-          className="mini-chat-wrap hd-mini-wrap"
+          className={
+            beside === expandedOpen.nebulaId && panel?.kind === 'list'
+              ? 'mini-chat-wrap hd-mini-wrap hd-mini-wrap--beside'
+              : 'mini-chat-wrap hd-mini-wrap'
+          }
           style={{
-            left: chatKey ? (anchors[chatKey] ?? window.innerWidth / 2) : window.innerWidth / 2
+            left:
+              beside === expandedOpen.nebulaId && panel?.kind === 'list'
+                ? (besideLeft(panel.constellationId) ??
+                  (chatKey ? (anchors[chatKey] ?? window.innerWidth / 2) : window.innerWidth / 2))
+                : chatKey
+                  ? (anchors[chatKey] ?? window.innerWidth / 2)
+                  : window.innerWidth / 2
           }}
         >
           <NebulaMini

@@ -341,3 +341,10 @@
   positioned from MainScreen), Constellations has no colour of its own. Dock mini chats show Discord-bridged
   authors. What's new 0.12.1 is on top of 0.12.0's notes, with the FiveM/RedM line for everyone (project doc
   `glofly-release-0.12.1.md`).
+- **0.12.2 (Nov 28, 2026, desktop/web; project doc `glofly-release-0.12.2.md`):** a nebula's chat opens BESIDE its
+  constellation's list (sidebar bubbles' side menu and the home dock, `besideLeft` in HomeDock; narrow windows swap
+  instead) and closing it leaves the list open. `.hd-mini` is dark in dark mode (overrides at the end of HomeDock.css).
+  The folder swirl is portalled to body at the folder's spot (`cx-swirl--fixed`, `data-folder-id`) so the rail's
+  scrolling list can't clip it. The quick hop home (`.cx-night.leave.cx-quick`) closes the night back into the circle it
+  opened from (`cxNightClose`) while home settles in (`cxHomeSettle`); no sliding apart, no blur. What's new: the 0.12.1
+  notes became the 0.12.2 entry (shown again) with "New: the Discord bridge" first, for everyone.

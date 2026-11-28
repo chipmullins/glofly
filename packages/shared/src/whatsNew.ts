@@ -13,19 +13,23 @@ export type WhatsNewEntry = { version: string; date: string; headline: string; i
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
-    // 0.12.1: the polish round before 1.0 — desktop/web (bubbles, drag to pin, accent tabs) and the
-    // cleaner phone layout (phones, over the air), on top of 0.12.0's notes.
-    version: '0.12.1',
+    // 0.12.2 (Chip): the same notes as 0.12.1 shown again, with the Discord bridge up front as the
+    // headline feature. Desktop/web polish + the cleaner phone layout, on top of 0.12.0's notes.
+    version: '0.12.2',
     date: '2026-11-28',
-    headline: 'Polish, and FiveM / RedM communities welcome',
+    headline: 'Bring your Discord community to Glofly',
     items: [
+      {
+        title: 'New: the Discord bridge',
+        text: 'Connect your Discord server to your constellation and talk across both. Messages, pictures and files flow both ways between Discord channels and your nebulas, so nobody has to switch apps. Setup takes a few clicks: Glofly matches channels to nebulas with the same name, new Discord channels bridge themselves, and you can see who’s hanging out in Discord voice right from Glofly. Set it up in Constellation settings → Discord bridge on your computer or at chat.glofly.app.'
+      },
       {
         title: 'Bring your FiveM and RedM communities',
         text: 'Glofly works with FiveM and RedM: share a cfx.re join link and it shows as a card that takes people to your server, and the Glofly Whitelist resource lets your constellation decide who can join it. Bring your community over!'
       },
       {
         title: 'Your constellations, one click away',
-        text: 'Under Constellations in the sidebar, each constellation you’re in is a little bubble. Click one for its nebulas, then click a nebula to read and reply right there. Bubbles hop when there’s something new. Right-click one to pin it to the front.',
+        text: 'Under Constellations in the sidebar, each constellation you’re in is a little bubble. Click one for its nebulas, then click a nebula to read and reply right beside the list. Bubbles hop when there’s something new. Right-click one to pin it to the front.',
         on: ['desktop', 'web']
       },
       {
