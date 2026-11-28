@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { ConstellationCard, ConstellationDetail, ConstellationInvite, InvitePopup, Nebula, NebulaNews, PinnedNebula, ServerEvent } from '@glofly/shared'
+import type { ConstellationCard, ConstellationDetail, ConstellationInvite, InvitePopup, Nebula, NebulaNews, PinnedNebula, ServerEvent, ConstellationFolder } from '@glofly/shared'
 import { cx } from '@/api/constellations'
 import { onLive } from '@/api/realtime'
 import { onSignOut, useSession } from './session'
@@ -39,6 +39,8 @@ type State = {
   watchTick: Record<string, number>
   /** Communities round 2: bumped when my bans or appeals change */
   bansTick: number
+  /** 0.12.0: my folders (same on every device) */
+  folders: ConstellationFolder[]
 }
 
 const empty = (): State => ({
@@ -57,6 +59,7 @@ const empty = (): State => ({
   invitePopups: [],
   watchTick: {},
   bansTick: 0,
+  folders: [],
 })
 
 export const useCx = create<State>(() => empty())
@@ -100,7 +103,7 @@ export async function refreshCards(): Promise<boolean> {
   const g = gen
   const r = await cx.dashboard()
   if (g !== gen || !r.ok) return false
-  set({ cards: r.data.constellations, invites: r.data.invites, loaded: true })
+  set({ cards: r.data.constellations, invites: r.data.invites, loaded: true, folders: r.data.folders ?? [] })
   rememberPeople(r.data.invites.map((i) => i.by))
   return true
 }
@@ -334,4 +337,12 @@ export function startConstellations() {
     gen++
     set(empty())
   })
+}
+
+/** 0.12.0: saves my folders (shows at once; the server cleans them up). */
+export async function saveFolders(folders: ConstellationFolder[]): Promise<void> {
+  set({ folders })
+  const r = await cx.saveFolders(folders)
+  if (r.ok) set({ folders: r.data.folders })
+  else cxSay(r.message)
 }

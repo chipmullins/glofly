@@ -7,6 +7,7 @@ const strokes: Record<string, (fill: string) => React.ReactNode> = {
   chevronLeft: () => <Path d="M15 5l-7 7 7 7" />,
   chevronRight: () => <Path d="M9 6l6 6-6 6" />,
   chevronDown: () => <Path d="M6 9l6 6 6-6" />,
+  chevronUp: () => <Path d="M6 15l6-6 6 6" />,
   close: () => <Path d="M6 6l12 12M18 6L6 18" />,
   check: () => <Path d="M4 12l5 5L20 6" />,
   checkDouble: () => (
@@ -202,6 +203,9 @@ const strokes: Record<string, (fill: string) => React.ReactNode> = {
   ),
   pencil: () => <Path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z" />,
   trash: () => <Path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6" />,
+  // 0.12.0 boards 2/2b: folders and arranging
+  folder: () => <Path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />,
+  grip: () => <Path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" />,
   // 0.12.0 board 1: "Manage" / "Options" (a constellation's menu)
   sliders: () => <Path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M16 4v4M10 10v4M18 16v4" />,
   // 0.12.0 Clear chat (just for you): an eraser, like the desktop's
