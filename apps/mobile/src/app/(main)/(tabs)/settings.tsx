@@ -1,6 +1,7 @@
 import { Icon } from '@/ui/icons'
 import { useEffect, useState } from 'react'
 import { Pressable, ScrollView, View } from 'react-native'
+import { useDockSpace } from '@/ui/Dock'
 import { router } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { STATUS_LABEL, dotFor, type PrivacySettings } from '@glofly/shared'
@@ -34,6 +35,7 @@ const THEMES: { key: ThemeChoice; label: string }[] = [
 
 export default function Settings() {
   const { c } = useTheme()
+  const dockSpace = useDockSpace()
   const insets = useSafeAreaInsets()
   const user = useSession((s) => s.user)
   const myStatus = useStore((s) => s.myStatus)
@@ -109,7 +111,7 @@ export default function Settings() {
 
   if (!user) return null
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: c.bg }} contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: 32 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: c.bg }} contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: dockSpace }}>
       <Text display size={28} style={{ marginHorizontal: 20, marginBottom: 8 }} accessibilityRole="header">
         Settings
       </Text>

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, Pressable, RefreshControl, TextInput, View } from 'react-native'
 // Gesture-handler's list: a row being dragged (pinned chats) stops the list scrolling under it.
-import { FlatList } from 'react-native-gesture-handler'
+import { FlatList, ScrollView } from 'react-native-gesture-handler'
 import Swipeable from 'react-native-gesture-handler/Swipeable'
 import { router } from 'expo-router'
 import { Image } from 'expo-image'
@@ -27,7 +27,7 @@ import { EmptyScene } from '@/ui/EmptyScene'
 import { Skeleton } from '@/ui/Skeleton'
 import { ReorderList, reorderActive } from '@/ui/Reorder'
 import { inform } from '@/ui/dialogs'
-import { Fab } from '@/ui/Fab'
+import { useChipColors, useDockSpace } from '@/ui/Dock'
 import { font, useTheme } from '@/ui/theme'
 import { ChatsNews } from '@/constellations/ChatsNews'
 import { useReduceMotionOn } from '@/ui/RowLife'
@@ -121,6 +121,8 @@ export default function Chats() {
   const friends = useStore((s) => s.friends.friends)
   const synced = useStore((s) => s.synced.conversations)
   const [query, setQuery] = useState('')
+  const [filter, setFilter] = useState<ChatFilter>('all')
+  const dockSpace = useDockSpace()
   const [refreshing, setRefreshing] = useState(false)
   const cxOn = useCxAvailable()
   const cards = useCx((s) => s.cards)
@@ -158,13 +160,15 @@ export default function Chats() {
       ]
     }
     // Pinned chats are drawn above the list (ListHeaderComponent) so they can be dragged.
-    const { pinned, chats } = chatSections(all)
+    if (filter === 'nebulas') return []
+    const { pinned, chats } = chatSections(all.filter((x) => keepFor(filter, x)))
     return [
       ...(pinned.length && chats.length ? [{ type: 'label' as const, key: 'l-chats', label: 'Chats' }] : []),
       ...chats.map((chat) => ({ type: 'chat' as const, key: chat.id, chat })),
     ]
-  }, [all, friends, query, cxOn, cards, details])
-  const pinned = useMemo(() => (query.trim() ? [] : chatSections(all).pinned), [all, query])
+  }, [all, friends, query, cxOn, cards, details, filter])
+  const pinned = useMemo(() => (query.trim() || filter === 'nebulas' ? [] : chatSections(all.filter((x) => keepFor(filter, x))).pinned), [all, query, filter])
+  const newsCount = useCx((s) => s.news.length)
 
   // 0.7.5: which chat just glows (one at a time), and whether the list is being scrolled.
   const reduceMotion = useReduceMotionOn()
@@ -229,15 +233,27 @@ export default function Chats() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top }}>
-      <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 12 }}>
-        <SearchPill value={query} onChange={setQuery} placeholder="Find a friend or chat" focusOnKey />
+      {/* 0.12.1: one row (search with the Glofly firefly and you inside, then new chat), then the filter chips */}
+      <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: query ? 12 : 8, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <SearchPill value={query} onChange={setQuery} placeholder="Find a friend or chat" focusOnKey />
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="New chat"
+          onPress={() => router.push('/new-chat')}
+          style={({ pressed }) => ({ width: 56, height: 56, borderRadius: 28, backgroundColor: pressed ? c.surface2 : c.surface, alignItems: 'center', justifyContent: 'center' })}
+        >
+          <Icon name="edit" size={22} color={c.accentText} />
+        </Pressable>
       </View>
+      {!query ? <FilterChips value={filter} onChange={setFilter} unread={unreadChats(all)} nebulas={cxOn} /> : null}
       {!query ? <Banners /> : null}
       <FlatList
         data={items}
         keyExtractor={(i) => i.key}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingBottom: 96 }}
+        contentContainerStyle={{ paddingBottom: dockSpace }}
         CellRendererComponent={GlideCell}
         onScrollBeginDrag={scrollStart}
         onScrollEndDrag={scrollEnd}
@@ -261,7 +277,13 @@ export default function Chats() {
         ListEmptyComponent={
           loading ? (
             <Skeleton kind="chats" />
-          ) : pinned.length ? null : query ? (
+          ) : pinned.length ? null : filter === 'nebulas' ? (
+            newsCount ? null : <EmptyScene kind="constellation" small title="Nothing new in your nebulas" text="Nebulas with new messages for you show up here." />
+          ) : filter !== 'all' && !query ? (
+            filter === 'unread' && newsCount ? null : (
+            <EmptyScene kind={filter === 'unread' ? 'caughtUp' : filter === 'groups' ? 'group' : 'friends'} small title={filter === 'unread' ? 'You’re all caught up' : filter === 'groups' ? 'No group chats' : 'No chats with friends yet'} text={filter === 'unread' ? 'New messages will show up here.' : 'Tap All to see every chat.'} />
+            )
+          ) : query ? (
             <EmptyScene
               kind="search"
               small
@@ -280,9 +302,9 @@ export default function Chats() {
           query ? null : (
             <View>
               {/* The faces row (Hang?, live, free to hang, birthdays) scrolls with the chats so rows never slide under it. */}
-              <SocialStrip />
+              {filter === 'all' ? <SocialStrip /> : null}
               {/* 0.7.1: nebulas with news for you; a tap flies straight in */}
-              <ChatsNews />
+              {filter === 'all' || filter === 'unread' || filter === 'nebulas' ? <ChatsNews limit={filter === 'nebulas' ? 50 : 5} /> : null}
               {pinned.length ? (
                 <View>
                   <SectionLabel>Pinned</SectionLabel>
@@ -311,8 +333,50 @@ export default function Chats() {
           return <ResultRow result={item.result} onOpen={() => setQuery('')} />
         }}
       />
-      <Fab label="New chat" icon="edit" onPress={() => router.push('/new-chat')} />
     </View>
+  )
+}
+
+type ChatFilter = 'all' | 'unread' | 'friends' | 'groups' | 'nebulas'
+
+function keepFor(filter: ChatFilter, chat: ConversationSummary): boolean {
+  if (filter === 'unread') return chat.unreadCount > 0
+  if (filter === 'friends') return chat.kind === 'dm'
+  if (filter === 'groups') return chat.kind === 'group'
+  return true
+}
+
+const unreadChats = (all: ConversationSummary[]) => all.filter((x) => x.unreadCount > 0).length
+
+/** 0.12.1: narrow the list. The picked chip uses the dock's deep accent (ui/Dock.tsx). */
+function FilterChips({ value, onChange, unread, nebulas }: { value: ChatFilter; onChange: (f: ChatFilter) => void; unread: number; nebulas: boolean }) {
+  const k = useChipColors()
+  const chips: { key: ChatFilter; label: string }[] = [
+    { key: 'all', label: 'All' },
+    { key: 'unread', label: unread ? `Unread ${unread > 99 ? '99+' : unread}` : 'Unread' },
+    { key: 'friends', label: 'Friends' },
+    { key: 'groups', label: 'Groups' },
+    ...(nebulas ? [{ key: 'nebulas' as const, label: 'Nebulas' }] : []),
+  ]
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="tablist" accessibilityLabel="Show" style={{ flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 8, gap: 8 }}>
+      {chips.map((chip) => {
+        const on = value === chip.key
+        return (
+          <Pressable
+            key={chip.key}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: on }}
+            onPress={() => onChange(chip.key)}
+            style={{ height: 36, paddingHorizontal: 15, borderRadius: 18, borderWidth: 1, borderColor: on ? k.on : k.offLine, backgroundColor: on ? k.on : k.off, justifyContent: 'center' }}
+          >
+            <Text size={14} weight={on ? 'bold' : 'medium'} style={{ color: on ? k.onInk : k.offInk }}>
+              {chip.label}
+            </Text>
+          </Pressable>
+        )
+      })}
+    </ScrollView>
   )
 }
 

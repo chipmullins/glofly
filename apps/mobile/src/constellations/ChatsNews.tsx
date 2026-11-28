@@ -128,7 +128,7 @@ function NewsRow({ item }: { item: NebulaNews }) {
 }
 
 /** The Chats list's "Constellations" rows (nothing when there's no news). */
-export function ChatsNews() {
+export function ChatsNews({ limit = 5 }: { limit?: number }) {
   const available = useCxAvailable()
   const news = useCx((s) => s.news)
   useFocusEffect(
@@ -140,7 +140,7 @@ export function ChatsNews() {
   return (
     <View>
       <SectionLabel>Constellations</SectionLabel>
-      {news.slice(0, 5).map((n) => (
+      {news.slice(0, limit).map((n) => (
         <NewsRow key={n.nebula.id} item={n} />
       ))}
     </View>

@@ -21,11 +21,83 @@ import { shareFriendLink } from '@/state/friendLink'
 import { Skeleton } from '@/ui/Skeleton'
 import { font, useTheme } from '@/ui/theme'
 import { paneWidth, useWide } from '@/lib/layout'
+import { useChipColors, useDockSpace } from '@/ui/Dock'
+import { useCxAvailable } from '@/state/constellations'
+import { NewsReplies } from '@/constellations/NewsReplies'
+import { GroupsList } from './groups'
+import { create } from 'zustand'
 
 type Filter = 'online' | 'all' | 'pending' | 'blocked'
 type Row = { kind: 'friend' | 'incoming' | 'outgoing' | 'blocked'; entry: FriendEntry }
 
+type Side = 'friends' | 'groups' | 'constellations'
+
+/**
+ * 0.12.1: the Friends tab holds Friends, Groups (no longer a tab of its own) and Constellations
+ * (nebulas with news, with a quick reply). The Constellations tab in the dock still opens the
+ * whole night side.
+ */
 export default function Friends() {
+  const { c } = useTheme()
+  const insets = useSafeAreaInsets()
+  const restricted = useSession((s) => s.user?.restricted === true)
+  const cxOn = useCxAvailable()
+  const side = useFriendsSide((s) => s.side)
+  const setSide = (v: Side) => useFriendsSide.setState({ side: v })
+  const shown: Side = side === 'constellations' && !cxOn ? 'friends' : side
+  const sides: { key: Side; label: string }[] = [
+    { key: 'friends', label: 'Friends' },
+    { key: 'groups', label: 'Groups' },
+    ...(cxOn ? [{ key: 'constellations' as const, label: 'Constellations' }] : []),
+  ]
+  return (
+    <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top }}>
+      <View style={{ paddingHorizontal: 16, paddingTop: 8, gap: 12 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <Text display size={28} style={{ flex: 1, marginLeft: 4 }} accessibilityRole="header">
+            {shown === 'groups' ? 'Groups' : shown === 'constellations' ? 'Nebulas' : 'Friends'}
+          </Text>
+          {shown === 'groups' ? (
+            <IconButton name="plus" label="Create group" onPress={() => router.push('/new-group')} color={c.ink} />
+          ) : shown === 'constellations' ? null : restricted ? (
+            // A restricted (family-managed) account: their family adds friends (Glofly Control).
+            <View style={{ paddingHorizontal: 12, height: 32, borderRadius: 16, backgroundColor: c.surface, justifyContent: 'center' }}>
+              <Text size={12} tone="muted" weight="medium">
+                Managed by your family
+              </Text>
+            </View>
+          ) : (
+            <IconButton name="addPerson" label="Add friend" onPress={() => router.push('/add-friend')} color={c.ink} />
+          )}
+        </View>
+        <View accessibilityRole="tablist" accessibilityLabel="Friends, groups or constellations" style={{ flexDirection: 'row', height: 44, padding: 4, gap: 4, borderRadius: 22, backgroundColor: c.surface }}>
+          {sides.map((x) => {
+            const on = shown === x.key
+            return (
+              <Pressable
+                key={x.key}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: on }}
+                onPress={() => setSide(x.key)}
+                style={{ flex: 1, borderRadius: 18, backgroundColor: on ? c.bg : 'transparent', alignItems: 'center', justifyContent: 'center', boxShadow: on ? `0 1px 3px ${c.shadow}` : undefined }}
+              >
+                <Text size={14} weight="bold" numberOfLines={1} style={{ color: on ? c.ink : c.muted }}>
+                  {x.label}
+                </Text>
+              </Pressable>
+            )
+          })}
+        </View>
+      </View>
+      {shown === 'groups' ? <GroupsList /> : shown === 'constellations' ? <NewsReplies /> : <FriendsList />}
+    </View>
+  )
+}
+
+/** Which side the Friends tab shows (kept while the app is open). */
+export const useFriendsSide = create<{ side: Side }>(() => ({ side: 'friends' }))
+
+function FriendsList() {
   const { c } = useTheme()
   // 0.8.3: a narrow list (iPhone Duo's left pane, small iPhones) drops the Message button so names
   // have room; tapping a friend's row opens the chat anyway.
@@ -33,7 +105,8 @@ export default function Friends() {
   const wide = useWide()
   const narrow = (wide ? paneWidth(width) : width) < 360
   const restricted = useSession((s) => s.user?.restricted === true)
-  const insets = useSafeAreaInsets()
+  const dockSpace = useDockSpace()
+  const k = useChipColors()
   const lists = useStore((s) => s.friends)
   const presence = useStore((s) => s.presence)
   const live = useFriendsLive((s) => s.live)
@@ -87,23 +160,8 @@ export default function Friends() {
   ]
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top }}>
-      <View style={{ paddingHorizontal: 16, paddingTop: 8, gap: 12 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Text display size={28} style={{ flex: 1, marginLeft: 4 }} accessibilityRole="header">
-            Friends
-          </Text>
-          {/* A restricted (family-managed) account: their family adds friends (Glofly Control). */}
-          {restricted ? (
-            <View style={{ paddingHorizontal: 12, height: 32, borderRadius: 16, backgroundColor: c.surface, justifyContent: 'center' }}>
-              <Text size={12} tone="muted" weight="medium">
-                Managed by your family
-              </Text>
-            </View>
-          ) : (
-            <IconButton name="addPerson" label="Add friend" onPress={() => router.push('/add-friend')} color={c.ink} />
-          )}
-        </View>
+    <View style={{ flex: 1 }}>
+      <View style={{ paddingHorizontal: 16, paddingTop: 12, gap: 12 }}>
         <View accessibilityRole="tablist" accessibilityLabel="Friends filter" style={{ flexDirection: 'row', gap: 8 }}>
           {chips.map((chip) => {
             const on = filter === chip.key
@@ -113,10 +171,9 @@ export default function Friends() {
                 accessibilityRole="tab"
                 accessibilityState={{ selected: on }}
                 onPress={() => setFilter(chip.key)}
-                style={{ height: 36, paddingHorizontal: 14, borderRadius: 10, borderWidth: on ? 0 : 1, borderColor: c.fieldLine, backgroundColor: on ? c.accentSoft : 'transparent', flexDirection: 'row', alignItems: 'center', gap: 6 }}
+                style={{ height: 36, paddingHorizontal: 14, borderRadius: 18, borderWidth: 1, borderColor: on ? k.on : k.offLine, backgroundColor: on ? k.on : k.off, flexDirection: 'row', alignItems: 'center', gap: 6 }}
               >
-                {on ? <Icon name="check" size={16} color={c.ink} strokeWidth={2.6} /> : null}
-                <Text size={14} weight="medium">
+                <Text size={14} weight={on ? 'bold' : 'medium'} style={{ color: on ? k.onInk : k.offInk }}>
                   {chip.label}
                 </Text>
                 {chip.badge ? (
@@ -145,7 +202,7 @@ export default function Friends() {
       <SectionList
         sections={sections}
         keyExtractor={(r) => `${r.kind}-${r.entry.id}`}
-        contentContainerStyle={{ paddingBottom: 32 }}
+        contentContainerStyle={{ paddingBottom: dockSpace }}
         keyboardShouldPersistTaps="handled"
         stickySectionHeadersEnabled={false}
         renderSectionHeader={({ section }) => <SectionLabel>{section.title}</SectionLabel>}
