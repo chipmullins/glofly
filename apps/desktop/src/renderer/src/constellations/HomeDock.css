@@ -823,3 +823,20 @@
     transition: none;
   }
 }
+
+/* 0.12.2: messages copied from Discord by the bridge show the Discord person */
+.hd-face--bridged {
+  width: 32px;
+  height: 32px;
+  background: #5865f2;
+  color: #fff;
+  font-size: 12px;
+}
+.hd-msg-via {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 9px;
+  background: #eef0fb;
+  color: #3b45a8;
+}

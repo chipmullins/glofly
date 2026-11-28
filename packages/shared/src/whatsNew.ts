@@ -13,6 +13,24 @@ export type WhatsNewEntry = { version: string; date: string; headline: string; i
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    // 0.12.2: desktop/web fixes and the drag-to-pin from the home dock.
+    version: '0.12.2',
+    date: '2026-11-28',
+    headline: 'Drag nebulas to pin them',
+    items: [
+      {
+        title: 'Drag a nebula to pin it',
+        text: 'Open a constellation in the dock at the bottom and drag one of its nebulas onto the sidebar. It lands in Pinned (and in your dock).',
+        on: ['desktop', 'web']
+      },
+      {
+        title: 'Discord messages in the dock',
+        text: 'Messages from a bridged Discord server now show who wrote them, with their Discord picture, in the dock’s little chats too.',
+        on: ['desktop', 'web']
+      }
+    ]
+  },
+  {
     // 0.12.1: the cleaner phone layout (canvas "Glofly cleaner phone layout"); phones only, JS only.
     version: '0.12.1',
     date: '2026-11-28',
