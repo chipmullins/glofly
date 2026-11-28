@@ -1320,16 +1320,37 @@
 .main.cx-home-out.cx-quick {
   animation-duration: 340ms;
 }
-.main.cx-home-in.cx-quick {
-  animation-duration: 420ms;
-  animation-delay: 60ms;
-}
 .cx-night.on.cx-quick {
   animation-duration: 400ms;
 }
+/* 0.12.2: the quick hop home mirrors the way in: the night closes back into the circle it opened
+   from (the Constellations button), with Glofly home already settling in underneath. No sliding
+   apart, no blur (the old slide read as a jump). */
 .cx-night.leave.cx-quick {
-  animation-duration: 380ms;
-  animation-delay: 0ms;
+  transform: none;
+  animation: cxNightClose 460ms cubic-bezier(0.55, 0, 0.35, 1) forwards;
+}
+.main.cx-home-in.cx-quick {
+  transform-origin: var(--cx-ox, 150px) var(--cx-oy, 250px);
+  animation: cxHomeSettle 460ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes cxNightClose {
+  from {
+    clip-path: circle(1700px at var(--cx-ox, 150px) var(--cx-oy, 250px));
+  }
+  to {
+    clip-path: circle(0px at var(--cx-ox, 150px) var(--cx-oy, 250px));
+  }
+}
+@keyframes cxHomeSettle {
+  from {
+    transform: scale(0.97);
+    opacity: 0.55;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
 }
 .cx-night.on.cx-quick .cx-star {
   animation: none;

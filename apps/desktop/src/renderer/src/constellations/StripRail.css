@@ -331,3 +331,8 @@
     animation: glo-fade-in 200ms ease-out;
   }
 }
+/* 0.12.2: the swirl is drawn over the window (no clipping by the rail's list) */
+.cx-swirl--fixed {
+  position: fixed;
+  z-index: 70;
+}

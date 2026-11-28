@@ -93,6 +93,9 @@
 .sb-fly {
   position: fixed;
   z-index: 60;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
   transform-origin: 0 var(--sb-arrow, 40px);
   animation: sb-fly-in 260ms var(--glo-ease-open) both;
 }
@@ -199,6 +202,24 @@
 .sb-fly--chat .sb-fly-arrow {
   background: #ffffff;
   border-color: rgba(36, 23, 15, 0.12);
+}
+:root[data-theme='dark'] .sb-fly--chat .sb-fly-arrow {
+  background: #1c1210;
+  border-color: #3a2a22;
+}
+/* The chat opening beside the list slides out from it */
+.sb-fly-chat {
+  animation-name: sb-chat-in;
+}
+@keyframes sb-chat-in {
+  from {
+    opacity: 0;
+    transform: translateX(-18px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 /* After the pinned bubbles: a thin divider */
 .sb-bubble-slot--last-pin {

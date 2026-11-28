@@ -12,13 +12,14 @@ import './SidebarBubbles.css'
 
 // 0.12.1 (canvas "Glofly sidebar constellation bubbles", option A): every constellation you're in
 // as a little bubble under the sidebar's Constellations heading. A click opens its side menu
-// (the dock's nebula list, beside the sidebar); a text nebula there opens its chat right in the
-// menu, so you can reply without leaving home. A bubble hops when its constellation gets news.
+// (the dock's nebula list, beside the sidebar); a text nebula there opens its chat beside the list
+// (in its place in a narrow window), so you can reply without leaving home. Closing the chat goes
+// back to the list. A bubble hops when its constellation gets news.
 // Constellations pinned to the sidebar (0.9.3, up to 5) come first, then a thin divider; right-click
 // a bubble to pin it to the front, move it, mark it read or mute it.
 
-type View = { kind: 'list' } | { kind: 'chat'; nebulaId: string }
-type Open = { id: string; view: View; back: boolean }
+/** chat: the nebula whose chat is open beside the list (or in its place, in a narrow window) */
+type Open = { id: string; chat: string | null; back: boolean }
 
 const CHATTY = new Set(['text', 'announcement'])
 
@@ -46,7 +47,12 @@ export default function SidebarBubbles({
   const [closing, setClosing] = useState(false)
   const [menu, setMenu] = useState<{ card: ConstellationCard; x: number; y: number } | null>(null)
   const [details, setDetails] = useState<Record<string, ConstellationDetail>>({})
-  const [place, setPlace] = useState<{ left: number; top: number; arrow: number } | null>(null)
+  const [place, setPlace] = useState<{
+    width: number
+    left: number
+    top: number
+    arrow: number
+  } | null>(null)
   const bubbles = useRef(new Map<string, HTMLButtonElement>())
   const panelRef = useRef<HTMLDivElement>(null)
   const pinnedIds = useMemo(() => new Set(pins.map((p) => p.nebula.id)), [pins])
@@ -106,6 +112,7 @@ export default function SidebarBubbles({
     const mid = r.top + r.height / 2
     const top = Math.max(12, Math.min(mid - 40, window.innerHeight - h - 12))
     setPlace({
+      width: window.innerWidth,
       left: (side?.right ?? r.right) + 10,
       top,
       arrow: Math.max(18, Math.min(h - 18, mid - top))
@@ -130,7 +137,7 @@ export default function SidebarBubbles({
     }
     const key = (e: KeyboardEvent): void => {
       if (e.key !== 'Escape') return
-      if (open.view.kind === 'chat') setOpen({ ...open, view: { kind: 'list' }, back: true })
+      if (open.chat) setOpen({ ...open, chat: null, back: true })
       else close()
     }
     window.addEventListener('mousedown', down)
@@ -172,6 +179,9 @@ export default function SidebarBubbles({
   if (!cards.length) return null
   const card = open ? cards.find((c) => c.id === open.id) : undefined
   const detail = open ? details[open.id] : undefined
+  const chatId = open?.chat ?? null
+  // The chat opens beside the list when the window has room (list 380 + chat 380 + gaps).
+  const beside = !!place && place.width >= place.left + 380 + 12 + 380 + 12
   const fromEl = (id: string): HTMLElement | null => bubbles.current.get(id) ?? null
 
   return (
@@ -223,7 +233,7 @@ export default function SidebarBubbles({
                 onClick={() => {
                   if (on) return close()
                   setClosing(false)
-                  setOpen({ id: c.id, view: { kind: 'list' }, back: false })
+                  setOpen({ id: c.id, chat: null, back: false })
                 }}
               >
                 <ConstellationIcon
@@ -291,11 +301,7 @@ export default function SidebarBubbles({
         createPortal(
           <div
             ref={panelRef}
-            className={[
-              'sb-fly',
-              closing && 'sb-fly--closing',
-              open.view.kind === 'chat' && 'sb-fly--chat'
-            ]
+            className={['sb-fly', closing && 'sb-fly--closing', chatId && !beside && 'sb-fly--chat']
               .filter(Boolean)
               .join(' ')}
             style={{
@@ -305,15 +311,8 @@ export default function SidebarBubbles({
             }}
           >
             <span className="sb-fly-arrow" aria-hidden="true" />
-            <div
-              key={open.view.kind === 'chat' ? open.view.nebulaId : 'list'}
-              className={
-                open.view.kind === 'chat' || !open.back
-                  ? 'sb-fly-view'
-                  : 'sb-fly-view sb-fly-view--back'
-              }
-            >
-              {open.view.kind === 'list' ? (
+            {(beside || !chatId) && (
+              <div className={open.back ? 'sb-fly-view sb-fly-view--back' : 'sb-fly-view'}>
                 <NebulaList
                   card={card}
                   detail={detail}
@@ -321,8 +320,7 @@ export default function SidebarBubbles({
                   pinnedIds={pinnedIds}
                   me={me}
                   onPick={(n: Nebula) => {
-                    if (CHATTY.has(n.kind))
-                      setOpen({ id: open.id, view: { kind: 'chat', nebulaId: n.id }, back: false })
+                    if (CHATTY.has(n.kind)) setOpen({ id: open.id, chat: n.id, back: false })
                     else {
                       close()
                       onEnter({ constellationId: open.id, nebulaId: n.id }, fromEl(open.id))
@@ -335,27 +333,30 @@ export default function SidebarBubbles({
                   }}
                   onClose={close}
                 />
-              ) : (
+              </div>
+            )}
+            {chatId && (
+              <div key={chatId} className="sb-fly-view sb-fly-chat">
                 <NebulaMini
-                  opened={{ constellationId: open.id, nebulaId: open.view.nebulaId }}
+                  opened={{ constellationId: open.id, nebulaId: chatId }}
                   detail={detail}
                   me={me}
-                  pinned={pinnedIds.has(open.view.nebulaId)}
+                  pinned={pinnedIds.has(chatId)}
                   onTogglePin={(n) => void togglePin(open.id, n)}
                   onOpenFull={() => {
-                    const nebulaId = open.view.kind === 'chat' ? open.view.nebulaId : null
                     close()
-                    onEnter({ constellationId: open.id, nebulaId }, fromEl(open.id))
+                    onEnter({ constellationId: open.id, nebulaId: chatId }, fromEl(open.id))
                   }}
-                  onMinimize={() => setOpen({ ...open, view: { kind: 'list' }, back: true })}
-                  onClose={close}
+                  // Closing (or minimizing) the chat goes back to the constellation's list.
+                  onMinimize={() => setOpen({ ...open, chat: null, back: true })}
+                  onClose={() => setOpen({ ...open, chat: null, back: true })}
                   onRead={() => {
                     onCardsChanged()
                     loadDetail(open.id)
                   }}
                 />
-              )}
-            </div>
+              </div>
+            )}
           </div>,
           document.body
         )}
