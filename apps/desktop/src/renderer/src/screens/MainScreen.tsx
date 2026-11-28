@@ -110,7 +110,9 @@ import EventToasts from '../constellations/EventToasts'
 import { InviteJoinDialog } from '../constellations/InviteJoinDialog'
 import { lastPlaceIn, useConstellationsPhase, viewingNebula } from '../constellations/phase'
 import { GalaxyIcon } from '../constellations/sky'
-import { useConstellationCards, usePinnedNebulas } from '../lib/constellations'
+import { useConstellationCards, useNebulaNews, usePinnedNebulas } from '../lib/constellations'
+import MainNebulaView from '../components/MainNebulaView'
+import type { NebulaRowInfo } from '../components/SidebarSections'
 import HomeDock, { type HomeDockHandle } from '../constellations/HomeDock'
 import MyGamesPanel from '../components/MyGames'
 import { inQuiet, setQuietHours } from '../lib/quiet'
@@ -587,15 +589,21 @@ export default function MainScreen({
   // window is never that narrow): one pane at a time, the list or what's open, like the phone
   // app. True while the list is showing. MainScreen.css does the rest.
   const [narrowList, setNarrowList] = useState(true)
+  // 0.12.0 board 4: a nebula opened from the main sidebar (shown in the main app's light look)
+  const [openNebula, setOpenNebula] = useState<NebulaRowInfo | null>(null)
   const openFromList = useCallback((id: string | null) => {
     setOpenChatId(id)
+    setOpenNebula(null)
     setNarrowList(false)
   }, [])
   // A chat opened some other way (a notification, a new message to someone): show it.
   const [shownChatId, setShownChatId] = useState(openChatId)
   if (openChatId !== shownChatId) {
     setShownChatId(openChatId)
-    if (openChatId) setNarrowList(false)
+    if (openChatId) {
+      setNarrowList(false)
+      setOpenNebula(null)
+    }
   }
   const [connected, setConnected] = useState(true)
   // 0.7.5: "Reconnecting…" only once it's been down for a couple of seconds (a blip stays quiet).
@@ -706,6 +714,7 @@ export default function MainScreen({
   const openChatRef = useRef<string | null>(null)
   // Family-managed (restricted) accounts can't use Constellations at all (the server refuses too).
   const cxPins = usePinnedNebulas(!restricted && cx.phase === 'home')
+  const cxNews = useNebulaNews(!restricted && cx.phase === 'home')
   const cxNew = cxCards.cards.some((c) => c.unreadCount > 0 || c.mentionCount > 0)
   const cxOpen = cx.phase !== 'home'
   const { leave: cxLeave } = cx
@@ -2084,7 +2093,8 @@ export default function MainScreen({
             )}
           </div>
 
-          <nav className="sidebar-nav" aria-label="Main">
+          {/* 0.12.0 board 4: Friends, Groups and Constellations as a row of tabs */}
+          <nav className="sidebar-nav sidebar-tabs" aria-label="Main">
             <button
               type="button"
               className={!openChat && page === 'friends' ? 'nav-item nav-item--active' : 'nav-item'}
@@ -2138,20 +2148,20 @@ export default function MainScreen({
                 {cxNew && <span className="cx-nav-dot" aria-hidden="true" />}
               </button>
             )}
-            {!restricted && (
-              <SidebarPins
-                cards={cxCards.cards}
-                onOpen={(card, from) =>
-                  // 0.9.3: the quick hop straight into it (at the nebula you were last in there).
-                  cx.enter(
-                    from,
-                    lastPlaceIn(user.id, [card.id]) ?? { constellationId: card.id, nebulaId: null }
-                  )
-                }
-                onProblem={setNotice}
-              />
-            )}
           </nav>
+            {!restricted && (
+            <SidebarPins
+              cards={cxCards.cards}
+              onOpen={(card, from) =>
+                // 0.9.3: the quick hop straight into it (at the nebula you were last in there).
+                cx.enter(
+                  from,
+                  lastPlaceIn(user.id, [card.id]) ?? { constellationId: card.id, nebulaId: null }
+                )
+              }
+              onProblem={setNotice}
+            />
+          )}
 
           <SocialActions
             friends={lists?.friends ?? []}
@@ -2202,6 +2212,30 @@ export default function MainScreen({
             }}
             onNewGroup={() => setGroupPicker({ groupId: null })}
             onSearchMessages={(q) => setMessageSearch({ chatId: null, query: q })}
+            nebulas={
+              restricted
+                ? undefined
+                : {
+                    pinned: cxPins.pins
+                      .filter((p) => p.nebula.kind === 'text' || p.nebula.kind === 'announcement')
+                      .map((p) => ({
+                        constellation: { id: p.constellationId, name: p.constellationName, color: p.color, iconVersion: p.iconVersion },
+                        nebula: p.nebula,
+                        line: null
+                      })),
+                    news: cxNews.news.map((n) => ({
+                      constellation: n.constellation,
+                      nebula: n.nebula,
+                      line: n.last ? `${n.last.sender ? `${n.last.sender.displayName}: ` : ''}${n.last.text}` : null
+                    })),
+                    activeConversationId: openNebula?.nebula.conversationId ?? null,
+                    onOpen: (row) => {
+                      setOpenChatId(null)
+                      setOpenNebula(row)
+                      setNarrowList(false)
+                    }
+                  }
+            }
             onFindUsername={
               restricted
                 ? undefined
@@ -2258,7 +2292,27 @@ export default function MainScreen({
               Reconnecting to Glofly…
             </div>
           )}
-          {openChat ? (
+          {openNebula && !openChat ? (
+            <MainNebulaView
+              key={openNebula.nebula.id}
+              me={user}
+              row={openNebula}
+              presence={presence}
+              now={now}
+              onViewProfile={viewPerson}
+              onSessionExpired={onSessionExpired}
+              onRead={() => {
+                cxPins.reload()
+                cxNews.reload()
+              }}
+              onProblem={setNotice}
+              onOpenInConstellations={() => {
+                const r = openNebula
+                setOpenNebula(null)
+                cx.enter(cxNavRef.current, { constellationId: r.constellation.id, nebulaId: r.nebula.id })
+              }}
+            />
+          ) : openChat ? (
             <ChatView
               key={openChat.id}
               me={user}

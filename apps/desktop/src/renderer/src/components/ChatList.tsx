@@ -35,6 +35,7 @@ import { ListSkeleton } from './Skeleton'
 import { lastMessagePreview } from '../lib/chatPreview'
 import EmptyScene from './EmptyScene'
 import { useListGlide } from '../lib/listGlide'
+import { NebulaGroups, NebulaRow, SectionHead, ShowHidden, useSectionPrefs, type NebulaRowInfo } from './SidebarSections'
 
 export function PinIcon({ size = 13 }: { size?: number }): React.JSX.Element {
   return (
@@ -85,6 +86,13 @@ type ChatListProps = {
   onSearchMessages: (query: string) => void
   /** 0.7.5: "Find @name" when a search finds nobody (opens Add friend with it typed) */
   onFindUsername?: (username: string) => void
+  /** 0.12.0 board 4: nebulas in the main sidebar (Pinned + the Constellations section) */
+  nebulas?: {
+    pinned: NebulaRowInfo[]
+    news: NebulaRowInfo[]
+    activeConversationId: string | null
+    onOpen: (row: NebulaRowInfo) => void
+  }
 }
 
 /** A pinned chat row's drag-to-reorder state and handlers. */
@@ -389,8 +397,10 @@ export default function ChatList({
   onNewMessage,
   onNewGroup,
   onSearchMessages,
-  onFindUsername
+  onFindUsername,
+  nebulas
 }: ChatListProps): React.JSX.Element {
+  const [prefs, setPrefs] = useSectionPrefs()
   const [menu, setMenu] = useState<{ id: string; x: number; y: number } | null>(null)
   // Dragging a pinned chat: which one, and where it would land (the line above or below a row).
   const [dragId, setDragId] = useState<string | null>(null)
@@ -594,43 +604,100 @@ export default function ChatList({
 
   return (
     <>
-      {pinned.length > 0 && (
+      {/* 0.12.0 board 4: Pinned (chats and nebulas), Constellations, Chats */}
+      {(pinned.length > 0 || (nebulas?.pinned.length ?? 0) > 0) && !prefs.hidden.pinned && (
         <>
-          <div className="section-head section-head--pinned">
-            <span>
-              <PinIcon />
-              Pinned
-            </span>
-          </div>
-          <nav aria-label="Pinned chats" className="dm-list">
-            {pinned.map(row)}
-          </nav>
+          <SectionHead
+            section="pinned"
+            prefs={prefs}
+            onPrefs={setPrefs}
+            news={
+              pinned.reduce((n, c) => n + c.unreadCount, 0) +
+              (nebulas?.pinned ?? []).reduce((n, r) => n + r.nebula.unreadCount, 0)
+            }
+          />
+          {!prefs.closed.pinned && (
+            <nav aria-label="Pinned chats" className="dm-list">
+              {pinned.map(row)}
+              {nebulas?.pinned.map((r) => (
+                <NebulaRow
+                  key={r.nebula.id}
+                  row={r}
+                  active={nebulas.activeConversationId === r.nebula.conversationId}
+                  withConstellation
+                  onOpen={() => nebulas.onOpen(r)}
+                />
+              ))}
+            </nav>
+          )}
         </>
       )}
 
-      <div className="section-head">
-        <span>Chats</span>
-        <span className="section-head-actions">
-          <button
-            type="button"
-            className="icon-button icon-button--small"
-            aria-label="Create group"
-            title="Create group"
-            onClick={onNewGroup}
-          >
-            <GroupIcon size={17} />
-          </button>
-          <button
-            type="button"
-            className="icon-button icon-button--small"
-            aria-label="New message"
-            title="New message"
-            onClick={onNewMessage}
-          >
-            <PlusIcon />
-          </button>
-        </span>
-      </div>
+      {nebulas &&
+        !prefs.hidden.cx &&
+        (() => {
+          const pinnedIds = new Set(nebulas.pinned.map((r) => r.nebula.id))
+          const rows = nebulas.news.filter(
+            (r) => !pinnedIds.has(r.nebula.id) && (prefs.cxShow === 'news' || r.nebula.mentionCount > 0)
+          )
+          return (
+            <>
+              <SectionHead
+                section="cx"
+                prefs={prefs}
+                onPrefs={setPrefs}
+                news={rows.reduce((n, r) => n + (r.nebula.mentionCount || r.nebula.unreadCount), 0)}
+              />
+              {!prefs.closed.cx &&
+                (rows.length ? (
+                  <NebulaGroups
+                    rows={rows}
+                    activeConversationId={nebulas.activeConversationId}
+                    onOpen={nebulas.onOpen}
+                  />
+                ) : (
+                  <p className="section-empty">
+                    {prefs.cxShow === 'news'
+                      ? 'Nothing new in your constellations.'
+                      : 'No new mentions in your constellations.'}
+                  </p>
+                ))}
+            </>
+          )
+        })()}
+
+      {!prefs.hidden.chats && (
+        <SectionHead
+          section="chats"
+          prefs={prefs}
+          onPrefs={setPrefs}
+          news={others.reduce((n, c) => n + (isMuted(c, now) ? 0 : c.unreadCount), 0)}
+          actions={
+            <>
+              <button
+                type="button"
+                className="icon-button icon-button--small"
+                aria-label="Create group"
+                title="Create group"
+                onClick={onNewGroup}
+              >
+                <GroupIcon size={17} />
+              </button>
+              <button
+                type="button"
+                className="icon-button icon-button--small"
+                aria-label="New message"
+                title="New message"
+                onClick={onNewMessage}
+              >
+                <PlusIcon />
+              </button>
+            </>
+          }
+        />
+      )}
+      {!prefs.hidden.chats && !prefs.closed.chats && (
+        <>
 
       {!loaded ? (
         <ListSkeleton rows={6} label="Loading chats" />
@@ -652,6 +719,10 @@ export default function ChatList({
           {others.map(row)}
         </nav>
       )}
+
+        </>
+      )}
+      <ShowHidden prefs={prefs} onPrefs={setPrefs} />
 
       {menu && menuFor && (
         <RowMenu
