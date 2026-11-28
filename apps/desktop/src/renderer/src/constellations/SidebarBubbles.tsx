@@ -10,7 +10,7 @@ import { NebulaList, NebulaMini } from './HomeDock'
 import type { CxPlace } from './phase'
 import './SidebarBubbles.css'
 
-// 0.12.2 (canvas "Glofly sidebar constellation bubbles", option A): every constellation you're in
+// 0.12.1 (canvas "Glofly sidebar constellation bubbles", option A): every constellation you're in
 // as a little bubble under the sidebar's Constellations heading. A click opens its side menu
 // (the dock's nebula list, beside the sidebar); a text nebula there opens its chat right in the
 // menu, so you can reply without leaving home. A bubble hops when its constellation gets news.

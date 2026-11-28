@@ -49,7 +49,7 @@ import { InboxIcon, InboxPanel } from './Inbox'
 // bottom edge, the magnify, the tooltips, panels and mini chats popped up above their item.
 
 const MAX_OPEN = 3
-/** 0.12.2: what a nebula dragged out of the dock carries (MainScreen's sidebar takes it to pin it). */
+/** 0.12.1: what a nebula dragged out of the dock carries (MainScreen's sidebar takes it to pin it). */
 export const NEBULA_DRAG = 'application/x-glofly-nebula'
 const firstName = (u: PublicUser): string => u.displayName.trim().split(/\s+/)[0] || u.username
 const quiet = (n: Nebula): boolean =>
@@ -1089,7 +1089,7 @@ export function NebulaList({
                 return (
                   <li key={n.id}>
                     <div
-                      // 0.12.2: drag a nebula onto Glofly's sidebar to pin it there (and to this dock)
+                      // 0.12.1: drag a nebula onto Glofly's sidebar to pin it there (and to this dock)
                       draggable={
                         !pinned && (n.kind === 'text' || n.kind === 'announcement') && !!cxId
                       }
@@ -1446,7 +1446,7 @@ export function NebulaMini({
           const sender = personOf(m.senderId)
           const role = roleOf(m.senderId)
           const previous = visible[i - 1]
-          // 0.12.2: a Discord person (the bridge) shows as themselves, not as the Glofly Bridge bot
+          // 0.12.1: a Discord person (the bridge) shows as themselves, not as the Glofly Bridge bot
           const bridged = m.bridged ?? null
           const grouped =
             previous &&

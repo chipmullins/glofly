@@ -99,7 +99,7 @@ type ChatListProps = {
     news: NebulaRowInfo[]
     activeConversationId: string | null
     onOpen: (row: NebulaRowInfo) => void
-    /** 0.12.2: the constellation bubbles shown under the Constellations heading */
+    /** 0.12.1: the constellation bubbles shown under the Constellations heading */
     bubbles?: React.ReactNode
   }
 }

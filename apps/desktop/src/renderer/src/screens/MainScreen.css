@@ -1557,7 +1557,7 @@
   background: var(--glo-hover);
 }
 .sidebar-tabs .nav-item {
-  /* 0.12.2: sized by their words (then the spare room shared), so "Constellations" never touches its edges */
+  /* 0.12.1: sized by their words (then the spare room shared), so "Constellations" never touches its edges */
   flex: 1 1 auto;
   min-width: 0;
   height: 36px;
@@ -1578,7 +1578,7 @@
   z-index: 1;
   transition: color 200ms ease;
 }
-/* 0.12.2: the picked tab is the theme's accent; the pill slides between tabs */
+/* 0.12.1: the picked tab is the theme's accent; the pill slides between tabs */
 .sidebar-tabs .nav-item--active,
 .sidebar-tabs .nav-item--active:hover {
   background: transparent;
@@ -1795,7 +1795,7 @@
 }
 .sidebar-tabs .nav-item.cx-nav,
 :root[data-theme='dark'] .sidebar-tabs .nav-item.cx-nav {
-  /* 0.12.2: Constellations is a tab like the others (no colour of its own) */
+  /* 0.12.1: Constellations is a tab like the others (no colour of its own) */
   background: transparent;
   color: var(--glo-ink);
   box-shadow: none;
@@ -1830,7 +1830,7 @@
   background: var(--glo-hover);
 }
 
-/* 0.12.2: a nebula dragged from the home dock can be dropped here to pin it */
+/* 0.12.1: a nebula dragged from the home dock can be dropped here to pin it */
 .sidebar--pin-drop {
   position: relative;
   outline: 2px dashed var(--glo-accent);

@@ -1363,7 +1363,7 @@ export default function MainScreen({
   }
 
   const canHopNow = useCallback(() => !isDnd() && !inQuiet(), [])
-  // 0.12.2 polish: the picked tab is a pill in the theme's accent that slides between tabs.
+  // 0.12.1 polish: the picked tab is a pill in the theme's accent that slides between tabs.
   const tabsRef = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
     const nav = tabsRef.current
@@ -1384,7 +1384,7 @@ export default function MainScreen({
     return () => ro.disconnect()
   })
 
-  // 0.12.2: a nebula dragged out of the home dock and dropped on this sidebar gets pinned (the
+  // 0.12.1: a nebula dragged out of the home dock and dropped on this sidebar gets pinned (the
   // same pins as the dock's "Pin to dock", shown in the sidebar's Pinned section).
   const [nebulaDrag, setNebulaDrag] = useState(false)
   useEffect(() => {

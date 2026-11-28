@@ -824,7 +824,7 @@
   }
 }
 
-/* 0.12.2: messages copied from Discord by the bridge show the Discord person */
+/* 0.12.1: messages copied from Discord by the bridge show the Discord person */
 .hd-face--bridged {
   width: 32px;
   height: 32px;
