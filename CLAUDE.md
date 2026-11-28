@@ -291,7 +291,7 @@
   (name panel line + card), phones `src/ui/MyGame.tsx` (Settings card + sheet). Windows always looks for games now
   (shared only while "Show what I'm playing" is on). `GET /users/me/status` adds `activity`/`activityFromSteam`;
   `PUT /users/me/activity-sharing` reaches open Windows computers only (feature `activityRemote`, event `activity:remote`).
-- **Discord bridge round (Nov 28, 2026; suggested 0.11.5)** (project doc `glofly-discord-bridge-nov28.md`, migration 0067,
+- **Discord bridge round (Nov 28, 2026; ships in 0.12.0)** (project doc `glofly-discord-bridge-nov28.md`, migration 0067,
   so Campfire Round C's planned 0067 becomes 0068). Approved canvas "Glofly Discord bridge setup"; keep screens matching
   it. Desktop/web: `DiscordSetup.tsx` (opens when the bot joins with nothing paired, and from "Set up channels"; shared
   `suggestNebula` pre-picks same-name nebulas), `DiscordBridgePage.tsx` (Discord channels beside nebulas, `+ New #name`).
@@ -303,3 +303,21 @@
   message in the voice channel's chat, edited in place (`onVoiceAnnounced`). Webhook avatars use signed public addresses
   (`bridge/avatars.ts`, `/bridge/glofly-avatars/...`): Discord can't sign in to load `/avatars/...`. Pictures/files go to
   Discord as attachments (`discordFiles`, up to 10 MB). Control's new-account alerts and morning summary leave out bots.
+- **0.12.0 (Nov 28, 2026): the visual overhaul** (project docs `glofly-release-0.12.0.md`, `glofly-sidebar-round-brief.md`;
+  migrations 0067 Discord voice, 0068 `conversation_members.cleared_at` + `discord_bridges.new_channels`, 0069
+  `users.constellation_folders`). Approved canvas "Glofly constellation sidebar ideas" (boards 1–5, 2b, 8); keep screens
+  matching it. **Clear chat (just for you)**: `messages/cleared.ts notClearedBy(userId)` filters history, search, the
+  sidebar's last message and pins for every app version; unread counts skip it too. Anything new that shows a person's own
+  messages must use it. `POST /conversations/:id/clear` and `/clear/undo` (chatTools; desktop/web gateways allow them),
+  live `conversation:cleared`. **Discord auto-bridge** (`settings.autoBridge`, default on): `CHANNEL_CREATE` pairs an
+  unbridged same-name nebula; no match → `discord_bridges.new_channels` + `discord:newChannel` to managers
+  (`DiscordNewChannels.tsx`); channels hidden from @everyone (shared `hiddenFromEveryone`) never; all pairing goes
+  through `pairChannel()`. **Folders**: shared `cleanFolders` / `railItems` / `railOrder`, `GET/PUT /constellations/folders`,
+  `GET /constellations` returns `folders`; joins land at the bottom once someone has arranged (members.ts). Desktop
+  `constellations/StripRail.tsx` (drag, folders, swirl); phones `constellations/Folders.tsx` (folder cards, Arrange).
+  **Looks**: `constellations/Looks.css` sets the rail/sidebar `--cx-*` variables per `:root[data-cx-look]`
+  (`lib/appearance.ts`, per device); use the variables for any new rail/sidebar color. Quiet banner in the sidebar; the
+  colored banner stays on the welcome screen, invite page and dashboard card. Board 1: Manage/Options + You buttons.
+  **Main sidebar** (board 4): tabs, sections (`components/SidebarSections.tsx`, prefs in `lib/sectionPrefs.ts`),
+  nebulas open in `components/MainNebulaView.tsx`. **Phones**: chat style Rows (default) / Moments
+  (`usePhonePrefs().chatStyle`; `chat/MessageRow.tsx`, `constellations/NebulaRow.tsx`), no bubbles.

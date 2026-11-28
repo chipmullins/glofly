@@ -19,6 +19,34 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     headline: 'A fresh look, and a friendlier Discord bridge',
     items: [
       {
+        title: 'A tidier sidebar',
+        text: 'Friends, Groups and Constellations are tabs at the top now. Your chats sit in Pinned, Constellations and Chats: click a section’s name to fold it, or ⋯ to hide it. Nebulas with news (or just your mentions) show right there and open in the main app.',
+        on: ['desktop', 'web']
+      },
+      {
+        title: 'Folders for your constellations',
+        text: 'Drag constellations on the left to put them in any order, and drop one on another to make a folder. Right-click a folder to rename it, color it, mute it or mark it all read. Same order and folders on every device.'
+      },
+      {
+        title: 'Pick a Constellations look',
+        text: 'Settings → Appearance → Constellations look: Ember night (the original), Night Glow, Night Glow Galaxy or Daylight. The constellation banner in the sidebar is calmer in all of them.',
+        on: ['desktop', 'web']
+      },
+      {
+        title: 'Manage and You',
+        text: 'In a constellation, the Manage button (Options if you can’t change things) opens everything for it, settings first. You opens your own settings. The orange Glofly takes you home.'
+      },
+      {
+        title: 'Chats without bubbles',
+        text: 'Messages now line up on the left with each person’s picture and name. Prefer a softer look? Settings → Appearance → Chat style → Moments.',
+        on: ['phone']
+      },
+      {
+        title: 'Fits small windows',
+        text: 'Profile cards and big windows like Settings never run off the bottom of a short window any more.',
+        on: ['desktop', 'web']
+      },
+      {
         title: 'Clear a chat, just for you',
         text: 'Open a chat’s ⋯ menu and pick Clear chat to start it fresh on all your devices. Nothing is deleted: everyone else still sees every message, and new messages show up as usual. Changed your mind? Tap Undo right after.'
       },

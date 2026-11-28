@@ -35,7 +35,8 @@ import { ListSkeleton } from './Skeleton'
 import { lastMessagePreview } from '../lib/chatPreview'
 import EmptyScene from './EmptyScene'
 import { useListGlide } from '../lib/listGlide'
-import { NebulaGroups, NebulaRow, SectionHead, ShowHidden, useSectionPrefs, type NebulaRowInfo } from './SidebarSections'
+import { NebulaGroups, NebulaRow, SectionHead, ShowHidden, type NebulaRowInfo } from './SidebarSections'
+import { useSectionPrefs } from '../lib/sectionPrefs'
 
 export function PinIcon({ size = 13 }: { size?: number }): React.JSX.Element {
   return (
