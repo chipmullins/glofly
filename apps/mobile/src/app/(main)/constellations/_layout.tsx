@@ -7,7 +7,7 @@ import { ThemeOverride } from '@/ui/theme'
 import { Text } from '@/ui/kit'
 import { useWide } from '@/lib/layout'
 import { refreshCards, refreshMentionCount, refreshPins, useCx } from '@/state/constellations'
-import { flyHome, nightGone, nightMounted, registerNightExit, useNight, useNightAwayStyle } from '@/constellations/transition'
+import { flyHome, NightClip, nightGone, nightMounted, registerNightExit, useNight, useNightAwayStyle } from '@/constellations/transition'
 import { DmDock, startPeeks } from '@/constellations/dock'
 import { ContextMenuHost } from '@/constellations/ContextMenu'
 import { NebulaSheetHost } from '@/constellations/nebulaActions'
@@ -18,8 +18,8 @@ import { DialogHost } from '@/ui/dialogs'
 import { SheetHost } from '@/ui/sheets'
 
 // Glofly 2.0 on phones: the night side. Everything inside is drawn in the night colors (dark in
-// every theme). The main stack shows it over Glofly home (transparent), so the trip home can slide
-// the night away and bring Chats back underneath (constellations/transition.tsx).
+// every theme). The main stack shows it over Glofly home (transparent), so the trip home can close
+// the night into a circle and bring Chats back underneath (constellations/transition.tsx, NightClip).
 
 export const unstable_settings = { initialRouteName: 'index' }
 
@@ -60,6 +60,7 @@ export default function NightLayout() {
 
   return (
     <ThemeOverride mode="night">
+      <NightClip>
       <Animated.View style={[{ flex: 1, backgroundColor: N.bg }, away]} onLayout={nightMounted}>
         <Stack
           screenOptions={{
@@ -84,6 +85,7 @@ export default function NightLayout() {
         <SheetHost />
         <DialogHost />
       </Animated.View>
+      </NightClip>
     </ThemeOverride>
   )
 }

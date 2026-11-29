@@ -348,3 +348,12 @@
   scrolling list can't clip it. The quick hop home (`.cx-night.leave.cx-quick`) closes the night back into the circle it
   opened from (`cxNightClose`) while home settles in (`cxHomeSettle`); no sliding apart, no blur. What's new: the 0.12.1
   notes became the 0.12.2 entry (shown again) with "New: the Discord bridge" first, for everyone.
+- **0.12.3 (Nov 28, 2026, phones only, over the air; project doc `glofly-release-0.12.3.md`):** canvas "Glofly cleaner
+  phone layout" row G. Night dock (`NightTabBar`): firefly (tap/hold/swipe up = the chat sheet, `openDmDock`) ·
+  Constellations (galaxy: last constellation, else the first; `ConstellationsTab` flies there from Chats too) · Activity
+  (bell, the old Inbox, `mentions.tsx`) · Explore (compass, the old dashboard `constellations/index.tsx`) · You. The phone
+  constellation screen: `IconStrip` starts with the firefly (tap = `flyHome` closing into the tap point) and
+  `ConstellationBanner` is a compact card (Invite + Manage/Options as round buttons). The chat sheet (`ChatHeads` in
+  dock.tsx) has "Open Glofly", staggered faces and the newest unread with Reply; `InlineSheet grow` springs it out of the
+  firefly. The way home: `NightClip` (transition.tsx) closes the night into a circle (`nightClose`, `flyHome(..., { from })`)
+  while home settles (`homeSettle`); no slide.

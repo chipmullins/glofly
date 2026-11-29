@@ -33,7 +33,9 @@ export function ConstellationsTab({ colors }: { colors: DockColors }) {
   }, [])
   // 0.7.1: back to the nebula you had open last (a quick hop); the dashboard if there's none.
   const go = () => {
-    const place = lastCxPlace()
+    // 0.12.3: the constellation you were last in; else your first one (Explore is the last tab now)
+    const first = useCx.getState().cards[0]?.id
+    const place = lastCxPlace() ?? (first ? { constellationId: first, nebulaId: null } : null)
     ref.current?.measureInWindow((x, y, w, h) => flyIn(w ? { x: x + w / 2, y: y + h / 2 } : null, place ? placePaths(place, isWideNow()) : undefined))
   }
   const gesture = Gesture.Race(

@@ -194,7 +194,7 @@ export default function Dashboard() {
           <Icon name="plus" size={18} color={N.amberInk} strokeWidth={2.4} />
         </Pressable>
       </Animated.View>
-      <NightTabBar active="constellations" />
+      <NightTabBar active="explore" />
       {sheet?.kind === 'create' || sheet?.kind === 'join' ? (
         <CreateJoinSheet
           initialTab={sheet.kind}

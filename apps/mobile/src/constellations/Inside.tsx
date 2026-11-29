@@ -5,6 +5,7 @@ import { InVoiceCount, StackedFaces, TalkingFace, useTalking, VOICE_LIST_MAX } f
 import { CONSTELLATION_THEME, SETTINGS_PERMISSIONS, stageLine, voiceLine, type ConstellationCard, type ConstellationDetail, type Nebula, type PublicUser, type VoiceNebulaState } from '@glofly/shared'
 import { useStore } from '@/state/store'
 import { useCx } from '@/state/constellations'
+import { unreadTotal } from '@/lib/chats'
 import { firstName } from '@/lib/format'
 import { Icon } from '@/ui/icons'
 import { Text } from '@/ui/kit'
@@ -13,7 +14,7 @@ import { BannerArt } from './community'
 import { haptic } from './motion'
 import { nebulaMenu } from './nebulaActions'
 import { can, gateLabel, isQuiet, sectionsOf } from './roles'
-import { BannerStars, ConstellationIcon, CountBadge, HomeGlyph, GalaxyIcon, Live, N, SpeakerGlyph, StarGlyph } from './ui'
+import { BannerStars, ConstellationIcon, hexA, CountBadge, HomeGlyph, GalaxyIcon, Live, N, SpeakerGlyph, StarGlyph } from './ui'
 import { Megaphone } from './Stage'
 import { DiscordVoice } from './DiscordVoice'
 
@@ -31,11 +32,28 @@ export function useStripList(c: ConstellationDetail | null): Pick<ConstellationC
 }
 
 /** The row of constellation icons at the top of a constellation home (swipe sideways too). */
-export function IconStrip({ current, onPick, onAdd }: { current: string; onPick: (id: string) => void; onAdd: () => void }) {
+export function IconStrip({ current, onPick, onAdd, onHome }: { current: string; onPick: (id: string) => void; onAdd: () => void; onHome?: (at: { x: number; y: number }) => void }) {
   const c = useCx((s) => s.details[current]) ?? null
   const list = useStripList(c)
+  const homeCount = useStore((s) => unreadTotal(Object.values(s.conversations)))
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 10, gap: 10, alignItems: 'center' }}>
+      {/* 0.12.3 (row G): the firefly first: one tap back to Glofly (the night closes into it) */}
+      {onHome ? (
+        <>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Back to Glofly${homeCount ? `, ${homeCount} unread chats` : ''}`}
+            onPress={(e) => onHome({ x: e.nativeEvent.pageX, y: e.nativeEvent.pageY })}
+            hitSlop={2}
+            style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: N.raised, borderWidth: 1, borderColor: N.edge, alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 16px rgba(255,165,74,0.25)' }}
+          >
+            <HomeGlyph width={28} height={22} />
+            <CountBadge count={homeCount} ring={N.bg} style={{ position: 'absolute', right: -4, top: -4 }} />
+          </Pressable>
+          <View style={{ width: 1.5, height: 26, borderRadius: 1, backgroundColor: N.line }} />
+        </>
+      ) : null}
       {list.map((x) => {
         const on = x.id === current
         return (
@@ -98,49 +116,59 @@ export function SideStrip({ current, homeCount, onHome, onHomeHold, onAll, onPic
   )
 }
 
-/** The banner with the constellation's icon over its bottom edge, name and member count (phone). */
+/**
+ * 0.12.3 (row G): one compact card instead of the tall banner with the icon hanging off it: the
+ * icon, name and who's online, with Invite and Manage/Options as round buttons. The banner photo
+ * (or the constellation's color) shows softly behind.
+ */
 export function ConstellationBanner({ c, width, onInvite, onSettings }: { c: ConstellationDetail; width: number; onInvite: (() => void) | null; onSettings: () => void }) {
   const t = CONSTELLATION_THEME[c.color] ?? CONSTELLATION_THEME.ember
   const online = c.members.filter((m) => m.status !== 'offline').length
+  const manage = SETTINGS_PERMISSIONS.some((p) => can(c, p))
+  const count = c.memberCount ?? c.members.length
   return (
-    <View>
-      <View style={{ marginHorizontal: 12, height: 104, borderRadius: 20, backgroundColor: t.banner, overflow: 'hidden' }}>
-        {/* 0.7.5 identity: its banner photo (or the sky in its accent once it picked one) */}
-        {c.bannerVersion || (c.accent && c.accent !== 'gold') ? (
-          <View style={{ position: 'absolute', inset: 0 } as object}>
-            <BannerArt c={c} width={width - 24} height={104} />
-          </View>
-        ) : (
-          <BannerStars id={c.id} color={c.color} width={width - 24} />
-        )}
-        <View style={{ position: 'absolute', right: 10, top: 10, flexDirection: 'row', gap: 6 }}>
-          {onInvite ? <BannerButton label="Invite people" icon="addPerson" onPress={onInvite} /> : null}
-          {/* 0.12.0 board 1: a labeled button instead of a gear: "Manage" for people who can
-              change things, "Options" for everyone else (same place: notifications, leave…) */}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`${SETTINGS_PERMISSIONS.some((p) => can(c, p)) ? 'Manage' : 'Options for'} ${c.name}`}
-            onPress={onSettings}
-            hitSlop={4}
-            style={{ height: 40, paddingHorizontal: 14, borderRadius: 20, backgroundColor: 'rgba(18,12,10,0.72)', borderWidth: 1, borderColor: 'rgba(255,179,71,0.45)', flexDirection: 'row', alignItems: 'center', gap: 6 }}
-          >
-            <Icon name="sliders" size={15} color="#ffd38f" />
-            <Text size={13} weight="bold" style={{ color: '#ffd38f' }}>
-              {SETTINGS_PERMISSIONS.some((p) => can(c, p)) ? 'Manage' : 'Options'}
-            </Text>
-          </Pressable>
+    <View
+      style={
+        {
+          marginHorizontal: 16,
+          marginTop: 2,
+          borderRadius: 20,
+          overflow: 'hidden',
+          backgroundColor: N.card,
+          borderWidth: 1,
+          borderColor: hexA(t.accent, 0.3),
+          experimental_backgroundImage: `linear-gradient(135deg, ${hexA(t.accent, 0.3)} 0%, rgba(28,18,16,0.92) 62%)`,
+        } as object
+      }
+    >
+      {c.bannerVersion ? (
+        <View style={{ position: 'absolute', inset: 0, opacity: 0.28 } as object} pointerEvents="none">
+          <BannerArt c={c} width={width - 32} height={80} />
         </View>
-      </View>
-      <View style={{ paddingHorizontal: 24, flexDirection: 'row', alignItems: 'flex-end', gap: 12, marginTop: -24 }}>
-        <ConstellationIcon c={c} size={56} radius={18} border={N.bg} style={{ boxShadow: `0 0 0 1px ${N.edge}` }} />
-        <View style={{ flex: 1, paddingBottom: 2 }}>
-          <Text display size={22} numberOfLines={1} accessibilityRole="header">
+      ) : null}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 }}>
+        <ConstellationIcon c={c} size={48} radius={15} />
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text display size={21} numberOfLines={1} accessibilityRole="header">
             {c.name}
           </Text>
-          <Text size={12} style={{ color: N.ink2 }}>
-            {(c.memberCount ?? c.members.length).toLocaleString('en-US')} {(c.memberCount ?? c.members.length) === 1 ? 'member' : 'members'} · <Text size={12} style={{ color: N.greenText }}>{online} online</Text>
-          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            {online > 0 ? <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: N.online }} /> : null}
+            <Text size={13} numberOfLines={1} style={{ color: N.ink2 }}>
+              <Text size={13} style={{ color: N.greenText }}>{online} online</Text> · {count.toLocaleString('en-US')} {count === 1 ? 'member' : 'members'}
+            </Text>
+          </View>
         </View>
+        {onInvite ? <BannerButton label="Invite people" icon="addPerson" onPress={onInvite} /> : null}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${manage ? 'Manage' : 'Options for'} ${c.name}`}
+          onPress={onSettings}
+          hitSlop={4}
+          style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(18,12,10,0.6)', borderWidth: 1, borderColor: 'rgba(255,179,71,0.45)', alignItems: 'center', justifyContent: 'center' }}
+        >
+          <Icon name="sliders" size={17} color="#ffd38f" />
+        </Pressable>
       </View>
     </View>
   )
@@ -148,7 +176,7 @@ export function ConstellationBanner({ c, width, onInvite, onSettings }: { c: Con
 
 function BannerButton({ label, icon, onPress }: { label: string; icon: 'addPerson'; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={4} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(18,12,10,0.7)', alignItems: 'center', justifyContent: 'center' }}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={4} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(18,12,10,0.6)', borderWidth: 1, borderColor: N.edge, alignItems: 'center', justifyContent: 'center' }}>
       <Icon name={icon} size={18} color={N.ink} />
     </Pressable>
   )

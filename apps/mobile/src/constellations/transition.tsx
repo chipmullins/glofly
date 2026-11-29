@@ -13,14 +13,17 @@ import { quickHop } from './nav'
 //   In:   a circle of night grows from the tab (950 ms) while Chats slides left and fades (800 ms);
 //         112 stars warp in (each from 220 pt right, stretched ×10, settling in 1100 ms, delays
 //         0–380 ms); the content rises 18 pt and fades in from 1050 ms (650 ms).
-//   Home: 30 fireflies cross right to left in their own lanes; the night slides right and fades
-//         from 250 ms (900 ms); Chats comes back from the left at 350 ms (950 ms); done at 2100 ms.
+//   Home: (0.12.3, like the desktop) the night closes back into a circle at the button you tapped
+//         (460 ms on a quick hop; from 250 ms over 800 ms with the swarm on a first trip) while
+//         Chats settles in underneath (a small scale-up and fade, no slide, no blur).
 //   Haptics: a light tap on press, a soft thud as the dashboard lands. Reduce Motion: instant.
 
 export type NightPhase = 'home' | 'in' | 'night' | 'out'
 
 type NightState = {
   phase: NightPhase
+  /** 0.12.3: where the night closes into on the way home (the button you tapped) */
+  closeAt?: { x: number; y: number } | null
   /** 0.7.1: this trip is a quick hop (no warp, no swarm) */
   quick?: boolean
   /** Where the circle grows from (the tab), in window points */
@@ -46,10 +49,15 @@ const swarmClock = makeMutable(0)
 const nightReady = makeMutable(1)
 /** The window's width (the slides are 30% of it) */
 const screenW = makeMutable(390)
+/** 0.12.3: the night closing back into its circle on the way home: 0 = open, 1 = closed */
+const nightClose = makeMutable(0)
+/** 0.12.3: Glofly home settles in (a small scale and fade, no slide) instead of sliding back */
+const homeSettle = makeMutable(0)
 
 const EASE_AWAY = Easing.bezier(0.5, 0, 0.75, 0)
 const EASE_BACK = Easing.bezier(0.2, 0.7, 0.2, 1)
 const EASE_CIRCLE = Easing.bezier(0.22, 0.7, 0.2, 1)
+const EASE_CLOSE = Easing.bezier(0.55, 0, 0.35, 1)
 
 let timers: ReturnType<typeof setTimeout>[] = []
 const later = (fn: () => void, ms: number) => timers.push(setTimeout(fn, ms))
@@ -133,7 +141,8 @@ export function nightMounted() {
 }
 
 /** Back to Glofly home with the swarm; `then` runs once home is showing (open a chat, say). */
-export function flyHome(then?: () => void, opts: { quick?: boolean } = {}) {
+export function flyHome(then?: () => void, opts: { quick?: boolean; from?: { x: number; y: number } | null } = {}) {
+  const from = opts.from ?? null
   opts = { quick: opts.quick ?? quickHop() }
   const { phase } = useNight.getState()
   if (phase !== 'night') return
@@ -147,33 +156,38 @@ export function flyHome(then?: () => void, opts: { quick?: boolean } = {}) {
     if (then) setTimeout(then, 60)
     return
   }
+  // 0.12.3: the night closes into a circle at the button you tapped (else where it opened from)
+  // while Glofly settles in underneath; mirrors the way in, like the desktop.
+  homeSettle.value = 1
+  nightClose.value = 0
   if (opts.quick) {
-    // 0.7.1: the quick hop home: no swarm, the slides about a third of the time.
-    useNight.setState({ phase: 'out', quick: true })
-    nightAway.value = withTiming(1, { duration: 340, easing: EASE_AWAY })
-    homeAway.value = withDelay(60, withTiming(0, { duration: 380, easing: EASE_BACK }))
+    useNight.setState({ phase: 'out', quick: true, closeAt: from })
+    nightClose.value = withTiming(1, { duration: 460, easing: EASE_CLOSE })
+    homeAway.value = withTiming(0, { duration: 460, easing: EASE_BACK })
     later(() => {
       exitNight?.()
       if (then) setTimeout(then, 40)
-    }, 420)
+    }, 480)
     later(() => {
-      nightAway.value = 0
-      useNight.setState({ phase: 'home', quick: false })
-    }, 520)
+      nightClose.value = 0
+      homeSettle.value = 0
+      useNight.setState({ phase: 'home', quick: false, closeAt: null })
+    }, 560)
     return
   }
-  useNight.setState({ phase: 'out', quick: false })
+  useNight.setState({ phase: 'out', quick: false, closeAt: from })
   swarmClock.value = 0
   swarmClock.value = withTiming(2100, { duration: 2100, easing: Easing.linear })
-  nightAway.value = withDelay(250, withTiming(1, { duration: 900, easing: EASE_AWAY }))
-  homeAway.value = withDelay(350, withTiming(0, { duration: 950, easing: EASE_BACK }))
+  nightClose.value = withDelay(250, withTiming(1, { duration: 800, easing: EASE_CLOSE }))
+  homeAway.value = withDelay(250, withTiming(0, { duration: 800, easing: EASE_BACK }))
   later(() => {
     exitNight?.()
     if (then) setTimeout(then, 60)
-  }, 1200)
+  }, 1080)
   later(() => {
-    nightAway.value = 0
-    useNight.setState({ phase: 'home' })
+    nightClose.value = 0
+    homeSettle.value = 0
+    useNight.setState({ phase: 'home', closeAt: null })
   }, 2100)
 }
 
@@ -182,6 +196,8 @@ export function nightGone() {
   clearTimers()
   homeAway.value = 0
   nightAway.value = 0
+  nightClose.value = 0
+  homeSettle.value = 0
   contentIn.value = 1
   warpClock.value = 1500
   nightReady.value = 1
@@ -195,6 +211,8 @@ export function useHomeAwayStyle() {
   return useAnimatedStyle(() => {
     const a = homeAway.value
     if (a <= 0) return { opacity: 1, transform: [] }
+    // On the way home (0.12.3): settle in from a little smaller and dimmer, no slide.
+    if (homeSettle.value > 0) return { opacity: 1 - 0.45 * a, transform: [{ scale: 1 - 0.03 * a }] }
     return { opacity: 1 - a, transform: [{ translateX: -0.3 * screenW.value * a }, { scale: 1 - 0.06 * a }] }
   })
 }
@@ -211,6 +229,38 @@ export function useNightAwayStyle() {
 /** Content on the first night screen: rises 18 pt and fades in. */
 export function useContentInStyle() {
   return useAnimatedStyle(() => ({ opacity: contentIn.value, transform: [{ translateY: 18 * (1 - contentIn.value) }] }))
+}
+
+/**
+ * 0.12.3: the night side, clipped to a circle that closes into the button you tapped on the way
+ * home. Open (nightClose 0) it's simply full screen; the inner view stays put so nothing inside moves.
+ */
+export function NightClip({ children }: { children: React.ReactNode }) {
+  const { width, height } = useWindowDimensions()
+  const closeAt = useNight((s) => s.closeAt)
+  const origin = useNight((s) => s.origin)
+  const ox = closeAt?.x ?? (origin.x || width * 0.5)
+  const oy = closeAt?.y ?? (origin.y || height - 50)
+  const full = Math.hypot(Math.max(ox, width - ox), Math.max(oy, height - oy)) + 20
+  const outer = useAnimatedStyle(() => {
+    const k = nightClose.value
+    if (k <= 0) return { left: 0, top: 0, width, height, borderRadius: 0 }
+    const r = Math.max(0.5, full * (1 - k))
+    return { left: ox - r, top: oy - r, width: r * 2, height: r * 2, borderRadius: r }
+  })
+  const inner = useAnimatedStyle(() => {
+    const k = nightClose.value
+    if (k <= 0) return { left: 0, top: 0 }
+    const r = Math.max(0.5, full * (1 - k))
+    return { left: -(ox - r), top: -(oy - r) }
+  })
+  return (
+    <View style={{ flex: 1 }}>
+      <Animated.View style={[{ position: 'absolute', overflow: 'hidden' }, outer]}>
+        <Animated.View style={[{ position: 'absolute', width, height }, inner]}>{children}</Animated.View>
+      </Animated.View>
+    </View>
+  )
 }
 
 // ---- The overlay (over everything, in the main layout) ----
