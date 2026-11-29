@@ -13,6 +13,35 @@ export type WhatsNewEntry = { version: string; date: string; headline: string; i
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    // 0.12.3: phones only (over the air): the Constellations side reorganized (canvas "Glofly
+    // cleaner phone layout", row G).
+    version: '0.12.3',
+    date: '2026-11-28',
+    headline: 'Constellations, tidied up',
+    items: [
+      {
+        title: 'Straight to your constellation',
+        text: 'The Constellations tab opens the constellation you were last in, with all of yours in a row at the top. Explore (the compass) has joining, creating and the directory.',
+        on: ['phone']
+      },
+      {
+        title: 'Your chats from anywhere',
+        text: 'Tap the firefly at the bottom to see your Glofly chats and reply without leaving Constellations. Open Glofly, or the firefly at the top, takes you back.',
+        on: ['phone']
+      },
+      {
+        title: 'Activity',
+        text: 'Mentions, replies and events now live under Activity (the bell).',
+        on: ['phone']
+      },
+      {
+        title: 'Smoother trips',
+        text: 'Going back to Glofly now closes the night into the button you tapped, and your chats slide up from the firefly.',
+        on: ['phone']
+      }
+    ]
+  },
+  {
     // 0.12.2 (Chip): the same notes as 0.12.1 shown again, with the Discord bridge up front as the
     // headline feature. Desktop/web polish + the cleaner phone layout, on top of 0.12.0's notes.
     version: '0.12.2',

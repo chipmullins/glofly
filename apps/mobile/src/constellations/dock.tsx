@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { EmptyScene } from '@/ui/EmptyScene'
 import { AppState, FlatList, Pressable, TextInput, View, useWindowDimensions } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated'
+import Animated, { FadeInDown, FadeInUp, FadeOutUp } from 'react-native-reanimated'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import { create } from 'zustand'
 import {
@@ -39,8 +39,8 @@ import { ThemeOverride, font, useTheme } from '@/ui/theme'
 import { useCx } from '@/state/constellations'
 import { InlineSheet, NightModal, Handle } from './sheet'
 import { flyHome, useNight } from './transition'
-import { haptic } from './motion'
-import { Glyph, OpenGloflyGlyph } from './ui'
+import { haptic, useReduceMotion } from './motion'
+import { Glyph, HomeGlyph, OpenGloflyGlyph } from './ui'
 import { NIGHT_TAB_HEIGHT } from './ui'
 
 // The DM Dock on phones (board 8a): your Glofly chats without leaving the night. Swipe up on Home
@@ -108,7 +108,8 @@ export function DmDock() {
         onPullUp={() => useDock.setState({ dm: 'full' })}
         bottom={fromTab ? NIGHT_TAB_HEIGHT + Math.max(insets.bottom, 10) + 10 : insets.bottom + 12}
         float
-        backdrop="rgba(0,0,0,0.25)"
+        grow={fromTab}
+        backdrop="rgba(5,3,2,0.42)"
       >
         <ChatHeads />
       </InlineSheet>
@@ -126,52 +127,98 @@ function ChatHeads() {
   const chats = useChats()
   const people = useStore((s) => s.people)
   const meId = useSession((s) => s.user?.id ?? '')
+  const reduce = useReduceMotion((s) => s.on)
   const heads = chats.slice(0, 4)
   const nameOf = makeNameOf(people)
+  // 0.12.3: the newest unread chat, to answer straight from here
+  const latest = chats.find((x) => x.unreadCount > 0 && !isMuted(x)) ?? null
   return (
-    <View style={{ borderRadius: 26, backgroundColor: c.bg, borderWidth: 1, borderColor: c.line, boxShadow: '0 -8px 40px rgba(0,0,0,0.6), 0 0 0 1px rgba(247,137,58,0.12)', paddingTop: 8, paddingHorizontal: 14, paddingBottom: 14, gap: 12 }}>
+    <View style={{ borderRadius: 26, backgroundColor: c.bg, borderWidth: 1, borderColor: c.line, boxShadow: '0 -8px 40px rgba(0,0,0,0.6), 0 0 30px rgba(255,165,74,0.16)', paddingTop: 8, paddingHorizontal: 14, paddingBottom: 14, gap: 12 }}>
       <Handle width={36} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Text display size={17} style={{ flex: 1 }} accessibilityRole="header">
-          Your Glofly chats
+        <Text display size={18} style={{ flex: 1 }} accessibilityRole="header">
+          Your chats
         </Text>
-        <Pressable accessibilityRole="button" accessibilityLabel="New message" onPress={() => useDock.setState({ picking: true, dm: null })} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="plus" size={18} color={c.accentText} strokeWidth={2.4} />
+        {/* 0.12.3: the firefly opens this sheet; this is the way all the way back to Glofly */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Open Glofly"
+          onPress={(e) => {
+            const at = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY }
+            closeDock()
+            flyHome(undefined, { from: at })
+          }}
+          style={({ pressed }) => ({ height: 40, paddingLeft: 6, paddingRight: 14, borderRadius: 20, backgroundColor: c.accent, flexDirection: 'row', alignItems: 'center', gap: 6, opacity: pressed ? 0.85 : 1 })}
+        >
+          <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: 'rgba(18,12,10,0.35)', alignItems: 'center', justifyContent: 'center' }}>
+            <HomeGlyph width={20} height={16} />
+          </View>
+          <Text size={14} weight="bold" style={{ color: c.accentInk }}>
+            Open Glofly
+          </Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="New message" onPress={() => useDock.setState({ picking: true, dm: null })} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="edit" size={18} color={c.accentText} />
         </Pressable>
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        {heads.map((chat) => {
+        {heads.map((chat, i) => {
           const unread = chat.unreadCount > 0 && !isMuted(chat)
           const title = chatTitle(chat)
           return (
-            <Pressable key={chat.id} accessibilityRole="button" accessibilityLabel={`${title}${unread ? `, ${chat.unreadCount} unread` : ''}. ${previewOf(chat, meId, nameOf).text}`} onPress={() => openMini(chat.id)} style={{ width: 64, alignItems: 'center', gap: 6 }}>
-              <HopFace chatId={chat.id} kind="full" height={54} radius={27}>
-                <View style={unread ? { borderRadius: 30, boxShadow: `0 0 0 2.5px ${c.accent}` } : undefined}>
-                  <ChatAvatar chat={chat} size={54} ring={c.bg} />
-                  {unread ? (
-                    <View style={{ position: 'absolute', right: -3, top: -3, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: c.accent, borderWidth: 2, borderColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
-                      <Text size={10} weight="bold" style={{ color: c.accentInk }}>
-                        {chat.unreadCount > 99 ? '99+' : chat.unreadCount}
-                      </Text>
-                    </View>
-                  ) : null}
-                </View>
-              </HopFace>
-              <Text size={11} weight="medium" numberOfLines={1} style={{ color: unread ? c.ink : c.ink2 }}>
-                {chat.kind === 'dm' ? firstName(chat.partner.displayName) : title}
-              </Text>
-            </Pressable>
+            <Animated.View key={chat.id} entering={reduce ? undefined : FadeInDown.delay(40 + i * 20).duration(220)}>
+              <Pressable accessibilityRole="button" accessibilityLabel={`${title}${unread ? `, ${chat.unreadCount} unread` : ''}. ${previewOf(chat, meId, nameOf).text}`} onPress={() => openMini(chat.id)} style={{ width: 64, alignItems: 'center', gap: 6 }}>
+                <HopFace chatId={chat.id} kind="full" height={54} radius={27}>
+                  <View style={unread ? { borderRadius: 30, boxShadow: `0 0 0 2.5px ${c.accent}` } : undefined}>
+                    <ChatAvatar chat={chat} size={54} ring={c.bg} />
+                    {unread ? (
+                      <View style={{ position: 'absolute', right: -3, top: -3, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: c.accent, borderWidth: 2, borderColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
+                        <Text size={10} weight="bold" style={{ color: c.accentInk }}>
+                          {chat.unreadCount > 99 ? '99+' : chat.unreadCount}
+                        </Text>
+                      </View>
+                    ) : null}
+                  </View>
+                </HopFace>
+                <Text size={11} weight="medium" numberOfLines={1} style={{ color: unread ? c.ink : c.ink2 }}>
+                  {chat.kind === 'dm' ? firstName(chat.partner.displayName) : title}
+                </Text>
+              </Pressable>
+            </Animated.View>
           )
         })}
-        <Pressable accessibilityRole="button" accessibilityLabel="All chats" onPress={() => useDock.setState({ dm: 'full' })} style={{ width: 64, alignItems: 'center', gap: 6 }}>
-          <View style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: c.surface, borderWidth: 1, borderColor: c.line, alignItems: 'center', justifyContent: 'center' }}>
-            <Glyph name="list" size={20} color={c.accentText} />
+        <Animated.View entering={reduce ? undefined : FadeInDown.delay(40 + heads.length * 20).duration(220)}>
+          <Pressable accessibilityRole="button" accessibilityLabel="All chats" onPress={() => useDock.setState({ dm: 'full' })} style={{ width: 64, alignItems: 'center', gap: 6 }}>
+            <View style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: c.surface, borderWidth: 1, borderColor: c.line, alignItems: 'center', justifyContent: 'center' }}>
+              <Glyph name="list" size={20} color={c.accentText} />
+            </View>
+            <Text size={11} weight="medium" style={{ color: c.ink2 }}>
+              All chats
+            </Text>
+          </Pressable>
+        </Animated.View>
+      </View>
+      {latest ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${chatTitle(latest)}: ${previewOf(latest, meId, nameOf).text}. Reply`}
+          onPress={() => openMini(latest.id)}
+          style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 16, backgroundColor: pressed ? c.surface2 : c.surface })}
+        >
+          <ChatAvatar chat={latest} size={36} ring={c.surface} />
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text size={14} weight="bold" numberOfLines={1}>
+              {latest.kind === 'dm' ? firstName(latest.partner.displayName) : chatTitle(latest)}
+            </Text>
+            <Text size={13} tone="ink2" numberOfLines={1}>
+              {previewOf(latest, meId, nameOf).text}
+            </Text>
           </View>
-          <Text size={11} weight="medium" style={{ color: c.ink2 }}>
-            All chats
+          <Text size={13} weight="bold" style={{ color: c.accentText }}>
+            Reply
           </Text>
         </Pressable>
-      </View>
+      ) : null}
     </View>
   )
 }

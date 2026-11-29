@@ -123,7 +123,7 @@ export default function InboxScreen() {
       <NightSky flies={1} />
       <View style={{ paddingTop: insets.top + 6, paddingHorizontal: 16, paddingBottom: 4, flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 50 }}>
         <Text display size={24} style={{ flex: 1 }} accessibilityRole="header">
-          Inbox
+          Activity
         </Text>
         <Pressable accessibilityRole="button" accessibilityState={{ disabled: !counts?.all }} disabled={!counts?.all} onPress={() => void readAll()} style={{ height: 40, paddingHorizontal: 12, borderRadius: 20, borderWidth: 1, borderColor: N.edge2, justifyContent: 'center', opacity: counts?.all ? 1 : 0.45 }}>
           <Text size={13} weight="bold" style={{ color: N.amber }}>

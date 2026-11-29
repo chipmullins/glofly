@@ -8,20 +8,22 @@ import { useSession } from '@/state/session'
 import { useStore } from '@/state/store'
 import { useCx } from '@/state/constellations'
 import { Text } from '@/ui/kit'
-import { flyHome } from './transition'
 import { openDmDock, useDock } from './dock'
 import { haptic } from './motion'
+import { lastCxPlace } from './nav'
 import { CountBadge, Face, GalaxyIcon, Glyph, HomeGlyph, N } from './ui'
 import { VoiceBar } from './Voice'
 import { startCommunity, useCommunity } from './communityTools'
 import { useEffect } from 'react'
 export { NIGHT_TAB_HEIGHT } from './ui'
 
-// The tab bar inside Constellations (board 1/8a; 0.12.1 a floating dock): Home (the firefly) ·
-// Constellations · Inbox · You. Home is the "portal": tap it to fly home, swipe up on it (or hold it) for your Glofly
-// chats without leaving the night.
+// The tab bar inside Constellations (0.12.3, canvas "Glofly cleaner phone layout" row G): the
+// firefly · Constellations · Activity · Explore · You. The firefly opens your Glofly chats (a sheet
+// with "Open Glofly" in it); the way all the way home is that button or the firefly at the start of
+// a constellation's top row. Constellations = the constellation you were last in; Explore = all of
+// yours, joining, creating and the directory (the old dashboard); Activity = the old Inbox.
 
-export type NightTab = 'constellations' | 'mentions' | 'you' | null
+export type NightTab = 'constellations' | 'mentions' | 'explore' | 'you' | null
 
 export function NightTabBar({ active }: { active: NightTab }) {
   const insets = useSafeAreaInsets()
@@ -39,15 +41,20 @@ export function NightTabBar({ active }: { active: NightTab }) {
     Gesture.LongPress()
       .minDuration(380)
       .onStart(() => runOnJS(openDmDock)()),
-    Gesture.Tap().onEnd(() => runOnJS(flyHome)()),
+    Gesture.Tap().onEnd(() => runOnJS(openDmDock)()),
   )
 
   const path = usePathname()
   const goTab = (tab: Exclude<NightTab, null>) => {
-    // 0.7.1: inside a constellation, the Constellations tab takes you to the dashboard.
-    if (tab === active && !(tab === 'constellations' && path !== '/constellations')) return
+    if (tab === active && !(tab === 'constellations' && path.split('/').length > 3)) return
     haptic.select()
-    if (tab === 'constellations') router.navigate('/constellations')
+    if (tab === 'constellations') {
+      // The constellation you were last in (or the first one); Explore when you're in none yet.
+      const place = lastCxPlace()
+      const id = place?.constellationId ?? useCx.getState().cards[0]?.id
+      if (id) router.navigate({ pathname: '/constellations/[cid]', params: { cid: id } })
+      else router.navigate('/constellations')
+    } else if (tab === 'explore') router.navigate('/constellations')
     else router.navigate(tab === 'mentions' ? '/constellations/mentions' : '/constellations/you')
   }
 
@@ -64,11 +71,10 @@ export function NightTabBar({ active }: { active: NightTab }) {
           <View
             accessible
             accessibilityRole="button"
-            accessibilityLabel={unread ? `Home, back to Glofly, ${unread} unread chats` : 'Home, back to Glofly'}
-            accessibilityHint="Swipe up or hold for your Glofly chats"
-            accessibilityActions={[{ name: 'activate' }, { name: 'longpress', label: 'Your Glofly chats' }]}
-            onAccessibilityAction={(e) => (e.nativeEvent.actionName === 'longpress' ? openDmDock() : flyHome())}
-            style={{ width: 56, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: dockOpen ? 'rgba(255,179,71,0.16)' : 'transparent' }}
+            accessibilityLabel={unread ? `Your Glofly chats, ${unread} unread` : 'Your Glofly chats'}
+            accessibilityHint="Opens your chats over this screen"
+            onAccessibilityTap={() => openDmDock()}
+            style={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: dockOpen ? 'rgba(255,179,71,0.16)' : 'transparent' }}
           >
             <HomeGlyph width={30} height={23} />
             {unread > 0 ? <CountBadge count={unread} ring="#2a1c17" style={{ position: 'absolute', right: 2, top: 2 }} /> : null}
@@ -77,9 +83,12 @@ export function NightTabBar({ active }: { active: NightTab }) {
         <TabItem label="Constellations" on={active === 'constellations'} onPress={() => goTab('constellations')}>
           <GalaxyIcon size={24} color={active === 'constellations' ? N.amberInk : N.ink2} />
         </TabItem>
-        <TabItem label="Inbox" on={active === 'mentions'} onPress={() => goTab('mentions')} badgeLabel={mentions ? `, ${mentions} new` : ''}>
-          <Glyph name="inbox" size={24} color={active === 'mentions' ? N.amberInk : N.ink2} />
+        <TabItem label="Activity" on={active === 'mentions'} onPress={() => goTab('mentions')} badgeLabel={mentions ? `, ${mentions} new` : ''}>
+          <Glyph name="activity" size={24} color={active === 'mentions' ? N.amberInk : N.ink2} />
           {mentions > 0 && active !== 'mentions' ? <CountBadge count={mentions} mention ring="#2a1c17" style={{ position: 'absolute', right: -10, top: -10 }} /> : null}
+        </TabItem>
+        <TabItem label="Explore" on={active === 'explore'} onPress={() => goTab('explore')}>
+          <Glyph name="compass" size={24} color={active === 'explore' ? N.amberInk : N.ink2} />
         </TabItem>
         <TabItem label="You" on={active === 'you'} onPress={() => goTab('you')}>
           {me ? <Face user={me} size={26} me /> : null}
@@ -96,7 +105,7 @@ function TabItem({ label, on, onPress, children, badgeLabel = '' }: { label: str
       accessibilityState={{ selected: on }}
       accessibilityLabel={`${label}${badgeLabel}`}
       onPress={onPress}
-      style={{ height: 52, minWidth: 54, paddingLeft: on ? 14 : 0, paddingRight: on ? 18 : 0, borderRadius: 26, backgroundColor: on ? N.amber : 'transparent', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}
+      style={{ height: 52, minWidth: 50, paddingLeft: on ? 12 : 0, paddingRight: on ? 16 : 0, borderRadius: 26, backgroundColor: on ? N.amber : 'transparent', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}
     >
       <View>{children}</View>
       {on ? (

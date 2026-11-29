@@ -149,6 +149,7 @@ function PhoneLayout({ c, onAdd, sheet, closeSheet }: { c: ConstellationDetail; 
             switchTo(id)
           }}
           onAdd={onAdd}
+          onHome={(at) => flyHome(undefined, { from: at })}
         />
       </View>
       <GestureDetector gesture={swipe}>

@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native'
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler'
-import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
+import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { SHEET_MAX_WIDTH } from '@/ui/dialogs'
 import { ThemeOverride, type ThemeMode } from '@/ui/theme'
@@ -115,6 +115,7 @@ export function InlineSheet({
   style,
   backdrop = 'rgba(0,0,0,0.35)',
   float,
+  grow,
 }: {
   open: boolean
   onClose: () => void
@@ -125,6 +126,8 @@ export function InlineSheet({
   backdrop?: string | null
   /** A floating card (8 pt from the sides) instead of edge to edge */
   float?: boolean
+  /** 0.12.3: grow out of the bottom-left corner (the firefly) with a spring instead of sliding up */
+  grow?: boolean
 }) {
   const reduce = useReduceMotion((s) => s.on)
   const [shown, setShown] = useState(open)
@@ -132,10 +135,14 @@ export function InlineSheet({
   const drag = useSharedValue(0)
   useEffect(() => {
     if (open) setShown(true)
-    y.value = withTiming(open ? 0 : 1, { duration: reduce ? 0 : open ? 260 : 200, easing: Easing.out(Easing.cubic) }, (done) => {
-      if (done && !open) runOnJS(setShown)(false)
-    })
-  }, [open, reduce, y])
+    const done = (finished?: boolean) => {
+      'worklet'
+      if (finished && !open) runOnJS(setShown)(false)
+    }
+    if (grow && open && !reduce) y.value = withSpring(0, { damping: 24, stiffness: 300, mass: 0.9, overshootClamping: true }, done)
+    else if (grow && !reduce) y.value = withTiming(1, { duration: 180, easing: Easing.in(Easing.cubic) }, done)
+    else y.value = withTiming(open ? 0 : 1, { duration: reduce ? 0 : open ? 260 : 200, easing: Easing.out(Easing.cubic) }, done)
+  }, [open, reduce, y, grow])
   const pan = Gesture.Pan()
     .activeOffsetY([-10, 10])
     .onUpdate((e) => {
@@ -146,7 +153,11 @@ export function InlineSheet({
       else if (onPullUp && (e.translationY < -50 || e.velocityY < -700)) runOnJS(onPullUp)()
       drag.value = withTiming(0, { duration: 160 })
     })
-  const sheet = useAnimatedStyle(() => ({ transform: [{ translateY: drag.value + y.value * 520 }], opacity: 1 - y.value * 0.6 }))
+  const sheet = useAnimatedStyle(() =>
+    grow
+      ? { transform: [{ translateY: drag.value + y.value * 22 }, { scale: 1 - y.value * 0.1 }], opacity: 1 - y.value }
+      : { transform: [{ translateY: drag.value + y.value * 520 }], opacity: 1 - y.value * 0.6 },
+  )
   const dim = useAnimatedStyle(() => ({ opacity: 1 - y.value }))
   if (!shown) return null
   return (
@@ -157,7 +168,7 @@ export function InlineSheet({
         </Animated.View>
       ) : null}
       <GestureDetector gesture={pan}>
-        <Animated.View style={[{ position: 'absolute', left: float ? 8 : 0, right: float ? 8 : 0, bottom, maxWidth: float ? SHEET_MAX_WIDTH : undefined, alignSelf: 'center' }, style, sheet]}>{children}</Animated.View>
+        <Animated.View style={[{ position: 'absolute', left: float ? 8 : 0, right: float ? 8 : 0, bottom, maxWidth: float ? SHEET_MAX_WIDTH : undefined, alignSelf: 'center', transformOrigin: grow ? '12% 100%' : undefined }, style, sheet]}>{children}</Animated.View>
       </GestureDetector>
     </View>
   )
