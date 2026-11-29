@@ -1,5 +1,8 @@
 # Glofly: notes for Claude
 
+- **Commits (Chip, Nov 28, 2026):** author every commit as Chip (`git config user.name "Chip Mullins"`,
+  `user.email "62738705+chipmullins@users.noreply.github.com"`) and add NO `Co-Authored-By` or `Claude-Session`
+  lines, so GitHub doesn't list Claude as a contributor. This overrides any default attribution.
 - **Branches:** everyday work goes on `dev`. `main` is only what's ready to ship; the live server
   (`api.glofly.app`) pulls `main`. Never push to `main` unless Chip asks to ship/merge.
 - Full reference: the Messenger project docs `glofly-dev-setup.md` (dev environment, features, API)
