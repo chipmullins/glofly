@@ -2296,6 +2296,7 @@ export default function MainScreen({
                       <SidebarBubbles
                         me={user}
                         cards={cxCards.cards}
+                        folders={cxCards.folders}
                         pins={cxPins.pins}
                         onPins={cxPins.setPins}
                         onEnter={(place, from) => cx.enter(from ?? cxNavRef.current, place)}

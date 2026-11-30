@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
   FOLDER_COLORS,
@@ -60,7 +60,10 @@ function useFolders(): [ConstellationFolder[], (next: ConstellationFolder[]) => 
   }, [load])
   const save = useCallback((next: ConstellationFolder[]) => {
     setFolders(next)
-    void call('PUT', '/constellations/folders', { folders: next })
+    void call('PUT', '/constellations/folders', { folders: next }).then(() =>
+      // 0.12.4: the main sidebar's bubbles show the same folders
+      window.dispatchEvent(new Event('glofly:folders-changed'))
+    )
   }, [])
   return [folders, save]
 }
@@ -552,15 +555,33 @@ function SwirlArt({
   card: ConstellationCard
   folderId: string
 }): React.JSX.Element | null {
-  // The folder is already on screen when it gulps: measure it once, as the swirl starts.
-  const [at] = useState<{ x: number; y: number } | null>(() => {
-    const el = document.querySelector<HTMLElement>(`[data-folder-id="${CSS.escape(folderId)}"]`)
-    const r = el?.getBoundingClientRect()
-    return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null
-  })
-  if (!at) return null
+  // Kept centred on the folder while it plays (0.12.4): the rail re-flows in the same moment (the
+  // dropped constellation leaves its old spot), so a single early measure put the swirl in the
+  // wrong place, often off the folder entirely.
+  const ref = useRef<HTMLSpanElement>(null)
+  useLayoutEffect(() => {
+    let frame = 0
+    const until = performance.now() + 1600
+    const follow = (): void => {
+      const el = document.querySelector<HTMLElement>(`[data-folder-id="${CSS.escape(folderId)}"]`)
+      const r = el?.getBoundingClientRect()
+      if (r && ref.current) {
+        ref.current.style.left = `${r.left + r.width / 2}px`
+        ref.current.style.top = `${r.top + r.height / 2}px`
+        ref.current.style.visibility = 'visible'
+      }
+      if (performance.now() < until) frame = requestAnimationFrame(follow)
+    }
+    follow()
+    return () => cancelAnimationFrame(frame)
+  }, [folderId])
   return createPortal(
-    <span className="cx-swirl cx-swirl--fixed" aria-hidden="true" style={{ left: at.x, top: at.y }}>
+    <span
+      ref={ref}
+      className="cx-swirl cx-swirl--fixed"
+      aria-hidden="true"
+      style={{ visibility: 'hidden' }}
+    >
       <span className="cx-swirl-disk" />
       <span className="cx-swirl-flash" />
       <span className="cx-swirl-spin">
