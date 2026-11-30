@@ -13,6 +13,19 @@ export type WhatsNewEntry = { version: string; date: string; headline: string; i
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    // 0.12.4: desktop/web.
+    version: '0.12.4',
+    date: '2026-11-30',
+    headline: 'Your folders, in the sidebar too',
+    items: [
+      {
+        title: 'Folders in the sidebar',
+        text: 'Constellations you’ve put in a folder now sit in that folder in the sidebar’s Constellations row too. Click the folder to open it right there.',
+        on: ['desktop', 'web']
+      }
+    ]
+  },
+  {
     // 0.12.3: phones only (over the air): the Constellations side reorganized (canvas "Glofly
     // cleaner phone layout", row G).
     version: '0.12.3',

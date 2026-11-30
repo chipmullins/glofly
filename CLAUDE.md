@@ -360,3 +360,8 @@
   dock.tsx) has "Open Glofly", staggered faces and the newest unread with Reply; `InlineSheet grow` springs it out of the
   firefly. The way home: `NightClip` (transition.tsx) closes the night into a circle (`nightClose`, `flyHome(..., { from })`)
   while home settles (`homeSettle`); no slide.
+- **0.12.4 (Nov 30, 2026, desktop/web; project doc `glofly-release-0.12.4.md`):** the main sidebar's bubble row shows the
+  rail's folders (`useConstellationCards().folders` from GET /constellations; `railItems` after the pinned ones): a
+  closed folder is a tinted 2×2 tile, a click opens it in place (this device only; the rail keeps its own open state).
+  StripRail fires `glofly:folders-changed` after saving folders so the sidebar reloads. The folder swirl follows the
+  folder with requestAnimationFrame for its 1.6 s (it was measured before the rail re-flowed and landed off the folder).

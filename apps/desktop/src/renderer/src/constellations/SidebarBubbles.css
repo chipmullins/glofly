@@ -236,3 +236,85 @@
   border-radius: 1px;
   background: var(--glo-line);
 }
+
+/* 0.12.4: the rail's folders in the row. Closed: a tinted tile with up to four little icons.
+   Open: a tinted group holding its bubbles, with a back arrow to close it. */
+.sb-folder {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  padding: 5px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--folder) 28%, transparent);
+  cursor: pointer;
+  transition: transform 220ms var(--glo-ease-open);
+}
+.sb-folder:hover {
+  transform: translateY(-2px) scale(1.06);
+}
+.sb-folder:focus-visible,
+.sb-folder-close:focus-visible {
+  outline: 2px solid var(--glo-accent);
+  outline-offset: 3px;
+}
+.sb-folder-grid {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+}
+.sb-folder-mini {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 4px !important;
+  font-size: 0 !important;
+  overflow: hidden;
+}
+.sb-folder-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px 4px 4px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--folder) 20%, transparent);
+  animation: sb-folder-open 240ms var(--glo-ease-open) both;
+  transform-origin: left center;
+}
+.sb-folder-close {
+  width: 22px;
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: color-mix(in srgb, var(--folder) 60%, var(--glo-ink));
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sb-folder-close:hover {
+  background: color-mix(in srgb, var(--folder) 18%, transparent);
+}
+@keyframes sb-folder-open {
+  from {
+    opacity: 0;
+    transform: scaleX(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sb-folder,
+  .sb-folder:hover {
+    transform: none;
+  }
+  .sb-folder-open {
+    animation: glo-fade-in 120ms ease both;
+  }
+}

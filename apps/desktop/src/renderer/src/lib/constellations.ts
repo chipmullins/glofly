@@ -30,6 +30,7 @@ import type {
 import type { CfxServerCard } from '@glofly/shared/games'
 import type {
   ConstellationAccent,
+  ConstellationFolder,
   InvitePreview,
   MemberCardInfo,
   NebulaMention,
@@ -54,10 +55,12 @@ const base = (id: string): string => `/constellations/${id}`
 
 export const api = {
   dashboard: () =>
-    call<{ constellations: ConstellationCard[]; invites: ConstellationInvite[] }>(
-      'GET',
-      '/constellations'
-    ),
+    call<{
+      constellations: ConstellationCard[]
+      invites: ConstellationInvite[]
+      /** 0.12.0: the rail's folders (older servers leave it out) */
+      folders?: ConstellationFolder[]
+    }>('GET', '/constellations'),
   order: (ids: string[]) => call<null>('PUT', '/constellations/order', { ids }),
   create: (values: {
     name: string
@@ -135,8 +138,10 @@ export const api = {
   myRoles: (id: string, roleIds: string[]) =>
     call<Detail>('PUT', `${base(id)}/me/roles`, { roleIds }),
   /** 4.3 onboarding (boards 25–27) */
-  saveOnboarding: (id: string, body: { enabled: boolean; questions: OnboardingQuestion[]; optionalNebulaIds: string[] }) =>
-    call<Detail>('PUT', `${base(id)}/onboarding`, body),
+  saveOnboarding: (
+    id: string,
+    body: { enabled: boolean; questions: OnboardingQuestion[]; optionalNebulaIds: string[] }
+  ) => call<Detail>('PUT', `${base(id)}/onboarding`, body),
   answerOnboarding: (id: string, answers: Record<string, string[]>, done: boolean) =>
     call<Detail>('POST', `${base(id)}/onboarding/answers`, { answers, done }),
   showNebula: (id: string, nebulaId: string, shown: boolean) =>
@@ -203,7 +208,9 @@ export const api = {
       readOnly?: boolean
       visibility?: NebulaVisibility
       roleIds?: string[]
-      forum?: Partial<Omit<ForumSettings, 'tags'>> & { tags?: (Omit<ForumTag, 'id'> & { id?: string })[] }
+      forum?: Partial<Omit<ForumSettings, 'tags'>> & {
+        tags?: (Omit<ForumTag, 'id'> & { id?: string })[]
+      }
       // Communities round 2: stage nebulas
       stageSpeakerLimit?: number
     }
@@ -221,7 +228,9 @@ export const api = {
       // Communities round: threads + forums
       threadsStaffOnly: boolean
       threadCloseDays: number
-      forum: Partial<Omit<ForumSettings, 'tags'>> & { tags?: (Omit<ForumTag, 'id'> & { id?: string })[] }
+      forum: Partial<Omit<ForumSettings, 'tags'>> & {
+        tags?: (Omit<ForumTag, 'id'> & { id?: string })[]
+      }
       // Communities round 2: stage nebulas
       stageSpeakerLimit: number
     }>
@@ -344,10 +353,13 @@ export function outranks(c: ConstellationDetail, meId: string, userId: string): 
 export function useConstellationCards(enabled: boolean): {
   cards: ConstellationCard[]
   invites: ConstellationInvite[]
+  /** 0.12.4: the rail's folders, so the main sidebar's bubbles can show them too */
+  folders: ConstellationFolder[]
   loaded: boolean
   reload: () => void
 } {
   const [cards, setCards] = useState<ConstellationCard[]>([])
+  const [folders, setFolders] = useState<ConstellationFolder[]>([])
   const [invites, setInvites] = useState<ConstellationInvite[]>([])
   const [loaded, setLoaded] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -356,6 +368,7 @@ export function useConstellationCards(enabled: boolean): {
       if (!result.ok) return
       setCards(result.data.constellations)
       setInvites(result.data.invites)
+      setFolders(result.data.folders ?? [])
       setLoaded(true)
     })
   }, [])
@@ -381,13 +394,16 @@ export function useConstellationCards(enabled: boolean): {
       }
       if (event.type === 'connection' && event.connected) reload()
     })
+    // The rail saved new folders or a new order (StripRail): show them here too.
+    window.addEventListener('glofly:folders-changed', reload)
     return () => {
       stop()
+      window.removeEventListener('glofly:folders-changed', reload)
       if (timer.current) clearTimeout(timer.current)
       timer.current = null
     }
   }, [enabled, load, reload])
-  return { cards, invites, loaded, reload }
+  return { cards, invites, folders, loaded, reload }
 }
 
 /** Your pinned nebulas (the home dock), kept fresh by live events. */
