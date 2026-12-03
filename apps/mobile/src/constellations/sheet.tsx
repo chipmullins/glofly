@@ -18,7 +18,7 @@ export function Handle({ color = N.edge2, width = 40 }: { color?: string; width?
 
 /**
  * A sheet over everything (a Modal, so it also covers the tab bar). `top`: how far from the top
- * its full height reaches (the canvas varies it by sheet); `fit`: as tall as its content instead.
+ * its full height reaches; `fit`: as tall as its content instead.
  */
 export function NightModal({
   visible = true,

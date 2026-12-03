@@ -44,7 +44,7 @@ import { isVoiceMuted } from "./voiceMutes";
 // Voice and video calls: 1-on-1 and group (up to 25 people).
 //
 //   POST /calls                 { conversationId, video, ring? }  start a call → { call, token, url }
-//                               ring (groups, 0.5.2): only these people are rung; the rest can join
+//                               ring (groups): only these people are rung; the rest can join
 //   GET  /calls/active                                     ringing / ongoing calls in my chats
 //   POST /calls/:id/answer                                  pick up → { call, token, url }
 //   POST /calls/:id/join                                    join a group call, or get back into mine
@@ -58,7 +58,7 @@ import { isVoiceMuted } from "./voiceMutes";
 //   POST /calls/:id/stay                                    0.5.2 groups: on your own, keep the call
 //                                                           going another 7 minutes
 //
-// Watch Together (0.5.0, calls/watch.ts): a YouTube video everyone in the call watches together.
+// Watch Together (calls/watch.ts): a YouTube video everyone in the call watches together.
 //   GET    /calls/watch/preview?link=     what a YouTube link is (title, channel, picture)
 //   GET    /calls/:id/watch               what the call is watching → { callId, watch, serverNow }
 //   POST   /calls/:id/watch               { link, control? }  start (or change) the video
@@ -112,7 +112,7 @@ function notSetUp(res: Response): boolean {
 /**
  * A pass into the call's room, with where to find it. Normal calls hold a group's worth of people
  * (0.5.2: a 1-on-1 call can become a group call without moving rooms; before, 1-on-1 rooms held 2);
- * voice nebulas 50 (2.0), where someone a moderator muted gets a pass without their microphone.
+ * voice nebulas 50, where someone a moderator muted gets a pass without their microphone.
  * Only Glofly hands out passes, so nobody else gets in.
  */
 export async function joinDetails(row: CallRow, user: Me, chat: Pick<Access, "kind">) {
@@ -137,7 +137,7 @@ async function allowed(chat: Access, myId: string): Promise<boolean> {
   return !!chat.partner && (await canMessage(myId, chat.partner));
 }
 
-/** A voice nebula's room that's already full (2.0), for someone not in it yet. Answers 409 if so. */
+/** A voice nebula's room that's already full, for someone not in it yet. Answers 409 if so. */
 async function nebulaRoomFull(res: Response, row: CallRow, chat: Access, myId: string): Promise<boolean> {
   if (chat.kind !== "nebula") return false;
   const inRoom = await peopleInCall(row.id);
@@ -189,7 +189,7 @@ callsRouter.post("/", startLimiter, async (req, res) => {
     res.status(409).json({ error: "busy", message: "They're on another call right now. Try again in a bit." });
     return;
   }
-  // Groups (0.5.2): ring only some of the group. Everyone picked must be in it (not you).
+  // Groups: ring only some of the group. Everyone picked must be in it (not you).
   let ringOnly: string[] | null = null;
   if (parsed.data.ring) {
     const picked = [...new Set(parsed.data.ring)];
@@ -354,7 +354,7 @@ callsRouter.post("/:id/ring", actionLimiter, async (req, res) => {
   res.status(204).end();
 });
 
-// POST /calls/:id/add  { userIds } — Add people (0.5.2, calls/add.ts). 1-on-1: the call moves to
+// POST /calls/:id/add  { userIds } — Add people (calls/add.ts). 1-on-1: the call moves to
 // a new group with everyone; groups: rings them (friends not in the group are added to it first).
 callsRouter.post("/:id/add", addLimiter, async (req, res) => {
   if (notSetUp(res)) return;
@@ -427,7 +427,7 @@ callsRouter.post("/:id/leave", actionLimiter, async (req, res) => {
 });
 
 // ---------------------------------------------------------------------------------------------
-// Watch Together (0.5.0). Everything but the preview needs you in the call (on any device).
+// Watch Together. Everything but the preview needs you in the call (on any device).
 
 const watchLimiter = rateLimit("calls:watch", {
   windowMs: 60 * 1000,

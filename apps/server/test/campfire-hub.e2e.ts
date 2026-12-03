@@ -1,4 +1,4 @@
-// Campfire Round A (Nov 2026): rule sets, the campaign hub, homebrew, switching over, the
+// Campfire Round A: rule sets, the campaign hub, homebrew, switching over, the
 // "move only on your turn" rule. Run like campfire.e2e.ts:
 //
 //   npm run dev -w apps/server            (in one terminal; a dev database, never production)

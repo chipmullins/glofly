@@ -24,7 +24,7 @@ import { Icon } from '@/ui/icons'
 import { Spinner, Text } from '@/ui/kit'
 import { useTheme } from '@/ui/theme'
 
-// Profiles 2.0 on phones (0.9.1, canvas "Glofly profiles" boards PhoneProfile and PhoneTabs):
+// Profiles 2.0 on phones:
 // the header picture, board tiles, and the Board / Mutuals / Activity tabs. JS only.
 
 const NIGHT = '#1C1210'
@@ -37,7 +37,7 @@ export const headerSource = (userId: string, version: string) => ({
   cacheKey: `header-${userId}-${version}`,
 })
 
-/** 0.9.1: a game's box art (IGDB, fetched and served by Glofly). */
+/** A game's box art (IGDB, fetched and served by Glofly). */
 export const gameCoverSource = (id: string) => ({
   uri: url(`/games/cover/${id}`),
   headers: authHeaders(),

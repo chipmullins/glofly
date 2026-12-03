@@ -5,7 +5,7 @@ import { Text } from './kit'
 import { useTheme } from './theme'
 import { useReduceMotionOn } from './RowLife'
 
-// 0.7.5: a calm "Reconnecting…" strip inside a chat while the live connection is down (only after
+// A calm "Reconnecting…" strip inside a chat while the live connection is down (only after
 // a couple of seconds, so a blip stays quiet). Messages you send meanwhile wait and go again by
 // themselves once Glofly is back.
 

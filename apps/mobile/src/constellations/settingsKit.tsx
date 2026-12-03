@@ -10,7 +10,7 @@ import { Spinner } from '@/ui/kit'
 import { haptic } from './motion'
 import { N, NightCenter, NightHeader } from './ui'
 
-// Shared pieces of a constellation's settings pages (canvas boards 7 / 7b).
+// Shared pieces of a constellation's settings pages.
 
 /** The constellation a settings page is about (loads it if needed; leaves if you're removed). */
 export function useSettingsDetail(cid: string): ConstellationDetail | null {

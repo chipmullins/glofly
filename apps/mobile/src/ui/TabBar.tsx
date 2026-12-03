@@ -11,7 +11,7 @@ import { DockTip } from '@/constellations/DockTip'
 
 type BottomTabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0]
 
-// The bottom navigation (0.12.1): a floating dock (ui/Dock.tsx) with Chats · Friends ·
+// The bottom navigation: a floating dock (ui/Dock.tsx) with Chats · Friends ·
 // Constellations · Settings. Groups lives inside Friends now (its Friends / Groups /
 // Constellations switch); the groups route stays for links and older places that open it.
 // Constellations isn't a page here but the way into the night side (tap = fly in, hold or swipe up
@@ -63,7 +63,7 @@ function TabButtons({ names, active, onSelect }: { names: string[]; active: stri
     settings: 0,
   }
   return (
-    // 0.9.1: once, a tip above the dock about the Constellations tab's hold / swipe up (the nebula dock)
+    // once, a tip above the dock about the Constellations tab's hold / swipe up (the nebula dock)
     <Dock colors={colors} above={constellations ? <DockTip /> : null}>
       {names.map((name) => {
         const tab = TABS[name]

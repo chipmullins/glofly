@@ -19,7 +19,7 @@ import { NightModal } from './sheet'
 import { MemberExtras } from './community'
 import { Card, Face, Glyph, N, Row, SpeakerGlyph } from './ui'
 
-// Members, grouped by role (canvas board 4), and the member actions sheet (you outrank them).
+// Members, grouped by role, and the member actions sheet (you outrank them).
 
 const STATUS_COLOR = { online: N.online, away: N.away, dnd: N.red, offline: 'transparent' } as const
 
@@ -182,7 +182,7 @@ export function MemberSheetHost() {
             </View>
           ) : null}
         </View>
-        {/* 0.7.5: what they're playing and the friends you both have (the Members board) */}
+        {/* What they're playing and the friends you both have */}
         <MemberExtras c={c} userId={m.user.id} playing={m.playing} />
         <View style={{ flexDirection: 'row', gap: 8 }}>
           {!me ? (

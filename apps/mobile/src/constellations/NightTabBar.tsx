@@ -17,7 +17,7 @@ import { startCommunity, useCommunity } from './communityTools'
 import { useEffect } from 'react'
 export { NIGHT_TAB_HEIGHT } from './ui'
 
-// The tab bar inside Constellations (board 1/8a; 0.12.1 a floating dock): Home (the firefly) ·
+// The tab bar inside Constellations (0.12.1 a floating dock): Home (the firefly) ·
 // Constellations · Inbox · You. Home is the "portal": tap it to fly home, swipe up on it (or hold it) for your Glofly
 // chats without leaving the night.
 
@@ -27,7 +27,7 @@ export function NightTabBar({ active }: { active: NightTab }) {
   const insets = useSafeAreaInsets()
   const me = useSession((s) => s.user)
   const unread = useStore((s) => unreadTotal(Object.values(s.conversations)))
-  // 0.8.0: the Inbox (mentions, replies, events, join requests) on the old Mentions tab
+  // The Inbox (mentions, replies, events, join requests) on the old Mentions tab
   const mentions = useCommunity((s) => s.inbox?.all) ?? useCx.getState().mentionsUnread
   useEffect(() => startCommunity(), [])
   const dockOpen = useDock((s) => s.dm !== null)
@@ -44,14 +44,14 @@ export function NightTabBar({ active }: { active: NightTab }) {
 
   const path = usePathname()
   const goTab = (tab: Exclude<NightTab, null>) => {
-    // 0.7.1: inside a constellation, the Constellations tab takes you to the dashboard.
+    // Inside a constellation, the Constellations tab takes you to the dashboard.
     if (tab === active && !(tab === 'constellations' && path !== '/constellations')) return
     haptic.select()
     if (tab === 'constellations') router.navigate('/constellations')
     else router.navigate(tab === 'mentions' ? '/constellations/mentions' : '/constellations/you')
   }
 
-  // 0.12.1: a floating dock like Glofly home's (ui/Dock.tsx), in the night sky's own colors: the
+  // A floating dock like Glofly home's (ui/Dock.tsx), in the night sky's own colors: the
   // bar keeps its place at the bottom (so nothing moves), the pill floats in it.
   return (
     <View style={{ paddingTop: 4, paddingHorizontal: 12, paddingBottom: Math.max(insets.bottom, 12) + 6, alignItems: 'center' }}>

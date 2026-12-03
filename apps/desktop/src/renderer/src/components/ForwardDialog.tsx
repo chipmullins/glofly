@@ -11,7 +11,7 @@ import './Forward.css'
 const MAX = 5
 
 /**
- * 0.9.3 Forward a message (approved board 1): the message, a search, recent chats, groups and
+ * 0.9.3 Forward a message: the message, a search, recent chats, groups and
  * nebulas with checkboxes (up to 5), an optional note, then Forward.
  */
 export default function ForwardDialog({

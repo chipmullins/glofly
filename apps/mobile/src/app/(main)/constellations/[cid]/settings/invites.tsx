@@ -15,7 +15,7 @@ import { can } from '@/constellations/roles'
 import { SettingsScreen, useSettingsDetail } from '@/constellations/settingsKit'
 import { AmberSegmented, Caps, Card, N, NightButton, SearchBox } from '@/constellations/ui'
 
-// Invites (canvas board 7): the invite link (copy, how long it works, share), your other links,
+// Invites: the invite link (copy, how long it works, share), your other links,
 // and friends to invite (they see it on their dashboard).
 
 function lifetimeOf(l: ConstellationLink): LinkLifetime {

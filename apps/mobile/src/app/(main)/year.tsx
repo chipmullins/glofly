@@ -7,7 +7,7 @@ import * as api from '@/api/glofly'
 import { Avatar } from '@/ui/Avatar'
 import { Text } from '@/ui/kit'
 
-// Year in Glow (0.5.0): a recap of your year on Glofly, a few slides like stories.
+// Year in Glow: a recap of your year on Glofly, a few slides like stories.
 
 const GOLD = '#FFD27A'
 const SOFT = 'rgba(255,247,236,0.8)'

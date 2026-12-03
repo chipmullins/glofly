@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { db } from "../db";
 import { serverSettings } from "../db/schema";
 
-// Communities round (Nov 2026): Sign in with Glofly's ID tokens are JWTs signed with RS256 (RSA 2048),
+// Sign in with Glofly's ID tokens are JWTs signed with RS256 (RSA 2048),
 // like Apple's and Google's: OpenID Connect requires providers to support RS256, and many apps
 // (Gloslate's verifier among them) only accept it. Each key is made once and kept in
 // server_settings as a private JWK; the public halves are published at /oauth/jwks so apps can check

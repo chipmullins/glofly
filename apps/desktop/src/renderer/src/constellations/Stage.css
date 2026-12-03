@@ -1,4 +1,4 @@
-/* Communities round 2, board 3a (approved): a stage nebula. Dark in every theme, like the mockup and
+/* A stage nebula. Dark in every theme, like the mockup and
    voice nebulas. Colors, sizes and radii are the approved ones. */
 
 .st-wrap {
@@ -407,7 +407,7 @@
   }
 }
 
-/* The sidebar (board 3a): a live stage's LIVE tag and its "4 speaking · 312 listening" line; an
+/* The sidebar: a live stage's LIVE tag and its "4 speaking · 312 listening" line; an
    announcement nebula's follower count. */
 .cx-neb-live {
   margin-left: auto;
@@ -438,7 +438,7 @@
   color: #c9b8ab;
 }
 
-/* Board 3b: Follow (an announcement nebula's header) and the follow lists in settings. */
+/* Follow (an announcement nebula's header) and the follow lists in settings. */
 .cx-follow-button {
   height: 36px;
   padding: 0 16px;

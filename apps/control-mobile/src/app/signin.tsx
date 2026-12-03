@@ -13,7 +13,7 @@ import { useQuickNotes } from '@/lib/hooks'
 
 // Sign in (Main.dc.html): Face ID unlocks the approved iPhone's key, then the admin password and
 // the authenticator code, as on desktop. Every request here is signed with the key.
-// Oct 28, 2026: after that, Face ID alone signs back in for 14 days (the "quick" screen).
+// After that, Face ID alone signs back in for 14 days (the "quick" screen).
 
 export default function SignIn() {
   const insets = useSafeAreaInsets()

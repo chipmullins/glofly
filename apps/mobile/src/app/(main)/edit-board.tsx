@@ -22,7 +22,7 @@ import { Field, Spinner, Text } from '@/ui/kit'
 import { Screen } from '@/ui/Screen'
 import { useTheme } from '@/ui/theme'
 
-// "Add to your board" on phones (0.9.1, canvas board AddTile): pick a kind, then fill it in.
+// "Add to your board" on phones: pick a kind, then fill it in.
 // Opened from Edit profile with ?kind=…&index=… to edit a tile already there.
 
 type Kind = BoardTile['kind']
@@ -117,7 +117,7 @@ function GamesEditor({ tile, onDone }: { tile: Extract<BoardTile, { kind: 'games
   const toggle = (n: string) =>
     setPicked((p) => (isPicked(n) ? p.filter((x) => x.toLowerCase() !== n.toLowerCase()) : p.length >= BOARD_GAMES_MAX ? p : [...p, n]))
   const matches = (played ?? []).filter((g) => !q || g.name.toLowerCase().includes(q)).slice(0, 8)
-  // 0.9.1: IGDB results through Glofly, a moment after typing stops.
+  // IGDB results through Glofly, a moment after typing stops.
   const [found, setFound] = useState<GameSearchResult[]>([])
   const [credit, setCredit] = useState(false)
   useEffect(() => {

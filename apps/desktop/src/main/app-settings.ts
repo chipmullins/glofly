@@ -30,7 +30,7 @@ type Saved = {
 }
 const saved: Saved = {
   closeToTray: true, // the design has it on by default
-  // 0.7.4: a fresh install follows the computer's light / dark setting. Installs from before
+  // A fresh install follows the computer's light / dark setting. Installs from before
   // keep light unless they picked something (loadAppSettings).
   theme: 'system',
   accent: 'orange',
@@ -97,7 +97,7 @@ const ALERT_SOUNDS: AlertSound[] = [
   'none'
 ]
 /**
- * Oct 29–30, 2026: the call, message, message sent, login and log out rows offer only Chip's picks (and None). A saved older call sound isn't
+ * The call, message, message sent, login and log out rows offer only the picked sounds (and None). A saved older call sound isn't
  * accepted any more, so it falls back to the new default. Keep in step with ROW_CHOICES in
  * the window (renderer/src/lib/sounds.ts) and apps/web/src/bridge/settings.ts.
  */
@@ -145,12 +145,12 @@ const ROW_SOUNDS: Record<string, readonly string[]> = {
  * 0.2.2 changed the default ringing sounds (Glow ring → Firefly dance, Glofly jingle → Synth
  * arp). Settings saved before that still hold the old defaults, so they move over once; anyone
  * who had picked something else keeps it. Bumped only when defaults change.
- * 3 (0.7.0): the message sound's default became Low comet (Firefly chime before).
- * 4 (0.7.0): friend online became Hollow wood (Dewdrop before), friend request Night breeze (Firefly chime).
- * 5 (Oct 29, 2026): new call sounds; older ones aren't accepted for the call rows (ROW_SOUNDS).
- * 6 (Oct 30, 2026): new message, login and log out sounds and the message sent row (ROW_SOUNDS).
- * 7 (0.8.8): the login sound's default became Glo-fly hummed (Glo-fly Robot in 0.8.7).
- * 8 (Nov 5, 2026): login sounds Duskwing (default), Low glow, Glo-bot; anyone on Glo-fly hummed moves to Duskwing.
+ * 3: the message sound's default became Low comet (Firefly chime before).
+ * 4: friend online became Hollow wood (Dewdrop before), friend request Night breeze (Firefly chime).
+ * 5: new call sounds; older ones aren't accepted for the call rows (ROW_SOUNDS).
+ * 6: new message, login and log out sounds and the message sent row (ROW_SOUNDS).
+ * 7: the login sound's default became Glo-fly hummed (Glo-fly Robot in 0.8.7).
+ * 8: login sounds Duskwing (default), Low glow, Glo-bot; anyone on Glo-fly hummed moves to Duskwing.
  */
 const SOUND_DEFAULTS_VERSION = 8
 
@@ -212,7 +212,7 @@ function usedBefore(): boolean {
 }
 
 export function loadAppSettings(): void {
-  // 0.7.4: everyone who used Glofly before "Match system" became the default keeps the light
+  // Everyone who used Glofly before "Match system" became the default keeps the light
   // look they've been seeing, until they pick something else.
   if (usedBefore()) saved.theme = 'light'
   try {
@@ -267,7 +267,7 @@ export function sendAppearance(windows = BrowserWindow.getAllWindows()): void {
 export const appearanceArgs = (): string[] => [
   `--glofly-accent=${saved.accent}`,
   ...(isDark() ? ['--glofly-dark'] : []),
-  // Started with the computer, waiting in the tray: no login sound (Oct 30, 2026).
+  // Started with the computer, waiting in the tray: no login sound.
   ...(startHidden() ? ['--glofly-hidden'] : [])
 ]
 export const zoomFactor = (): number => TEXT_SIZES[saved.textSize]
@@ -439,7 +439,7 @@ export function setUpTray(window: () => BrowserWindow | null, icon: string): voi
   getWindow = window
   trayIcon = icon
   app.on('before-quit', (event) => {
-    // Oct 30, 2026: the log-off sound first (the windows hide now; Glofly quits after it).
+    // The log-off sound first (the windows hide now; Glofly quits after it).
     if (goodbyeFirst(getWindow())) {
       event.preventDefault()
       return
@@ -450,7 +450,7 @@ export function setUpTray(window: () => BrowserWindow | null, icon: string): voi
 }
 
 /**
- * 0.7.2: Glofly is really quitting (an update is about to install). On a Mac, "Update to …" goes
+ * Glofly is really quitting (an update is about to install). On a Mac, "Update to …" goes
  * through macOS's updater, which closes the windows without the usual before-quit, so the window
  * only hid itself (it looked closed), Glofly never quit, and the update never installed.
  */

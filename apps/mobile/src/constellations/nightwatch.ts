@@ -1,6 +1,6 @@
 import type { QueueItem } from '@glofly/shared'
 
-// Communities round 2: words for Night watch's queue on phones.
+// Words for Night watch's queue on phones.
 
 export const ago = (iso: string): string => {
   const s = (Date.now() - Date.parse(iso)) / 1000

@@ -1,6 +1,6 @@
 """Glofly login "Glo-fly", round 7 (Nov 5, 2026).
 
-Chip wanted a "Glo-fly" login sound like the others, but: not robotic (the talking-chord vocoder
+I wanted a "Glo-fly" login sound like the others, but: not robotic (the talking-chord vocoder
 sounds like a machine), not deep, not high. So:
 
 - Sung, not vocoded: the WORLD vocoder re-sings the word, keeping a little of the word's own

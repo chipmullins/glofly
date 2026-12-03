@@ -1,4 +1,4 @@
-// "What's new" (0.11.3). Every app (desktop, web, phones) carries these notes in its
+// "What's new". Every app (desktop, web, phones) carries these notes in its
 // build. On start it compares the newest one it has with the newest one this device has shown:
 // newer notes show once, then the device remembers. Brand-new accounts don't get them (the welcome
 // flow is their introduction). Settings → About → What's new shows them again.
@@ -13,7 +13,7 @@ export type WhatsNewEntry = { version: string; date: string; headline: string; i
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
-    // 0.12.2 (Chip): the same notes as 0.12.1 shown again, with the Discord bridge up front as the
+    // The same notes as 0.12.1 shown again, with the Discord bridge up front as the
     // headline feature. Desktop/web polish + the cleaner phone layout, on top of 0.12.0's notes.
     version: '0.12.2',
     date: '2026-11-28',

@@ -1,4 +1,4 @@
-// 0.7.5: the welcome flow (components/WelcomeFlow.tsx) for a brand-new account. It's marked
+// The welcome flow (components/WelcomeFlow.tsx) for a brand-new account. It's marked
 // "waiting" on this device when the account is made (App.tsx, after Register), so it shows once,
 // survives closing the app halfway, and never shows for people who already had an account.
 // (0.7.4's welcome card used the "invited someone" note; kept for the Add friend dialog.)

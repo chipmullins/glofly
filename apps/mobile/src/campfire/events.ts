@@ -22,7 +22,7 @@ export const CAMPFIRE_EVENTS: readonly CampfireEventName[] = [
   'campfire:ping',
   'campfire:presence',
   'campfire:members',
-  // Round A: the campaign hub changed
+  // The campaign hub changed
   'campfire:hub',
   // Round B
   'campfire:live',

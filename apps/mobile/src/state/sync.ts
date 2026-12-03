@@ -133,7 +133,7 @@ export function stopRefreshing() {
 }
 
 /** The newest page of a chat (merged with what's already there). False if it couldn't load. */
-/** 0.12.0: shows a chat as the server has it now (after Clear chat or its Undo). */
+/** Shows a chat as the server has it now (after Clear chat or its Undo). */
 export async function startChatOver(id: string): Promise<void> {
   setChatMessages(id, { list: chatMessages(id).list.filter((m) => m.id.startsWith('local-')), hasMore: true, loaded: false })
   await loadLatest(id)
@@ -153,7 +153,7 @@ export async function loadLatest(id: string): Promise<boolean> {
   }
   rememberPeople(r.data.people)
   const before = chatMessages(id).list
-  // 0.7.3: after a long time away more than a page of messages may have come in. Then the newest
+  // After a long time away more than a page of messages may have come in. Then the newest
   // page doesn't reach back to what's already shown, and merging the two left a silent gap in
   // the middle. In that case the older messages go (scrolling up loads them again, in order) and
   // the chat starts again from the newest page. Messages still being sent stay.
@@ -213,14 +213,14 @@ export async function loadUntil(id: string, messageId: string): Promise<boolean>
   return chatMessages(id).list.some((m) => m.id === messageId)
 }
 
-/** 0.7.0: tells nebula chats apart (set by state/constellations; they're never in the chats list). */
+/** Tells nebula chats apart (set by state/constellations; they're never in the chats list). */
 let isNebula: (conversationId: string) => boolean = () => false
 export function setNebulaCheck(fn: (conversationId: string) => boolean) {
   isNebula = fn
 }
 
 /** A new message (live, or one this phone just sent): into its chat and the chats list. */
-/** 0.7.5: called for every message that arrives (the outbox settles its own copies). */
+/** Called for every message that arrives (the outbox settles its own copies). */
 const receiveHooks: ((m: Message) => void)[] = []
 export function onReceive(hook: (m: Message) => void): void {
   receiveHooks.push(hook)

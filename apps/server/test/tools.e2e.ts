@@ -1,4 +1,4 @@
-// Communities round (Nov 2026): Glofly tools (welcome, logging, button roles, tickets, giveaways),
+// Glofly tools (welcome, logging, button roles, tickets, giveaways),
 // against a real server with real Postgres and Redis. Not part of `npm test`. The giveaway test
 // waits for the server's one-minute sweep, so this file takes about a minute.
 //

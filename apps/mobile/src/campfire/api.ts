@@ -33,7 +33,7 @@ export const campfireApi = {
   table: (id: string) => request<TableState>('GET', `/campfire/campaigns/${enc(id)}`),
   open: (id: string, callId: string) => request<{ ok: true; openInCallId: string }>('POST', `/campfire/campaigns/${enc(id)}/open`, { callId }),
   close: (id: string) => request<{ ok: true }>('POST', `/campfire/campaigns/${enc(id)}/close`, {}),
-  /** 0.11.2: whoever made it (or a constellation admin) */
+  /** Whoever made it (or a constellation admin) */
   deleteCampaign: (id: string) => request<{ ok: true }>('DELETE', `/campfire/campaigns/${enc(id)}`),
   presence: (id: string, away = false) => request<{ present: string[] }>('POST', `/campfire/campaigns/${enc(id)}/presence`, away ? { away: true } : {}),
   ping: (id: string, sceneId: string, x: number, y: number) => request<{ ok: true }>('POST', `/campfire/campaigns/${enc(id)}/ping`, { sceneId, x: Math.round(x), y: Math.round(y) }),
@@ -55,7 +55,7 @@ export const campfireApi = {
     request<Character>('PATCH', `/campfire/characters/${enc(cid)}`, body),
   rest: (cid: string, kind: 'short' | 'long') => request<Character>('POST', `/campfire/characters/${enc(cid)}/rest`, { kind }),
   deathSave: (cid: string) => request<{ roll: Roll; outcome: string; deathSaves: Sheet5e['deathSaves'] }>('POST', `/campfire/characters/${enc(cid)}/death-save`, {}),
-  /** 0.11.4: game masters hide a token from players (its layer becomes 'gm') or show it again. */
+  /** Game masters hide a token from players (its layer becomes 'gm') or show it again. */
   setTokenLayer: (tokenId: string, layer: 'gm' | 'tokens') => request<Token>('PATCH', `/campfire/tokens/${enc(tokenId)}`, { layer }),
   damageToken: (tokenId: string, amount: number) => request<{ applied: unknown }>('POST', `/campfire/tokens/${enc(tokenId)}/damage`, { amount }),
   healToken: (tokenId: string, amount: number) => request<{ ok: true }>('POST', `/campfire/tokens/${enc(tokenId)}/heal`, { amount }),

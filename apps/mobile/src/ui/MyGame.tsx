@@ -1,4 +1,4 @@
-// 0.11.4 "See what you're playing" on phones (approved canvas "Glofly: See what you're playing"):
+// 0.11.4 "See what you're playing" on phones:
 // your game in the Settings tab's profile card, exactly as friends see it. Tap it for a sheet with
 // what friends see, the "Show what I'm playing" switch, a way to report a wrong game, and My games.
 // Phones don't look for games themselves: this is what your computer (or Steam) shares. The switch

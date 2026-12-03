@@ -176,7 +176,7 @@ function warpOf(t: number | undefined, delay: number): { tx: number; sx: number;
   return { tx: 70 - 70 * q, sx: 10 - 9 * q, opacity: 1 }
 }
 
-/** A group of small stars twinkling together (.3 ↔ 1, 2.8 s; the canvas's three offsets). */
+/** A group of small stars twinkling together (.3 ↔ 1, 2.8 s). */
 function TwinkleGroup({ stars, delay, duration, clock }: { stars: Star[]; delay: number; duration: number; clock: SharedValue<number> | null }) {
   const reduce = useReduceMotion((r) => r.on)
   const tw = useSharedValue(1)
@@ -276,7 +276,7 @@ function Wanderer({ spot, path }: { spot: (typeof SPOTS)[number]; path: FlyPath 
   )
 }
 
-/** Up to five fireflies drifting on their own slow loops (the canvas's spots). */
+/** Up to five fireflies drifting on their own slow loops. */
 export const WanderingFireflies = memo(function WanderingFireflies({ count = 3, seed = 5 }: { count?: number; seed?: number }) {
   const paths = useMemo(() => {
     const rnd = seeded(seed * 97 + 13)

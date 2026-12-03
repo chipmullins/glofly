@@ -41,7 +41,7 @@ import { DISPLAY_NAME_MAX } from "../auth/validation";
 
 export const profileRouter = Router();
 export const avatarsRouter = Router();
-/** 0.9.1: profile header images. */
+/** Profile header images. */
 export const headersRouter = Router();
 profileRouter.use(requireAuth);
 avatarsRouter.use(requireAuth);
@@ -150,7 +150,7 @@ async function profileOf(targetId: string, visibility: Visibility, viewerId: str
 }
 
 /**
- * 0.9.1: header, pronouns, board, mutual counts. Header and pronouns show to anyone who can open
+ * header, pronouns, board, mutual counts. Header and pronouns show to anyone who can open
  * the card (like the photo and name), except a family-managed account's, which only its friends see.
  */
 async function extrasOf(
@@ -184,14 +184,14 @@ async function extrasOf(
     counts: mutualsShown ? await mutualCounts(viewerId, row.id) : { mutualFriends: 0, mutualConstellations: 0 },
     activityShown: shows(privacy.activity, rel),
     gamesShown: gamesShared,
-    // 0.9.3: "Show my Steam profile link on my profile" (who sees it follows My games)
+    // "Show my Steam profile link on my profile" (who sees it follows My games)
     ...(gamesShared ? await steamLinkOf(row.id) : {}),
     ...(rel.self ? { privacy, boardSource: await withCovers(tiles) } : {}),
   };
 }
 
 // GET /users/me/profile — your own profile, for Edit profile.
-// 0.9.1: ?as=friend or ?as=everyone = what a friend / anyone else sees ("Preview my profile").
+// ?as=friend or ?as=everyone = what a friend / anyone else sees ("Preview my profile").
 profileRouter.get("/me/profile", async (req, res) => {
   const as = previewAs(req.query.as);
   res.json(await profileOf(me(res).id, as === "everyone" ? "basic" : "friend", me(res).id, as));
@@ -372,7 +372,7 @@ profileRouter.get("/:id/activity", async (req, res) => {
     return;
   }
   const [row] = await db.select({ p: users.profilePrivacy }).from(users).where(eq(users.id, id));
-  // 0.9.1: your own, previewed as a friend / anyone else (?as=).
+  // Your own, previewed as a friend / anyone else (?as=).
   const as = id === me(res).id ? previewAs(req.query.as) : null;
   const rel = as ? { self: false, friend: as === "friend", restricted: await isRestricted(id) } : await relationOf(me(res).id, id);
   const shared = as ? await gamesSharedAs(id, as === "friend") : await gamesSharedWith(me(res).id, id);

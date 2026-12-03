@@ -33,7 +33,7 @@ export function continuesGroup(
   next: { senderId: string; createdAt: string; bridged?: { name: string } | null }
 ): boolean {
   if (!previous || previous.senderId !== next.senderId) return false
-  // Communities round 2: Discord people all arrive through one bridge bot: group by their name.
+  // Discord people all arrive through one bridge bot: group by their name.
   if ((previous.bridged?.name ?? null) !== (next.bridged?.name ?? null)) return false
   if (!isSameDay(previous.createdAt, next.createdAt)) return false
   return new Date(next.createdAt).getTime() - new Date(previous.createdAt).getTime() < 5 * 60 * 1000

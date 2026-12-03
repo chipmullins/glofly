@@ -10,7 +10,7 @@ import { can, roleColor } from '@/constellations/roles'
 import { ReorderList, runDetail, SettingsScreen, useSettingsDetail, type ReorderItem } from '@/constellations/settingsKit'
 import { Glyph, N } from '@/constellations/ui'
 
-// Roles, highest first (canvas board 7): hold a role and drag it to reorder (only roles below
+// Roles, highest first: hold a role and drag it to reorder (only roles below
 // yours move); tap one to edit it.
 
 const ROW = 56

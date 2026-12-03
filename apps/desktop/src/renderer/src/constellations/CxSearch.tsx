@@ -16,7 +16,7 @@ import { community, type CxSearchFilters, type CxSearchResult } from '../lib/com
 import { CloseIcon } from './bits'
 import './Community.css'
 
-// Search the whole constellation (0.8.0, approved Oct 20 board 9). Ctrl+F still searches the
+// Search the whole constellation. Ctrl+F still searches the
 // nebula you're in; this searches every nebula you can see, with from: / in: / has: / before:
 // filters, results grouped by nebula, newest first.
 

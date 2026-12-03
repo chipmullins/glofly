@@ -1,8 +1,8 @@
 # Constellations (Glofly 2.0) — design source
 
-The approved mockups from the "Glofly Constellations" design canvas (Oct 12–13, 2026). Chip signed
-off on these, the two animations especially: **build them exactly like this.** The full plan is the
-Messenger project doc `glofly-2.0-plans.md`.
+The approved mockups from the "Glofly Constellations" design canvas (Oct 12–13, 2026). I signed
+off on these, the two animations especially: **build them exactly like this.** The full plan is in my
+planning notes.
 
 | File | Screen |
 |---|---|

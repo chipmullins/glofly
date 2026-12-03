@@ -14,7 +14,7 @@ import { haptic } from '@/constellations/motion'
 import { SettingsScreen, useSettingsDetail } from '@/constellations/settingsKit'
 import { Chip, ChipRow, N, NightButton } from '@/constellations/ui'
 
-// Communities round 2 (approved board 2c, right): Settings → Emoji & stickers on a phone. Adding
+// Settings → Emoji & stickers on a phone. Adding
 // one is a photo upload; the server cleans it (re-saved as WebP, no hidden details).
 
 type Lists = { emoji: ConstellationEmoji[]; stickers: ConstellationEmoji[]; limits: { emoji: number; stickers: number }; canManage: boolean }

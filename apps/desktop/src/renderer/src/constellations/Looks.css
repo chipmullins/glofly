@@ -1,4 +1,4 @@
-/* 0.12.0 (sidebar canvas board 3): the constellations rail and sidebar per "Constellations look"
+/* The constellations rail and sidebar per "Constellations look"
    (Settings → Appearance, per device; lib/appearance.ts sets :root[data-cx-look]). Ember night is
    today's look and the default. The chat area keeps following the app's own light/dark theme. */
 

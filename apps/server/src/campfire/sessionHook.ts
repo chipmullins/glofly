@@ -1,7 +1,7 @@
 import type { SessionStats } from "@glofly/shared";
 import type { CampaignRow } from "./perms";
 
-// Round A: what the table does is counted for the session's recap draft (hub.ts noteSession).
+// What the table does is counted for the session's recap draft (hub.ts noteSession).
 // A tiny go-between so rolls (http.ts), fights (play.ts) and hits (sync.ts) can count without
 // importing the hub (which imports them).
 

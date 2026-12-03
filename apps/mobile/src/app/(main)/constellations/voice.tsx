@@ -13,7 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Text } from '@/ui/kit'
 import { N } from '@/constellations/ui'
 
-// The voice stage you're in (canvas board 5; iPad: the strip and a dimmed sidebar beside it, with
+// The voice stage you're in (canvas; iPad: the strip and a dimmed sidebar beside it, with
 // the DM Dock as a popover from Home).
 
 export default function VoiceScreen() {

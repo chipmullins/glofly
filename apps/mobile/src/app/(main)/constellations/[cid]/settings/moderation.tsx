@@ -10,7 +10,7 @@ import { Spinner, Text } from '@/ui/kit'
 import { moderationKind, moderationParts, SettingsScreen, useSettingsDetail } from '@/constellations/settingsKit'
 import { Caps, Chip, ChipRow, Glyph, N, NightButton } from '@/constellations/ui'
 
-// The moderation log (canvas board 7b): who did what, newest first, with filters.
+// The moderation log: who did what, newest first, with filters.
 
 type Filter = 'all' | 'messages' | 'members' | 'roles'
 

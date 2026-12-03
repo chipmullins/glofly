@@ -84,12 +84,12 @@ import { integrations } from '../lib/integrations'
 import { BanDialog, RaidBanner } from './NightWatch'
 import type { ConstellationCommand } from '@glofly/shared/integrations'
 
-/** Communities round: a bot's badge in chats (approved board 4). */
+/** A bot's badge in chats. */
 const BOT_BADGE = { name: 'Bot', light: '#7fd4e8', badgeBg: '#2c3f46', badgeText: '#bfeaf5' }
-/** Glofly tools post as "Glofly" with a TOOL tag (approved board 15). */
+/** Glofly tools post as "Glofly" with a TOOL tag. */
 const TOOL_BADGE = { name: 'Tool', light: '#ffb36b', badgeBg: '#4a2c14', badgeText: '#ffd2a3' }
 
-// Inside a constellation (Constellation.dc.html, approved): the far-left strip (Home at the top,
+// Inside a constellation (Constellation.dc.html): the far-left strip (Home at the top,
 // a galaxy button to the dashboard, your constellations with the open one ringed in gold, a dashed
 // +); the nebula sidebar (your profile at the top, the banner with stars, categories with text and
 // voice nebulas); the open nebula's chat; members grouped by role on the right.
@@ -150,7 +150,7 @@ function muteTitle(n: Nebula): string {
   return 'Notifications off for this nebula'
 }
 
-/** The six-dot handle on rows you can drag (0.7.5). */
+/** The six-dot handle on rows you can drag. */
 function GripDots(): React.JSX.Element {
   return (
     <svg className="cx-neb-grip" width="10" height="16" viewBox="0 0 10 16" aria-hidden="true">
@@ -166,7 +166,7 @@ function GripDots(): React.JSX.Element {
   )
 }
 
-/** A row being dragged: it follows the pointer, a little bigger and tilted (board 10). */
+/** A row being dragged: it follows the pointer, a little bigger and tilted. */
 const liftStyle = (dy: number): React.CSSProperties => ({
   transform: `translateY(${dy}px) scale(1.04) rotate(-1.2deg)`
 })
@@ -223,7 +223,7 @@ export type ConstellationViewProps = {
   /** Nebulas pinned to the dock on Glofly home */
   pinnedIds: Set<string>
   onTogglePin: (nebula: Nebula) => void
-  /** 0.8.0: open a nebula in any constellation (the Inbox) */
+  /** Open a nebula in any constellation (the Inbox) */
   onOpenPlace?: (constellationId: string, nebulaId: string | null) => void
 }
 
@@ -253,15 +253,15 @@ export default function ConstellationView(props: ConstellationViewProps): React.
   const theme = CONSTELLATION_THEME[c.color]
   const [collapsed, setCollapsed] = useState<string[]>(() => readCollapsed(c.id))
   const [membersOpen, setMembersOpen] = useState(true)
-  // 0.9.1: the members list slides in and out instead of popping.
+  // The members list slides in and out instead of popping.
   const membersShow = usePresence(membersOpen)
   const [menu, setMenu] = useState<MenuState>(null)
-  /** 0.7.5: the member card whose ⋯ (more actions) is open */
+  /** The member card whose ⋯ (more actions) is open */
   const [memberMore, setMemberMore] = useState<string | null>(null)
   const [headMenu, setHeadMenu] = useState(false)
-  // 4.2 (board 23): the constellation's notification window
+  // The constellation's notification window
   const [notifyOpen, setNotifyOpen] = useState(false)
-  // 4.3: the questions were answered here (don't ask again before the reload) / "Your answers & nebulas"
+  // The questions were answered here (don't ask again before the reload) / "Your answers & nebulas"
   const [onboardedFor, setOnboardedFor] = useState<string | null>(null)
   const [summaryFor, setSummaryFor] = useState<string | null>(null)
   const [answersOpen, setAnswersOpen] = useState(false)
@@ -277,9 +277,9 @@ export default function ConstellationView(props: ConstellationViewProps): React.
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false)
   const [voiceChatOpen, setVoiceChatOpen] = useState(false)
-  /** 0.7.5: the welcome screen was closed for this constellation (it shows once) */
+  /** The welcome screen was closed for this constellation (it shows once) */
   const [welcomeShownFor, setWelcomeShownFor] = useState<string | null>(null)
-  /** 0.7.5: "Your roles" (the roles you can pick yourself) */
+  /** "Your roles" (the roles you can pick yourself) */
   const [rolesOpen, setRolesOpen] = useState(false)
   const headRef = useRef<HTMLDivElement>(null)
   // Another constellation: its own collapsed categories; another nebula: its chat closed.
@@ -291,7 +291,7 @@ export default function ConstellationView(props: ConstellationViewProps): React.
   }
 
   const people = useMemo(() => new Map(c.members.map((m) => [m.user.id, m.user])), [c.members])
-  // Communities round 2: live stages by nebula
+  // Live stages by nebula
   const stageOf = (nebulaId: string): StageState | undefined =>
     c.stages?.find((s) => s.nebulaId === nebulaId)
   /** A live stage with listener chat off: only speakers and stage managers post (the server checks too). */
@@ -301,7 +301,7 @@ export default function ConstellationView(props: ConstellationViewProps): React.
       return null
     return 'Only speakers can chat here while the stage is live.'
   }
-  // Communities round: this constellation's slash commands (reloaded whenever it changes).
+  // This constellation's slash commands (reloaded whenever it changes).
   const [commands, setCommands] = useState<ConstellationCommand[]>([])
   useEffect(() => {
     let stale = false
@@ -545,7 +545,7 @@ export default function ConstellationView(props: ConstellationViewProps): React.
     })
   }
 
-  // 4.2: what the @ menu and message pills know about roles (board 24).
+  // What the @ menu and message pills know about roles.
   const nebulaMentions = useMemo<NebulaMentions>(() => {
     const mine = c.members.find((m) => m.user.id === me.id)
     return {
@@ -563,7 +563,7 @@ export default function ConstellationView(props: ConstellationViewProps): React.
             count: r.memberCount
           }
         })
-        // The @ menu lists bigger roles first (board 24).
+        // The @ menu lists bigger roles first.
         .sort((a, b) => b.count - a.count),
       myRoleIds: mine?.roleIds ?? [],
       canEveryone: c.me.owner || c.me.permissions.includes('mentionEveryone'),
@@ -573,7 +573,7 @@ export default function ConstellationView(props: ConstellationViewProps): React.
   const roleBadge = useCallback(
     (userId: string) => {
       if (!people.has(userId)) return null
-      // Communities round: a constellation's bot always shows BOT.
+      // A constellation's bot always shows BOT.
       if (people.get(userId)?.tool) return TOOL_BADGE
       if (people.get(userId)?.bot) return BOT_BADGE
       const role = topRole(c, userId)
@@ -661,7 +661,7 @@ export default function ConstellationView(props: ConstellationViewProps): React.
     nebula && ((nebula.kind !== 'voice' && nebula.kind !== 'stage') || voiceChatOpen)
       ? nebula
       : null
-  // Communities round: the open thread (text nebulas, on the right) and forum post (in the middle).
+  // The open thread (text nebulas, on the right) and forum post (in the middle).
   const [openThread, setOpenThread] = useState<{
     thread: ThreadSummary
     parent: Message | null
@@ -693,7 +693,7 @@ export default function ConstellationView(props: ConstellationViewProps): React.
   const openThreadById = useCallback(
     async (t: ThreadSummary, parent?: Message | null) => {
       setOpenThread({ thread: t, parent: parent ?? null })
-      // 0.9.1: the server sends the message it started from, however old (it used to be looked
+      // The server sends the message it started from, however old (it used to be looked
       // for only in the nebula's newest page).
       const fresh = await threadApi.get(c.id, t.id)
       if (fresh.ok)
@@ -836,7 +836,7 @@ export default function ConstellationView(props: ConstellationViewProps): React.
     const rest = online.filter((m) => !placed.has(m.user.id)).sort(byName)
     if (rest.length)
       out.push({ key: 'online', title: 'Online', color: 'var(--glo-muted)', members: rest })
-    // Communities round: bots get their own group (they're never "offline" people).
+    // Bots get their own group (they're never "offline" people).
     const bots = offline.filter((m) => !placed.has(m.user.id) && m.user.bot).sort(byName)
     const off = offline.filter((m) => !placed.has(m.user.id) && !m.user.bot).sort(byName)
     if (bots.length)
@@ -856,7 +856,7 @@ export default function ConstellationView(props: ConstellationViewProps): React.
         title="Back to Glofly"
         onClick={props.onHome}
       >
-        {/* 0.12.0 (Chip): the little orange Glofly, like the main sidebar's logo */}
+        {/* The little orange Glofly, like the main sidebar's logo */}
         <span className="cx-home-mark">
           <img className="cx-home-glofly" src={fireflyImg} alt="" draggable={false} />
         </span>
@@ -885,7 +885,7 @@ export default function ConstellationView(props: ConstellationViewProps): React.
         <GalaxyIcon size={24} color="#d9c2b1" />
       </button>
       <div className="cx-strip-list">
-        {/* 0.12.0 boards 2/2b: drag to reorder, folders, the swirl (StripRail) */}
+        {/* 0.12.0/2b: drag to reorder, folders, the swirl (StripRail) */}
         <StripRail
           cards={cards}
           currentId={c.id}
@@ -907,7 +907,7 @@ export default function ConstellationView(props: ConstellationViewProps): React.
   )
 
   // ---- The nebula sidebar ----
-  // 0.7.5: the sidebar as rows (your drag shows at once, before the server confirms it)
+  // The sidebar as rows (your drag shows at once, before the server confirms it)
   const sections: { id: string; name: string | null; nebulas: Nebula[] }[] = []
   {
     const byId = new Map(c.nebulas.map((n) => [n.id, n]))
@@ -994,7 +994,7 @@ export default function ConstellationView(props: ConstellationViewProps): React.
             muted={!!room && !!inVoiceHere && !room.localParticipant.isMicrophoneEnabled}
           />
         </button>
-        {/* 0.12.0 board 1: a labeled "You" button (your own settings), so there's one gear's worth
+        {/* 0.12.0: a labeled "You" button (your own settings), so there's one gear's worth
             of meaning on screen and it's clear whose settings these are. */}
         <button
           type="button"
@@ -1007,7 +1007,7 @@ export default function ConstellationView(props: ConstellationViewProps): React.
           You
         </button>
       </div>
-      {/* 0.12.0 board 3: the quiet banner, in every look. A card in the sidebar's own color; the
+      {/* 0.12.0: the quiet banner, in every look. A card in the sidebar's own color; the
           constellation's color only on its small icon, a faint star-chart sketch in the corner. The
           full colored banner stays on the welcome screen, the invite page and the dashboard card. */}
       <div className="cx-side-banner cx-side-banner--quiet" ref={headRef}>
@@ -1028,7 +1028,7 @@ export default function ConstellationView(props: ConstellationViewProps): React.
         />
         <div className="cx-side-banner-row">
           <h1>{c.name}</h1>
-          {/* 0.12.0 board 1: one labeled button opens the constellation's menu: "Manage" for
+          {/* 0.12.0: one labeled button opens the constellation's menu: "Manage" for
               people who can change things (settings first), "Options" for everyone else. */}
           <button
             type="button"
@@ -1145,7 +1145,7 @@ export default function ConstellationView(props: ConstellationViewProps): React.
               className="cx-menu-item"
               onClick={() => {
                 setHeadMenu(false)
-                // 0.9.3: pinned to the sidebar (up to 5; the server says when it's full).
+                // Pinned to the sidebar (up to 5; the server says when it's full).
                 void api.sidebarPin(c.id, !c.me.sidebarPinned).then((r) => {
                   if (!r.ok) props.onProblem(r.message)
                 })
@@ -1276,7 +1276,7 @@ export default function ConstellationView(props: ConstellationViewProps): React.
                 const inIt = (v?.userIds ?? [])
                   .map((id) => people.get(id))
                   .filter((p): p is PublicUser => !!p)
-                // 0.7.5: a folded category keeps only the nebula you're in and voice with people in
+                // A folded category keeps only the nebula you're in and voice with people in
                 // it (its header counts the news)
                 if (closed && !current && !inIt.length && !v?.discord?.people.length) return null
                 const rowKey = `neb:${n.id}`
@@ -1468,7 +1468,7 @@ export default function ConstellationView(props: ConstellationViewProps): React.
       className={membersShow.leaving ? 'cx-members glo-side-out' : 'cx-members glo-side-in'}
       inert={membersShow.leaving || undefined}
     >
-      {/* Oct 17: invite right from here, for anyone who can invite (no trip into Settings). */}
+      {/* Invite right from here, for anyone who can invite (no trip into Settings). */}
       <div className="cx-members-head">
         <span>
           Members ·{' '}
@@ -1501,7 +1501,7 @@ export default function ConstellationView(props: ConstellationViewProps): React.
           </button>
         )}
       </div>
-      {/* 0.7.5: a constellation with just you in it says what to do next */}
+      {/* A constellation with just you in it says what to do next */}
       {c.members.length === 1 && (can(c, 'invite') || can(c, 'manageNebulas')) && (
         <EmptyScene
           kind="constellation"
@@ -1525,7 +1525,7 @@ export default function ConstellationView(props: ConstellationViewProps): React.
           )}
         </EmptyScene>
       )}
-      {/* 0.7.5: members list with life (the approved Members board) */}
+      {/* Members list with life */}
       <MembersPanel
         c={c}
         me={me}
@@ -1696,7 +1696,7 @@ export default function ConstellationView(props: ConstellationViewProps): React.
       const roles = c.roles.filter(
         (r) => r.kind !== 'owner' && r.kind !== 'member' && (c.me.owner || r.position < c.me.rank)
       )
-      // 0.7.5: the member card (the approved Members board); its ⋯ shows the old menu's actions.
+      // The member card; its ⋯ shows the old menu's actions.
       const more = memberMore === m.user.id
       return (
         <div
@@ -1897,11 +1897,11 @@ export default function ConstellationView(props: ConstellationViewProps): React.
           },
           jumpRequest: jump,
           nebula: {
-            // Communities round 2: which constellation's emoji count as "inside"
+            // Which constellation's emoji count as "inside"
             constellationId: c.id,
             name: chatNebula.name,
             sharedWith: chatNebula.sharedWith,
-            // 0.7.5: on its milestone cards
+            // On its milestone cards
             constellationIcon: (
               <ConstellationIcon
                 id={c.id}
@@ -1921,13 +1921,13 @@ export default function ConstellationView(props: ConstellationViewProps): React.
             onToggleMembers: () => setMembersOpen((v) => !v),
             voiceCards,
             lineBefore: newSince.info?.nebulaId === chatNebula.id ? newSince.lineBefore : undefined,
-            // 0.8.0: the search button searches the whole constellation (Ctrl+F: this nebula)
+            // The search button searches the whole constellation (Ctrl+F: this nebula)
             onSearchAll: () => setSearchAll(true),
             // 0.8.0 events: a card under its "made an event 📅" message
             bodyFor: (m) => (eventsByMessage.has(m.id) ? 'made an event 📅' : null),
-            // Communities round: slash commands and a bot's buttons.
+            // Slash commands and a bot's buttons.
             commands,
-            // 4.2: @everyone, @here and @Role (approved board 24)
+            // @everyone, @here and @Role
             mentions: nebulaMentions,
             // Threads (text nebulas): start one from a message, open one from its chip.
             ...(chatNebula.kind === 'text' && (!chatNebula.threadsStaffOnly || staff) && !cantPost
@@ -2040,7 +2040,7 @@ export default function ConstellationView(props: ConstellationViewProps): React.
       />
     )
   } else if (nebula.kind === 'stage' && !voiceChatOpen) {
-    // Communities round 2 (board 3a): a stage nebula.
+    // A stage nebula.
     main = (
       <StageView
         c={c}
@@ -2052,7 +2052,7 @@ export default function ConstellationView(props: ConstellationViewProps): React.
       />
     )
   } else if (nebula.kind === 'forum' && chatProps) {
-    // Communities round: a forum's posts, or one post (boards 17–18).
+    // A forum's posts, or one post.
     main = openPost ? (
       <PostView
         c={c}
@@ -2142,7 +2142,7 @@ export default function ConstellationView(props: ConstellationViewProps): React.
       {strip}
       {sidebar}
       {main}
-      {/* 0.7.5: the welcome screen, once, right after you join (about, rules, pick your roles) */}
+      {/* The welcome screen, once, right after you join (about, rules, pick your roles) */}
       {needsWelcome(c) && welcomeShownFor !== c.id && (
         <WelcomeDialog
           detail={c}
@@ -2155,7 +2155,7 @@ export default function ConstellationView(props: ConstellationViewProps): React.
           onProblem={props.onProblem}
         />
       )}
-      {/* 4.3: the questions, right after the welcome screen (board 26) */}
+      {/* The questions, right after the welcome screen */}
       {!(needsWelcome(c) && welcomeShownFor !== c.id) &&
         (needsOnboarding(c) || summaryFor === c.id) &&
         onboardedFor !== c.id && (
@@ -2367,7 +2367,7 @@ function NotifyButton({
   fallback: NotifyLevel
   constellationName: string
   onChange: (level: NotifyLevel | null) => void
-  /** 4.2 (board 23): mute this nebula, and open the constellation's window */
+  /** Mute this nebula, and open the constellation's window */
   onMute: (duration: MuteDuration) => void
   onSettings: () => void
 }): React.JSX.Element {

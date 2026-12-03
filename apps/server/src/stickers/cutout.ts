@@ -2,7 +2,7 @@ import { join } from "node:path";
 import sharp from "sharp";
 import type { InferenceSession } from "onnxruntime-node";
 
-// Custom stickers (0.5.0): the background is removed from a photo on the server with U²-Net
+// Custom stickers: the background is removed from a photo on the server with U²-Net
 // (the small "u2netp" model, Apache-2.0, models/u2netp.onnx, ~4.5 MB) run by ONNX Runtime on
 // the CPU: a few hundred milliseconds per photo. Nothing leaves the server.
 //

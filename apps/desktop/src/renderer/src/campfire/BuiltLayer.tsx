@@ -275,7 +275,7 @@ export function ObjectShape({
   )
 }
 
-/** 0.11.2: a piece the game master hid from players: faded, with a dashed amber outline (GM only). */
+/** A piece the game master hid from players: faded, with a dashed amber outline (GM only). */
 function Hidden({
   on,
   children,

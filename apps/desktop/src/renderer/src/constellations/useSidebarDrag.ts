@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { prefersReducedMotion } from './skyData'
 import { moveCategory, moveNebula, sameRows, type Row } from './sidebarOrder'
 
-// 0.7.5 smooth reordering (canvas board 10, approved): grab a nebula (or a category) in the
+// 0.7.5 smooth reordering: grab a nebula (or a category) in the
 // sidebar and move it. The row lifts with a soft shadow, a glowing line shows where it lands, and
 // on drop the others glide into place with the approved spring. Everyone else sees the new order
 // arrive the same smooth way (rowsKey changes → the rows slide).

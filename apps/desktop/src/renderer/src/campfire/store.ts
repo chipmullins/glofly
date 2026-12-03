@@ -42,7 +42,7 @@ export function useCampfireOpen(): CampfireOpen | null {
 
 export type LitTable = { campaignId: string; callId: string; name: string; by: string }
 let lit: LitTable[] = []
-// 0.11.2: "Not now" sticks for that table in that call: the server announces it again whenever
+// "Not now" sticks for that table in that call: the server announces it again whenever
 // someone opens it, and it kept coming back.
 const dismissed = new Set<string>()
 const litListeners = new Set<() => void>()

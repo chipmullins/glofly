@@ -1,4 +1,4 @@
-// Voice messages (0.2.1): recording in the message box, and playing them in the chat.
+// Voice messages: recording in the message box, and playing them in the chat.
 //
 // Recording uses the microphone picked in Settings → Voice & video and saves Opus audio in
 // WebM, about 32 kbit/s (5 minutes ≈ 1.2 MB). While recording, the loudness is sampled so the
@@ -211,7 +211,7 @@ async function bufferFor(url: string): Promise<AudioBuffer> {
 }
 
 /** Stops whichever voice message is playing. */
-// 0.7.3: playback speed for voice messages (1×, 1.5×, 2×), remembered on this device.
+// Playback speed for voice messages (1×, 1.5×, 2×), remembered on this device.
 export const VOICE_RATES = [1, 1.5, 2] as const
 const RATE_KEY = 'glofly.voiceRate'
 export function voiceRate(): number {

@@ -8,7 +8,7 @@ import {
 import { Chip } from '../components/common'
 import { ago, plural } from '../lib/format'
 
-// Insights (Oct 28, 2026): who's using Glofly and coming back, how calls are going, which features
+// Insights: who's using Glofly and coming back, how calls are going, which features
 // people use, and how far new people get. Read-only; the numbers come from GET /admin/insights.
 
 const RANGES = [7, 30, 90] as const
@@ -61,7 +61,7 @@ function duration(seconds: number): string {
 }
 
 export function Insights(): JSX.Element {
-  // Communities round 2 (board 4b): the Big constellations view
+  // The Big constellations view
   const [view, setView] = useState<'overview' | 'big'>('overview')
   const [days, setDays] = useState<Range>(30)
   const [data, setData] = useState<InsightsData | null>(null)
@@ -458,7 +458,7 @@ function Features({ data }: { data: InsightsData }): JSX.Element {
   )
 }
 
-/** Communities round 2 (board 4b): which constellations are big and how hard they push the server. */
+/** Which constellations are big and how hard they push the server. */
 function BigView(): JSX.Element {
   const [data, setData] = useState<BigConstellations | null>(null)
   const [error, setError] = useState<string | null>(null)

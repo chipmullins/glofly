@@ -1,4 +1,4 @@
-// Communities round (FiveM/RedM quick wins): cfx.re/join cards. The lookup is off on dev
+// cfx.re/join cards. The lookup is off on dev
 // (CFX_SERVER_LOOKUP), so the route answers without asking Cfx.re; the answer parsing is
 // checked against a sample of Cfx.re's server-list shape.
 import { test, before, after } from "node:test";

@@ -38,7 +38,7 @@ export async function takeAction(campaignId: string, ch: Character, attack: Shee
 }
 
 /**
- * 0.11.4 (desktop's 0.11.3 flow on phones): tap a weapon, then the creature to attack. The range is
+ * Tap a weapon, then the creature to attack. The range is
  * checked first (past normal range = disadvantage), a two-handed weapon needs the shield off, and
  * each shot uses one arrow / bolt / bullet when the sheet tracks them (the count shows on its row). With a target already picked,
  * it attacks at once; with no token on the map, it's two plain rolls. Returns the armed attack to

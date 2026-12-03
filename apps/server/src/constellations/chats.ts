@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { db } from "../db";
 import { conversations, nebulas } from "../db/schema";
 
-// Which conversations are nebulas (2.0). A conversation's kind never changes, so it's remembered
+// Which conversations are nebulas. A conversation's kind never changes, so it's remembered
 // once looked up. Used wherever a chat event goes out, so nebula events reach only apps that know
 // Constellations (realtime.ts emitToUser's modernOnly).
 

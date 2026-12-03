@@ -17,7 +17,7 @@ import { BannerStars, ConstellationIcon, CountBadge, HomeGlyph, GalaxyIcon, Live
 import { Megaphone } from './Stage'
 import { DiscordVoice } from './DiscordVoice'
 
-// Inside a constellation (canvas board 4, and the iPad board): the icon strip to switch
+// Inside a constellation: the icon strip to switch
 // constellations, the banner, and the categories with their nebulas.
 
 /** Category sections you folded, per constellation (kept while Glofly is open). */
@@ -115,7 +115,7 @@ export function ConstellationBanner({ c, width, onInvite, onSettings }: { c: Con
         )}
         <View style={{ position: 'absolute', right: 10, top: 10, flexDirection: 'row', gap: 6 }}>
           {onInvite ? <BannerButton label="Invite people" icon="addPerson" onPress={onInvite} /> : null}
-          {/* 0.12.0 board 1: a labeled button instead of a gear: "Manage" for people who can
+          {/* 0.12.0: a labeled button instead of a gear: "Manage" for people who can
               change things, "Options" for everyone else (same place: notifications, leave…) */}
           <Pressable
             accessibilityRole="button"
@@ -229,7 +229,7 @@ export function NebulaList({ c, onOpen, selected, dense }: ListProps) {
                 <Text size={dense ? 11 : 12} weight="bold" style={{ color: N.muted, letterSpacing: 0.96, textTransform: 'uppercase', flexShrink: 1 }} numberOfLines={1}>
                   {s.name}
                 </Text>
-                {/* 0.8.0: role-only category (only people who manage nebulas get the setting) */}
+                {/* role-only category (only people who manage nebulas get the setting) */}
                 {c.categories.find((x) => x.id === s.id)?.visibility === 'roles' ? (
                   <View accessible accessibilityLabel={`Only ${gateLabel(c, c.categories.find((x) => x.id === s.id)?.roleIds)}`}>
                     <Icon name="lock" size={11} color="#c9a47e" />
@@ -255,7 +255,7 @@ export function NebulaList({ c, onOpen, selected, dense }: ListProps) {
   )
 }
 
-/** 0.8.0: the lock badge with the role, for people who manage nebulas (RoleNebulas board). */
+/** The lock badge with the role, for people who manage nebulas. */
 function LockBadge({ label }: { label: string }) {
   return (
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flexDirection: 'row', alignItems: 'center', gap: 4, maxWidth: 120, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, backgroundColor: '#2b1f1a' }}>
@@ -300,7 +300,7 @@ function TextRow({ c, n, onOpen, selected, dense }: { c: ConstellationDetail; n:
   const unread = n.unreadCount > 0 || n.mentionCount > 0
   const quiet = isQuiet(n)
   const bright = unread && !quiet
-  // Communities round 2: a live stage (board 3c)
+  // A live stage
   const live = n.kind === 'stage' ? (c.stages?.find((x) => x.nebulaId === n.id) ?? null) : null
   const label = `${n.name}${n.kind === 'stage' ? `, stage${live ? `, live, ${stageLine(live)}` : ''}` : ''}${n.mentionCount ? `, ${n.mentionCount} ${n.mentionCount === 1 ? 'mention' : 'mentions'} of you` : n.unreadCount ? `, ${n.unreadCount} new` : ''}${n.readOnly ? ', read only' : ''}${quiet ? ', muted' : ''}${n.visibility === 'roles' ? `, only ${gateLabel(c, n.roleIds)}` : ''}`
   return (
@@ -373,11 +373,11 @@ function VoiceRow({ c, n, voice, people, onOpen, selected, dense }: { c: Constel
   const line = sharer ? `${firstName(sharer.displayName, sharer.username)} is sharing ${voice!.sharing.length > 1 ? 'a screen' : 'their screen'}` : inIt.length ? voiceLine(inIt.slice(0, 3), n.name, inIt.length) : ''
   const label = `${n.name}, voice${inIt.length ? `, ${inIt.length} in voice` : ', nobody in it'}${voice?.live ? ', live' : ''}${n.visibility === 'roles' ? `, only ${gateLabel(c, n.roleIds)}` : ''}`
   const busy = inIt.length > 0
-  // 0.7.5: who's talking (from inside the room), and stacked faces when it's busy
+  // who's talking (from inside the room), and stacked faces when it's busy
   const talking = useTalking(n.id)
   const mine = useCall((st) => st.voice?.nebulaId === n.id)
   const stacked = inIt.length > VOICE_LIST_MAX && !mine
-  // Nov 28: a voice nebula paired with a Discord voice channel shows who's in it there.
+  // A voice nebula paired with a Discord voice channel shows who's in it there.
   const discord = voice?.discord ? <DiscordVoice discord={voice.discord} indent={dense ? 24 : 26} /> : null
   if (!busy) {
     return (

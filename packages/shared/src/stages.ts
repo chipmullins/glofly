@@ -1,5 +1,4 @@
-// Communities round 2 (Nov 2026), item 3: stage nebulas and announcement nebulas.
-// Approved canvas "Glofly communities round 2", boards 3a–3c.
+// Stage nebulas and announcement nebulas.
 //
 // A stage is a nebula kind for town halls, Q&As and events. Speakers talk (and can share a screen);
 // listeners only receive: their LiveKit pass can't send anything (like the voice preview pass), so a

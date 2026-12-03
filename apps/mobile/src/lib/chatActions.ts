@@ -90,7 +90,7 @@ export async function leaveGroup(c: ConversationSummary): Promise<boolean> {
   return true
 }
 
-/** `onRingSome` (groups, 0.5.2): offers "Choose who to ring" for a new call. */
+/** `onRingSome` (groups): offers "Choose who to ring" for a new call. */
 export async function chatMenu(c: ConversationSummary, opts: { inChat?: boolean; onRingSome?: () => void } = {}) {
   const muted = isMuted(c)
   const items: SheetItem[] = [
@@ -101,7 +101,7 @@ export async function chatMenu(c: ConversationSummary, opts: { inChat?: boolean;
       ? [{ key: 'profile', label: 'View profile', icon: 'user' as const }]
       : [{ key: 'settings', label: 'Group settings', icon: 'gear' as const }]),
     ...(!opts.inChat && !c.pinnedAt ? [{ key: 'close', label: 'Close chat', icon: 'close' as const, detail: 'Hidden until a new message. Nothing is deleted.' }] : []),
-    // 0.12.0: Clear chat (just for you), set apart at the end, above Leave group.
+    // Clear chat (just for you), set apart at the end, above Leave group.
     { key: 'clear', label: 'Clear chat', icon: 'eraser' as const, danger: true, detail: 'Just for you. Everyone else keeps every message.' },
     ...(c.kind === 'group' ? [{ key: 'leave', label: 'Leave group', icon: 'door' as const, danger: true }] : []),
   ]

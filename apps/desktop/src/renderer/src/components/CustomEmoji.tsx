@@ -5,7 +5,7 @@ import { emojiUrl } from '../lib/media'
 import { emojiApi } from '../lib/customEmoji'
 import './CustomEmoji.css'
 
-// Communities round 2 (approved board 2b): a constellation's custom emoji in messages and
+// A constellation's custom emoji in messages and
 // reactions, and the "From Night Raiders" card when you click one.
 
 export function CustomEmojiImg({

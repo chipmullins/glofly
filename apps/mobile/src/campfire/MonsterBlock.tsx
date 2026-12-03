@@ -26,7 +26,7 @@ import { creditFor, rulesOf } from '@glofly/shared'
 import { hpColor, initialOf, signed, useFire } from './lib'
 import { RollModeSwitch, modeLabel, withMode, type RollMode } from './sheetParts'
 
-// A monster's stat block for game masters on a phone (SheetNpc board): read-only, tap a number to
+// A monster's stat block for game masters on a phone: read-only, tap a number to
 // roll it. Rolls go to game masters only, so players never learn the numbers.
 
 

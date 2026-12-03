@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import './Skeleton.css'
 
-// 0.7.4: shaped placeholders while a list loads, instead of a spinner or an empty page. They
+// Shaped placeholders while a list loads, instead of a spinner or an empty page. They
 // only appear after a short wait (a quick load never flickers), shimmer softly (not at all with
 // "reduce motion"), and use the theme's colours so they look right in light and dark.
 

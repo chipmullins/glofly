@@ -88,7 +88,7 @@ export type Broadcast = {
   title: string | null
   /** People watching right now */
   viewers: number
-  /** 0.9.3: friends were told it started (missing on older servers: treat as yes) */
+  /** Friends were told it started (missing on older servers: treat as yes) */
   notified?: boolean
 }
 

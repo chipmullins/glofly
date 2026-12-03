@@ -57,7 +57,7 @@ export default function Register() {
     void signupMode().then(setMode)
   }, [])
 
-  // 0.8.0: signing up from a friend's invite link (glofly://i/<code> → Sign up): friends right away.
+  // Signing up from a friend's invite link (glofly://i/<code> → Sign up): friends right away.
   const params = useLocalSearchParams<{ friend?: string }>()
   const friendCode = typeof params.friend === 'string' && FRIEND_LINK_PATTERN.test(params.friend) ? params.friend : null
   const [inviter, setInviter] = useState<{ name: string } | 'dead' | null>(null)

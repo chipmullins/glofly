@@ -17,7 +17,7 @@ import { community, downloadIcs, type EventValues } from '../lib/community'
 import { CloseIcon, SpeakerIcon } from './bits'
 import './Community.css'
 
-// Events with RSVP (0.8.0, approved Oct 20 board 13): the card in a nebula, the "Upcoming" chip
+// Events with RSVP: the card in a nebula, the "Upcoming" chip
 // in the sidebar, and the dialog to plan or change one.
 
 const firstName = (name: string): string => name.trim().split(/\s+/)[0] || name

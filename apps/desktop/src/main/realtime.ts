@@ -59,7 +59,7 @@ export function cleanAnnouncement(a: unknown): Announcement | null {
 }
 
 let remoteActivity: ((change: { share?: unknown; hide?: unknown }) => void) | null = null
-/** 0.11.4: who applies a "Show what I'm playing" change sent from your phone (set at start). */
+/** Who applies a "Show what I'm playing" change sent from your phone (set at start). */
 export function onRemoteActivity(handler: (change: { share?: unknown; hide?: unknown }) => void): void {
   remoteActivity = handler
 }
@@ -67,11 +67,11 @@ export function onRemoteActivity(handler: (change: { share?: unknown; hide?: unk
 export function connectRealtime(url: string, token: string, onUnauthorized: () => void): void {
   disconnectRealtime()
   socket = io(url, {
-    // features: this app knows Constellations (2.0), so the server sends it their live events.
+    // features: this app knows Constellations, so the server sends it their live events.
     auth: {
       token,
       version: app.getVersion(),
-      // 0.11.4: activityRemote = your phone can change "Show what I'm playing" here (Windows only)
+      // activityRemote = your phone can change "Show what I'm playing" here (Windows only)
       features: ['constellations', 'callMove', 'watchSites', 'watchKick', 'campfire'].concat(
         remoteActivity ? ['activityRemote'] : []
       )
@@ -122,7 +122,7 @@ export function connectRealtime(url: string, token: string, onUnauthorized: () =
       if (event) forward(event)
     })
   }
-  // Campfire (Nov 2026): the tabletop's events (already filtered for me by the server).
+  // Campfire: the tabletop's events (already filtered for me by the server).
   for (const name of CAMPFIRE_EVENT_NAMES) {
     socket.on(name, (p) => {
       const event = cleanCampfireEvent(name, p)
@@ -155,7 +155,7 @@ export function connectRealtime(url: string, token: string, onUnauthorized: () =
   })
 
   // Only these events are passed on, and only their expected fields.
-  // 0.7.3: pins, marked unread, send later (ids only; the screens ask for the rest).
+  // pins, marked unread, send later (ids only; the screens ask for the rest).
   socket.on('pins:changed', (p) => {
     if (typeof p?.conversationId === 'string')
       forward({ type: 'pins:changed', conversationId: p.conversationId })
@@ -164,7 +164,7 @@ export function connectRealtime(url: string, token: string, onUnauthorized: () =
     if (typeof p?.conversationId === 'string')
       forward({ type: 'scheduled:changed', conversationId: p.conversationId })
   })
-  // 0.12.0: I cleared a chat for me (here or on another device), or undid it.
+  // I cleared a chat for me (here or on another device), or undid it.
   socket.on('conversation:cleared', (p) => {
     if (typeof p?.conversationId === 'string')
       forward({
@@ -173,7 +173,7 @@ export function connectRealtime(url: string, token: string, onUnauthorized: () =
         clearedAt: typeof p.clearedAt === 'string' ? p.clearedAt : null
       })
   })
-  // 0.12.0: a new Discord channel auto-bridge couldn't match (only to people who manage the bridge).
+  // A new Discord channel auto-bridge couldn't match (only to people who manage the bridge).
   socket.on('discord:newChannel', (p) => {
     if (typeof p?.constellationId === 'string') forward({ type: 'discord:newChannel', constellationId: p.constellationId })
   })
@@ -235,19 +235,19 @@ export function connectRealtime(url: string, token: string, onUnauthorized: () =
     const reaction = cleanWatchReaction(p)
     if (reaction) forward({ type: 'watch:reaction', ...reaction })
   })
-  // 0.5.0: a swarm of fireflies across a chat.
+  // A swarm of fireflies across a chat.
   socket.on('chat:fireflies', (p) => {
     const swarm = cleanFireflies(p)
     if (swarm) forward({ type: 'chat:fireflies', ...swarm })
   })
-  // 0.5.0: glows, hangs, birthdays or broadcasts changed (the app fetches /social again).
+  // glows, hangs, birthdays or broadcasts changed (the app fetches /social again).
   socket.on('social:changed', () => forward({ type: 'social:changed' }))
   socket.on('hang:ping', (p) => {
     if (typeof p?.userId === 'string' && typeof p?.until === 'string') {
       forward({ type: 'hang:ping', userId: p.userId, until: p.until })
     }
   })
-  // 0.3.0: a friend you asked about came online / someone joined from your invite.
+  // A friend you asked about came online / someone joined from your invite.
   socket.on('friend:online', (p) => {
     const user = cleanUser(p?.user)
     if (user) forward({ type: 'friend:online', user })
@@ -256,7 +256,7 @@ export function connectRealtime(url: string, token: string, onUnauthorized: () =
     const user = cleanUser(p?.user)
     if (user) forward({ type: 'friend:joined', user })
   })
-  // 0.8.0: someone added you with your invite link.
+  // Someone added you with your invite link.
   socket.on('friend:linked', (p) => {
     const user = cleanUser(p?.user)
     if (user) forward({ type: 'friend:linked', user })

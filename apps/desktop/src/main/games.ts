@@ -29,7 +29,7 @@ type Saved = {
 const saved: Saved = { enabled: true, custom: [], hidden: [], noticeShown: false }
 
 let current: string | null = null
-/** 0.11.4: when the current game was first seen, and the program it was found by (none for Steam) */
+/** When the current game was first seen, and the program it was found by (none for Steam) */
 let currentSince: string | null = null
 let currentExe: string | null = null
 let timer: ReturnType<typeof setInterval> | null = null
@@ -158,7 +158,7 @@ async function check(): Promise<void> {
   if (checking || !supported) return
   checking = true
   try {
-    // 0.11.4: always looked for (on this computer only), so your name panel can show "Only you ·
+    // Always looked for (on this computer only), so your name panel can show "Only you ·
     // Playing …" with sharing off; only shared with the server while it's on.
     const found = await detect()
     if (found.shared !== current) {
@@ -225,7 +225,7 @@ export function setGamesEnabled(enabled: boolean): GameState {
 }
 
 /**
- * 0.11.4: a change sent from your phone (through the server, only to this computer's own
+ * A change sent from your phone (through the server, only to this computer's own
  * connection): turn sharing on or off, or stop showing one game.
  */
 export function applyRemoteActivity(change: { share?: unknown; hide?: unknown }): void {

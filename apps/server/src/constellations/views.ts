@@ -46,7 +46,7 @@ import { watchSummaryFor } from "./watchSummary";
 import { liveStagesIn, stateOf } from "../stages/state";
 import { followerCounts } from "../stages/announcements";
 
-// What the apps get about constellations (2.0): dashboard cards, directory entries, and the whole
+// What the apps get about constellations: dashboard cards, directory entries, and the whole
 // constellation when it's open.
 
 const userFields = { id: users.id, username: users.username, displayName: users.displayName, avatarVersion: users.avatarVersion };
@@ -54,7 +54,7 @@ const userFields = { id: users.id, username: users.username, displayName: users.
 export async function publicUsers(ids: string[]): Promise<Map<string, PublicUser>> {
   const out = new Map<string, PublicUser>();
   if (!ids.length) return out;
-  // Communities round: bots carry bot: true (the BOT tag); everyone else leaves it out.
+  // Bots carry bot: true (the BOT tag); everyone else leaves it out.
   for (const { bot, ...u } of await db.select({ ...userFields, bot: users.bot }).from(users).where(inArray(users.id, [...new Set(ids)])))
     out.set(u.id, bot ? { ...u, bot: true, ...(u.username.startsWith("tool.") ? { tool: true } : {}) } : u);
   return out;
@@ -69,7 +69,7 @@ export const identityOf = (c: { accent: string | null; bannerVersion: string | n
   accent: isConstellationAccent(c.accent) ? c.accent : null,
   bannerVersion: c.bannerVersion,
 });
-/** 0.7.5: a constellation's welcome settings (stored ones over the defaults). */
+/** A constellation's welcome settings (stored ones over the defaults). */
 export function welcomeOf(raw: unknown): WelcomeSettings {
   const w = (raw && typeof raw === "object" ? raw : {}) as Partial<Record<keyof WelcomeSettings, unknown>>;
   const flag = (k: keyof WelcomeSettings) => (typeof w[k] === "boolean" ? (w[k] as boolean) : DEFAULT_WELCOME[k]);
@@ -152,7 +152,7 @@ export async function cardsFor(userId: string): Promise<ConstellationCard[]> {
     .select({ id: nebulas.id, constellationId: nebulas.constellationId, conversationId: nebulas.conversationId, name: nebulas.name, kind: nebulas.kind, position: nebulas.position, categoryId: nebulas.categoryId })
     .from(nebulas)
     .where(inArray(nebulas.constellationId, ids))
-    // 0.8.0: only the nebulas I can see (role-only ones need the role): no star, count or voice
+    // Only the nebulas I can see (role-only ones need the role): no star, count or voice
     // face gives a hidden one away.
     .then(async (rows) => {
       const seen = await visibleChats(userId, rows.map((r) => r.conversationId));
@@ -192,7 +192,7 @@ export async function cardsFor(userId: string): Promise<ConstellationCard[]> {
       if (!u) continue;
       const level = notifyLevel(settings.find((s) => s.conversationId === n.conversationId)?.level) ?? notifyLevel(notify) ?? "all";
       mentionCount += u.mentions;
-      // 4.2: a muted constellation shows no badge (only @mentions count).
+      // A muted constellation shows no badge (only @mentions count).
       if (level === "all" && !isMutedNow(mutedUntil)) unreadCount += u.unread;
     }
     // Your highest role
@@ -346,7 +346,7 @@ function listedStaff(
 }
 
 /**
- * Communities round 2: who a big constellation's detail lists before presence is checked: staff
+ * Who a big constellation's detail lists before presence is checked: staff
  * (up to 300), me, and members who have Glofly open or were here in the last 2 hours (up to 1,500,
  * most recently seen first). Presence then leaves out whoever is offline or invisible.
  */
@@ -445,7 +445,7 @@ async function buildDetail(constellationId: string, userId: string, me: Standing
     .select({ userId: constellationMemberRoles.userId, roleId: constellationMemberRoles.roleId })
     .from(constellationMemberRoles)
     .where(eq(constellationMemberRoles.constellationId, constellationId));
-  // Communities round 2: big constellations list only staff, me and people around right now (the
+  // Big constellations list only staff, me and people around right now (the
   // rest load page by page from GET …/members). Presence is only looked up for likely candidates.
   const memberCount = memberRows.length;
   const big = memberCount > BIG_CONSTELLATION_MEMBERS;
@@ -481,7 +481,7 @@ async function buildDetail(constellationId: string, userId: string, me: Standing
   ];
   const myRow = memberRows.find((m) => m.userId === userId);
   const sharedWith = await sharedWithByNebula(constellationId);
-  // Communities round: my followed, still-open threads under each text nebula (the sidebar).
+  // My followed, still-open threads under each text nebula (the sidebar).
   const followers = await followerCounts(nebulaRows.filter((n) => n.kind === "announcement").map((n) => n.id));
   const myThreads = await myOpenThreads(userId, nebulaRows.filter((n) => n.kind === "text").map((n) => n.id));
   const pendingRequests = can(me, "approveRequests")
@@ -528,14 +528,14 @@ async function buildDetail(constellationId: string, userId: string, me: Standing
       lastReadAt: mySettings.find((s) => s.conversationId === n.conversationId)?.lastReadAt?.toISOString() ?? null,
       chatting: chatting.get(n.conversationId) ?? 0,
       ...(manager ? { visibility: n.visibility === "roles" ? ("roles" as const) : ("everyone" as const), roleIds: n.roleIds } : {}),
-      // 4.3: only people who picked it see it (the flag is for whoever sets onboarding up)
+      // Only people who picked it see it (the flag is for whoever sets onboarding up)
       ...(n.optional ? { optional: true } : {}),
-      // Members always see when a bridge reads a nebula (communities round, messages:read).
+      // Members always see when a bridge reads a nebula (messages:read).
       ...(sharedWith.get(n.id)?.length ? { sharedWith: sharedWith.get(n.id) } : {}),
       // Threads + forums
       ...(n.kind === "text" ? { threadsStaffOnly: n.threadsStaffOnly, threadCloseDays: n.threadCloseDays, threads: myThreads.filter((t) => t.nebulaId === n.id).slice(0, 5) } : {}),
       ...(n.kind === "forum" ? { threadCloseDays: n.threadCloseDays, forum: forumSettingsOf(n) } : {}),
-      // Communities round 2: stages and announcement nebulas
+      // Stages and announcement nebulas
       ...(n.kind === "stage" ? { stageSpeakerLimit: n.stageSpeakerLimit } : {}),
       ...(n.kind === "announcement" ? { followers: followers.get(n.id) ?? 0 } : {}),
     })),
@@ -560,7 +560,7 @@ async function buildDetail(constellationId: string, userId: string, me: Standing
       })
       .filter((m) => !!m.user),
     voice: (await voiceStatesOf(constellationId)).filter((v) => nebulaRows.some((n) => n.id === v.nebulaId)),
-    // Communities round 2: live stages (hands only for people who can manage stages)
+    // Live stages (hands only for people who can manage stages)
     stages: (await liveStagesIn(constellationId))
       .filter((st) => nebulaRows.some((n) => n.id === st.nebulaId))
       .map((st) => stateOf(st, me.owner || me.permissions.has("manageStages"))),
@@ -571,23 +571,23 @@ async function buildDetail(constellationId: string, userId: string, me: Standing
       timedOutUntil: me.timedOutUntil?.toISOString() ?? null,
       notify: notifyLevel(myRow?.notify) ?? "all",
       sidebarPinned: myRow?.sidebarPin !== null && myRow?.sidebarPin !== undefined,
-      // 4.2: the rest of the notification window (board 23)
+      // The rest of the notification window
       notifications: {
         mutedUntil: myRow?.mutedUntil && myRow.mutedUntil.getTime() > Date.now() ? myRow.mutedUntil.toISOString() : null,
         ignoreEveryone: myRow?.ignoreEveryone ?? false,
         ignoreRoles: myRow?.ignoreRoles ?? false,
         followAlerts: myRow?.followAlerts ?? true,
       },
-      // 4.3: my answers (boards 26–27)
+      // My answers
       onboarding: { answers: myRow?.onboardingAnswers ?? {}, onboardedAt: myRow?.onboardedAt?.toISOString() ?? null },
-      // Communities round 2 (Night watch → Safety): why I can't chat yet (verification), and
+      // Why I can't chat yet (verification), and
       // whether my messages wait for a moderator (joined during a raid).
       verification: await verificationBlock(me),
       raidHold: myRow?.raidHold ?? false,
     },
-    // Communities round 2: the "Night watch · 5" badge and the joins-paused banner (moderators only)
+    // The "Night watch · 5" badge and the joins-paused banner (moderators only)
     watch: await watchSummaryFor(me),
-    // 4.3: the questions, and the optional nebulas I could still pick (Browse nebulas)
+    // The questions, and the optional nebulas I could still pick (Browse nebulas)
     onboarding: c.onboarding ?? null,
     browse: await browseFor(constellationId, new Set(nebulaRows.map((n) => n.id)), c.onboarding ?? null),
     pendingRequests,
@@ -602,7 +602,7 @@ async function buildDetail(constellationId: string, userId: string, me: Standing
 }
 
 /**
- * Communities round 2: member-list entries for some members of a constellation (the paged member
+ * member-list entries for some members of a constellation (the paged member
  * list of big constellations), in the given order. Same shape as the detail's `members`.
  */
 export async function memberEntries(constellationId: string, userIds: string[]): Promise<ConstellationDetail["members"]> {

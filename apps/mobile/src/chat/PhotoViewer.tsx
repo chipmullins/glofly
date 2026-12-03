@@ -20,7 +20,7 @@ import { useStore } from '@/state/store'
 import { useSession } from '@/state/session'
 import { imageSource, savePhoto, shareFile } from './media'
 
-// The photo viewer (0.7.5, PhotoViewer.dc.html, approved, adapted for phones): who sent it and
+// The photo viewer (PhotoViewer.dc.html, adapted for phones): who sent it and
 // when, "3 of 12" through every photo in the loaded part of the chat, Show in chat, Save, Share,
 // a strip of thumbnails. Swipe left/right for more, pinch or double-tap to zoom, drag to move,
 // swipe down to close. Opens with the approved spring (240 ms), closes in 160 ms; Reduce Motion
@@ -43,7 +43,7 @@ export function PhotoViewer({
 }: {
   state: ViewerState
   onClose: () => void
-  /** The chat's loaded messages: the viewer steps through all their photos (0.7.5) */
+  /** The chat's loaded messages: the viewer steps through all their photos */
   messages?: Message[]
   /** Groups and nebulas: "· in <name>" */
   chatName?: string | null

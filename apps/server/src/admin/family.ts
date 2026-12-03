@@ -14,7 +14,7 @@ import { logAction, noteSchema } from "./audit";
 import { admin, invalid, ip, target } from "./routes";
 
 // Restricted (family-managed) accounts, 0.4.0: Control → Accounts → an account → Family.
-// Chip turns "Restricted" on for an account (one he made with Create an account for someone),
+// The admin turns "Restricted" on for an account (one he made with Create an account for someone),
 // then adds and removes its friends here. What a restricted account can't do is enforced by the
 // server (friends/routes.ts, account/routes.ts, messages/routes.ts); see friends/rules.ts.
 
@@ -96,7 +96,7 @@ familyRouter.put("/accounts/:id/restricted", async (req, res) => {
   let leftGroups: string[] = [];
   let cancelled = 0;
   if (on) {
-    // 0.7.3: out of every constellation they joined (they're locked out of them anyway; this way
+    // Out of every constellation they joined (they're locked out of them anyway; this way
     // they're no longer listed as a member). Ones they own stay, for the admin to sort out.
     const joined = await db
       .select({ id: constellationMembers.constellationId, ownerId: constellations.ownerId })
@@ -158,7 +158,7 @@ async function restrictedTarget(res: Parameters<typeof target>[0], id: unknown) 
 }
 
 // POST /admin/accounts/:id/friends  { username, note } — "Add a friend for them": friends at once.
-// 0.8.2: for any account (it was family accounts only). Blocks still win.
+// For any account (it was family accounts only). Blocks still win.
 familyRouter.post("/accounts/:id/friends", async (req, res) => {
   const parsed = z
     .object({ username: z.string({ error: "Enter their username." }).trim().min(1, "Enter their username.").max(40), note: noteSchema })

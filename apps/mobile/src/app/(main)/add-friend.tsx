@@ -13,12 +13,12 @@ import { useSession } from '@/state/session'
 import { InviteLinkCard } from '@/ui/InviteLink'
 
 // Add friend: search by username or name, then send a request. Below: your invite link (0.8.0,
-// "Share your invite link"), and "Email an invite instead" (0.3.0) emails someone a link to join
+// "Share your invite link"), and "Email an invite instead" emails someone a link to join
 // Glofly; joining from either makes you friends right away.
 
 export default function AddFriend() {
   const { c } = useTheme()
-  // 0.7.5: "Find @name" from an empty search opens this with the name typed.
+  // "Find @name" from an empty search opens this with the name typed.
   const params = useLocalSearchParams<{ q?: string }>()
   const [query, setQuery] = useState(() => (typeof params.q === 'string' ? params.q : ''))
   const [results, setResults] = useState<SearchResult[] | null>(null)

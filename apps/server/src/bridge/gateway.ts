@@ -1,6 +1,6 @@
 import { BOT_TOKEN_VALUE, DISCORD_GATEWAY, INTENTS } from "./discordApi";
 
-// Communities round 2: the Glofly Bridge bot's live connection to Discord (the Gateway). One
+// The Glofly Bridge bot's live connection to Discord (the Gateway). One
 // connection for every bridged server. It says hello, keeps a heartbeat, resumes after a drop
 // (or starts over when Discord says so) and hands each event to `onEvent`. Only one server
 // process should run it (Glofly runs one).

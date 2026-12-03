@@ -23,7 +23,7 @@ import { logIntegration } from "./keys";
 import { clientIp } from "./ip";
 import type { BotKey } from "./api";
 
-// Communities round (Nov 2026): Linked game servers (approved boards 7, 8, 13).
+// Linked game servers (8, 13).
 //
 // Game server (constellation API key with "link"):
 //   POST /api/v1/links/lookup { game, identity, playerName, identities? }

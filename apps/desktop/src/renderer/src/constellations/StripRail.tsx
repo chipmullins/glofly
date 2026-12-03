@@ -12,7 +12,7 @@ import { api } from '../lib/constellations'
 import { ConstellationIcon } from './bits'
 import './StripRail.css'
 
-// 0.12.0 (sidebar canvas boards 2 and 2b, approved Nov 28): the constellations on the rail.
+// The constellations on the rail.
 // Drag one up or down to move it (a glowing line shows where), drop it on another to make a
 // folder of the two, or on a folder to add it (the swirl). A closed folder shows up to four mini
 // icons and adds up their news; opened, its constellations sit in a tinted strip under it.
@@ -542,8 +542,8 @@ export default function StripRail({
   )
 }
 
-/** Board 2b: an accretion ring spins up, the constellation spirals in with star dust, the folder gulps. */
-// 0.12.2: drawn over the whole window at the folder (a portal), so the rail's scrolling list
+/** an accretion ring spins up, the constellation spirals in with star dust, the folder gulps. */
+// Drawn over the whole window at the folder (a portal), so the rail's scrolling list
 // doesn't clip the ring at its top or sides.
 function SwirlArt({
   card,

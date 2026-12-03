@@ -108,7 +108,7 @@ body,
   display: flex;
 }
 
-/* 0.12.0: the profile card at phone width (it used to keep its two columns and squash the name
+/* The profile card at phone width (it used to keep its two columns and squash the name
    column to nothing). One column: photo and status, then the name, buttons and tabs, then the
    rest; the whole card scrolls. ("body" in front: this file loads before the dialogs' own CSS.) */
 @media (max-width: 640px) {

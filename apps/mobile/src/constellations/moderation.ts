@@ -39,7 +39,7 @@ export async function endTimeout(c: ConstellationDetail, user: PublicUser) {
 }
 
 /**
- * Communities round 2 (board 1c): a ban with a reason they see, deleting their recent messages,
+ * A ban with a reason they see, deleting their recent messages,
  * and whether they can appeal. True when banned.
  */
 export async function banWithOptions(c: ConstellationDetail, user: PublicUser): Promise<boolean> {

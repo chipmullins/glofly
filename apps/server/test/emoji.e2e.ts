@@ -1,4 +1,4 @@
-// Communities round 2: custom emoji + stickers per constellation (upload, cleaning, limits,
+// Custom emoji + stickers per constellation (upload, cleaning, limits,
 // permissions, using them in messages and reactions everywhere, stickers), against a real server
 // with Postgres and Redis. Run like integrations.e2e.ts.
 import { test, before, after } from "node:test";

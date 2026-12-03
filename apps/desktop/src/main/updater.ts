@@ -9,7 +9,7 @@ import { markQuitting } from './app-settings'
 // A release uploads the new setup file + its .blockmap + latest.yml there. Without
 // the setting (development, home-network test builds) nothing is checked.
 //
-// 0.8.6: every time Glofly opens, the small updater window (launchUpdate.ts) checks first and
+// Every time Glofly opens, the small updater window (launchUpdate.ts) checks first and
 // installs a new version before Glofly opens, like Discord. While Glofly stays open it still
 // checks every 4 hours and downloads in the background (only the changed parts, thanks to the
 // .blockmap). When a new version is ready, the window shows "Restart to update"; otherwise it
@@ -45,7 +45,7 @@ export function updateReady(): string | null {
 /** "Restart to update": closes Glofly, installs silently, and opens it again. */
 export function restartToUpdate(): void {
   if (!readyVersion) return
-  // 0.7.2: closing the window must really close it now (on a Mac it only hides otherwise).
+  // Closing the window must really close it now (on a Mac it only hides otherwise).
   markQuitting()
   autoUpdater.quitAndInstall(true, true)
 }
@@ -74,7 +74,7 @@ export function setUpUpdates(): boolean {
   autoUpdater.autoDownload = true
   autoUpdater.autoInstallOnAppQuit = true
   autoUpdater.on('error', (err) => console.error('Update check failed:', err?.message ?? err))
-  // 0.7.2: macOS's updater (Electron's own, which electron-updater hands the install to) says
+  // macOS's updater (Electron's own, which electron-updater hands the install to) says
   // "before-quit-for-update" instead of before-quit: let the windows really close so it installs.
   nativeUpdater.on('before-quit-for-update', markQuitting)
   autoUpdater.on('update-downloaded', (info) => {

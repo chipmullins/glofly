@@ -2,7 +2,7 @@ import { join } from 'path'
 import type { BrowserWindow } from 'electron'
 import { watchPlayerUrl } from './calls'
 
-// 0.9.3: Twitch and Kick in Watch Together. Their players only play when every page above them
+// Twitch and Kick in Watch Together. Their players only play when every page above them
 // has a real web address, and the Glofly window is a file on the computer. So for those two the
 // window shows the server's player page in a <webview> (a page of its own, at the server's https
 // address) instead of an iframe. Locked down here: only the player page may be shown, with no

@@ -16,7 +16,7 @@ export default function TabsLayout() {
   const { c } = useTheme()
   const wide = useWide()
   const initialTab = usePaneTab((s) => s.tab)
-  // Glofly 2.0: Glofly home slides away while the night (Constellations) is up.
+  // Glofly home slides away while the night (Constellations) is up.
   const homeAway = useHomeAwayStyle()
   // iPad (two panes): the tabs live in the left pane (ui/TwoPane.tsx); here, the right pane's
   // "nothing open yet". Narrow again (Split View): the phone tabs, on the same tab as before.

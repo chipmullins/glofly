@@ -1,4 +1,4 @@
-// The photo viewer (0.7.5, PhotoViewer.dc.html, approved): which photos of a chat it steps
+// The photo viewer (PhotoViewer.dc.html): which photos of a chat it steps
 // through, the "Saturday 6:42 PM" line, and the zoom/pan arithmetic. Desktop, web and phones
 // share these so they agree. Plain TypeScript.
 

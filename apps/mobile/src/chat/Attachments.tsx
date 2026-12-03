@@ -24,7 +24,7 @@ export function Attachments({ message, mine, onOpenPhoto, onLongPress }: Props) 
   return (
     <View style={{ gap: 6 }}>
       {stickers.map((a) => {
-        // A sticker (0.5.0): see-through, no frame.
+        // A sticker: see-through, no frame.
         const scale = Math.min(1, 150 / Math.max(a.width ?? 150, a.height ?? 150))
         return (
           <Pressable key={a.id} accessibilityLabel="Sticker" onLongPress={onLongPress}>
@@ -80,7 +80,7 @@ function PhotoGrid({ message, photos, onOpen, onLongPress }: { message: Message;
   )
 }
 
-/** A video (0.5.0): its picture, a play button and its length. Tap: full screen player. */
+/** A video: its picture, a play button and its length. Tap: full screen player. */
 function VideoCard({ conversationId, a, onLongPress }: { conversationId: string; a: Attachment; onLongPress: () => void }) {
   const { c } = useTheme()
   const [open, setOpen] = useState(false)
@@ -145,7 +145,7 @@ let playing: AudioPlayer | null = null
 /**
  * Pauses the voice message that was playing before this one. Its player is closed as soon as its
  * bubble leaves the screen (scrolled away, or the chat closed), and pausing a closed player throws:
- * that crashed iPhones (Oct 27, "Calling the 'pause' function has failed … native shared object").
+ * that crashed iPhones ("Calling the 'pause' function has failed … native shared object").
  */
 function pauseOther(next: AudioPlayer) {
   const p = playing
@@ -157,7 +157,7 @@ function pauseOther(next: AudioPlayer) {
     // Already closed: nothing is playing there.
   }
 }
-// 0.7.3: voice message speed (1× → 1.5× → 2×), the same for every voice message until changed.
+// Voice message speed (1× → 1.5× → 2×), the same for every voice message until changed.
 const SPEEDS = [1, 1.5, 2] as const
 let voiceSpeed: number = 1
 const speedLabel = (r: number) => `${r}×`

@@ -6,7 +6,7 @@ import { AvatarFace } from './Avatar'
 import EmojiText from './EmojiText'
 import './NebulaPins.css'
 
-// 0.7.5 Constellations (canvas board 8, approved): a "📌 3" chip next to a nebula's topic opens
+// 0.7.5 Constellations: a "📌 3" chip next to a nebula's topic opens
 // its pinned messages right there: who, when, the message, who pinned it, Jump and Unpin.
 
 function when(iso: string): string {

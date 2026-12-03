@@ -13,7 +13,7 @@ import { haptic } from '@/constellations/motion'
 import { community, refreshInbox, requestJump, startCommunity, useCommunity } from '@/constellations/communityTools'
 import { Chip, ChipRow, Face, N } from '@/constellations/ui'
 
-// The Inbox (0.8.0, approved Oct 20 board 15; it replaces Mentions here, on the same tab):
+// The Inbox (it replaces Mentions here, on the same tab):
 // @mentions, replies to you, events you're going to and join requests you can let in, across
 // every constellation. Tap one to open it.
 

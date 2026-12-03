@@ -4,7 +4,7 @@ import type { ConstellationAccent } from '@glofly/shared/constellations'
 import { constellationBannerUrl } from '../lib/media'
 import './identity.css'
 
-// 0.7.5 Constellations polish, "identity" (the approved Identity board): each constellation can
+// "identity": each constellation can
 // have its own accent color and banner photo. The accent tints only that constellation: the open
 // nebula, badges, Join buttons, the chat's header icon and message box ring. No accent = the
 // classic firefly gold, so nothing changes for constellations that never picked one.
@@ -17,7 +17,7 @@ type HasIdentity = {
 
 /**
  * A banner: the photo when it has one, otherwise the drawn night sky with a little constellation
- * in its accent color (the approved board's art).
+ * in its accent color.
  */
 export function BannerArt({
   c,

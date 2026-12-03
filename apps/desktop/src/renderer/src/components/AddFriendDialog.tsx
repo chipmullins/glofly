@@ -7,7 +7,7 @@ import { InviteLinkCard } from './InviteLink'
 import './dialogs.css'
 
 type AddFriendDialogProps = {
-  /** 0.8.0: whose invite link the card shows */
+  /** Whose invite link the card shows */
   userId: string
   onClose: () => void
   /** Called after any change, so the friends list can refresh. */
@@ -16,13 +16,13 @@ type AddFriendDialogProps = {
   /** Opens a chat with a friend from the results. */
   onMessage: (userId: string) => void
   /**
-   * 0.7.4: where the cursor starts: the username search, or the invite-by-email box. 0.8.0:
+   * Where the cursor starts: the username search, or the invite-by-email box. 0.8.0:
    * 'link' starts at the search with the invite link card in view.
    */
   startAt?: 'search' | 'invite' | 'link'
-  /** 0.7.4: an invite went out or (0.8.0) the link was copied (the welcome card ticks "Invite friends") */
+  /** An invite went out or the link was copied (the welcome card ticks "Invite friends") */
   onInvited?: () => void
-  /** 0.7.5: "Find @name" from an empty search starts with that name typed */
+  /** "Find @name" from an empty search starts with that name typed */
   initialQuery?: string
 }
 
@@ -53,7 +53,7 @@ export default function AddFriendDialog({
   const [busyId, setBusyId] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
-  // 0.8.0: the email invite form, under the invite link card
+  // The email invite form, under the invite link card
   const [emailOpen, setEmailOpen] = useState(startAt === 'invite')
   const [emailAsked, setEmailAsked] = useState(false)
 
@@ -274,7 +274,7 @@ export default function AddFriendDialog({
           ))}
         </ul>
 
-        {/* 0.8.0: the invite link first; email invites one click away (or open, from "Invite by email"). */}
+        {/* The invite link first; email invites one click away (or open, from "Invite by email"). */}
         <InviteLinkCard userId={userId} onCopied={onInvited} />
         {emailOpen ? (
           <InviteFriends
@@ -304,7 +304,7 @@ export default function AddFriendDialog({
 }
 
 /**
- * "Invite your friends" (0.3.0): Glofly emails them a link to join, saying who invited them.
+ * "Invite your friends": Glofly emails them a link to join, saying who invited them.
  * Joining from it makes you friends straight away. An address that already has an account gets
  * a different email, and this always just says "Invite sent" (nobody learns who's on Glofly).
  */
@@ -314,7 +314,7 @@ function InviteFriends({
   onInvited
 }: {
   onSessionExpired: () => void
-  /** 0.7.4: opened from the welcome card's "Invite friends": start here */
+  /** Opened from the welcome card's "Invite friends": start here */
   focus?: boolean
   onInvited?: () => void
 }): React.JSX.Element {

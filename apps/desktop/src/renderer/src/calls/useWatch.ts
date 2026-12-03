@@ -7,7 +7,7 @@ import {
 } from '@glofly/shared/watch'
 import type { ApiResult, WatchControlAction } from '../../../preload/api-types'
 
-// Watch Together (0.5.0): what a call is watching, kept up to date from the server, and the
+// Watch Together: what a call is watching, kept up to date from the server, and the
 // buttons that change it. Every button goes through the server, which tells everyone (this
 // device too) the new state; the answer to the button is used straight away so it feels instant.
 

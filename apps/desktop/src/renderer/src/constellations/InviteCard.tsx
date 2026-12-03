@@ -6,7 +6,7 @@ import { ConstellationIcon } from './bits'
 import { BannerArt } from './identity'
 import './InviteCard.css'
 
-// 0.7.5 Constellations polish, "Invite links that sell it" (the approved Invite board): a
+// "Invite links that sell it": a
 // glofly.app/c/<code> link in a chat (DMs and groups too) becomes a card with the constellation's
 // banner, icon, name and counts, and a Join button (Open once you're in it).
 

@@ -11,7 +11,7 @@ import { Text } from '@/ui/kit'
 import { ConstellationIcon, N, NightButton, hexA } from './ui'
 import { haptic } from './motion'
 
-// 0.12.0 (sidebar canvas boards 2, 2b) on phones: the Constellations tab shows the same order
+// 0.12.0 (2b) on phones: the Constellations tab shows the same order
 // and folders as the desktop rail (saved to the account). A folder card shows up to four mini
 // icons and adds up their news; tap opens it (its constellations in a tinted panel). Long-press a
 // folder: Rename, Folder color, Mark all as read, Mute folder, Ungroup. Long-press a constellation:

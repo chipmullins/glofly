@@ -74,7 +74,7 @@ import { startIdleWatch } from './idle'
 import { startLongPress } from './touch'
 import { reportError } from './errors'
 
-/** 0.7.3: the "tools" gateway's routes (desktop: main/api.ts isToolsRequest). */
+/** The "tools" gateway's routes (desktop: main/api.ts isToolsRequest). */
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 const TOOL_PATHS = [
   /^\/account\/two-step(\/(start|confirm|off|remove-phone|backup-codes))?$/,
@@ -101,7 +101,7 @@ function isToolsPath(method: unknown, path: unknown, body: unknown): boolean {
   }
 }
 
-/** 2.0: a request allowed through the constellations gateway (desktop: main/api.ts). */
+/** A request allowed through the constellations gateway (desktop: main/api.ts). */
 function isConstellationPath(method: unknown, path: unknown, body: unknown): boolean {
   if (!['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].includes(method as string)) return false
   if (typeof path !== 'string' || path.length > 300) return false
@@ -115,7 +115,7 @@ function isConstellationPath(method: unknown, path: unknown, body: unknown): boo
   }
 }
 
-/** Communities round: Settings → Connected apps and Developer only. */
+/** Settings → Connected apps and Developer only. */
 function isAppsPath(method: unknown, path: unknown, body: unknown): boolean {
   if (!['GET', 'POST', 'PATCH', 'DELETE'].includes(method as string)) return false
   if (typeof path !== 'string' || path.length > 200) return false
@@ -153,7 +153,7 @@ const invalid = {
 /** Only real ids reach a URL: anything else answers "invalid" without asking the server. */
 const badId = (...ids: unknown[]): Promise<typeof invalid> | null =>
   ids.every((id) => id === undefined || isId(id)) ? null : Promise.resolve(invalid)
-/** 0.8.0: only a real invite link code goes into an address. */
+/** Only a real invite link code goes into an address. */
 const badLinkCode = (code: unknown): Promise<typeof invalid> | null =>
   typeof code === 'string' && FRIEND_LINK_PATTERN.test(code) ? null : Promise.resolve(invalid)
 
@@ -178,7 +178,7 @@ let pendingChat: string | null = null
 {
   const chat = new URLSearchParams(location.search).get('chat')
   if (chat && isId(chat)) pendingChat = chat
-  // Only ?chat= goes: ?join=<code> (a constellation invite, 0.7.5) and ?friend=<code> (a friend's
+  // Only ?chat= goes: ?join=<code> (a constellation invite) and ?friend=<code> (a friend's
   // invite link, 0.8.0) are read and cleared by the screens themselves.
   if (chat) {
     const url = new URL(location.href)
@@ -245,7 +245,7 @@ export function createBridge(): GloflyApi {
       apple: isApple,
       touch: isTouch(),
       screenShare: screenShareSupported,
-      // Communities round: the Sign in with Glofly consent page (only the known parameters go on).
+      // The Sign in with Glofly consent page (only the known parameters go on).
       oauth: {
         request: (query) => request('GET', `/oauth/request?${oauthQuery(query).toString()}`),
         approve: (query, choices) =>
@@ -321,7 +321,7 @@ export function createBridge(): GloflyApi {
           on
         }),
       invite: (email) => nothing(request('POST', '/friends/invite', { email })),
-      // 0.8.0: shareable friend invite links
+      // Shareable friend invite links
       myLink: () => request<MyFriendLink>('GET', '/friends/link'),
       resetLink: () => request<MyFriendLink>('POST', '/friends/link/reset', {}),
       previewLink: (code) =>
@@ -461,7 +461,7 @@ export function createBridge(): GloflyApi {
         if (!isId(id)) return Promise.resolve(invalid)
         if (data.byteLength === 0)
           return Promise.resolve({ ok: false, error: 'invalid', message: 'That file is empty.' })
-        // Videos (0.5.0) may be bigger; the server checks they really are videos.
+        // Videos may be bigger; the server checks they really are videos.
         if (data.byteLength > (looksLikeVideo(name) ? 64 : 25) * 1024 * 1024) {
           return Promise.resolve({
             ok: false,
@@ -502,7 +502,7 @@ export function createBridge(): GloflyApi {
           'message'
         ),
       react: (id, messageId, emoji, on) => {
-        // Communities round 2: a custom emoji comes as ":name:#<id>".
+        // A custom emoji comes as ":name:#<id>".
         const custom = /^(:[A-Za-z0-9_]{2,32}:)#([0-9a-f-]{36})$/i.exec(emoji)
         const key = custom ? custom[1] : emoji
         return (
@@ -755,14 +755,14 @@ export function createBridge(): GloflyApi {
       send: (report) => request('POST', '/reports', report)
     },
     // 2.0 Constellations and My games (the same limits as the desktop app's gateway).
-    // 0.7.3: two-step settings, quiet hours, pins, mark unread, send later.
+    // two-step settings, quiet hours, pins, mark unread, send later.
     tools: {
       request: <T>(method: ConstellationMethod, path: string, body?: unknown) =>
         isToolsPath(method, path, body)
           ? request<T>(method, path, body ?? undefined)
           : Promise.resolve(invalid as ApiResult<T>)
     },
-    // Communities round: Settings → Connected apps and Developer (Sign in with Glofly).
+    // Settings → Connected apps and Developer (Sign in with Glofly).
     apps: {
       request: <T>(method: ConstellationMethod, path: string, body?: unknown) =>
         isAppsPath(method, path, body)
@@ -771,7 +771,7 @@ export function createBridge(): GloflyApi {
     },
     reportError: (report) => reportError(report),
     setErrorReports: () => undefined, // (the page's own setting decides; nothing else runs here)
-    // Campfire (Nov 2026): the same checks as the desktop app's gateway (main/campfireEvents.ts).
+    // Campfire: the same checks as the desktop app's gateway (main/campfireEvents.ts).
     campfire: {
       request: <T>(method: ConstellationMethod, path: string, body?: unknown) =>
         isCampfirePath(method, path, body)
@@ -806,7 +806,7 @@ export function createBridge(): GloflyApi {
             type
           }
         ),
-      // Communities round 2: a new emoji or sticker
+      // A new emoji or sticker
       addEmoji: (id, data, type, options) => {
         const q = new URLSearchParams({
           kind: options.kind === 'sticker' ? 'sticker' : 'emoji',

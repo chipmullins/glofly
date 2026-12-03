@@ -88,7 +88,7 @@ function ExternalIcon(): React.JSX.Element {
 }
 
 export default function AboutSettings({ version }: { version: string | null }): React.JSX.Element {
-  // 0.11.3: the newest "What's new" notes, again.
+  // The newest "What's new" notes, again.
   const [notes, setNotes] = useState<WhatsNewEntry[]>([])
   return (
     <>

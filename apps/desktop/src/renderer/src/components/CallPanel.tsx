@@ -71,8 +71,7 @@ import './CallPanel.css'
 import { openCampfire } from '../campfire/store'
 import { FlameIcon as CampfireIcon } from '../campfire/icons'
 
-// The call, shown at the top of its chat. Dark in every theme. 0.2.2 layouts (the "Glofly call
-// layouts" mockups): two people in full frame (their camera fills the call, yours small and
+// The call, shown at the top of its chat. Dark in every theme. Layouts: two people in full frame (their camera fills the call, yours small and
 // draggable on top, controls on the video that hide until you move the mouse) or side by side;
 // groups in a grid, or one person pinned with everyone else in a column; a shared screen big in
 // its own shape with everyone beside it; and full screen on the whole call, one person or the
@@ -206,13 +205,13 @@ function videoOf(p: Participant | undefined, source: Track.Source): VideoTrack |
 export type CallView = 'normal' | 'large' | 'full'
 
 /**
- * How the call area is laid out (0.2.2, the "Glofly call layouts" mockups):
+ * How the call area is laid out:
  * - frame: one person (or a screen) fills the call, your camera small on top, controls on the video
  * - side: two people side by side
  * - grid: everyone in a grid (groups)
  * - pinned: one person big, everyone else in a column on the right (groups)
  * - screen: a shared screen big, in its own shape, with everyone beside it
- * - watch: Watch Together's video (0.5.0) with its controls, everyone beside it
+ * - watch: Watch Together's video with its controls, everyone beside it
  */
 type Layout = 'frame' | 'side' | 'grid' | 'pinned' | 'screen' | 'watch'
 
@@ -907,7 +906,7 @@ export function ScreenPicker({
 }
 
 /**
- * Add people (0.5.2). Group calls: ring people in the group who aren't in the call, or add friends
+ * Add people. Group calls: ring people in the group who aren't in the call, or add friends
  * who aren't in the group (they join it, then ring). 1-on-1 calls: pick friends, and the call
  * carries on in a new group with everyone (nobody is cut off).
  */
@@ -1091,7 +1090,7 @@ function AddToCall({
 }
 
 /**
- * Groups (0.5.2): start a call that rings only some of the group. Everyone starts picked (like a
+ * Groups: start a call that rings only some of the group. Everyone starts picked (like a
  * normal call); whoever isn't picked sees the call in the chat and can join, without ringing.
  */
 export function RingSomeDialog({
@@ -1184,7 +1183,7 @@ export function RingSomeDialog({
   )
 }
 
-/** Group calls on your own (0.5.2): the last minute's countdown, with Stay. */
+/** Group calls on your own: the last minute's countdown, with Stay. */
 function SoloNotice({
   endsAt,
   onStay
@@ -1427,7 +1426,7 @@ export default function CallPanel({ me }: { me: SignedInUser }): React.JSX.Eleme
   const overlay = layout === 'frame' || full
   const autoHide = overlay && prefs.callControls === 'hover'
   const { idle, wake } = useAutoHide(autoHide, panelRef)
-  // 0.7.5: tiles glide into place when someone joins or leaves (lib/flip.ts)
+  // Tiles glide into place when someone joins or leaves (lib/flip.ts)
   const mediaRef = useRef<HTMLDivElement>(null)
   useFlip(
     mediaRef,
@@ -1437,7 +1436,7 @@ export default function CallPanel({ me }: { me: SignedInUser }): React.JSX.Eleme
       layout === 'side' ? 'grid' : layout
     )
   )
-  // On your own in a group call (0.5.2): the buttons stay showing during the last minute's notice.
+  // On your own in a group call: the buttons stay showing during the last minute's notice.
   const soloEndsAt = group && inCall ? (call?.soloEndsAt ?? null) : null
   const [soloSoonFor, setSoloSoonFor] = useState<string | null>(null)
   useEffect(() => {
@@ -1473,7 +1472,7 @@ export default function CallPanel({ me }: { me: SignedInUser }): React.JSX.Eleme
 
   if (!current) return null
   const title = titleOf(current)
-  // Add people (0.5.2): groups, anyone not in the call or friends not in the group; 1-on-1,
+  // Add people: groups, anyone not in the call or friends not in the group; 1-on-1,
   // once they've picked up (the call then moves to a new group).
   const canAdd =
     ready &&
@@ -1671,7 +1670,7 @@ export default function CallPanel({ me }: { me: SignedInUser }): React.JSX.Eleme
     )
   }
 
-  // 0.7.1: the video stays in the same place in the page whatever the call shows, so showing
+  // The video stays in the same place in the page whatever the call shows, so showing
   // someone big (or full screen) no longer reloads it: it keeps playing, parked out of sight.
   const watchStage =
     watch && playerUrl ? (
@@ -1920,7 +1919,7 @@ export default function CallPanel({ me }: { me: SignedInUser }): React.JSX.Eleme
             <WatchIcon size={22} />
           </button>
         )}
-        {/* Campfire (Nov 2026): the tabletop for a group's call (a group chat's campaigns). */}
+        {/* Campfire: the tabletop for a group's call (a group chat's campaigns). */}
         {group && call && (
           <button
             type="button"
@@ -2153,7 +2152,7 @@ export function JoinCallBar({
       ? 'Starting…'
       : `${names.slice(0, 3).join(', ')}${names.length > 3 ? ` and ${names.length - 3} more` : ''}`
   const busy = !!calls.current
-  // 0.8.3: everyone's names on hover (the bar shows up to four faces and three names).
+  // everyone's names on hover (the bar shows up to four faces and three names).
   const ringingNames = conversation.members
     .filter((p) => memberState(call, p.id) === 'ringing')
     .map((p) => p.displayName)

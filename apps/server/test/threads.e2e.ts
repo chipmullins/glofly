@@ -1,4 +1,4 @@
-// Communities round (Nov 2026): threads + forum nebulas, against a real server with Postgres and
+// Threads + forum nebulas, against a real server with Postgres and
 // Redis. Run like integrations.e2e.ts.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";

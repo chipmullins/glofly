@@ -75,7 +75,7 @@ export function useNebulaChat(detail: ConstellationDetail | null, nebula: Nebula
         message: m,
         joined: !!prev && sameDay && !prev.event && !m.event && !prev.deleted && continuesGroup(prev, m),
         day: !prev || !sameDay ? dayLabel(m.createdAt) : null,
-        // 4.2: @everyone, @here and roles I have count too
+        // @everyone, @here and roles I have count too
         mentionsMe: mentionsMe(m, meId, myRoleIds) && m.senderId !== meId,
         outgoing: outbox[m.id]?.status ?? null,
         slow: !!outbox[m.id]?.slow,

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { MessageButton } from '@glofly/shared'
 import { integrations } from '../lib/integrations'
 
-// Communities round (Nov 2026): buttons under a bot's message (approved mockup board 4). A click
+// Buttons under a bot's message. A click
 // only tells the bot (with my roles); what happens next is the bot's decision, and anything it
 // does through Glofly is checked again on the server.
 export default function BotButtons({

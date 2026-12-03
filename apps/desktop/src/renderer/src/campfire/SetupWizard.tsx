@@ -9,7 +9,7 @@ import { loadHub } from './rulesApi'
 import './sheet.css'
 import './roundA.css'
 
-// Round A: the game master's setup (approved boards "GmSetup" and "SwitchOver"). Shown once
+// The game master's setup. Shown once
 // right after "New campaign" and again from the hub as the campaign settings (step 2).
 // Step 1 asks "new story or one you're in the middle of?": continuing saves the sessions played,
 // the party level, the story so far (the hub's first recap) and open quests.

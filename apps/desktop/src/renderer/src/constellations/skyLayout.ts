@@ -1,6 +1,6 @@
 import type { ConstellationDetail, Nebula, NebulaStar } from '../../../preload/api-types'
 
-// 0.7.5 living sky (canvas board 4, approved): each nebula is a star in its constellation's sky, in
+// 0.7.5 living sky: each nebula is a star in its constellation's sky, in
 // the sidebar's order, so every constellation's sky has its own shape. Pure helpers (no React).
 
 /** The most stars a sky draws (more nebulas than this: the rest aren't drawn). */
@@ -64,7 +64,7 @@ export function skyLines(id: string, count: number): [number, number][] {
   return lines
 }
 
-/** A few stars are a warmer gold (like the board's game-night-plans and looking-for-group). */
+/** A few stars are a warmer gold. */
 export const isGoldStar = (id: string, i: number): boolean => hash(`${id}:${i}`) % 3 === 0
 
 /** The nebulas in the sidebar's order: ones outside a category first, then each category's. */

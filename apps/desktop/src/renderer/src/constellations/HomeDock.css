@@ -1,4 +1,4 @@
-/* The nebula dock on Glofly home (2.0; approved Oct 17, canvas boards 9–14). Built on the DM
+/* The nebula dock on Glofly home (approved Oct 17). Built on the DM
    Dock (Dock.css): the same bar, magnify, tooltips, badges, panels and mini chats; only what's
    new lives here. Mentions are purple (#b56cf0), voice green, unread orange. */
 
@@ -154,7 +154,7 @@
   transform-origin: 50% 100%;
 }
 
-/* A constellation's nebulas (board 10). */
+/* A constellation's nebulas. */
 .hd-list {
   width: 360px;
   height: min(540px, calc(100vh - 140px));
@@ -364,7 +364,7 @@
   font-weight: 700;
 }
 
-/* Mentions (board 12). */
+/* Mentions. */
 .hd-mentions-panel {
   width: 400px;
   height: min(540px, calc(100vh - 140px));
@@ -509,7 +509,7 @@
   cursor: pointer;
 }
 
-/* Voice from home (board 13). */
+/* Voice from home. */
 .hd-voice-card {
   width: 340px;
   height: auto;
@@ -650,7 +650,7 @@
   justify-content: center;
 }
 
-/* ───────────── A nebula's mini chat (board 11) ───────────── */
+/* ───────────── A nebula's mini chat ───────────── */
 
 .hd-mini-wrap {
   width: 380px;
@@ -824,7 +824,7 @@
   }
 }
 
-/* 0.12.1: messages copied from Discord by the bridge show the Discord person */
+/* Messages copied from Discord by the bridge show the Discord person */
 .hd-face--bridged {
   width: 32px;
   height: 32px;
@@ -841,7 +841,7 @@
   color: #3b45a8;
 }
 
-/* 0.12.2: in dark mode a nebula's mini chat (dock and sidebar side menu) is dark too, in the
+/* In dark mode a nebula's mini chat (dock and sidebar side menu) is dark too, in the
    night colours of the nebula list beside it. */
 :root[data-theme='dark'] .hd-mini {
   background: #1c1210;
@@ -899,7 +899,7 @@
 :root[data-theme='dark'] .hd-mini .mini-chat-problem {
   color: #ffb0a8;
 }
-/* 0.12.2: a chat opened from a constellation's list sits beside the list (same height, no tail) */
+/* A chat opened from a constellation's list sits beside the list (same height, no tail) */
 .hd-mini-wrap--beside .mini-chat-tail,
 .hd-mini-wrap--beside .hd-mini-tail {
   display: none;

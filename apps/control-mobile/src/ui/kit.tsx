@@ -21,7 +21,7 @@ import { Icon, type IconName } from './icons'
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
 import { avatarColor, initials } from '@control/format'
 
-// The building blocks every screen uses, drawn from the approved mockups.
+// The building blocks every screen uses, drawn from.
 
 type Weight = 'regular' | 'medium' | 'semi' | 'bold'
 
@@ -530,7 +530,7 @@ export function VioletHeader({ children, style }: { children: ReactNode; style?:
   )
 }
 
-/** A top-to-bottom gradient filling its parent (the mockups' violet headers and sign-in page). */
+/** A top-to-bottom gradient filling its parent. */
 export function Gradient({ from, to, stop = 1 }: { from: string; to: string; stop?: number }) {
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }}>

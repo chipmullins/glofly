@@ -26,7 +26,7 @@ import { NightModal } from './sheet'
 import { NightSky } from './sky'
 import { Face, Glyph, Live, N, NightButton, SpeakerGlyph } from './ui'
 
-// Voice nebulas on phones (canvas board 5): the lobby (drop in, nobody is rung), the stage
+// Voice nebulas on phones: the lobby (drop in, nobody is rung), the stage
 // (a shared screen big, cameras in 16:9 tiles; phones watch shares, sharing from a phone comes
 // later), and the green in-voice bar on the night side when the stage is minimized.
 
@@ -251,7 +251,7 @@ export function VoiceStage({ wide }: { wide?: boolean }) {
       <View style={[{ position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', justifyContent: wide ? 'center' : 'space-around', gap: wide ? 14 : 0, paddingTop: 14, paddingHorizontal: 10, paddingBottom: (wide ? 22 : Math.max(insets.bottom, 14) + 8) }, wide ? null : { backgroundColor: N.bg, borderTopWidth: 1, borderTopColor: N.line }]}>
         <StageButton icon={s.micOn && !modMuted ? 'mic' : 'micOff'} label="Mute" a11y={modMuted ? 'A moderator muted you' : s.micOn ? 'Mute microphone' : 'Unmute microphone'} disabled={modMuted} onPress={() => void setMic(!s.micOn)} wide={wide} />
         <StageButton icon={s.cameraOn ? 'video' : 'videoOff'} label="Camera" a11y={s.cameraOn ? 'Turn camera off' : 'Turn camera on'} onPress={() => void setCamera(!s.cameraOn)} wide={wide} />
-        {/* 0.7.1: where the voice plays (speaker, phone, Bluetooth), like the call screen's Audio */}
+        {/* Where the voice plays (speaker, phone, Bluetooth), like the call screen's Audio */}
         <StageButton icon={audio.route ? ROUTE_ICON[audio.route] : 'speaker'} label="Audio" a11y={`Audio: ${audio.route ? ROUTE_LABEL[audio.route] : 'choose where it plays'}`} onPress={() => void audio.pick()} wide={wide} />
         <StageButton icon="screen" label="Share" a11y="Share your screen (coming later on phones)" disabled dashed wide={wide} onPress={() => {}} />
         <StageButton icon="watch" label="Watch" a11y={watch ? (canWatchControl ? 'Watching together: change the video' : 'Watching together') : 'Watch a video together'} amber onPress={() => (watch ? canWatchControl && setWatchSheet('change') : setWatchSheet('start'))} wide={wide} />

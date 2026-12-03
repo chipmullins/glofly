@@ -79,7 +79,7 @@ type MessageItemProps = {
   onPin?: (pin: boolean) => void
   /** "Mark unread from here" (others' messages) */
   onMarkUnread?: () => void
-  /** 0.9.3: forward this message (not lanterns, polls, games or events) */
+  /** Forward this message (not lanterns, polls, games or events) */
   onForward?: () => void
   // ---- Communities round: threads + forums ----
   /** "Start a thread" from this message (text nebulas) */
@@ -172,14 +172,14 @@ function MentionText({
   )
 }
 
-/** 0.9.3: a forwarded message sits in a card that says whose words they are and where from. */
+/** A forwarded message sits in a card that says whose words they are and where from. */
 function ForwardWrap({
   forwarded,
   crosspost,
   children
 }: {
   forwarded?: Message['forwarded']
-  /** Communities round 2 (board 3b): a copy of a followed announcement */
+  /** A copy of a followed announcement */
   crosspost?: Message['crosspost']
   children: React.ReactNode
 }): React.JSX.Element {
@@ -495,7 +495,7 @@ export default function MessageItem({
   if (m.lantern && m.lanternFadeAt && !m.deleted) classes.push('message--lantern-fading')
   if (isAnswer && !m.deleted) classes.push('message--answer')
 
-  // 0.7.5: a message on its way looks sent right away; it only fades (with "Sending…") when the
+  // A message on its way looks sent right away; it only fades (with "Sending…") when the
   // server takes more than a moment.
   const bodyClass = item.pending
     ? item.pending.failed
@@ -504,21 +504,21 @@ export default function MessageItem({
         ? 'message-body message-body--sending'
         : 'message-body'
     : 'message-body'
-  // Communities round 2: 1–3 custom emoji on their own are big too.
+  // 1–3 custom emoji on their own are big too.
   const jumbo = !item.pending && !m.deleted && (isJumbo(m.body) || onlyEmoji(m.body, m.emojis))
 
   return (
     <div
       className={classes.join(' ')}
       data-message-id={m.id}
-      // 0.7.5: lib/motion.ts lets a message you just sent rise into place
+      // lib/motion.ts lets a message you just sent rise into place
       data-pending={item.pending ? (item.pending.failed ? 'failed' : 'sending') : undefined}
       ref={wrapRef}
       style={m.lantern && !m.deleted ? lanternStyle(m.lanternFadeAt) : undefined}
     >
       {!grouped && avatar}
       {grouped && !item.pending && (
-        // 0.7.5: the exact time shows in the left margin on hover (Discord-style).
+        // The exact time shows in the left margin on hover (Discord-style).
         <time
           className="message-gutter-time"
           dateTime={m.createdAt}
@@ -671,7 +671,7 @@ export default function MessageItem({
               onFailure={onFailure}
             />
           )}
-          {/* 0.9.3: a constellation's Live alert (its card shows the link preview's picture) */}
+          {/* A constellation's Live alert (its card shows the link preview's picture) */}
           {!m.deleted && !editing && m.liveCard && (
             <LiveAlertCard
               card={m.liveCard}

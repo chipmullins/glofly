@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 
-// Communities round (Nov 2026): apps from before threads + forums don't know a "forum" nebula
+// Apps from before threads + forums don't know a "forum" nebula
 // (older desktop builds treat any kind that isn't "text" as voice). Apps that know them send
 // `X-Glofly-Features: threads`; for everyone else, every forum nebula in an answer becomes a
 // read-only text nebula that says to update (its timeline is empty: all posts are threads).
@@ -29,7 +29,7 @@ export function downgrade(value: unknown, depth = 0, what: Downgrade = ALL): unk
     if ("topic" in o) out.topic = NOTE;
     delete out.forum;
   }
-  // Communities round 2: a stage is a read-only text nebula saying to update; an announcement nebula is
+  // A stage is a read-only text nebula saying to update; an announcement nebula is
   // what announcements used to be (read-only text). Live stages aren't sent at all.
   if (what.round2 && typeof o.conversationId === "string" && (o.kind === "stage" || o.kind === "announcement")) {
     if (o.kind === "stage" && "topic" in o) out.topic = STAGE_NOTE;
@@ -53,5 +53,5 @@ export function legacyForums(req: Request, res: Response, next: NextFunction): v
   next();
 }
 
-/** Communities round 2 (Nov 2026): apps that know custom emoji, stage and announcement nebulas and the newer permissions. */
+/** Apps that know custom emoji, stage and announcement nebulas and the newer permissions. */
 export const knowsRound2 = (req: Request) => /(^|[\s,])round2($|[\s,])/.test(String(req.headers["x-glofly-features"] ?? ""));

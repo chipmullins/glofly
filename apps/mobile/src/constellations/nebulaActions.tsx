@@ -15,7 +15,7 @@ import { markNebulaRead } from './useNebula'
 import { Caps, Glyph, N, Radio, SpeakerGlyph, StarGlyph } from './ui'
 import { isQuiet, mutedUntilText } from './roles'
 
-// A nebula's own settings (canvas board 6): press and hold it for Mark as read, Mute, Notify me
+// A nebula's own settings: press and hold it for Mark as read, Mute, Notify me
 // about and Pin to Glofly dock; the Mute / Notify sheet; and the same from a nebula's header.
 
 export const NOTIFY_WORDS: Record<NotifyLevel, string> = { all: 'All messages', mentions: 'Only @mentions', none: 'Nothing' }
@@ -179,7 +179,7 @@ export function NebulaSheetHost() {
             )
           })}
         </View>
-        {/* 4.2 (board 23): the constellation's whole window */}
+        {/* The constellation's whole window */}
         <Pressable
           accessibilityRole="button"
           onPress={() => {

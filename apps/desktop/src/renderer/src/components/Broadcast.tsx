@@ -48,7 +48,7 @@ export function GoLiveDialog({
   const [title, setTitle] = useState('')
   // Browser only (the desktop picker has its own "Include sound").
   const [sound, setSound] = useState(true)
-  // Oct 30, 2026: pinging friends is a choice (remembered). Off: they can still find you under
+  // Pinging friends is a choice (remembered). Off: they can still find you under
   // Who's live, they just aren't told.
   const [notify, setNotify] = useState(() => {
     try {
@@ -188,7 +188,7 @@ export function LivePanel({ onClose }: { onClose: () => void }): React.JSX.Eleme
           <span className="live-viewers-label">
             {viewers.length === 0 ? 'Nobody watching yet' : `Watching now · ${viewers.length}`}
           </span>
-          {/* Oct 30, 2026: names, not just faces */}
+          {/* names, not just faces */}
           {viewers.length > 0 && (
             <ul className="live-viewers-list">
               {viewers.map((v) => (

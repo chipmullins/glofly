@@ -80,7 +80,7 @@ function photoName(fileName: string | null | undefined, mimeType: string | undef
 }
 
 /**
- * Photos and videos to send (0.5.0). iPhone videos are turned into H.264 MP4 at up to 720p by
+ * Photos and videos to send. iPhone videos are turned into H.264 MP4 at up to 720p by
  * iOS itself while picking (plays everywhere, and a minute is about 30 MB); Android hands over
  * what it has (usually MP4). Videos up to 3 minutes.
  */
@@ -133,7 +133,7 @@ function videoName(fileName: string | null | undefined, mimeType: string | undef
 }
 
 /**
- * 0.9.1: a profile header (wide; kept whole so the server can store it and you can move it).
+ * A profile header (wide; kept whole so the server can store it and you can move it).
  * Resized to at most 1500 px wide as a JPEG; GIFs as they are (the server keeps a still frame).
  */
 export async function pickHeaderPhoto(): Promise<Upload | null> {

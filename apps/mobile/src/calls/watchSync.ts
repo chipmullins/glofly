@@ -10,9 +10,9 @@ export type PlayerState = {
   status: SyncStatus
   error: string | null
   muted: boolean
-  /** 0.7.2: the site's player can't be talked to here; Glofly reloads it for skips */
+  /** The site's player can't be talked to here; Glofly reloads it for skips */
   limited?: boolean
-  /** 0.7.2: the diagnostics line (long-press the sync pill) */
+  /** The diagnostics line (long-press the sync pill) */
   diag?: string
 }
 
@@ -43,7 +43,7 @@ export function usePlayerSync(watch: WatchState, send: (c: PlayerCommand) => voi
     if (p.error) return setState({ status: 'catching', error: p.error, muted: false, diag })
     if (!p.ready || p.videoId !== cur.videoId) return setState((s) => (s.status === 'catching' && !s.error && s.diag === diag ? s : { status: 'catching', error: null, muted: false, diag }))
     if (p.limited && cur.durationSec && !p.report.duration) sendRef.current({ cmd: 'duration', duration: cur.durationSec })
-    // 0.7.1: the phone apps' web view always allows sound (no tap needed), so the video is never
+    // The phone apps' web view always allows sound (no tap needed), so the video is never
     // muted "for autoplay" there (only the browser preview can need that).
     const { commands, status } = watchSyncStep(cur, watchClock.now(), p.report, p.mem, Date.now(), { neverMute: Platform.OS !== 'web' })
     for (const c of commands) sendRef.current(c)

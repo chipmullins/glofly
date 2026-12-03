@@ -6,7 +6,7 @@ import { inBackground, notifyModerators } from "../push/notify";
 import { logModeration } from "./activity";
 import { moderatorIds, noteJoin, safetyOf } from "./safety";
 
-// Communities round 2 (board 1d): after a join, raid protection may pause joins. Then the mod log
+// After a join, raid protection may pause joins. Then the mod log
 // gets a "Safety locked joins" line and moderators get the banner live and a push alert.
 
 export async function afterJoinSafety(constellationId: string, userId: string): Promise<void> {

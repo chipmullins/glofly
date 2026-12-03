@@ -5,7 +5,7 @@ import * as api from '@/api/glofly'
 import { onLive } from '@/api/realtime'
 import { onSignOut, useSession } from './session'
 
-// 0.5.0: glows, who's free to hang, birthdays today and who's live (GET /social), kept fresh:
+// glows, who's free to hang, birthdays today and who's live (GET /social), kept fresh:
 // on start, when the server says it changed, when the app comes back, and every few minutes.
 
 export const useSocial = create<SocialToday>(() => EMPTY_SOCIAL)

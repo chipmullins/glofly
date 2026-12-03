@@ -30,7 +30,7 @@ import { nebulaOfChat } from "./chats";
 import { can, standingOf, type Standing } from "./perms";
 import { logModeration } from "./activity";
 
-// AutoMod lite (0.8.0, approved Oct 20 board 14). Runs on the server for every new nebula
+// AutoMod lite. Runs on the server for every new nebula
 // message, so no app can skip it. Moderators and higher (anyone who can delete messages) are
 // never slowed down or filtered. Everything it holds back is in the moderation log with an Undo.
 //
@@ -95,7 +95,7 @@ export async function automodGate(
 ): Promise<Refusal | null> {
   const nebula = await nebulaOfChat(conversationId);
   if (!nebula) return null;
-  // Communities round 2: people who joined during a raid wait for a moderator (Night watch).
+  // People who joined during a raid wait for a moderator (Night watch).
   if (await raidHeld(nebula.constellationId, userId)) {
     const rs = await standingOf(nebula.constellationId, userId);
     if (rs && !skipsSafety(rs)) {
@@ -247,7 +247,7 @@ async function hold(
 }
 
 /**
- * Communities round 2 (board 1d): the mention cap. A message that pings more people and roles
+ * The mention cap. A message that pings more people and roles
  * than the constellation allows is held (nobody sees it) and, if chosen, the sender is timed out.
  * Moderators and up are never capped. Null = send it.
  */

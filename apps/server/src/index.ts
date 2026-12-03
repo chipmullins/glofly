@@ -11,7 +11,7 @@ import { authRouter } from "./auth/routes";
 import { accountRouter } from "./account/routes";
 import { purgeDeletedAccounts } from "./account/deletion";
 import { blocksRouter, friendsRouter, usersRouter } from "./friends/routes";
-// 0.8.0: shareable friend invite links (/friends/link, and the page glofly.app/i/<code>).
+// Shareable friend invite links (/friends/link, and the page glofly.app/i/<code>).
 import { friendLinkPageRouter, friendLinkRouter } from "./friends/links";
 import { conversationsRouter } from "./messages/routes";
 import { extrasRouter } from "./messages/extras";
@@ -110,10 +110,10 @@ app.use(helmet({ crossOriginResourcePolicy: { policy: "same-site" } }));
 app.use(webCors);
 const jsonBodies = express.json({
   limit: "10kb", // rejects oversized request bodies
-  // 0.8.2: Control for iPhone signs its requests, body included (admin/devices.ts).
+  // Control for iPhone signs its requests, body included (admin/devices.ts).
   verify: (req, _res, buf) => {
     const url = (req as { url?: string }).url ?? "";
-    // 0.9.3: Twitch and Kick sign their live notices (connections/hooks.ts).
+    // Twitch and Kick sign their live notices (connections/hooks.ts).
     if (url.startsWith("/admin/") || url === "/hooks/twitch" || url === "/hooks/kick") (req as { rawBody?: Buffer }).rawBody = buf;
   },
 });
@@ -139,22 +139,22 @@ app.get("/status", async (_req, res) => {
 
 // While paused, everything below answers 503 "paused" (except Control).
 app.use(refuseWhilePaused(pausedPage));
-// Communities round: forum nebulas look like read-only text nebulas to apps from before forums.
+// Forum nebulas look like read-only text nebulas to apps from before forums.
 app.use(legacyForums);
 
 app.use("/auth/qr", qrAuthRouter);
 app.use("/auth", authRouter);
-// 0.7.3: two-step sign-in settings and approving a QR code sign-in (from a phone).
+// two-step sign-in settings and approving a QR code sign-in (from a phone).
 app.use("/account/two-step", twoStepRouter);
 app.use("/account/qr", qrAccountRouter);
-// Communities round: Settings → Connected apps (Sign in with Glofly), before the account router.
+// Settings → Connected apps (Sign in with Glofly), before the account router.
 app.use("/account/connected-apps", connectedAppsRouter);
 app.use("/account/game-links", gameLinksRouter);
 app.use("/account", accountRouter);
-// 0.7.3: what a phone's camera opens from a sign-in QR code.
+// What a phone's camera opens from a sign-in QR code.
 app.use("/qr", qrPageRouter);
 app.use(docsRouter);
-// 0.7.3: the apps' error reports (Control → Errors).
+// The apps' error reports (Control → Errors).
 app.use("/errors", errorReportsRouter);
 app.use("/users", usersRouter);
 app.use("/users", profileRouter);
@@ -164,60 +164,60 @@ app.use("/headers", headersRouter);
 app.use("/friends/link", friendLinkRouter);
 app.use("/friends", friendsRouter);
 app.use("/blocks", blocksRouter);
-// 0.7.3: pins, mark as unread, send later (before conversationsRouter: /conversations/scheduled).
+// pins, mark as unread, send later (before conversationsRouter: /conversations/scheduled).
 app.use("/conversations", chatToolsRouter);
 app.use("/conversations", conversationsRouter);
-// 0.5.0: polls, mini games, link preview pictures, firefly swarms (messages/extras.ts); GIFs.
+// polls, mini games, link preview pictures, firefly swarms (messages/extras.ts); GIFs.
 app.use("/conversations", extrasRouter);
 app.use("/gifs", gifsRouter);
-// 0.5.0: glows, "Want to hang?", birthdays, Year in Glow; custom stickers; Broadcast now.
+// glows, "Want to hang?", birthdays, Year in Glow; custom stickers; Broadcast now.
 app.use("/social", socialRouter);
 app.use("/stickers", stickersRouter);
 app.use("/broadcasts", broadcastsRouter);
 app.use("/calls", callsRouter);
-// 2.0: Constellations (communities with nebulas, roles, voice rooms) and My games.
-// 0.8.0: /constellations/inbox and the community tools (before the main router, so "inbox" isn't
+// Constellations (communities with nebulas, roles, voice rooms) and My games.
+// /constellations/inbox and the community tools (before the main router, so "inbox" isn't
 // taken for a constellation id).
-// Communities round (Nov 2026): constellation settings → Integrations (API keys for bots and game
+// Constellation settings → Integrations (API keys for bots and game
 // servers), before the main router so "integrations" is never taken for anything else.
 app.use("/constellations", integrationsRouter);
 app.use("/constellations", interactionsRouter);
-// Communities round: Glofly tools (tickets, welcome, button roles, logging, giveaways).
+// Glofly tools (tickets, welcome, button roles, logging, giveaways).
 app.use("/constellations", toolsRouter);
 app.use("/constellations", threadsRouter);
 app.use("/constellations", communityToolsRouter);
-// 0.9.3: Constellation settings → Live alerts (Twitch, Kick, YouTube).
+// Constellation settings → Live alerts (Twitch, Kick, YouTube).
 app.use("/constellations", liveAlertsRouter);
-// Communities round 2: Night watch (before the main router so /constellations/bans/mine isn't taken).
+// Night watch (before the main router so /constellations/bans/mine isn't taken).
 app.use("/constellations", nightWatchRouter);
-// Communities round 2: custom emoji + stickers (/emoji/… and /constellations/:id/emoji).
+// Custom emoji + stickers (/emoji/… and /constellations/:id/emoji).
 app.use(emojiRouter);
-// Communities round 2: stage nebulas and announcement nebulas you can follow.
+// Stage nebulas and announcement nebulas you can follow.
 app.use("/constellations", stagesRouter);
-// Communities round 2: the member list page by page (big constellations).
+// The member list page by page (big constellations).
 app.use("/constellations", memberPagesRouter);
-// Communities round 2: the Discord bridge (/constellations/:id/discord…, /bridge/…).
+// The Discord bridge (/constellations/:id/discord…, /bridge/…).
 app.use(discordRouter);
 app.use("/constellations", announcementsRouter);
 app.use("/constellations", constellationsRouter);
 app.use("/games", myGamesRouter);
-// Campfire (phase 1, Nov 2026): the tabletop for fifth edition games in calls.
+// Campfire (phase 1): the tabletop for fifth edition games in calls.
 app.use("/campfire", campfireRouter);
-// Communities round: the bot API (/api/v1, "Authorization: Bot gfk_…"), for game servers and bots.
+// The bot API (/api/v1, "Authorization: Bot gfk_…"), for game servers and bots.
 app.use(botApiRouter);
-// 0.9.3: Settings → Connections (Steam, Twitch, Kick), the pages a sign-in comes back to, and
+// Settings → Connections (Steam, Twitch, Kick), the pages a sign-in comes back to, and
 // Twitch's and Kick's live notices (before incomingHooksRouter's /hooks/<id>/<token>).
 app.use("/connections", connectionsReturnRouter);
 app.use("/connections", connectionsRouter);
 app.use(liveHooksRouter);
 app.use(youtubeHooksRouter);
-// Communities round: incoming webhooks (POST /hooks/<id>/<token> posts into one nebula).
+// Incoming webhooks (POST /hooks/<id>/<token> posts into one nebula).
 app.use(incomingHooksRouter);
-// Communities round: Sign in with Glofly (OAuth 2.0 + OpenID Connect) and Settings → Developer.
+// Sign in with Glofly (OAuth 2.0 + OpenID Connect) and Settings → Developer.
 app.use(oauthRouter);
-// 0.7.5: a constellation invite link's page (glofly.app/c/<code>; Caddy sends /c/* here).
+// A constellation invite link's page (glofly.app/c/<code>; Caddy sends /c/* here).
 app.use("/c", invitePageRouter);
-// 0.8.0: a friend invite link's page (glofly.app/i/<code>; Caddy sends /i/* here).
+// A friend invite link's page (glofly.app/i/<code>; Caddy sends /i/* here).
 app.use("/i", friendLinkPageRouter);
 // Watch Together's video player page (the apps show the shared YouTube video through it).
 app.use("/watch", watchPageRouter);
@@ -266,7 +266,7 @@ async function shutdown(signal: string): Promise<void> {
   stopping = true;
   console.log(`${signal}: shutting down.`);
   setTimeout(() => process.exit(0), 10_000).unref();
-  // 0.8.2: Control's uptime history counts this as an update, not an outage.
+  // Control's uptime history counts this as an update, not an outage.
   await noteStopping("update");
   stopDiscordBridge();
   try {
@@ -285,7 +285,7 @@ async function shutdown(signal: string): Promise<void> {
 process.once("SIGTERM", () => void shutdown("SIGTERM"));
 process.once("SIGINT", () => void shutdown("SIGINT"));
 
-// Communities round: Glofly tools hear about joins, moderation and message changes.
+// Glofly tools hear about joins, moderation and message changes.
 startToolHooks();
 startReaderPushes();
 startLiveAlerts();
@@ -319,7 +319,7 @@ connectRedis()
     every(60_000, "Control alerts", sweepAlerts);
     // Calls nobody answered become missed; calls someone dropped out of are ended.
     every(15_000, "Call check", sweepCalls);
-    // 0.5.0: who's watching broadcasts (and ending abandoned ones), hangs that ran out, birthday
+    // who's watching broadcasts (and ending abandoned ones), hangs that ran out, birthday
     // reminders, and lantern messages fading once read. Each runs one at a time (never on top of
     // itself if a run takes longer than its interval).
     every(15_000, "Broadcast check", sweepBroadcasts);
@@ -331,11 +331,11 @@ connectRedis()
     // 2.0 My games: a minute of playtime for everyone playing something right now.
     every(60_000, "Playtime", sweepPlaytime);
     every(60_000, "Usage count", saveSentBytes);
-    // 0.8.0: custom statuses whose "Clear after" time has come (cheap: a partial index).
+    // Custom statuses whose "Clear after" time has come (cheap: a partial index).
     every(15_000, "Status clear", async () => void (await sweepExpiredStatuses()));
-    // 0.7.5: constellations' birthdays ("Firefly Guild turns 1 today!").
+    // constellations' birthdays ("Firefly Guild turns 1 today!").
     every(10 * 60_000, "Constellation birthdays", () => sweepConstellationBirthdays());
-    // 0.8.0: event reminders (15 minutes before) and starts.
+    // Event reminders (15 minutes before) and starts.
     every(30_000, "Constellation events", () => sweepEvents());
     // Files added to a chat but never sent are cleared out after an hour.
     every(10 * 60 * 1000, "Upload cleanup", sweepUnsentUploads);
@@ -349,15 +349,15 @@ connectRedis()
       sweepEmailTokens().catch((err) => console.error("Email link cleanup failed", err));
     sweepLinks();
     setInterval(sweepLinks, 60 * 60 * 1000);
-    // Communities round: Integrations → Activity is kept 30 days (hourly).
+    // Integrations → Activity is kept 30 days (hourly).
     every(60 * 60 * 1000, "Integration activity cleanup", sweepIntegrationActivity);
     every(15 * 60 * 1000, "Game link code cleanup", sweepGameLinkCodes);
     every(60 * 60 * 1000, "Sign in with Glofly cleanup", sweepOAuth);
     every(60_000, "Giveaways", sweepGiveaways);
     every(10 * 60_000, "Unfinished forum posts", sweepUnfinishedPosts);
-    // Communities round 2: the mod log, finished reports and appeals keep 180 days.
+    // The mod log, finished reports and appeals keep 180 days.
     every(60 * 60_000, "Mod log cleanup", purgeOldModeration);
-    // Communities round 2: stages (who's still on them; quiet stages end by themselves).
+    // Stages (who's still on them; quiet stages end by themselves).
     void loadStages().catch((err) => console.error("Couldn't load live stages", err));
     every(15_000, "Stages", sweepStages);
     // 0.9.3 Connections: Steam games (each account every 6 hours), what's playing on Steam, and

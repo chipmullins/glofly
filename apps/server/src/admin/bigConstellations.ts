@@ -5,7 +5,7 @@ import { redis } from "../redis";
 import { fanOutPerMinute, onlineNow } from "../realtime";
 import { busyCountKey } from "../constellations/busy";
 
-// Communities round 2 (board 4b): Glofly Control → Insights → Big constellations. Counts only:
+// Glofly Control → Insights → Big constellations. Counts only:
 // which constellations are big, how hard they push the server (messages, live events, busy-limit
 // refusals), the biggest voice nebulas and stages, and what voice + stage minutes cost on LiveKit.
 

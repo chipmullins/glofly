@@ -5,7 +5,7 @@ import { followApi } from '../lib/stage'
 import { can } from '../lib/constellations'
 import { ConstellationIcon } from './bits'
 
-// Communities round 2, board 3b (approved): Follow on an announcement nebula, the follow dialog
+// Follow on an announcement nebula, the follow dialog
 // ("Your constellation" / "Into nebula"), and the lists in Constellation settings → Nebulas.
 
 /** The header's Follow button (anyone who manages nebulas in some other constellation can use it). */

@@ -8,7 +8,7 @@ import { haptic, reduceMotion } from './motion'
 import { quickHop } from './nav'
 
 // The starry swipe into Constellations and the firefly swarm home, at the approved desktop timings
-// sized for a phone (board 1 / 1b of the "Glofly 2.0 Mobile" canvas):
+// sized for a phone:
 //
 //   In:   a circle of night grows from the tab (950 ms) while Chats slides left and fades (800 ms);
 //         112 stars warp in (each from 220 pt right, stretched ×10, settling in 1100 ms, delays
@@ -21,7 +21,7 @@ export type NightPhase = 'home' | 'in' | 'night' | 'out'
 
 type NightState = {
   phase: NightPhase
-  /** 0.7.1: this trip is a quick hop (no warp, no swarm) */
+  /** This trip is a quick hop (no warp, no swarm) */
   quick?: boolean
   /** Where the circle grows from (the tab), in window points */
   origin: { x: number; y: number }
@@ -74,7 +74,7 @@ const go = (target: Href | Href[]) => {
  * `target` (a constellation, then a nebula). Already up there: just go to the target.
  */
 export function flyIn(origin: { x: number; y: number } | null, target?: Href | Href[], opts: { quick?: boolean } = {}) {
-  // 0.7.1: quick whenever you're in a constellation already; the full swipe until you are.
+  // Quick whenever you're in a constellation already; the full swipe until you are.
   opts = { quick: opts.quick ?? quickHop() }
   const { phase } = useNight.getState()
   if (phase === 'night' || phase === 'in') {
@@ -102,7 +102,7 @@ export function flyIn(origin: { x: number; y: number } | null, target?: Href | H
   warpClock.value = 0
   contentIn.value = 0
   if (opts.quick) {
-    // 0.7.1: the quick hop (you're in a constellation already): the same circle and slide in
+    // The quick hop (you're in a constellation already): the same circle and slide in
     // about a third of the time, the stars already settled.
     warpClock.value = 1500
     homeAway.value = withTiming(1, { duration: 320, easing: EASE_AWAY })
@@ -148,7 +148,7 @@ export function flyHome(then?: () => void, opts: { quick?: boolean } = {}) {
     return
   }
   if (opts.quick) {
-    // 0.7.1: the quick hop home: no swarm, the slides about a third of the time.
+    // The quick hop home: no swarm, the slides about a third of the time.
     useNight.setState({ phase: 'out', quick: true })
     nightAway.value = withTiming(1, { duration: 340, easing: EASE_AWAY })
     homeAway.value = withDelay(60, withTiming(0, { duration: 380, easing: EASE_BACK }))

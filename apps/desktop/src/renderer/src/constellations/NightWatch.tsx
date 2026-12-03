@@ -39,8 +39,8 @@ import {
 } from '../lib/nightwatch'
 import './NightWatch.css'
 
-// Communities round 2 (Nov 11, 2026): Night watch, approved canvas "Glofly communities round 2"
-// boards 1a (dashboard), 1b (mod log), 1c (ban reasons + appeals) and 1d (Safety). Everything is
+// Night watch
+// 1b (mod log), 1c (ban reasons + appeals) and 1d (Safety). Everything is
 // checked on the server; each button here only shows when your role allows it.
 
 function Face({
@@ -1491,7 +1491,7 @@ export function RaidBanner({
   )
 }
 
-// ───────────── Constellations dashboard: Your bans + appeal (board 1c, middle) ─────────────
+// ───────────── Constellations dashboard: Your bans + appeal (middle) ─────────────
 
 export function YourBans(): React.JSX.Element | null {
   const [bans, setBans] = useState<MyBan[]>([])

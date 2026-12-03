@@ -1,5 +1,5 @@
-// Communities round (Nov 2026): Sign in with Glofly (OAuth 2.0 + OpenID Connect). Approved
-// mockups: the "Glofly communities round" canvas, boards 5, 6, 10, 12 and 14. The server checks
+// Sign in with Glofly (OAuth 2.0 + OpenID Connect). Approved
+// mockups: the "Glofly communities round" canvas. The server checks
 // every rule here again.
 
 /** What an app can ask for. Name and photo ("profile") always come with signing in. */

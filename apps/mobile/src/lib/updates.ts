@@ -2,7 +2,7 @@ import { AppState, Platform } from 'react-native'
 import * as Updates from 'expo-updates'
 import { useCall } from '@/calls/controller'
 
-// Over-the-air updates (Oct 13). The app checks at launch by itself (app.config.ts → updates); this
+// Over-the-air updates. The app checks at launch by itself (app.config.ts → updates); this
 // also checks when you come back to Glofly (at most every 10 minutes) and, once an update has
 // downloaded, switches to it the next time you leave the app — never during a call. So a fix sent
 // with `npm run update:preview` lands within minutes, without anyone noticing a restart.

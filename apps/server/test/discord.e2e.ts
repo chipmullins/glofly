@@ -1,4 +1,4 @@
-// Communities round 2 (item 5): the Discord ↔ Glofly bridge against a stand-in Discord
+// The Discord ↔ Glofly bridge against a stand-in Discord
 // (test/discordStandIn.ts: start it and the dev server as its header says). Connecting (the
 // server is confirmed with Discord, never taken from the address), pairing channels, messages
 // both ways (names, mentions, @everyone held back, no echo), edits and deletes, the members'

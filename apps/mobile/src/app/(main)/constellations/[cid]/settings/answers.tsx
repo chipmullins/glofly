@@ -11,7 +11,7 @@ import { runDetail, SettingsScreen, useSettingsDetail } from '@/constellations/s
 import { NightModal } from '@/constellations/sheet'
 import { AmberSegmented, Caps, N, StarGlyph, Toggle } from '@/constellations/ui'
 
-// Communities round 4.3 (approved board 27, phones): your onboarding answers (change one), and
+// Communities round 4.3 (phones): your onboarding answers (change one), and
 // Browse nebulas (optional nebulas, and role-only ones a role you can pick opens).
 
 export default function YourAnswers() {

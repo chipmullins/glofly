@@ -1,6 +1,6 @@
 import { NO_LIVE, type TableLive } from "@glofly/shared";
 
-// Round B: a campaign's live table state (pause, spotlight), read the same way everywhere.
+// A campaign's live table state (pause, spotlight), read the same way everywhere.
 // A leaf module (no other Campfire imports) so view.ts can use it without an import cycle.
 
 export function liveOf(c: { live: unknown }): TableLive {

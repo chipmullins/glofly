@@ -8,7 +8,7 @@ import { Icon } from '@/ui/icons'
 import { IconButton, Spinner, Text, webNoOutline } from '@/ui/kit'
 import { font, useTheme } from '@/ui/theme'
 
-// Search inside a chat (Oct 13), like the desktop app's search panel: type 2+ letters, results
+// Search inside a chat, like the desktop app's search panel: type 2+ letters, results
 // newest first with the matching words marked; tap one to jump to it in the chat.
 
 /** The part of a long message around the match. */

@@ -23,7 +23,7 @@ import { PausedCover, TableCards } from '@/campfire/BoardB'
 import { startAttack } from '@/campfire/actions'
 import { inform } from '@/ui/dialogs'
 
-// Campfire's table on a phone (the approved Phone board): the map on top, your turn, HP,
+// Campfire's table on a phone: the map on top, your turn, HP,
 // actions and dice in the sheet below it. Turn order, rolls, handouts and music are behind the
 // buttons on the map. While it's open the phone tells the server it's at the table (every 30 s).
 
@@ -46,7 +46,7 @@ function Table({ id }: { id: string }) {
   const handouts = table?.handouts.length ?? 0
   const [panel, setPanel] = useState<PanelName | null>(null)
   const [target, setTarget] = useState<string | null>(null)
-  // 0.11.4: an attack picked in the sheet waits here for a tap on its target.
+  // An attack picked in the sheet waits here for a tap on its target.
   const [armed, setArmed] = useState<ArmedAttack | null>(null)
   const [collapsed, setCollapsed] = useState(false)
   const [sheetH, setSheetH] = useState(0)

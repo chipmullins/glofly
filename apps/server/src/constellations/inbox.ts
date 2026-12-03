@@ -29,7 +29,7 @@ import { can, standingOf } from "./perms";
 import { publicUsers } from "./views";
 import { mentionsUserSql } from "./groupMentions";
 
-// The Inbox (0.8.0, approved Oct 20 board 15): @mentions, replies to your messages, events you're
+// The Inbox: @mentions, replies to your messages, events you're
 // going to and join requests you can let in, across all your constellations. An item is unread
 // until you mark it (or everything) read; a mention or reply also counts as read once you've read
 // its nebula. Join requests stay until someone lets them in or declines.
@@ -160,7 +160,7 @@ async function allItems(userId: string): Promise<InboxItem[]> {
       .groupBy(constellationEventRsvps.eventId);
     for (const c of counts) goingCounts.set(c.eventId, c.n);
   }
-  // 0.8.0: events in role-only nebulas I can't see aren't mine to know about.
+  // Events in role-only nebulas I can't see aren't mine to know about.
   const visibleNebulaIds = new Set(chats.map((c) => c.nebulaId));
   for (const { e, answer, voiceName } of events) {
     if (!visibleNebulaIds.has(e.nebulaId)) continue;

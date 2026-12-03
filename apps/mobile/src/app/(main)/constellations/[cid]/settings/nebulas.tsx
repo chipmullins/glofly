@@ -15,7 +15,7 @@ import { Glyph, N, NightButton, NightField, Segmented, SpeakerGlyph, StarGlyph, 
 import { WhoCanSee } from '@/constellations/visibility'
 import { gateLabel } from '@/constellations/roles'
 
-// Nebulas & categories (canvas board 7b): hold a nebula's grip and drag it (into another category
+// Nebulas & categories: hold a nebula's grip and drag it (into another category
 // too); tap a nebula or category to rename, move or delete it.
 
 const ROW = 48
@@ -25,7 +25,7 @@ export default function NebulasScreen() {
   const { cid } = useLocalSearchParams<{ cid: string }>()
   const c = useSettingsDetail(cid)
   const [editing, setEditing] = useState<Nebula | 'new' | null>(null)
-  /** 0.8.0: the category whose "Who can see" sheet is open */
+  /** The category whose "Who can see" sheet is open */
   const [gating, setGating] = useState<ConstellationCategory | null>(null)
   if (!c) return <SettingsScreen title="Nebulas & categories" c={null}>{null}</SettingsScreen>
 
@@ -139,7 +139,7 @@ export default function NebulasScreen() {
         Hold a nebula and drag it to move it, even into another category.
       </Text>
       <ReorderList key={flat.map((x) => (x.kind === 'cat' ? x.id : `${x.n.id}:${x.n.categoryId}`)).join()} items={items} rowHeight={ROW} gap={4} bounds={[0, flat.length - 1]} onReorder={(ids) => void saveOrder(ids)} />
-      {/* 0.7.1: Categories — add, rename and delete them here */}
+      {/* Categories — add, rename and delete them here */}
       <Text size={12} weight="bold" style={{ color: N.muted, letterSpacing: 0.96, textTransform: 'uppercase', marginTop: 14 }}>
         Categories
       </Text>
@@ -188,7 +188,7 @@ function NebulaSheet({ c, nebula, onClose }: { c: ConstellationDetail; nebula: N
       [
         { key: '', label: 'Not in a category', checked: !categoryId },
         ...cats.map((x) => ({ key: x.id, label: x.name, checked: x.id === categoryId })),
-        // 0.7.1: make one right here
+        // Make one right here
         ...(cats.length < CATEGORIES_MAX ? [{ key: NEW_CATEGORY, label: '+ New category', icon: 'plus' as const }] : []),
       ],
       'Category',
@@ -299,7 +299,7 @@ function NebulaSheet({ c, nebula, onClose }: { c: ConstellationDetail; nebula: N
   )
 }
 
-/** 0.8.0: "Who can see this category" (a role-only category hides every nebula inside). */
+/** "Who can see this category" (a role-only category hides every nebula inside). */
 function CategorySheet({ c, category, onClose }: { c: ConstellationDetail; category: ConstellationCategory; onClose: () => void }) {
   const [visibility, setVisibility] = useState<NebulaVisibility>(category.visibility ?? 'everyone')
   const [roleIds, setRoleIds] = useState<string[]>(category.roleIds ?? [])

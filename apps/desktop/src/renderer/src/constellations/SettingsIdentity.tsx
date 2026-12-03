@@ -6,9 +6,9 @@ import { api, can } from '../lib/constellations'
 import { BannerArt } from './identity'
 import { ACCENT_CHOICES } from './communityLib'
 
-// 0.7.5 Constellations polish: Settings → Overview's identity and welcome parts. The accent color
-// and banner photo (the approved Identity board), the house rules and what new members see (the
-// Welcome and Celebrations boards), and whether invite links show a preview (the Invite board).
+// Settings → Overview's identity and welcome parts. The accent color
+// and banner photo, the house rules and what new members see (the
+// Welcome and Celebrations boards), and whether invite links show a preview.
 
 type Detail = ApiResult<{ constellation: ConstellationDetail }>
 

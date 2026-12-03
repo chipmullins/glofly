@@ -1,7 +1,7 @@
 # Glofly sound generators
 
 The call, group-call and log-out sounds (added Oct 8) were made with these scripts, from the
-same notes (C, E, G, B) and soft bell tone as Chip's original sounds. Run with Python 3 + numpy + scipy:
+same notes (C, E, G, B) and soft bell tone as my original sounds. Run with Python 3 + numpy + scipy:
 
 ```
 cd tools/sounds
@@ -21,13 +21,13 @@ Convert a pick for the app: `ffmpeg -i in.wav -c:a libopus -b:a 128k out.ogg` â†
 | Glow off | glow-off.ogg | round2 ended-D-firefly |
 | Blink in | blink-in.ogg | round2 join-1-blink |
 | Blink out | blink-out.ogg | round2 left-1-blink |
-| Glofly goodnight | goodnight.ogg | Chip's own logoff-3-short.wav (Oct 8; replaced logoff-2-falling) |
+| Glofly goodnight | goodnight.ogg | my own logoff-3-short.wav (Oct 8; replaced logoff-2-falling) |
 | Spark trail | spark-trail.ogg | round1 ended-A-spark |
 | Dewdrop | dewdrop.ogg | round2 connected-G-glass |
 | Starfall | starfall.ogg | round2 ended-G-glass |
 | Pebble | pebble.ogg | round2 join-3-pluck |
 
-**0.2.2 ringing sounds** (Oct 10, Chip kept them all as choices). Each outgoing/incoming file is **one seamless loop cycle**: the echo at its end is folded onto its start, and Opus trims the file to that exact length, so the app loops the whole decoded buffer with no gap (Web Audio in `lib/sounds.ts`). Files: `ring-out-<name>.ogg` (from `out-<n>-<name>`) and `ring-in-<name>.ogg` (from `in-<n>-<name>`). Defaults: **Synth arp** (outgoing, `out-8-synth-arp`) and **Firefly dance** (incoming, `in-2-firefly`).
+**0.2.2 ringing sounds** (Oct 10, I kept them all as choices). Each outgoing/incoming file is **one seamless loop cycle**: the echo at its end is folded onto its start, and Opus trims the file to that exact length, so the app loops the whole decoded buffer with no gap (Web Audio in `lib/sounds.ts`). Files: `ring-out-<name>.ogg` (from `out-<n>-<name>`) and `ring-in-<name>.ogg` (from `in-<n>-<name>`). Defaults: **Synth arp** (outgoing, `out-8-synth-arp`) and **Firefly dance** (incoming, `in-2-firefly`).
 
 | In the app | File | Made from |
 |---|---|---|
@@ -35,7 +35,7 @@ Convert a pick for the app: `ffmpeg -i in.wav -c:a libopus -b:a 128k out.ogg` â†
 | Pluck (any short sound) | pluck.ogg | ring.py noanswer-3-pluck |
 | Fade (any short sound, meant for Log out) | fade.ogg | ring.py noanswer-1-fade |
 
-**0.2.2 push-to-talk sounds** (Oct 10, Chip kept all eight pairs). `ptt.py` writes `ptt-<n>-<name>-down.wav` (key goes down, you're live) and `-up.wav` (let go); in the app they are `ptt-<name>-down.ogg` / `ptt-<name>-up.ogg` for Firefly (default), Blink, Pluck, Bell, Glass, Radio, Tap and Spark. Picked in Settings â†’ Voice & video (shown when Push to talk is on), plus None. They play only on your own computer.
+**0.2.2 push-to-talk sounds** (Oct 10, I kept all eight pairs). `ptt.py` writes `ptt-<n>-<name>-down.wav` (key goes down, you're live) and `-up.wav` (let go); in the app they are `ptt-<name>-down.ogg` / `ptt-<name>-up.ogg` for Firefly (default), Blink, Pluck, Bell, Glass, Radio, Tap and Spark. Picked in Settings â†’ Voice & video (shown when Push to talk is on), plus None. They play only on your own computer.
 
 **Oct 28, 2026 sound family preview** (`family2026.py <out>`): ten themed packs (Lantern Glass, Firefly Marimba,
 Starlight Celesta, Night Kalimba, Velvet Vibes, Dewdrop, Aurora Pad, Silver Bells, Pocket Pop, Moonlit Harp), each
@@ -59,12 +59,12 @@ Model files (not in the repo, ~120 MB): kokoro-v1.0.int8.onnx + voices-v1.0.bin 
 https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 (rename to kokoro.int8.onnx / voices.bin).
 Preview page: the "Glofly Sing-Along Sounds" artifact. Nothing from it is in the app yet.
 
-Round 4 was not liked (Chip: too much like a real person). **Round 5, sung lines** (`sung2026b.py <out>`): round 3's
+Round 4 was not liked (too much like a real person). **Round 5, sung lines** (`sung2026b.py <out>`): round 3's
 synthetic voice singing round 4's witty lines with clearer pronunciation (`sung2026.CLARITY`: longer consonant
 transitions, louder consonants, narrower formants, a fourth formant; round 3's defaults unchanged), ten per event
 (130 in all). Preview page: the "Glofly Sung Lines" artifact. Nothing from it is in the app yet.
 
-**Oct 29, 2026: new call sounds (Chip's picks from round 2).** `defaults2026.py <repo root>` makes them:
+**Oct 29, 2026: new call sounds (my picks from round 2).** `defaults2026.py <repo root>` makes them:
 Doo-wop (ringtone, `ring-in-doowop.ogg`, 2.4 s loop), Hum hum (outgoing, `ring-out-hum.ogg`, 2.0 s loop), Whistle up /
 Whistle down (call connected / ended), Bubble in / Bubble out (someone joins / leaves). They are the defaults and the
 only choices in those rows (desktop, web, phones). The older call sounds stay in the apps but aren't offered; the phone
@@ -72,21 +72,20 @@ natives they replaced (glofly_ringtone, glofly_outgoing, glofly_connected, glofl
 Android glofly_ringtone) are kept in `retired-2026-10-29/`. To bring one back: re-add it to the row's list
 (`CALL_ROW_CHOICES` + `CALL_ROW_SOUNDS` in desktop/web, `PHONE_RINGTONES` from `RETIRED_PHONE_RINGTONES`).
 
-**Oct 30, 2026 soft sounds, round 6** (`soft2026.py <out>`): Chip found the sharp sounds overwhelming. Ten soft ones
+**Oct 30, 2026 soft sounds, round 6** (`soft2026.py <out>`): I found the sharp sounds overwhelming. Ten soft ones
 each for new message, message sent (new), @mention, constellation message, friend request, friend online, log in and
 log off (felt piano, soft mallets, kalimba, warm pads, breaths, hums; rounded attacks, low-passed, quieter). Two log ins
 sing a soft "Glo-fly", two log offs "Good-bye" (round 3's voice with a triangle source, breathy). Preview page: the
 "Glofly Soft Sounds" artifact. Nothing from it is in the app yet.
 
-**Oct 30, 2026 peaceful voices, round 7** (`peaceful2026.py <kokoro folder> <out>`): Chip picked "Glo-fly (hummed)"
+**Oct 30, 2026 peaceful voices, round 7** (`peaceful2026.py <kokoro folder> <out>`): I picked "Glo-fly (hummed)"
 from `talkbox2026.py` as the login default and wanted more like it. Ten "Glo-fly" and ten "Good-bye": duets, little
 choirs, lullaby, whisper (Kokoro's af_nicole), breeze, echo, kalimba; mixed about 3 dB quieter than round 6.
-Preview page: "Glofly Peaceful Voices" (https://claude.ai/artifact/7NhjKWjrk6VTB9zfh1ehmC).
 
 **Nov 5, 2026 login sounds, rounds 7â€“9.** Round 7 (`glofly2026.py`, "Glo-fly" re-sung from the Kokoro speech
 engine with WORLD) was too intense and too much like a real person. Round 8 (`glofly2026b.py`, an instrument with a
 faint vocoded word underneath) wasn't shown. Round 9 (`glofly2026c.py <out>`): round 3's homemade voice singing
-"Glo-fly" low and smooth like Hel-lo (deep). Chip's picks: **Duskwing** (deep-long, the login default) and **Low glow**
+"Glo-fly" low and smooth like Hel-lo (deep). my picks: **Duskwing** (deep-long, the login default) and **Low glow**
 (deep-c); the talking chord stays as **Glo-bot**. `python glofly2026c.py --install ../..` rewrites
 `login-duskwing.ogg` / `login-low-glow.ogg` (it renders every sound in page order, so the files match the preview).
 Glo-fly hummed and Dawn hum stay in the app but aren't offered (sound defaults 8 moves Glo-fly hummed to Duskwing).

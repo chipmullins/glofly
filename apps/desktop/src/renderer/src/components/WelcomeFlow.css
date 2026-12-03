@@ -145,7 +145,7 @@
   opacity: 0.6;
   cursor: default;
 }
-/* 0.8.0: "Copied!" on the invite link button, the link under it, "Email an invite instead" */
+/* "Copied!" on the invite link button, the link under it, "Email an invite instead" */
 .wf-outline--done {
   border-color: var(--glo-good);
   color: var(--glo-good);
@@ -436,7 +436,7 @@
   }
 }
 
-/* 0.12.0: "Find your way around" on the last step */
+/* "Find your way around" on the last step */
 .wf-tour {
   margin: 4px 0 8px;
   padding: 0;

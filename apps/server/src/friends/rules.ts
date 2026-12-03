@@ -98,7 +98,7 @@ export async function messageableAmong(myId: string, userIds: string[]): Promise
 
 /** Everyone I have a chat with (DMs and groups; not nebulas). */
 export async function chatPartnersOf(userId: string): Promise<string[]> {
-  // Not nebulas (2.0): being in the same constellation doesn't make someone a chat partner.
+  // Not nebulas: being in the same constellation doesn't make someone a chat partner.
   const mine = db
     .select({ id: conversationMembers.conversationId })
     .from(conversationMembers)

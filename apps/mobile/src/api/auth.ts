@@ -26,7 +26,7 @@ export function deviceName(): string {
 
 const UNREACHABLE = "Can't reach Glofly right now. Check your connection and try again."
 
-/** 0.7.3: the password was right, but the account uses two-step sign-in: a code was sent. */
+/** The password was right, but the account uses two-step sign-in: a code was sent. */
 export type TwoStepAsk = LoginTwoStep['twoStep']
 export type PhoneLoginResult = LoginResult | { ok: false; reason: 'two_step'; message: string; twoStep: TwoStepAsk }
 
@@ -57,7 +57,7 @@ function loginFailure(status: number, json: Record<string, unknown> | null): Log
   return { ok: false, reason: 'server_error', message }
 }
 
-/** 0.7.3: the code from the text or email (or a backup code) finishes signing in. */
+/** The code from the text or email (or a backup code) finishes signing in. */
 export async function loginWithCode(challenge: string, code: string, keepSignedIn: boolean): Promise<LoginResult & { expired?: boolean }> {
   const answer = await requestRaw('POST', '/auth/login/code', { challenge, code })
   if (!answer) return { ok: false, reason: 'unreachable', message: UNREACHABLE }
@@ -86,11 +86,11 @@ export async function register(req: RegisterRequest): Promise<RegisterResult> {
   const { status, json } = answer
   if (status === 201 && json && typeof json.token === 'string') {
     const user = json.user as SignedInUser
-    // 0.7.5: the welcome flow shows once Glofly opens (photo, look, friends).
+    // The welcome flow shows once Glofly opens (photo, look, friends).
     await startWelcome(user.id)
     // New accounts stay signed in (like the desktop app).
     await startSession(json.token, user, true)
-    // 0.8.0: signed up from a friend's invite link: who you're friends with now.
+    // Signed up from a friend's invite link: who you're friends with now.
     const friend = json.linkedFriend as PublicUser | undefined
     return { ok: true, user, ...(friend && typeof friend.id === 'string' ? { linkedFriend: friend } : {}) }
   }

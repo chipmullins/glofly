@@ -213,7 +213,7 @@ export const KNOWN_GAMES: Record<string, string> = {
 }
 
 /**
- * Communities round: games whose program name carries a build number. FiveM and RedM (Cfx.re)
+ * Games whose program name carries a build number. FiveM and RedM (Cfx.re)
  * run the game as `FiveM_b3095_GTAProcess.exe` / `RedM_b1491_GTAProcess.exe` (or without the
  * build). Checked before the exact names, so FiveM wins over GTA V and RedM over RDR2.
  */

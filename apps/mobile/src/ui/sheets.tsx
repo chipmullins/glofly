@@ -75,7 +75,7 @@ function EmojiPicker({ onPick }: { onPick: (e: string | null) => void }) {
       if (!r.length) setGroup('smileys')
     })
   }, [])
-  // Communities round 2: a tab per constellation you're in (inside-only emoji only there).
+  // A tab per constellation you're in (inside-only emoji only there).
   const allSets = useEmojiSets((s) => s.sets)
   const viewing = useCx((s) => s.viewing)
   const place = useCx((s) => (viewing ? (s.chats[viewing]?.constellationId ?? null) : null))
@@ -189,7 +189,7 @@ function ReportSheet({ target, onDone }: { target: ReportTarget; onDone: (sent: 
   const [error, setError] = useState<string | null>(null)
   const [sent, setSent] = useState<ReportReason | null>(null)
   const first = target.name.split(/\s+/)[0]
-  // Communities round 2: a nebula message also goes to that constellation's moderators.
+  // A nebula message also goes to that constellation's moderators.
   const nebula = !!target.conversationId && isNebulaChat(target.conversationId)
 
   async function send() {

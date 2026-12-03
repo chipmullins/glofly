@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { friendLinkCodeFrom } from '@glofly/shared/friendLinks'
 import type { DeepLink, PublicUser } from '../../../preload/api-types'
 
-// 0.8.0: where Glofly was opened from, waiting for whoever handles it.
+// Where Glofly was opened from, waiting for whoever handles it.
 //   - The desktop app: a glofly:// link ("Open in Glofly" on glofly.app/i/<code> or /c/<code>),
 //     taken from the main process (`links.take()`) at startup and on each `deep-link` event.
 //   - Glofly in a browser: chat.glofly.app/?friend=<code> ("use Glofly in your browser").

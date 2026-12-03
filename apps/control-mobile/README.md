@@ -1,6 +1,6 @@
 # Glofly Control for iPhone
 
-The Glofly admin app for Chip's iPhone (0.8.2). It does what desktop Control does when you're away from
+The Glofly admin app for my iPhone (0.8.2). It does what desktop Control does when you're away from
 your computer: see what's happening, handle reports, act on accounts and constellations, and use the
 emergency switches (Pause, Restart, Lockdown, End all calls). Push alerts tell you when something
 needs you.

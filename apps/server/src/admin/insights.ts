@@ -22,7 +22,7 @@ import { bigConstellations } from "./bigConstellations";
 import { logAction, noteSchema } from "./audit";
 import { admin, invalid, ip, target } from "./routes";
 
-// Oct 28, 2026: Glofly Control → Insights (calls, people, features, the new-user funnel),
+// Glofly Control → Insights (calls, people, features, the new-user funnel),
 // "What's live where", pending deletions, and an account's Support view and data export.
 // Everything here only reads, except the export, which goes in the audit log.
 
@@ -324,7 +324,7 @@ export async function funnelInsights(days: number) {
   };
 }
 
-// GET /admin/insights/big — Communities round 2 (board 4b): big constellations.
+// GET /admin/insights/big — Communities round 2: big constellations.
 insightsRouter.get("/insights/big", async (_req, res) => {
   res.json(await bigConstellations());
 });
@@ -738,14 +738,14 @@ export async function exportAccount(userId: string) {
       .select()
       .from(s.userGames)
       .where(eq(s.userGames.userId, userId)),
-    // Communities round: apps they signed in to, game servers they linked, trails, apps they made.
+    // Apps they signed in to, game servers they linked, trails, apps they made.
     connectedApps: await db
       .select({ app: s.oauthApps.name, scopes: s.oauthGrants.scopes, constellationIds: s.oauthGrants.constellationIds, createdAt: s.oauthGrants.createdAt, lastUsedAt: s.oauthGrants.lastUsedAt })
       .from(s.oauthGrants)
       .innerJoin(s.oauthApps, eq(s.oauthApps.id, s.oauthGrants.appId))
       .where(eq(s.oauthGrants.userId, userId)),
     gameLinks: await db.select().from(s.gameLinks).where(eq(s.gameLinks.userId, userId)),
-    // 0.9.3: Steam, Twitch and Kick accounts they linked, and live alerts they set up.
+    // Steam, Twitch and Kick accounts they linked, and live alerts they set up.
     linkedAccounts: await db.select().from(s.linkedAccounts).where(eq(s.linkedAccounts.userId, userId)),
     liveAlertsMade: await db
       .select({ constellationId: s.constellationLiveAlerts.constellationId, site: s.constellationLiveAlerts.site, channel: s.constellationLiveAlerts.channelName, createdAt: s.constellationLiveAlerts.createdAt })

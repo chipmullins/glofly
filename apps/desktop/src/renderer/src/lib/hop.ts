@@ -1,6 +1,6 @@
 import { GLIDE_MS } from './listGlide'
 
-// 0.9.3 "Hop" (the approved "Glofly Dock Hop" canvas): when someone messages you, their face
+// 0.9.3 "Hop": when someone messages you, their face
 // hops where you can see it, like an app in the Mac Dock (once, never nagging).
 // - Pinned chats and the dock (data-hop-kind="full"): two hops, landing with a little squash.
 // - Every other chat in the list ("soft"): one small hop once the row has glided to the top.

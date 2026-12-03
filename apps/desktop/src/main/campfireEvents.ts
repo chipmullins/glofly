@@ -1,4 +1,4 @@
-// Campfire (Nov 2026): the tabletop's live events. Pure (no Electron), so the web bridge
+// Campfire: the tabletop's live events. Pure (no Electron), so the web bridge
 // (apps/web/src/bridge/realtime.ts) uses the same list and checks.
 //
 // The server filters every event per person before sending it (fog, GM-only things), so these
@@ -22,7 +22,7 @@ export const CAMPFIRE_EVENT_NAMES = [
   'campfire:ping',
   'campfire:presence',
   'campfire:members',
-  // Round A: the campaign hub changed
+  // The campaign hub changed
   'campfire:hub',
   'campfire:live',
   'campfire:view',

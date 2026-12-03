@@ -4,7 +4,7 @@
   position: relative;
   max-width: 800px;
   transition: max-width 220ms var(--glo-ease-open, ease);
-  /* 0.12.0: never taller than the window (the backdrop's padding above and below). The header art,
+  /* Never taller than the window (the backdrop's padding above and below). The header art,
      photo, name and buttons stay put; the tab content scrolls inside (.profile-tab-scroll), and if
      even that isn't enough the right column scrolls. */
   max-height: calc(100dvh - 2 * var(--profile-edge, 40px));
@@ -274,7 +274,7 @@
   flex-direction: column;
   gap: 18px;
   padding-top: 22px;
-  /* 0.12.0: only when even a short tab area doesn't fit */
+  /* Only when even a short tab area doesn't fit */
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -390,7 +390,7 @@
 .profile-call:hover {
   background: var(--glo-hover);
 }
-/* The bell: "Notify me when they come online" is on (0.3.0). */
+/* The bell: "Notify me when they come online" is on. */
 .profile-call--on {
   background: var(--glo-accent-soft);
   color: var(--glo-accent);
@@ -772,7 +772,7 @@
   gap: 8px;
 }
 
-/* 0.9.1: a card with tabs (board, mutuals, activity) gets a little more room. */
+/* A card with tabs (mutuals, activity) gets a little more room. */
 .profile-dialog--wide {
   max-width: 900px;
 }
@@ -784,7 +784,7 @@
   flex-direction: column;
   gap: 14px;
 }
-/* 0.12.0: the tab area gives way first (down to a usable size), its content scrolling inside. */
+/* The tab area gives way first (down to a usable size), its content scrolling inside. */
 .profile-main > .profile-tabs-area {
   flex: 1 1 auto;
   min-height: 200px;

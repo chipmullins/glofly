@@ -1,4 +1,4 @@
-"""Oct 29, 2026: Chip's picks from round 2 ("Glofly Signature Sounds") become the call sounds.
+"""The picks from round 2 ("Glofly Signature Sounds") become the call sounds.
 
   Incoming call   Doo-Wop       ring-in-doowop.ogg     (one seamless 2.4 s loop cycle)
   Outgoing call   Hum Hum       ring-out-hum.ogg       (one seamless 2.0 s loop cycle)

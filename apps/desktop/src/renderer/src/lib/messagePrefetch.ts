@@ -1,6 +1,6 @@
 import type { MessagePage } from '../../../preload/api-types'
 
-// 0.7.5 instant fly-in (canvas board 5, approved): the newest messages of the nebula you'll most
+// 0.7.5 instant fly-in: the newest messages of the nebula you'll most
 // likely land in, fetched quietly ahead of time so the chat opens finished (no loading, no jump).
 // Kept for two minutes; the chat still fetches a fresh page as it opens.
 

@@ -31,7 +31,7 @@ import { constellationChanged, logModeration } from "../constellations/activity"
 import { toolBot } from "../tools/tools";
 import { copyMessageInto, removeMessageForGood, sendUpdated } from "../messages/routes";
 
-// Communities round 2 (Nov 2026), board 3b: announcement nebulas other constellations can follow.
+// Announcement nebulas other constellations can follow.
 //
 //   GET    /constellations/announcements/targets?nebulaId=   where I could send a nebula's posts (FollowTarget[])
 //   POST   /constellations/:id/nebulas/:nid/follow { targetNebulaId }   follow (Manage nebulas where the copies go)
@@ -99,7 +99,7 @@ async function sourceOf(nebulaId: string): Promise<SourceRow | null> {
  * they can see it as a member. The same answer for "not there" and "not allowed".
  */
 /**
- * Security review (Nov 11): only announcement nebulas everyone in their constellation can see are
+ * Security review: only announcement nebulas everyone in their constellation can see are
  * followable (never role-only or onboarding-optional ones, whose posts would leak to the follower).
  */
 const openToAll = (n: typeof nebulas.$inferSelect) => n.visibility === "everyone" && !n.optional && !n.userIds.length;

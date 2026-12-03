@@ -24,7 +24,7 @@ import { useCf } from './ctx'
 import { campaignRules, loadHomebrew, useBuilder } from './rulesApi'
 import './roundA.css'
 
-// Round A: the campaign's homebrew library (approved board "Homebrew"). Game masters write items,
+// The campaign's homebrew library. Game masters write items,
 // spells, monsters, species, subclasses, backgrounds and feats; "Players can see it" shares one
 // (shared species and backgrounds show up in the character builder). Players see shared ones only.
 

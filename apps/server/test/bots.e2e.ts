@@ -1,4 +1,4 @@
-// Communities round (Nov 2026): bots in chats (slash commands, buttons, giving roles), against a
+// Bots in chats (slash commands, buttons, giving roles), against a
 // real server with real Postgres and Redis. Not part of `npm test`. The dev server must allow local
 // addresses so interactions can reach this test's own little receiver:
 //

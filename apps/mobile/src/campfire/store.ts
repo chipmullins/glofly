@@ -154,7 +154,7 @@ function apply<K extends CampfireEventName>(name: K, p: CampfireEvents[K]) {
       return
     }
     case 'campfire:state':
-      // 0.11.2: a deleted campaign says so (instead of a "not available" error from loading it)
+      // A deleted campaign says so (instead of a "not available" error from loading it)
       if ((p as { reason?: string }).reason === 'deleted') {
         forgetTable(id)
         useCampfire.setState((s) => ({ errors: { ...s.errors, [id]: 'The game master deleted this campaign.' } }))

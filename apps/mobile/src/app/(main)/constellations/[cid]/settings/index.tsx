@@ -13,7 +13,7 @@ import { can, roleColor, topRole } from '@/constellations/roles'
 import { SettingsScreen, useSettingsDetail } from '@/constellations/settingsKit'
 import { Card, ConstellationIcon, Glyph, IconBox, N, Row, StarGlyph } from '@/constellations/ui'
 
-// A constellation's settings menu (canvas board 7): what you can change depends on your role; the
+// A constellation's settings menu: what you can change depends on your role; the
 // server checks each change again.
 
 export default function SettingsMenu() {
@@ -33,14 +33,14 @@ export default function SettingsMenu() {
     { key: 'roles', label: 'Roles', icon: <Glyph name="shield" size={17} />, detail: String(c.roles.length), show: can(c, 'manageRoles') },
     { key: 'members', label: 'Members', icon: <Icon name="friends" size={17} color={N.ink} />, detail: c.pendingRequests ? `${c.pendingRequests} ${c.pendingRequests === 1 ? 'request' : 'requests'}` : String(c.memberCount ?? c.members.length), show: manageMembers },
     { key: 'invites', label: 'Invites', icon: <Glyph name="invite" size={17} />, show: can(c, 'invite') },
-    // Communities round 2: Night watch (board 1e) and the mod log.
+    // Night watch and the mod log.
     { key: 'watch', label: 'Night watch', icon: <Glyph name="shield" size={17} />, detail: c.watch?.open ? String(c.watch.open) : undefined, show: modViewer },
     { key: 'moderation', label: 'Mod log', icon: <Icon name="clock" size={17} color={N.ink} />, show: modViewer },
-    // Communities round 2: emoji + stickers (board 2c).
+    // Emoji + stickers.
     { key: 'emoji', label: 'Emoji & stickers', icon: <Icon name="emoji" size={17} color={N.ink} />, show: true },
-    // Communities round (Nov 2026): API keys for bots and game servers.
+    // API keys for bots and game servers.
     { key: 'integrations', label: 'Integrations', icon: <Glyph name="external" size={17} />, show: can(c, 'manageConstellation') },
-    // 0.9.3: Twitch, Kick and YouTube alerts.
+    // Twitch, Kick and YouTube alerts.
     { key: 'live-alerts', label: 'Live alerts', icon: <Icon name="live" size={17} color={N.ink} />, show: can(c, 'manageConstellation') },
   ].filter((p) => p.show)
 
@@ -82,7 +82,7 @@ export default function SettingsMenu() {
           ))}
         </Card>
       ) : null}
-      {/* 0.8.0: AutoMod is set up on a computer (the desktop app or chat.glofly.app) */}
+      {/* AutoMod is set up on a computer (the desktop app or chat.glofly.app) */}
       {can(c, 'manageConstellation') || can(c, 'deleteMessages') ? (
         <Card>
           <Row icon={<IconBox><Glyph name="shield" size={17} /></IconBox>} label="AutoMod" detail="Manage AutoMod on a computer" disabled last onPress={() => undefined} />

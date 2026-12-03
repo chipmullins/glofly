@@ -5,13 +5,13 @@ import { emitToUser, emitToUsers, onlineNow } from "../realtime";
 import { toolHook } from "../toolHooks";
 import { nebulaOfChat } from "./chats";
 
-/** Who can see a nebula (its conversation's members; role-only nebulas, 0.8.0). */
+/** Who can see a nebula (its conversation's members, role-only nebulas). */
 async function viewersOf(conversationId: string): Promise<string[]> {
   const rows = await db.select({ userId: conversationMembers.userId }).from(conversationMembers).where(eq(conversationMembers.conversationId, conversationId));
   return rows.map((r) => r.userId);
 }
 
-// Live news about constellations (2.0). Everything goes to newer apps only (modernOnly).
+// Live news about constellations. Everything goes to newer apps only (modernOnly).
 
 /** Everyone in a constellation. */
 export async function memberIdsOf(constellationId: string): Promise<string[]> {
@@ -42,7 +42,7 @@ export function alertFor(level: string, mutedUntil: Date | null, mentioned: bool
   return mutedUntil && mutedUntil.getTime() > now ? null : "message";
 }
 
-/** 4.2 (board 23): a nebula's own mute or the whole constellation's, whichever lasts longer. */
+/** A nebula's own mute or the whole constellation's, whichever lasts longer. */
 export const laterMute = (a: Date | null, b: Date | null): Date | null => (!a ? b : !b ? a : a > b ? a : b);
 
 /**
@@ -57,7 +57,7 @@ export async function nebulaActivity(
   at: Date,
   mentions: string[],
   preview?: string,
-  /** 4.2: people reached by @everyone, @here or a role (server only) */
+  /** People reached by @everyone, @here or a role (server only) */
   groupMentions: string[] = [],
 ): Promise<void> {
   const nebula = await nebulaOfChat(conversationId);
@@ -69,11 +69,11 @@ export async function nebulaActivity(
     .returning({ name: constellations.name });
   const base = { constellationId: nebula.constellationId, nebulaId: nebula.id, conversationId, senderId, mentions };
   if (preview === undefined) {
-    // 0.8.0: only people who can see it (role-only nebulas): its conversation's members.
+    // Only people who can see it (role-only nebulas): its conversation's members.
     emitToUsers(onlineNow(await viewersOf(conversationId)), "constellation:activity", base, true);
     return;
   }
-  // Communities round 2 (big constellations): only people with Glofly open hear about it live, and
+  // Only people with Glofly open hear about it live, and
   // people getting the same thing share one send.
   const online = onlineNow(await viewersOf(conversationId));
   if (!online.length) return;
@@ -133,6 +133,6 @@ export async function logModeration(
   details: Record<string, unknown> | null = null,
 ): Promise<void> {
   await db.insert(constellationAuditLog).values({ constellationId, actorId, action, targetUserId, details });
-  // Communities round: Glofly tools → Logging (loaded when needed: no import cycle).
+  // Glofly tools → Logging (loaded when needed: no import cycle).
   toolHook("onModeration", constellationId, actorId, action, targetUserId, details);
 }

@@ -6,7 +6,7 @@ import EmojiText from '../components/EmojiText'
 import { threads } from '../lib/threads'
 import './Threads.css'
 
-// Communities round (Nov 2026): a thread on the right of its nebula (approved canvas board 16).
+// A thread on the right of its nebula.
 // The replies are the chat screen in thread mode; this adds the header (name, Following, the
 // thread's menu) and the "Start a thread" naming step.
 
@@ -54,7 +54,7 @@ export default function ThreadPanel({
   onSummary: (t: ThreadSummary) => void
   onClose: () => void
   onProblem: (message: string) => void
-  /** 0.9.1: how much wider than what it replaces (the members list) it is, for its slide-in */
+  /** How much wider than what it replaces (the members list) it is, for its slide-in */
   growBy?: number
 }): React.JSX.Element {
   const [menu, setMenu] = useState(false)
@@ -229,7 +229,7 @@ export default function ThreadPanel({
             parent,
             alsoInName: nebula.name,
             placeholder: 'Reply in trail',
-            // 0.9.1: only your own reply makes you follow; others' replies keep your choice.
+            // Only your own reply makes you follow; others' replies keep your choice.
             onSummary: (t, fromMe) => onSummary({ ...t, following: fromMe || thread.following, unread: 0 })
           }}
         />

@@ -1,4 +1,4 @@
-// Communities round 2: stage nebulas (start, speakers and listeners, hands, invites, moving down,
+// Stage nebulas (start, speakers and listeners, hands, invites, moving down,
 // listener chat, ending) and announcement nebulas (follow, copies, edits/deletes following along,
 // no pings in copies, older apps), against a real server with Postgres and Redis.
 //

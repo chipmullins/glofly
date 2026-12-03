@@ -1,6 +1,6 @@
 import { cleanNebulaName } from './constellations'
 
-// Communities round 2 (Nov 2026), item 5: the Discord ↔ Glofly bridge (approved boards 5a–5b).
+// Item 5: the Discord ↔ Glofly bridge.
 // One official "Glofly Bridge" bot (Glofly's own Discord application; its token stays on the
 // server). A constellation connects one Discord server and pairs up to DISCORD_PAIRS_MAX channels
 // with nebulas; messages go both ways. Discord people show in Glofly with their Discord name and
@@ -8,7 +8,7 @@ import { cleanNebulaName } from './constellations'
 // their Glofly name. Members on both sides see that the nebula is shared (Nebula.sharedWith).
 
 export const DISCORD_PAIRS_MAX = 10
-/** Nov 28: voice channel ↔ voice nebula pairs (who's in voice, both sides; no sound crosses) */
+/** Voice channel ↔ voice nebula pairs (who's in voice, both sides; no sound crosses) */
 export const DISCORD_VOICE_PAIRS_MAX = 10
 /** Files from Discord copied into Glofly at most this big (bigger ones become a line of text). */
 export const DISCORD_FILE_MAX = 25 * 1024 * 1024
@@ -23,7 +23,7 @@ export type DiscordBridgeSettings = {
   /** @everyone / @here from Discord ping in Glofly (off by default) */
   everyone: boolean
   /**
-   * 0.12.0: a Discord channel made later gets a nebula of its own and is bridged by itself (on by
+   * A Discord channel made later gets a nebula of its own and is bridged by itself (on by
    * default). Channels hidden from @everyone in Discord are never bridged this way.
    */
   autoBridge: boolean
@@ -45,7 +45,7 @@ export type DiscordPair = {
   createdAt: string
 }
 
-/** Nov 28: a Discord voice channel paired with a Glofly voice nebula (presence only). */
+/** A Discord voice channel paired with a Glofly voice nebula (presence only). */
 export type DiscordVoicePair = {
   id: string
   discordChannelId: string
@@ -85,19 +85,19 @@ export type DiscordBridgeInfo = {
     pairs: DiscordPair[]
     /** The bot can't reach the server any more (removed in Discord) */
     lost: boolean
-    /** Nov 28 (servers from then on): voice pairs */
+    /** Voice pairs */
     voicePairs?: DiscordVoicePair[]
-    /** 0.12.0: channels made in Discord later that auto-bridge couldn't match to a nebula */
+    /** Channels made in Discord later that auto-bridge couldn't match to a nebula */
     newChannels?: DiscordNewChannel[]
   } | null
   /** Text channels of the connected Discord server the bot can see (for "Bridge another channel") */
   channels: { id: string; name: string; parent: string | null }[]
-  /** Nov 28: the server's voice channels (for voice pairs) */
+  /** The server's voice channels (for voice pairs) */
   voiceChannels?: { id: string; name: string; parent: string | null }[]
 }
 
 /**
- * 0.12.0: a channel made in the Discord server after the bridge was set up, that auto-bridge couldn't
+ * A channel made in the Discord server after the bridge was set up, that auto-bridge couldn't
  * match to a nebula. People who can manage the bridge are asked what to do (desktop/web pop-up):
  * GET /constellations/:id/discord/new-channels, POST …/new-channels/:channelId/dismiss. Live event
  * "discord:newChannel" { constellationId, channel } to them (newer apps).
@@ -111,7 +111,7 @@ export type DiscordNewChannel = {
   at: string
 }
 
-/** Nov 28: POST /constellations/:id/discord/pairs also takes { discordChannelId, newNebula: true }:
+/** POST /constellations/:id/discord/pairs also takes { discordChannelId, newNebula: true }:
  * makes a nebula named after the Discord channel (text for text channels, voice for voice ones) in
  * the category with the same name as the Discord one, or the first category. */
 
@@ -166,7 +166,7 @@ export const bridgedText = (body: string, b: BridgedFrom | null | undefined): st
 const VIEW_CHANNEL = 1n << 10n
 
 /**
- * 0.12.0: is this Discord channel hidden from @everyone (a private channel)? The @everyone role's
+ * Is this Discord channel hidden from @everyone (a private channel)? The @everyone role's
  * id is the server's id. Auto-bridge skips these: a bridged nebula is readable by the whole
  * constellation.
  */

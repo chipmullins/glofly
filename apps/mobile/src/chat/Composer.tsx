@@ -50,13 +50,13 @@ type Props = {
   topSlot?: ReactNode
   /** Photos or files are ready, so Send works with an empty box. */
   canSendEmpty?: boolean
-  /** 0.7.3: hold Send to send the text later (the box keeps it until it's scheduled) */
+  /** Hold Send to send the text later (the box keeps it until it's scheduled) */
   onSendLater?: (text: string) => void
   /** 0.8.0 keyboard shortcuts: the box gained or lost focus, or became empty / not empty */
   onKeyState?: (s: { focused: boolean; empty: boolean }) => void
-  /** Communities round (nebulas): the constellation's slash commands, offered while typing "/" */
+  /** The constellation's slash commands, offered while typing "/" */
   commands?: { name: string; description: string; bot: { displayName: string } }[]
-  /** 4.2 (nebulas, board 30): @everyone, @here and roles, offered above people */
+  /** @everyone, @here and roles, offered above people */
   groups?: MentionGroups
 }
 
@@ -122,7 +122,7 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer(
   async function addEmoji() {
     const picked = await pickEmoji()
     if (!picked) return
-    // Communities round 2: a custom emoji goes in as ":name:".
+    // A custom emoji goes in as ":name:".
     const e = typedFor(picked)
     const next = text.slice(0, selection.start) + e + text.slice(selection.end)
     setText(next)

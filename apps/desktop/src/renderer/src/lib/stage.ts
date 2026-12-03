@@ -12,7 +12,7 @@ import type {
 import type { ApiResult, ConstellationMethod } from '../../../preload/api-types'
 import { audioCapture, getCallPrefs } from './callPrefs'
 
-// Communities round 2 (board 3a): being on a stage. One stage at a time, kept while you move around
+// Being on a stage. One stage at a time, kept while you move around
 // the app (like a voice nebula): a LiveKit room that only receives for listeners, and sends your
 // microphone for speakers (asked for only when you first unmute). The app says "still here" every
 // 30 s. Requests go through the constellations gateway.
@@ -48,7 +48,7 @@ export const stageApi = {
     call<{ stage: StageState }>('POST', `${at(cid, nid)}/audience`, { userId })
 }
 
-// Announcement nebulas (board 3b)
+// Announcement nebulas
 export const followApi = {
   targets: (nebulaId: string) =>
     call<{ targets: FollowTarget[] }>(

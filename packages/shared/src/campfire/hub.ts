@@ -1,4 +1,4 @@
-// Campfire Round A (Nov 2026): the campaign hub (sessions, RSVPs, recaps, quests, journal, party
+// Campfire Round A: the campaign hub (sessions, RSVPs, recaps, quests, journal, party
 // loot), the campaign's own homebrew, and switching over from another tool mid-campaign. The
 // server cleans everything apps send with the normalize* helpers here.
 

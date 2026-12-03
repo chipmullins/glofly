@@ -14,7 +14,7 @@ import { GalaxyIcon, N } from './ui'
 
 // The Constellations tab: the galaxy with its glowing dot. It's the "portal": tap to fly into
 // Constellations; swipe up on it (or hold it) for the nebula dock without leaving Glofly home.
-// 0.12.1: an icon in the floating dock (ui/Dock.tsx), in the dock's colors.
+// An icon in the floating dock (ui/Dock.tsx), in the dock's colors.
 
 export function ConstellationsTab({ colors }: { colors: DockColors }) {
   const ref = useRef<View>(null)
@@ -31,7 +31,7 @@ export function ConstellationsTab({ colors }: { colors: DockColors }) {
   useEffect(() => {
     void loadCxPlace()
   }, [])
-  // 0.7.1: back to the nebula you had open last (a quick hop); the dashboard if there's none.
+  // Back to the nebula you had open last (a quick hop); the dashboard if there's none.
   const go = () => {
     const place = lastCxPlace()
     ref.current?.measureInWindow((x, y, w, h) => flyIn(w ? { x: x + w / 2, y: y + h / 2 } : null, place ? placePaths(place, isWideNow()) : undefined))

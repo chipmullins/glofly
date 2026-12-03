@@ -157,7 +157,7 @@ constellationsRouter.use(requireAuth);
 type Me = { id: string; username: string; displayName: string };
 const me = (res: Response): Me => res.locals.user as Me;
 
-// Restricted (family-managed) accounts can't be in constellations at all (Oct 17).
+// Restricted (family-managed) accounts can't be in constellations at all.
 constellationsRouter.use(async (_req: Request, res: Response, next: NextFunction) => {
   if (await isRestricted(me(res).id)) {
     res.status(403).json(MANAGED_BY_FAMILY);
@@ -179,7 +179,7 @@ const createLimiter = limiter("constellations:create", 10, 60 * 60 * 1000, "That
 const changeLimiter = limiter("constellations:change", 120, 10 * 60 * 1000, "That's a lot of changes. Wait a few minutes and try again.");
 const joinLimiter = limiter("constellations:join", 30, 10 * 60 * 1000, "That's a lot of joining. Wait a few minutes and try again.");
 const directoryLimiter = limiter("constellations:directory", 60, 60 * 1000, "That's a lot of searching. Try again in a minute.");
-// 0.7.5: invite cards in chats look their link up (more often than joining).
+// Invite cards in chats look their link up (more often than joining).
 const previewLimiter = limiter("constellations:preview", 240, 10 * 60 * 1000, "That's a lot of invite links. Wait a few minutes.");
 const cardLimiter = limiter("constellations:card", 120, 60 * 1000, "That's a lot of profiles. Wait a minute.");
 
@@ -281,12 +281,12 @@ async function myInvites(userId: string) {
 // GET /constellations — my dashboard.
 constellationsRouter.get("/", async (_req, res) => {
   const myId = me(res).id;
-  // 0.12.0: `folders` (the rail's folders); older apps ignore it.
+  // `folders` (the rail's folders); older apps ignore it.
   const cards = await cardsFor(myId);
   res.json({ constellations: cards, invites: await myInvites(myId), folders: await foldersOf(myId, cards.map((c) => c.id)) });
 });
 
-// ───────────── 0.12.0: folders on the rail (sidebar canvas boards 2, 2b), kept with the account ─────────────
+// ───────────── 0.12.0: folders on the rail (2b), kept with the account ─────────────
 
 async function foldersOf(userId: string, myIds?: string[]): Promise<ConstellationFolder[]> {
   const [u] = await db.select({ folders: users.constellationFolders }).from(users).where(eq(users.id, userId));
@@ -332,7 +332,7 @@ constellationsRouter.put("/order", changeLimiter, async (req, res) => {
   res.status(204).end();
 });
 
-// ───────────── 0.9.3: pinned to the desktop sidebar (approved canvas "Glofly pinned constellations") ─────────────
+// ───────────── 0.9.3: pinned to the desktop sidebar ─────────────
 
 // PUT /constellations/:id/sidebar-pin — pin it (at the end). DELETE — unpin.
 constellationsRouter.put("/:id/sidebar-pin", changeLimiter, async (req, res) => {
@@ -408,7 +408,7 @@ export async function createNebula(
     readOnly?: boolean;
     visibility?: "everyone" | "roles";
     roleIds?: string[];
-    /** Communities round (tickets): people who see it whatever their roles */
+    /** People who see it whatever their roles */
     userIds?: string[];
   } & Partial<Pick<typeof nebulas.$inferInsert, "threadsStaffOnly" | "threadCloseDays" | "forumTags" | "forumGuidelines" | "forumRequireTag" | "forumSort" | "stageSpeakerLimit">>,
 ) {
@@ -416,7 +416,7 @@ export async function createNebula(
   rememberNebulaChat(chat.id);
   const [row] = await tx
     .insert(nebulas)
-    // Communities round 2: announcement nebulas are always staff-only.
+    // Announcement nebulas are always staff-only.
     .values({ constellationId, conversationId: chat.id, ...values, readOnly: values.kind === "announcement" ? true : (values.readOnly ?? false) })
     .returning();
   const members = await tx
@@ -426,7 +426,7 @@ export async function createNebula(
   if (members.length) {
     await tx.insert(conversationMembers).values(members.map((m) => ({ conversationId: chat.id, userId: m.userId })));
   }
-  // 0.8.0: a role-only nebula (or one in a role-only category) keeps only the people who can see it.
+  // A role-only nebula (or one in a role-only category) keeps only the people who can see it.
   const category = values.categoryId
     ? (await tx.select({ visibility: constellationCategories.visibility }).from(constellationCategories).where(eq(constellationCategories.id, values.categoryId)))[0]
     : undefined;
@@ -434,12 +434,12 @@ export async function createNebula(
   return row;
 }
 
-/** 0.8.0: everyone's access to role-only nebulas again, after roles, members or settings changed. */
+/** everyone's access to role-only nebulas again, after roles, members or settings changed. */
 async function resync(constellationId: string, userIds?: string[]): Promise<void> {
   await syncNebulaAccess(constellationId, userIds ? { userIds } : {});
 }
 
-/** 0.8.0: the "Who can see this" fields (nebulas and categories). Role ids must be this constellation's (not Member). */
+/** The "Who can see this" fields (nebulas and categories). Role ids must be this constellation's (not Member). */
 const visibilityFields = {
   visibility: z.enum(["everyone", "roles"]).optional(),
   roleIds: z.array(idParam).max(CUSTOM_ROLES_MAX + 2).optional(),
@@ -586,7 +586,7 @@ constellationsRouter.get("/chats/:conversationId", async (req, res) => {
   const cid = idParam.safeParse(req.params.conversationId);
   const nebula = cid.success ? await nebulaOfChat(cid.data) : null;
   const s = nebula ? await standingOf(nebula.constellationId, me(res).id) : null;
-  // 0.8.0: a role-only nebula I can't see is as good as not there.
+  // A role-only nebula I can't see is as good as not there.
   if (!nebula || !s || !(await seesNebulaChat(s.userId, String(cid.data)))) {
     res.status(404).json({ error: "not_found", message: "That nebula isn't available." });
     return;
@@ -707,7 +707,7 @@ async function liveLink(code: string) {
   return link.link;
 }
 
-/** 0.8.2: invites turned off (or the constellation frozen) in Glofly Control. Answers and returns true. */
+/** Invites turned off (or the constellation frozen) in Glofly Control. Answers and returns true. */
 async function invitesBlocked(res: Response, constellationId: string): Promise<boolean> {
   const [c] = await db.select({ invitesOffAt: constellations.invitesOffAt, frozenAt: constellations.frozenAt }).from(constellations).where(eq(constellations.id, constellationId));
   if (c?.frozenAt) {
@@ -751,7 +751,7 @@ constellationsRouter.get("/links/:code", previewLimiter, async (req, res) => {
 
 /** Joins, answering the request (shared by links, public joins and invites). */
 async function joinNow(res: Response, constellationId: string, userId: string, afterAdd?: (tx: Tx) => Promise<void>) {
-  // 0.8.2, Glofly Control: no joining a frozen constellation, or as a new account during Lockdown.
+  // Glofly Control: no joining a frozen constellation, or as a new account during Lockdown.
   if (await frozen(constellationId)) {
     bad(res, FROZEN_MESSAGE, 403);
     return;
@@ -764,7 +764,7 @@ async function joinNow(res: Response, constellationId: string, userId: string, a
     bad(res, "You can't join this constellation.", 403);
     return;
   }
-  // Communities round 2: raid protection (or a moderator) paused joins.
+  // Raid protection (or a moderator) paused joins.
   if (await joinsPaused(constellationId)) {
     res.status(403).json({ error: "joins_paused", message: JOINS_PAUSED_MESSAGE });
     return;
@@ -834,7 +834,7 @@ constellationsRouter.post("/links/:code/join", joinLimiter, async (req, res) => 
 
 class LinkUsedUp extends Error {}
 
-/** Where a deleted category's nebulas go, and the new constellation's first category (0.7.1). */
+/** Where a deleted category's nebulas go, and the new constellation's first category. */
 const GENERAL_CATEGORY = "General";
 
 // POST /constellations/invites/:inviteId/dismiss — "Not now".
@@ -880,7 +880,7 @@ constellationsRouter.patch("/:id", changeLimiter, async (req, res) => {
         .partial()
         .strict()
         .optional(),
-      // 0.9.3: may members forward its messages to other chats?
+      // May members forward its messages to other chats?
       forwarding: z.boolean().optional(),
     })
     .safeParse(req.body);
@@ -945,7 +945,7 @@ constellationsRouter.patch("/:id", changeLimiter, async (req, res) => {
       ...(d.forwarding !== undefined ? { forwardingOff: !d.forwarding } : {}),
     })
     .where(eq(constellations.id, s.constellationId));
-  // 0.7.5: what changed goes in the moderation log (visibility has its own line below).
+  // What changed goes in the moderation log (visibility has its own line below).
   const changed = (["name", "description", "color", "type", "tags", "accent", "rules", "welcome", "forwarding"] as const).filter((k) => d[k] !== undefined);
   if (changed.length) await logModeration(s.constellationId, s.userId, "settings_changed", null, { fields: changed });
   // No longer asking first: people waiting are let in? No: their requests stay for a moderator
@@ -1137,7 +1137,7 @@ constellationsRouter.post("/:id/welcome", changeLimiter, async (req, res) => {
       .where(and(eq(constellationMembers.constellationId, s.constellationId), eq(constellationMembers.userId, s.userId)));
     if (parsed.data.roleIds) await setMyPickedRoles(tx, s.constellationId, s.userId, parsed.data.roleIds);
   });
-  // 0.8.0: picked roles unlock role-only nebulas.
+  // Picked roles unlock role-only nebulas.
   if (parsed.data.roleIds) await resync(s.constellationId, [s.userId]);
   if (parsed.data.roleIds?.length) await constellationChanged(s.constellationId);
   res.json({ constellation: await detailFor(s.constellationId, s.userId) });
@@ -1159,7 +1159,7 @@ constellationsRouter.put("/:id/me/roles", changeLimiter, async (req, res) => {
   res.json({ constellation: await detailFor(s.constellationId, s.userId) });
 });
 
-// ───────────── Onboarding (Communities round 4.3, approved boards 25–28) ─────────────
+// ───────────── Onboarding (Communities round 4.3) ─────────────
 
 // PUT /constellations/:id/onboarding  { enabled, questions, optionalNebulaIds } — the questions new
 // members answer, and which nebulas for everyone are optional (Owner / Edit constellation settings
@@ -1268,7 +1268,7 @@ export async function deleteConstellation(constellationId: string): Promise<void
     .select({ icon: constellations.iconVersion, banner: constellations.bannerVersion })
     .from(constellations)
     .where(eq(constellations.id, constellationId));
-  // Communities round 2: its emoji and stickers' pictures (their rows go with it).
+  // Its emoji and stickers' pictures (their rows go with it).
   await removeConstellationEmoji(constellationId).catch((err) => console.error("Emoji cleanup failed", err));
   await db.transaction(async (tx) => {
     if (chatIds.length) await tx.delete(conversations).where(inArray(conversations.id, chatIds));
@@ -1315,7 +1315,7 @@ constellationsRouter.post("/:id/transfer", changeLimiter, async (req, res) => {
     bad(res, "You're already the Owner.");
     return;
   }
-  // 0.7.3: the new Owner must be able to own it (not leaving Glofly, not a family account, under the limit).
+  // The new Owner must be able to own it (not leaving Glofly, not a family account, under the limit).
   if (await deletionPending(t.userId)) {
     bad(res, "Their account is set to be deleted, so they can't own it.", 409);
     return;
@@ -1430,7 +1430,7 @@ constellationsRouter.post("/:id/read", async (req, res) => {
 });
 
 // PUT /constellations/:id/notify  { level?, mute?, ignoreEveryone?, ignoreRoles?, followAlerts? }
-// My notification window for its nebulas (4.2, approved board 23). Older apps send only `level`.
+// My notification window for its nebulas. Older apps send only `level`.
 // mute: "1h" | "8h" | "24h" | "forever" | null (null = unmute).
 const notifySettingsField = z
   .object({
@@ -1475,7 +1475,7 @@ async function nebulaFor(req: Request, res: Response, s: Standing) {
   const [n] = nid.success
     ? await db.select().from(nebulas).where(and(eq(nebulas.id, nid.data), eq(nebulas.constellationId, s.constellationId)))
     : [];
-  // 0.8.0: a role-only nebula I can't see is as good as not there.
+  // A role-only nebula I can't see is as good as not there.
   if (!n || !(await seesNebulaChat(s.userId, n.conversationId))) {
     res.status(404).json({ error: "not_found", message: "That nebula isn't there any more." });
     return null;
@@ -1666,13 +1666,13 @@ constellationsRouter.put("/:id/layout", changeLimiter, async (req, res) => {
       await tx.update(nebulas).set({ position: j++, categoryId }).where(eq(nebulas.id, n.id));
     }
   });
-  // 0.8.0: moving a nebula in or out of a role-only category changes who sees it.
+  // Moving a nebula in or out of a role-only category changes who sees it.
   await resync(s.constellationId);
   await constellationChanged(s.constellationId);
   res.json({ constellation: await detailFor(s.constellationId, s.userId) });
 });
 
-// Communities round: forum settings (forums) and thread settings (text nebulas).
+// Forum settings (forums) and thread settings (text nebulas).
 const forumTagBody = z.object({
   id: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/).optional(),
   name: z.string().trim().min(1).max(FORUM_TAG_NAME_MAX),
@@ -1717,7 +1717,7 @@ const nebulaBody = z.object({
   name: z.string().max(100),
   kind: z.enum(["text", "voice", "forum", "stage", "announcement"]),
   ...threadFields,
-  // Communities round 2: a stage nebula's speaker limit
+  // A stage nebula's speaker limit
   stageSpeakerLimit: z.number().int().min(1).max(STAGE_SPEAKERS_MAX).optional(),
   categoryId: idParam.nullable().optional(),
   topic: optionalText(NEBULA_TOPIC_MAX, "The topic").optional(),
@@ -1825,9 +1825,9 @@ constellationsRouter.patch("/:id/nebulas/:nid", changeLimiter, async (req, res) 
   }
   if (parsed.data.readOnly !== undefined && n.kind !== "announcement") changes.readOnly = parsed.data.readOnly;
   if (parsed.data.stageSpeakerLimit !== undefined && n.kind === "stage") changes.stageSpeakerLimit = parsed.data.stageSpeakerLimit;
-  // 0.8.0: who can see it. Left out = unchanged, so older apps editing a nebula keep it.
+  // Who can see it. Left out = unchanged, so older apps editing a nebula keep it.
   if (parsed.data.visibility !== undefined) changes.visibility = parsed.data.visibility;
-  // 4.3: a nebula limited to roles can't stay optional (onboarding only offers nebulas for everyone).
+  // A nebula limited to roles can't stay optional (onboarding only offers nebulas for everyone).
   if (parsed.data.visibility === "roles") changes.optional = false;
   const roleIds = await cleanRoleIds(s.constellationId, parsed.data.roleIds);
   if (roleIds !== undefined) changes.roleIds = roleIds;
@@ -2069,7 +2069,7 @@ constellationsRouter.post("/:id/roles", changeLimiter, async (req, res) => {
     bad(res, firstIssue(parsed.error));
     return;
   }
-  // 0.7.5: a role members pick themselves can't carry permissions (it's a label).
+  // A role members pick themselves can't carry permissions (it's a label).
   if (parsed.data.selfAssign && parsed.data.permissions.length) {
     bad(res, "Roles members pick themselves can't have permissions.");
     return;
@@ -2123,7 +2123,7 @@ constellationsRouter.patch("/:id/roles/:rid", changeLimiter, async (req, res) =>
     bad(res, firstIssue(parsed.error));
     return;
   }
-  // 0.7.5: only custom roles can be picked by members, and then without permissions.
+  // Only custom roles can be picked by members, and then without permissions.
   const selfAssign = parsed.data.selfAssign ?? r.selfAssign;
   if (parsed.data.selfAssign && r.kind !== "custom") {
     bad(res, "Only roles you made can be picked by members.");
@@ -2133,13 +2133,13 @@ constellationsRouter.patch("/:id/roles/:rid", changeLimiter, async (req, res) =>
     bad(res, "Roles members pick themselves can't have permissions. Turn their permissions off first.");
     return;
   }
-  // 4.2: apps from before this round don't know "Mention @everyone, @here and all roles"; saving
+  // Apps from before this round don't know "Mention @everyone, @here and all roles"; saving
   // a role from one of them keeps it as it was.
   if (parsed.data.permissions && !knowsThreads(req)) {
     const kept = r.permissions.includes("mentionEveryone");
     parsed.data.permissions = [...parsed.data.permissions.filter((p) => p !== "mentionEveryone"), ...(kept ? (["mentionEveryone"] as const) : [])];
   }
-  // Communities round 2: the same for "Manage emoji & stickers" and "Manage stages".
+  // The same for "Manage emoji & stickers" and "Manage stages".
   if (parsed.data.permissions && !knowsRound2(req)) {
     const newer = ["manageEmoji", "manageStages"] as const;
     parsed.data.permissions = [...parsed.data.permissions.filter((p) => !(newer as readonly string[]).includes(p)), ...newer.filter((p) => r.permissions.includes(p))];
@@ -2170,7 +2170,7 @@ constellationsRouter.patch("/:id/roles/:rid", changeLimiter, async (req, res) =>
     })
     .where(eq(constellationRoles.id, r.id));
   await logModeration(s.constellationId, s.userId, "role_changed", null, { name: parsed.data.name ?? r.name });
-  // 0.8.0: "Manage nebulas" shows every role-only nebula; picking-yourself doesn't change who sees.
+  // "Manage nebulas" shows every role-only nebula; picking-yourself doesn't change who sees.
   if (parsed.data.permissions !== undefined || parsed.data.selfAssign !== undefined) await resync(s.constellationId);
   await constellationChanged(s.constellationId);
   res.json({ constellation: await detailFor(s.constellationId, s.userId) });
@@ -2186,7 +2186,7 @@ constellationsRouter.delete("/:id/roles/:rid", changeLimiter, async (req, res) =
     return;
   }
   await db.delete(constellationRoles).where(eq(constellationRoles.id, r.id));
-  // 0.8.0: nebulas and categories only for this role lose it (only the Owner and admins see one
+  // Nebulas and categories only for this role lose it (only the Owner and admins see one
   // left with no roles, until someone picks new ones).
   await db
     .update(nebulas)
@@ -2274,16 +2274,16 @@ constellationsRouter.put("/:id/members/:uid/roles", changeLimiter, async (req, r
   await logModeration(s.constellationId, s.userId, "roles_changed", t.userId, {
     roles: roles.filter((r) => wanted.has(r.id)).map((r) => r.name),
   });
-  // 0.8.0: their roles decide which role-only nebulas they see.
+  // Their roles decide which role-only nebulas they see.
   await resync(s.constellationId, [t.userId]);
   await constellationChanged(s.constellationId);
   emitToUser(t.userId, "constellations:changed", {}, true);
-  // Communities round: outgoing webhooks (a game server updates permissions).
+  // Outgoing webhooks (a game server updates permissions).
   fireConstellationEvent(s.constellationId, "member.roles", t.userId, await heldRoleIds(s.constellationId, t.userId));
   res.json({ constellation: await detailFor(s.constellationId, s.userId) });
 });
 
-/** Communities round: someone's roles now (for outgoing webhooks). */
+/** someone's roles now (for outgoing webhooks). */
 async function heldRoleIds(constellationId: string, userId: string): Promise<string[]> {
   const rows = await db
     .select({ roleId: constellationMemberRoles.roleId })
@@ -2374,7 +2374,7 @@ constellationsRouter.post("/:id/members/:uid/ban", changeLimiter, async (req, re
     return;
   }
   const reason = reasonField.parse(req.body?.reason ?? null);
-  // Communities round 2 (board 1c): appeals ("now" for older apps, like before) and deleting their
+  // Appeals ("now" for older apps, like before) and deleting their
   // recent messages.
   const appeals = z.enum(["now", "later", "never"]).catch("now").parse(req.body?.appeals);
   const window = BAN_DELETE_WINDOWS.find((w) => w.id === req.body?.deleteWindow) ?? BAN_DELETE_WINDOWS[0];
@@ -2411,7 +2411,7 @@ constellationsRouter.delete("/:id/bans/:uid", changeLimiter, async (req, res) =>
   if (!s) return;
   const uid = idParam.safeParse(req.params.uid);
   if (uid.success) {
-    // 0.7.3: a ban by someone ranked at or above you stays (only they, or higher, can lift it).
+    // A ban by someone ranked at or above you stays (only they, or higher, can lift it).
     const [ban] = await db
       .select({ bannedBy: constellationBans.bannedBy })
       .from(constellationBans)
@@ -2541,7 +2541,7 @@ constellationsRouter.post("/:id/invites", changeLimiter, async (req, res) => {
     invited++;
   }
   res.json({ invited });
-  // 0.7.1: it pops up for them live (newer apps only), and on their phones as a notification.
+  // It pops up for them live (newer apps only), and on their phones as a notification.
   if (invitedIds.length) {
     const [c] = await db.select({ name: constellations.name }).from(constellations).where(eq(constellations.id, s.constellationId));
     const [by] = await db

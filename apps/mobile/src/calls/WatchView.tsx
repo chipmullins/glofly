@@ -22,7 +22,7 @@ export function WatchView({ watch, style, unmute, onState }: { watch: WatchState
   }
   const { state, onMessage } = usePlayerSync(watch, send, unmute)
   useEffect(() => onState(state), [state, onState])
-  // iPhone safety net (Oct 31): a moment after the video starts, pauses or catches up, check the
+  // iPhone safety net: a moment after the video starts, pauses or catches up, check the
   // call's sound is still going (iOS can stop it when the web view's video takes the audio).
   useEffect(() => {
     const t = setTimeout(() => {

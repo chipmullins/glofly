@@ -1,4 +1,4 @@
-"""Glofly soft sounds, round 6 (Oct 29, 2026): Chip found the sharp sounds overwhelming and wants
+"""Glofly soft sounds, round 6 (Oct 29, 2026): the sharp sounds were overwhelming, so I wanted
 softer, unique ones. Ten per event for the sounds still open (the call sounds are picked):
 new message, message sent, @mention, constellation message, friend request, friend online, log in,
 log off. Two log ins sing a soft "Glo-fly", two log offs "Good-bye" (round 3's synthetic voice,
@@ -542,7 +542,7 @@ def _():
     return mix([(0, felt(n('E5'))), (.2, felt(n('A4'))), (0, pad([n('A3'), n('E4')], 1.4, .2, .6), .25)])
 
 
-# ---- Oct 30: more soft "Glo-fly" (log in) and "Good-bye" (log off) voices
+# ---- More soft "Glo-fly" (log in) and "Good-bye" (log off) voices
 v.STYLE['softcute'] = dict(shift=1.14, src='tri', vib=(5.4, .012), breath=.14, chorus=0)
 v.STYLE['softdeep'] = dict(shift=.9, src='tri', vib=(4.4, .009), breath=.16, chorus=0)
 
@@ -601,7 +601,7 @@ def _():
     return echo(mix([(0, vox), (.28, softbell(n('E5'), 1.8, .9), .3)]), .3, .3, 2, 1700)
 
 
-# ---- Oct 30 (2): the first Glo-fly voices sounded like "go die": no L in either word, and the soft
+# ---- Round 2: the first Glo-fly voices sounded like "go die": no L in either word, and the soft
 # filter took the F away. These build the blends: a "g" tap into a held L for "Glo", and an audible
 # F (its hiss kept above the soft filter) into an L for "fly".
 

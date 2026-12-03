@@ -1,7 +1,7 @@
 import type { ApiKeyInfo, ApiKeyLifetime, ConstellationCommand, IntegrationScope, WebhookInfo } from '@glofly/shared'
 import { request } from './http'
 
-// Communities round (Nov 2026): constellation Integrations, slash commands and bot buttons on
+// Constellation Integrations, slash commands and bot buttons on
 // phones (the same routes as the desktop app's lib/integrations.ts).
 
 const base = (id: string) => `/constellations/${id}/integrations`
@@ -26,7 +26,7 @@ export const integrations = {
     request<{ ok: true; messageId: string; delivered: boolean }>('POST', `/constellations/${id}/commands/run`, { nebulaId, input }),
   clickButton: (id: string, messageId: string, buttonId: string) =>
     request<{ ok: true; delivered: boolean; message?: string }>('POST', `/constellations/${id}/messages/${messageId}/buttons/${buttonId}`),
-  /** Glofly tools (communities round). Set-up sheets are on a computer; phones switch them on and off. */
+  /** Glofly tools. Set-up sheets are on a computer; phones switch them on and off. */
   tools: (id: string) => request<{ tools: Record<ToolName, { enabled: boolean; settings: Record<string, unknown>; posted: boolean }> }>('GET', `/constellations/${id}/tools`),
   setTool: (id: string, tool: ToolName, enabled: boolean) => request<{ ok: true }>('PUT', `/constellations/${id}/tools/${tool}`, { enabled }),
 }

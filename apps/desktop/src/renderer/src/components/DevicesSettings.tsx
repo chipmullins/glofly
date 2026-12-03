@@ -115,7 +115,7 @@ export default function DevicesSettings({
                   )}{' '}
                   · Signed in {signedInOn(d.createdAt)}
                 </span>
-                {/* 0.7.3: which app, and its version (older servers don't say) */}
+                {/* Which app, and its version (older servers don't say) */}
                 {'platform' in d && (
                   <span className="settings-row-desc acct-device-app">
                     {deviceAppName(d.platform)}

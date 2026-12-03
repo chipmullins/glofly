@@ -47,17 +47,17 @@ export const friendRequestsFrom = pgEnum("friend_requests_from", ["everyone", "n
 
 export type CallStatus = "ringing" | "ongoing" | "ended" | "missed" | "declined";
 
-/** Something that happened in a chat, shown as a line ("Chip added Maya", "Chip started a video call"). */
+/** Something that happened in a chat, shown as a line. */
 export type ChatEvent =
   | { type: "created"; name: string | null }
   | { type: "renamed"; name: string | null }
   | { type: "added"; userIds: string[] }
   | { type: "removed"; userId: string }
   | { type: "left" }
-  // 0.2.1: someone set or removed the group photo. Older apps get it as a plain line of text
+  // Someone set or removed the group photo. Older apps get it as a plain line of text
   // (see legacyEvent in messages/routes.ts).
   | { type: "photo"; removed: boolean }
-  // 0.5.0: someone started watching a video together in the call (calls/watch.ts). 0.2.1–0.4.0
+  // Someone started watching a video together in the call (calls/watch.ts). 0.2.1–0.4.0
   // apps don't know it either, so it travels as `eventLine2` (packages/shared/src/events.ts).
   | { type: "watch"; videoId: string; title: string }
   // 0.5.2 Add people: someone added people to a call (calls/add.ts). 0.5.0–0.5.1 apps don't know
@@ -101,7 +101,7 @@ export const users = pgTable(
     statusPreference: userStatus("status_preference").notNull().default("online"),
     // Custom status, e.g. "Grinding ranked tonight". Shown to friends while not offline.
     statusText: text("status_text"),
-    // 0.8.0: when the custom status clears itself (null = stays until they change it). Cleared
+    // When the custom status clears itself (null = stays until they change it). Cleared
     // by the status sweep (index.ts) and ignored once past wherever status is read for others.
     statusTextExpiresAt: timestamp("status_text_expires_at", { withTimezone: true }),
     // Profile photo: a new random version each upload, so apps never show a stale cached photo.
@@ -129,14 +129,14 @@ export const users = pgTable(
     showLastSeen: boolean("show_last_seen").notNull().default(true),
     showTyping: boolean("show_typing").notNull().default(true),
     friendRequests: friendRequestsFrom("friend_requests").notNull().default("everyone"),
-    // Settings → Notifications → "Friends coming online" (0.3.0): the master switch for the
+    // Settings → Notifications → "Friends coming online": the master switch for the
     // per-person alerts in online_alerts. On by default; nobody is followed until you pick them.
     onlineAlerts: boolean("online_alerts").notNull().default(true),
-    // Oct 30, 2026 (migration 0040): who "Friends coming online" covers: all friends, only the ones
+    // Who "Friends coming online" covers: all friends, only the ones
     // picked with the bell ("selected", the default and the behavior before), or nobody. online_alerts
     // above is kept in step for older apps (false exactly when this is "none").
     onlineAlertsMode: text("online_alerts_mode").$type<"all" | "selected" | "none">().notNull().default("selected"),
-    // 0.8.3: show glows (the firefly + day count by a friend's name). Off unless you turn it on
+    // Show glows (the firefly + day count by a friend's name). Off unless you turn it on
     // (people kept asking what the number meant). Glows still count in the background.
     showGlows: boolean("show_glows").notNull().default(false),
 
@@ -149,12 +149,12 @@ export const users = pgTable(
     suspendedAt: timestamp("suspended_at", { withTimezone: true }),
     suspendReason: text("suspend_reason"),
 
-    // A restricted (family-managed) account (Control → Accounts → Restricted, 0.4.0): for a
+    // A restricted (family-managed) account (Control → Accounts → Restricted): for a
     // child, managed by the admin. Can't send or accept friend requests (friends are added in
     // Control), doesn't show up in search, can only be in groups with their own friends, and
     // can't change their email or delete the account. Off for everyone else.
     restricted: boolean("restricted").notNull().default(false),
-    // Communities round (Nov 2026): a constellation's bot (Integrations → API keys). Bots never
+    // A constellation's bot (Integrations → API keys). Bots never
     // sign in (no usable password, login refuses them), never show up in search or friends, and
     // are only ever members of their one constellation.
     bot: boolean("bot").notNull().default(false),
@@ -168,7 +168,7 @@ export const users = pgTable(
     // ---- 2.0 ----
     // My games: who can see the games they've played ("everyone" / "friends" / "only_me").
     myGamesVisibility: text("my_games_visibility").notNull().default("friends"),
-    // 0.9.3: friends whose "went live" alerts they muted (Twitch / Kick linking).
+    // Friends whose "went live" alerts they muted (Twitch / Kick linking).
     mutedLiveAlerts: uuid("muted_live_alerts").array().notNull().default(sql`'{}'::uuid[]`),
     // ---- 0.7.3 ----
     // Two-step sign-in: after the password, a 6-digit code by email (and by text once a phone is
@@ -185,14 +185,14 @@ export const users = pgTable(
       .notNull()
       .defaultNow()
       .$onUpdate(() => new Date()),
-    // 0.12.0: folders on the constellations rail (shared cleanFolders; same on every device).
+    // Folders on the constellations rail (shared cleanFolders; same on every device).
     constellationFolders: jsonb("constellation_folders").$type<ConstellationFolder[]>().notNull().default(sql`'[]'::jsonb`),
   },
   (t) => [
     // "Chip" and "chip" count as the same username / email.
     uniqueIndex("users_username_lower_idx").on(sql`lower(${t.username})`),
     uniqueIndex("users_email_lower_idx").on(sql`lower(${t.email})`),
-    // 0.8.0: the status sweep only looks at statuses that have an end.
+    // The status sweep only looks at statuses that have an end.
     index("users_status_text_expires_idx")
       .on(t.statusTextExpiresAt)
       .where(sql`${t.statusTextExpiresAt} is not null`),
@@ -261,7 +261,7 @@ export const pushDevices = pgTable(
     // notifications, which name their sound file. Null = the defaults (older apps). Oct 13.
     messageSound: text("message_sound"),
     ringtone: text("ringtone"),
-    // 0.7.0: what this phone's app can show beyond plain chats, e.g. "constellations" (nebula
+    // What this phone's app can show beyond plain chats, e.g. "constellations" (nebula
     // notifications). Empty = an older app, which never gets nebula pushes.
     features: text("features").array().notNull().default(sql`'{}'::text[]`),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -343,7 +343,7 @@ export const blocks = pgTable(
   ],
 );
 
-// "nebula" (2.0, Constellations): a nebula's messages. Its members are the constellation's members
+// "nebula" (Constellations): a nebula's messages. Its members are the constellation's members
 // (kept in step by constellations/sync.ts); it never shows in anyone's chat list, and older apps
 // never hear about it (messages/routes.ts `summaries`, realtime.ts `emitToUser` modern-only).
 export const conversationKind = pgEnum("conversation_kind", ["dm", "group", "nebula"]);
@@ -392,7 +392,7 @@ export const conversationMembers = pgTable(
     // deleted; history, search, previews, unread counts and pins skip those messages for them.
     clearedAt: timestamp("cleared_at", { withTimezone: true }),
     joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
-    // Nebulas only (2.0): this person's notifications for it ("all" / "mentions" / "none").
+    // Nebulas only: this person's notifications for it ("all" / "mentions" / "none").
     // Null = their default for the constellation (constellation_members.notify).
     notifyLevel: text("notify_level"),
   },
@@ -421,7 +421,7 @@ export const messages = pgTable(
     editedAt: timestamp("edited_at", { withTimezone: true }),
     // Deleted messages keep their place (so replies still make sense) but lose their text.
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
-    // Group events shown as a line in the chat ("Chip renamed the group …"). The sender is
+    // Group events shown as a line in the chat. The sender is
     // who did it; the body is empty. Null for ordinary messages.
     event: jsonb("event").$type<ChatEvent>(),
     // Group members this message @mentions (checked against the group when sent or edited).
@@ -435,29 +435,29 @@ export const messages = pgTable(
     poll: jsonb("poll").$type<PollInfo>(),
     // A mini game (tic-tac-toe, word guess, trivia): its state, changed by moves.
     game: jsonb("game").$type<GameInfo>(),
-    // Communities round (Nov 2026): buttons under a bot's message (Integrations). Clicking one
+    // Buttons under a bot's message (Integrations). Clicking one
     // tells the bot (its interactions address); the body stays plain text for older apps.
     buttons: jsonb("buttons").$type<{ id: string; label: string; style: "primary" | "secondary" | "danger" }[]>(),
     // Lantern messages fade away once everyone else has read them: lanternFadeAt is when.
     lantern: boolean("lantern").notNull().default(false),
     lanternFadeAt: timestamp("lantern_fade_at", { withTimezone: true }),
-    // 0.9.3: a forwarded message: whose words and where they came from (the body is their text).
+    // A forwarded message: whose words and where they came from (the body is their text).
     forwarded: jsonb("forwarded").$type<ForwardedFrom>(),
-    // 0.9.3: a constellation's Live alert (the body + link preview are what older apps show)
+    // A constellation's Live alert (the body + link preview are what older apps show)
     liveCard: jsonb("live_card").$type<LiveCard>(),
-    // Communities round 2: the custom emoji its text and reactions use (`:name:` → picture).
+    // The custom emoji its text and reactions use (`:name:` → picture).
     emojis: jsonb("emojis").$type<{ id: string; name: string; animated: boolean }[]>(),
-    // Communities round 2: a copy of a followed announcement (forwarded is set too, for older apps).
+    // A copy of a followed announcement (forwarded is set too, for older apps).
     crosspost: jsonb("crosspost").$type<Crosspost>(),
-    // Communities round 2: copied from Discord by the bridge (the body starts "name: " for older apps).
+    // Copied from Discord by the bridge (the body starts "name: " for older apps).
     bridged: jsonb("bridged").$type<BridgedFrom>(),
     // Campfire: a `/roll` in a chat (the body is the plain text older apps show)
     roll: jsonb("roll").$type<ChatRoll>(),
-    // Communities round (Nov 2026): a reply in a thread or forum post (nebulas only). Thread
+    // A reply in a thread or forum post (nebulas only). Thread
     // replies stay out of the nebula's own timeline unless alsoInNebula ("Also send to #general").
     threadId: uuid("thread_id").references((): AnyPgColumn => nebulaThreads.id, { onDelete: "cascade" }),
     alsoInNebula: boolean("also_in_nebula").notNull().default(false),
-    // Communities round 4.2 (board 24): "@everyone" / "@here" and the roles a nebula message
+    // Communities round 4.2: "@everyone" / "@here" and the roles a nebula message
     // mentions (only when its sender may: checked on the server), and who those reached: the
     // people it counts as mentioning (minus anyone who ignores them). groupMentions never leaves
     // the server (apps learn from the first two whether it mentions them).
@@ -473,7 +473,7 @@ export const messages = pgTable(
     // "Messages that mention me" (unread mention counts).
     index("messages_mentions_idx").using("gin", t.mentions),
     index("messages_group_mentions_idx").using("gin", t.groupMentions),
-    // Lantern messages still glowing (0.5.0): the few the fading sweep looks at.
+    // Lantern messages still glowing: the few the fading sweep looks at.
     index("messages_lantern_idx")
       .on(t.conversationId, t.createdAt)
       .where(sql`${t.lantern} and ${t.deletedAt} is null`),
@@ -482,7 +482,7 @@ export const messages = pgTable(
     // Replies to a message: deleting messages (a group, a nebula) clears the links to them.
     index("messages_reply_to_idx").on(t.replyToId).where(sql`${t.replyToId} is not null`),
     index("messages_thread_idx").on(t.threadId, t.createdAt).where(sql`${t.threadId} is not null`),
-    // Search (0.8.0): newest live messages first, so a common word finds a page without
+    // Search: newest live messages first, so a common word finds a page without
     // sorting every match (messages/search.ts). Built CONCURRENTLY by migrate.ts.
     index("messages_search_recent_idx")
       .on(t.createdAt.desc(), t.id.desc())
@@ -490,9 +490,9 @@ export const messages = pgTable(
   ],
 );
 
-/** 0.5.0: a GIF in a message (GIPHY's id; apps build its addresses on GIPHY's servers). */
+/** A GIF in a message (GIPHY's id; apps build its addresses on GIPHY's servers). */
 export type GifInfo = { id: string; title: string; width: number; height: number };
-/** 0.5.0: a link's preview. `image`: a picture was saved (served by the server, never hotlinked). */
+/** A link's preview. `image`: a picture was saved (served by the server, never hotlinked). */
 export type LinkPreviewInfo = {
   url: string;
   title: string;
@@ -500,9 +500,9 @@ export type LinkPreviewInfo = {
   siteName: string | null;
   image: { width: number; height: number } | null;
 };
-/** 0.5.0: a poll. */
+/** A poll. */
 export type PollInfo = { question: string; options: string[]; multi: boolean; closedAt: string | null };
-/** 0.5.0: a mini game's state (see messages/games.ts). */
+/** A mini game's state (see messages/games.ts). */
 export type GameInfo = { kind: string; [key: string]: unknown };
 
 // 0.5.0 Glows: a streak between two friends who message each other. Each day both write, it
@@ -528,7 +528,7 @@ export const glows = pgTable(
   },
   (t) => [
     primaryKey({ columns: [t.userLow, t.userHigh] }),
-    // Robustness round (Nov 14): foreign key lookups on deletes use an index.
+    // Robustness round: foreign key lookups on deletes use an index.
     index("glows_user_high_idx").on(t.userHigh),
   ],
 );
@@ -548,7 +548,7 @@ export const stickers = pgTable(
   (t) => [index("stickers_owner_idx").on(t.ownerId, t.createdAt)],
 );
 
-// 0.5.0: votes in polls, one row per person per option picked.
+// Votes in polls, one row per person per option picked.
 export const pollVotes = pgTable(
   "poll_votes",
   {
@@ -563,7 +563,7 @@ export const pollVotes = pgTable(
   },
   (t) => [
     primaryKey({ columns: [t.messageId, t.userId, t.option] }),
-    // Robustness round (Nov 14): foreign key lookups on deletes use an index.
+    // Robustness round: foreign key lookups on deletes use an index.
     index("poll_votes_user_idx").on(t.userId),
   ],
 );
@@ -583,14 +583,14 @@ export const messageReactions = pgTable(
   },
   (t) => [
     primaryKey({ columns: [t.messageId, t.userId, t.emoji] }),
-    // Robustness round (Nov 14): foreign key lookups on deletes use an index.
+    // Robustness round: foreign key lookups on deletes use an index.
     index("message_reactions_user_idx").on(t.userId),
   ],
 );
 
 /** A voice message's length and its waveform (bar heights 0–100). */
 export type VoiceInfo = { durationMs: number; peaks: number[] };
-/** 0.5.0: a video's length and size (videos are kind "file" with a poster picture beside them). */
+/** A video's length and size (videos are kind "file" with a poster picture beside them). */
 export type VideoInfo = { durationMs: number; width: number; height: number; mime: "video/mp4" | "video/quicktime" | "video/webm" };
 
 export const attachmentKind = pgEnum("attachment_kind", ["image", "file"]);
@@ -618,12 +618,12 @@ export const attachments = pgTable(
     // Photos only: size of the full-size version.
     width: integer("width"),
     height: integer("height"),
-    // Voice messages (0.2.1): how long it is and its waveform. They're kind "file", so apps
+    // Voice messages: how long it is and its waveform. They're kind "file", so apps
     // before 0.2.1 show them as a downloadable "Voice message.webm".
     voice: jsonb("voice").$type<VoiceInfo>(),
-    // Videos (0.5.0): length, size and type. Kind "file", so older apps offer a download.
+    // Videos: length, size and type. Kind "file", so older apps offer a download.
     video: jsonb("video").$type<VideoInfo>(),
-    // A sticker (0.5.0): a see-through picture shown without a bubble (older apps: a photo).
+    // A sticker: a see-through picture shown without a bubble (older apps: a photo).
     sticker: boolean("sticker").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -653,14 +653,14 @@ export const calls = pgTable(
     // Started as a video call (true) or a voice call (false). Cameras can still be turned on or off.
     video: boolean("video").notNull(),
     status: callStatus("status").notNull().default("ringing"),
-    // The line in the chat ("Chip started a video call"), updated as the call goes.
+    // The line in the chat, updated as the call goes.
     messageId: uuid("message_id").references(() => messages.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     answeredAt: timestamp("answered_at", { withTimezone: true }),
     endedAt: timestamp("ended_at", { withTimezone: true }),
   },
   (t) => [
-    // Robustness round (Nov 14): foreign key lookups on deletes use an index.
+    // Robustness round: foreign key lookups on deletes use an index.
     index("calls_caller_idx").on(t.callerId),
     index("calls_message_idx").on(t.messageId),
     // At most one ringing or ongoing call per chat.
@@ -761,7 +761,7 @@ export const accountInvites = pgTable(
     invitedBy: uuid("invited_by").references(() => users.id, { onDelete: "set null" }),
     // Make the inviter and the new account friends when they finish.
     addFriend: boolean("add_friend").notNull().default(true),
-    // 0.4.0: the account starts out restricted (family-managed): set up with a parent's consent,
+    // The account starts out restricted (family-managed): set up with a parent's consent,
     // so the welcome page takes any real birthday (no 13+ check).
     restricted: boolean("restricted").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -810,13 +810,13 @@ export const adminSessions = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     lastUsedAt: timestamp("last_used_at", { withTimezone: true }).notNull().defaultNow(),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
-    // 0.8.2: a session started on an approved phone (Control for iPhone). Such a session isn't tied
+    // A session started on an approved phone (Control for iPhone). Such a session isn't tied
     // to a network: every request must be signed by that phone's key instead (admin/devices.ts).
     deviceId: uuid("device_id").references((): AnyPgColumn => adminDevices.id, { onDelete: "cascade" }),
   },
 );
 
-// 0.8.2: phones approved for Glofly Control (Control for iPhone). Approved once from the home
+// Phones approved for Glofly Control (Control for iPhone). Approved once from the home
 // network with a code from desktop Control; afterwards the phone signs every request with its own
 // key (ECDSA P-256; only the public half is kept here), so it works from anywhere.
 export const adminDevices = pgTable(
@@ -834,7 +834,7 @@ export const adminDevices = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
     lastIp: text("last_ip"),
-    // Oct 28, 2026: Face ID sign-in. After a password + code sign-in the phone keeps a secret (its
+    // Face ID sign-in. After a password + code sign-in the phone keeps a secret (its
     // hash here) that, signed with the phone's key, starts a new session until remember_until
     // (14 days after that sign-in; then the password and code again).
     rememberHash: text("remember_hash"),
@@ -843,7 +843,7 @@ export const adminDevices = pgTable(
   (t) => [index("admin_devices_admin_idx").on(t.adminId)],
 );
 
-// 0.8.2: what Control alerted the admin about (pushes to the phone, desktop notifications, the
+// What Control alerted the admin about (pushes to the phone, desktop notifications, the
 // "Recent alerts" lists). Kept 30 days.
 export const adminAlerts = pgTable(
   "admin_alerts",
@@ -858,7 +858,7 @@ export const adminAlerts = pgTable(
   (t) => [index("admin_alerts_created_idx").on(t.createdAt)],
 );
 
-// 0.8.2: the server's ups and downs (Control → Server → Uptime). "outage" = it stopped answering by
+// The server's ups and downs (Control → Server → Uptime). "outage" = it stopped answering by
 // itself; "restart" = restarted from Control; "pause" = Glofly paused from Control.
 export const uptimeEvents = pgTable(
   "uptime_events",
@@ -921,7 +921,7 @@ export type ReportSnapshot = {
   people: { id: string; username: string; displayName: string }[];
   chat: { kind: "dm" | "group"; name: string | null } | NebulaReportChat | null;
 };
-/** 2.0: a reported message in a constellation's nebula. */
+/** A reported message in a constellation's nebula. */
 export type NebulaReportChat = {
   kind: "nebula";
   name: string;
@@ -974,14 +974,14 @@ export const userNotices = pgTable(
     body: text("body").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     seenAt: timestamp("seen_at", { withTimezone: true }),
-    // 0.8.2: they may answer it (their reply goes to Control → Inbox), and which admin sent it.
+    // They may answer it (their reply goes to Control → Inbox), and which admin sent it.
     allowReply: boolean("allow_reply").notNull().default(false),
     sentBy: uuid("sent_by"),
   },
   (t) => [index("user_notices_user_idx").on(t.userId)],
 );
 
-// 0.8.2: answers to a Glofly Team message (Control → Inbox).
+// Answers to a Glofly Team message (Control → Inbox).
 export const teamReplies = pgTable(
   "team_replies",
   {
@@ -1019,7 +1019,7 @@ export const announcements = pgTable("announcements", {
   endedAt: timestamp("ended_at", { withTimezone: true }),
 });
 
-// Nicknames (Oct 2026): a name someone gave another person, only they see it. The server swaps it
+// Nicknames: a name someone gave another person, only they see it. The server swaps it
 // in for the person's display name in everything it sends that someone (see profile/nicknames.ts).
 export const nicknames = pgTable(
   "nicknames",
@@ -1035,12 +1035,12 @@ export const nicknames = pgTable(
   },
   (t) => [
     primaryKey({ columns: [t.ownerId, t.targetId] }),
-    // Robustness round (Nov 14): foreign key lookups on deletes use an index.
+    // Robustness round: foreign key lookups on deletes use an index.
     index("nicknames_target_idx").on(t.targetId),
   ],
 );
 
-// "Notify me when they come online" (0.3.0): the owner gets a notification when the target goes
+// "Notify me when they come online": the owner gets a notification when the target goes
 // from offline to online. Off by default; set per person on their profile.
 export const onlineAlerts = pgTable(
   "online_alerts",
@@ -1056,7 +1056,7 @@ export const onlineAlerts = pgTable(
   (t) => [primaryKey({ columns: [t.ownerId, t.targetId] }), index("online_alerts_target_idx").on(t.targetId)],
 );
 
-// "Invite your friends" (0.3.0): someone emailed a friend a link to join Glofly. Signing up from
+// "Invite your friends": someone emailed a friend a link to join Glofly. Signing up from
 // the link (glofly.app/join) makes the two of you friends straight away, even when sign-ups are
 // invite-only. The link's token is only stored hashed.
 export const friendInvites = pgTable(
@@ -1119,7 +1119,7 @@ export const friendLinkUses = pgTable(
 // is permission-checked on the server (constellations/perms.ts). Older apps never see any of it.
 
 export const constellationVisibility = pgEnum("constellation_visibility", ["invite", "public", "approval"]);
-// Communities round (Nov 2026): "forum" (posts with titles and tags; each post is a thread).
+// "forum" (posts with titles and tags; each post is a thread).
 export const nebulaKind = pgEnum("nebula_kind", ["text", "voice", "forum", "stage", "announcement"]);
 export const constellationRoleKind = pgEnum("constellation_role_kind", ["admin", "moderator", "member", "custom"]);
 
@@ -1145,12 +1145,12 @@ export const constellations = pgTable(
     // record until the admin removes it for good. Null = normal.
     takenDownAt: timestamp("taken_down_at", { withTimezone: true }),
     takedownReason: text("takedown_reason"),
-    // 0.8.2, Control: frozen = members can read but nobody can post or join until it's unfrozen;
+    // Control: frozen = members can read but nobody can post or join until it's unfrozen;
     // invites off = its invite links stop working and no new ones can be made.
     frozenAt: timestamp("frozen_at", { withTimezone: true }),
-    // Communities round: the "Glofly" member the built-in tools post as (made on first use).
+    // The "Glofly" member the built-in tools post as (made on first use).
     toolBotId: uuid("tool_bot_id"),
-    // Communities round 4.3 (approved boards 25–28): questions new members answer after the
+    // Communities round 4.3: questions new members answer after the
     // welcome screen (@glofly/shared OnboardingSettings; null = never set up).
     onboarding: jsonb("onboarding").$type<OnboardingSettings>(),
     invitesOffAt: timestamp("invites_off_at", { withTimezone: true }),
@@ -1167,9 +1167,9 @@ export const constellations = pgTable(
     // 0.7.5 celebrations already posted: the highest member milestone and birthday year.
     celebratedMembers: integer("celebrated_members").notNull().default(0),
     celebratedYears: integer("celebrated_years").notNull().default(0),
-    // 0.9.3: owners can stop members forwarding its messages to other chats.
+    // Owners can stop members forwarding its messages to other chats.
     forwardingOff: boolean("forwarding_off").notNull().default(false),
-    // Communities round 2 (Night watch, board 1d): @glofly/shared SafetySettings (null = the
+    // @glofly/shared SafetySettings (null = the
     // defaults: raid protection and the mention cap on, verification off), and the raid state:
     // joins paused until then, and when the last raid was noticed.
     safety: jsonb("safety"),
@@ -1202,9 +1202,9 @@ export const constellationRoles = pgTable(
     position: integer("position").notNull(),
     // @glofly/shared ConstellationPermission ids
     permissions: text("permissions").array().notNull().default(sql`'{}'::text[]`),
-    // 0.7.5: members can give themselves this role (welcome screen, "Your roles").
+    // Members can give themselves this role (welcome screen, "Your roles").
     selfAssign: boolean("self_assign").notNull().default(false),
-    // Communities round 4.2 (board 24): anyone can @mention this role (people with "Mention
+    // Communities round 4.2: anyone can @mention this role (people with "Mention
     // @everyone, @here and all roles" always can).
     mentionable: boolean("mentionable").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -1228,13 +1228,13 @@ export const constellationMembers = pgTable(
     notify: text("notify").notNull().default("all"),
     // Where they dragged it on the dashboard / icon strip (null = never moved).
     position: integer("position"),
-    // 0.9.3: pinned to their desktop sidebar (its place among their pins; null = not pinned).
+    // Pinned to their desktop sidebar (its place among their pins; null = not pinned).
     sidebarPin: integer("sidebar_pin"),
-    // 0.7.5: they saw the welcome screen (null = show it; set for everyone already in) and
+    // They saw the welcome screen (null = show it; set for everyone already in) and
     // agreed to the house rules.
     welcomedAt: timestamp("welcomed_at", { withTimezone: true }),
     rulesAgreedAt: timestamp("rules_agreed_at", { withTimezone: true }),
-    // Communities round 4.2 (board 23): the constellation's notification window. Muted until then
+    // Communities round 4.2: the constellation's notification window. Muted until then
     // (no sounds, pop-ups or badges; @mentions of you still get through; year 9999 = until I turn
     // it on); @everyone/@here and role mentions don't notify; replies in followed trails and
     // signals notify (by the level above).
@@ -1247,7 +1247,7 @@ export const constellationMembers = pgTable(
     onboardingAnswers: jsonb("onboarding_answers").$type<Record<string, string[]>>().notNull().default({}),
     onboardedAt: timestamp("onboarded_at", { withTimezone: true }),
     shownNebulas: uuid("shown_nebulas").array().notNull().default(sql`'{}'::uuid[]`),
-    // Communities round 2: joined during a raid; their messages wait for a moderator (raidHold).
+    // Joined during a raid; their messages wait for a moderator (raidHold).
     raidHold: boolean("raid_hold").notNull().default(false),
   },
   (t) => [
@@ -1271,7 +1271,7 @@ export const constellationMemberRoles = pgTable(
       .references(() => constellationRoles.id, { onDelete: "cascade" }),
   },
   (t) => [
-    // Robustness round (Nov 14): foreign key lookups on deletes use an index.
+    // Robustness round: foreign key lookups on deletes use an index.
     index("constellation_member_roles_user_idx").on(t.userId),
     primaryKey({ columns: [t.constellationId, t.userId, t.roleId] }),
     index("constellation_member_roles_role_idx").on(t.roleId),
@@ -1315,12 +1315,12 @@ export const nebulas = pgTable(
     // is kept in its conversation's members (constellations/access.ts syncNebulaAccess).
     visibility: text("visibility").notNull().default("everyone"),
     roleIds: uuid("role_ids").array().notNull().default(sql`'{}'::uuid[]`),
-    // Communities round (Glofly tools): people who see it whatever their roles (a ticket's opener).
+    // People who see it whatever their roles (a ticket's opener).
     userIds: uuid("user_ids").array().notNull().default(sql`'{}'::uuid[]`),
     // Communities round 4.3: with onboarding on, an "optional" nebula for everyone is only seen
     // by people who picked it (an answer or Browse nebulas; constellation_members.shown_nebulas).
     optional: boolean("optional").notNull().default(false),
-    // Communities round: threads + forums. Who may start threads (text nebulas), how long a quiet
+    // Threads + forums. Who may start threads (text nebulas), how long a quiet
     // thread or post stays open, and a forum's tags, guidelines, required tag and default sort.
     threadsStaffOnly: boolean("threads_staff_only").notNull().default(false),
     threadCloseDays: integer("thread_close_days").notNull().default(7),
@@ -1328,7 +1328,7 @@ export const nebulas = pgTable(
     forumGuidelines: text("forum_guidelines"),
     forumRequireTag: boolean("forum_require_tag").notNull().default(false),
     forumSort: text("forum_sort").notNull().default("activity"),
-    // Communities round 2: a stage nebula's speaker limit (each stage starts with it).
+    // A stage nebula's speaker limit (each stage starts with it).
     stageSpeakerLimit: integer("stage_speaker_limit").notNull().default(25),
     conversationId: uuid("conversation_id")
       .notNull()
@@ -1412,17 +1412,17 @@ export const constellationBans = pgTable(
     bannedBy: uuid("banned_by").references(() => users.id, { onDelete: "set null" }),
     reason: text("reason"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-    // Communities round 2 (board 1c): appeals "now" / "later" (after 7 days) / "never".
+    // Appeals "now" / "later" (after 7 days) / "never".
     appeals: text("appeals").notNull().default("now"),
   },
   (t) => [
     primaryKey({ columns: [t.constellationId, t.userId] }),
-    // Robustness round (Nov 14): foreign key lookups on deletes use an index.
+    // Robustness round: foreign key lookups on deletes use an index.
     index("constellation_bans_user_idx").on(t.userId),
   ],
 );
 
-// Communities round 2 (boards 2a–2c): a constellation's own emoji and stickers. Pictures are in
+// A constellation's own emoji and stickers. Pictures are in
 // storage at emoji/<constellation>/<id>.webp, cleaned like every upload (re-saved, no metadata).
 export const constellationEmoji = pgTable(
   "constellation_emoji",
@@ -1447,7 +1447,7 @@ export const constellationEmoji = pgTable(
   ],
 );
 
-// Communities round 2 (board 1c): a banned person asking the moderators to reconsider. One per
+// A banned person asking the moderators to reconsider. One per
 // ban at a time; another 30 days after a "no". Moderators see their name and this message only.
 export const constellationAppeals = pgTable(
   "constellation_appeals",
@@ -1474,7 +1474,7 @@ export const constellationAppeals = pgTable(
   ],
 );
 
-// Communities round 2 (board 1a): nebula messages members reported to the constellation's
+// Nebula messages members reported to the constellation's
 // moderators (Night watch → Reports). One open report per message; more people reporting it add
 // to `reporter_ids`. `excerpt` is the message as first reported (kept 180 days, like the mod log).
 export const constellationReports = pgTable(
@@ -1520,7 +1520,7 @@ export const constellationAuditLog = pgTable(
   },
   (t) => [
     index("constellation_audit_constellation_idx").on(t.constellationId, t.createdAt),
-    // Communities round 2: the mod log's filters (one member, one kind of action).
+    // The mod log's filters (one member, one kind of action).
     index("constellation_audit_target_idx").on(t.constellationId, t.targetUserId, t.createdAt),
     index("constellation_audit_action_idx").on(t.constellationId, t.action, t.createdAt),
   ],
@@ -1554,7 +1554,7 @@ export const userGames = pgTable(
   (t) => [primaryKey({ columns: [t.userId, t.gameKey] })],
 );
 
-// 0.9.3: accounts linked in Settings → Connections (Steam, Twitch, Kick). Only the other site's
+// Accounts linked in Settings → Connections (Steam, Twitch, Kick). Only the other site's
 // id and name are kept (never a password or a sign-in token). One Glofly account per outside
 // account, one outside account per site per Glofly account.
 export const linkedAccounts = pgTable(
@@ -1585,7 +1585,7 @@ export const linkedAccounts = pgTable(
   ],
 );
 
-// 0.9.3: channels Glofly listens to for "went live" (Twitch EventSub, Kick webhooks) or new videos
+// Channels Glofly listens to for "went live" (Twitch EventSub, Kick webhooks) or new videos
 // (YouTube WebSub), for linked accounts and constellation Live alerts. One row per channel.
 export const streamWatches = pgTable(
   "stream_watches",
@@ -1604,7 +1604,7 @@ export const streamWatches = pgTable(
   (t) => [primaryKey({ columns: [t.provider, t.channelId] })],
 );
 
-// 0.9.1: box art from IGDB, one row per game (by Glofly's game key, the name in lower case). Looked
+// Box art from IGDB, one row per game (by Glofly's game key, the name in lower case). Looked
 // up by the server only (games/igdb.ts); igdb_id null = looked up and nothing matched (tried again
 // after 30 days). cover_id is IGDB's image id; the picture is fetched, re-saved and served by Glofly.
 export const gameArt = pgTable("game_art", {
@@ -1616,7 +1616,7 @@ export const gameArt = pgTable("game_art", {
   checkedAt: timestamp("checked_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
-// Glofly 2.0: nebulas someone pinned to the dock on Glofly home ("Pin to Glofly dock"), in their order.
+// Nebulas someone pinned to the dock on Glofly home ("Pin to Glofly dock"), in their order.
 export const nebulaPins = pgTable(
   "nebula_pins",
   {
@@ -1631,7 +1631,7 @@ export const nebulaPins = pgTable(
   },
   (t) => [
     primaryKey({ columns: [t.userId, t.nebulaId] }),
-    // Robustness round (Nov 14): foreign key lookups on deletes use an index.
+    // Robustness round: foreign key lookups on deletes use an index.
     index("nebula_pins_nebula_idx").on(t.nebulaId),
   ],
 );
@@ -1694,7 +1694,7 @@ export const pinnedMessages = pgTable(
   },
   (t) => [
     primaryKey({ columns: [t.conversationId, t.messageId] }),
-    // Robustness round (Nov 14): foreign key lookups on deletes use an index.
+    // Robustness round: foreign key lookups on deletes use an index.
     index("pinned_messages_message_idx").on(t.messageId),
   ],
 );
@@ -1719,7 +1719,7 @@ export const scheduledMessages = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
-    // Robustness round (Nov 14): foreign key lookups on deletes use an index.
+    // Robustness round: foreign key lookups on deletes use an index.
     index("scheduled_messages_conversation_idx").on(t.conversationId),
     index("scheduled_messages_due_idx").on(t.sendAt).where(sql`${t.failed} is null`),
     index("scheduled_messages_sender_idx").on(t.senderId, t.conversationId),
@@ -1753,7 +1753,7 @@ export const appErrors = pgTable(
 );
 
 // ---------------------------------------------------------------------------------------------
-// 0.8.0 Constellations community tools (approved Oct 20 boards 13, 14, 15)
+// 0.8.0 Constellations community tools (14, 15)
 
 // AutoMod lite: one row per constellation that turned something on (no row = all off).
 export const constellationAutomod = pgTable("constellation_automod", {
@@ -1798,13 +1798,13 @@ export const automodHeld = pgTable(
     releasedAt: timestamp("released_at", { withTimezone: true }),
     releasedBy: uuid("released_by").references(() => users.id, { onDelete: "set null" }),
     releasedMessageId: uuid("released_message_id").references(() => messages.id, { onDelete: "set null" }),
-    // Communities round 2: "Keep hidden" in Night watch (out of the queue, never posted).
+    // "Keep hidden" in Night watch (out of the queue, never posted).
     dismissedAt: timestamp("dismissed_at", { withTimezone: true }),
     dismissedBy: uuid("dismissed_by").references(() => users.id, { onDelete: "set null" }),
   },
   (t) => [
     index("automod_held_constellation_idx").on(t.constellationId, t.createdAt),
-    // Robustness round (Nov 14): foreign key lookups on deletes use an index.
+    // Robustness round: foreign key lookups on deletes use an index.
     index("automod_held_conversation_idx").on(t.conversationId),
   ],
 );
@@ -1837,7 +1837,7 @@ export const constellationEvents = pgTable(
     startedAt: timestamp("started_at", { withTimezone: true }),
   },
   (t) => [
-    // Robustness round (Nov 14): foreign key lookups on deletes use an index.
+    // Robustness round: foreign key lookups on deletes use an index.
     index("constellation_events_message_idx").on(t.messageId),
     index("constellation_events_constellation_idx").on(t.constellationId, t.startsAt),
     index("constellation_events_due_idx").on(t.startsAt).where(sql`${t.cancelledAt} is null and ${t.startedAt} is null`),
@@ -1880,7 +1880,7 @@ export const inboxState = pgTable("inbox_state", {
   clearedAt: timestamp("cleared_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
-// Oct 28, 2026 (Control → Insights): which days each person used Glofly, in Glofly's time zone
+// Which days each person used Glofly, in Glofly's time zone
 // (GLOFLY_TIME_ZONE), and the first app they used that day. Written once a day per person
 // (activity.ts). Daily/weekly/monthly active people and "came back after N days" come from here.
 export const activeDays = pgTable(
@@ -1896,7 +1896,7 @@ export const activeDays = pgTable(
   (t) => [primaryKey({ columns: [t.userId, t.day] }), index("active_days_day_idx").on(t.day)],
 );
 
-// ───────────── Communities round (Nov 2026): constellation Integrations ─────────────
+// ───────────── Communities round: constellation Integrations ─────────────
 
 // API keys for bots and game servers. A key works for its one constellation only and acts as its
 // bot (a users row with bot = true, a member with a role, so the usual rank rules apply). Only the
@@ -2020,7 +2020,7 @@ export const constellationCommands = pgTable(
   (t) => [uniqueIndex("constellation_commands_name_idx").on(t.constellationId, t.name)],
 );
 
-// ───────────── Communities round (Nov 2026): Sign in with Glofly (OAuth 2.0 + OpenID Connect) ─────────────
+// ───────────── Communities round: Sign in with Glofly (OAuth 2.0 + OpenID Connect) ─────────────
 
 // Apps people can sign in to with Glofly, registered by developers (Settings → Developer).
 // Confidential apps (a server) have a client secret (SHA-256 stored, shown once); public apps
@@ -2123,9 +2123,9 @@ export const oauthTokens = pgTable(
   ],
 );
 
-// ───────────── Communities round (Nov 2026): Glofly tools (built in, no bot to invite) ─────────────
+// ───────────── Communities round: Glofly tools (built in, no bot to invite) ─────────────
 
-// Each tool's switch and settings per constellation (approved canvas board 15).
+// Each tool's switch and settings per constellation.
 // tool: "tickets" | "welcome" | "buttonRoles" | "logging" | "giveaways"
 export const constellationTools = pgTable(
   "constellation_tools",
@@ -2195,12 +2195,12 @@ export const giveawayEntries = pgTable(
   },
   (t) => [
     primaryKey({ columns: [t.giveawayId, t.userId] }),
-    // Robustness round (Nov 14): foreign key lookups on deletes use an index.
+    // Robustness round: foreign key lookups on deletes use an index.
     index("giveaway_entries_user_idx").on(t.userId),
   ],
 );
 
-// Communities round (Nov 2026): Linked game servers. A game server's script (FiveM/RedM license,
+// Linked game servers. A game server's script (FiveM/RedM license,
 // Minecraft UUID) asks Glofly about a player with its constellation API key ("link" permission).
 // Not linked yet → a one-time code (6 digits, 10 minutes, one use) the player types into Glofly
 // (Settings → Linked game servers → Enter a code). One player per Glofly account per constellation
@@ -2260,7 +2260,7 @@ export const gameLinks = pgTable(
   ],
 );
 
-// Communities round (Nov 2026): threads off a message in a text nebula, and forum posts (a forum
+// Threads off a message in a text nebula, and forum posts (a forum
 // nebula's posts are threads with a title and tags). Replies are messages in the nebula's own
 // conversation with thread_id set, so every permission check on the nebula covers them.
 export const nebulaThreads = pgTable(
@@ -2312,7 +2312,7 @@ export const threadFollows = pgTable(
   (t) => [primaryKey({ columns: [t.threadId, t.userId] }), index("thread_follows_user_idx").on(t.userId)],
 );
 
-// 0.9.3 Constellation settings → Live alerts (approved boards 4–5): post in a nebula when a
+// 0.9.3 Constellation settings → Live alerts: post in a nebula when a
 // Twitch or Kick channel goes live, or a YouTube channel posts a video. Listening is shared with
 // linked accounts through stream_watches (provider + channel id).
 export const constellationLiveAlerts = pgTable(
@@ -2343,7 +2343,7 @@ export const constellationLiveAlerts = pgTable(
   ],
 );
 
-// Communities round 2 (board 3a): a live stage in a stage nebula (one at a time). Its LiveKit room
+// A live stage in a stage nebula (one at a time). Its LiveKit room
 // is `stage-<id>`: speakers get passes that may send, listeners passes that only receive.
 export const stages = pgTable(
   "stages",
@@ -2385,12 +2385,12 @@ export const stagePeople = pgTable(
   },
   (t) => [
     primaryKey({ columns: [t.stageId, t.userId] }),
-    // Robustness round (Nov 14): foreign key lookups on deletes use an index.
+    // Robustness round: foreign key lookups on deletes use an index.
     index("stage_people_user_idx").on(t.userId),
   ],
 );
 
-// Communities round 2 (board 3b): a constellation following an announcement nebula. New posts are
+// A constellation following an announcement nebula. New posts are
 // copied into target_nebula_id (a text nebula in the follower's constellation).
 export const announcementFollows = pgTable(
   "announcement_follows",
@@ -2423,7 +2423,7 @@ export const crosspostCopies = pgTable(
   (t) => [index("crosspost_copies_source_idx").on(t.sourceMessageId)],
 );
 
-// Communities round 2 (boards 5a–5b): a constellation's Discord bridge. One Discord server per
+// A constellation's Discord bridge. One Discord server per
 // constellation (and per Discord server). The bridge acts in Glofly as a bot with an API key
 // (messages:read + messages:write on the paired nebulas), so members see "shared with Discord".
 export const discordBridges = pgTable(
@@ -2446,7 +2446,7 @@ export const discordBridges = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     // The bot was removed from the Discord server (nothing goes across until it's added back).
     lostAt: timestamp("lost_at", { withTimezone: true }),
-    // 0.12.0: new Discord channels auto-bridge couldn't match (waiting for a manager to choose).
+    // New Discord channels auto-bridge couldn't match (waiting for a manager to choose).
     newChannels: jsonb("new_channels").$type<DiscordNewChannel[]>().notNull().default(sql`'[]'::jsonb`),
   },
 );
@@ -2492,7 +2492,7 @@ export const discordBridgeMessages = pgTable(
   (t) => [index("discord_bridge_messages_discord_idx").on(t.discordMessageId)],
 );
 
-// Nov 28, 2026: a Discord voice channel paired with a voice nebula. Presence only (who's in each
+// A Discord voice channel paired with a voice nebula. Presence only (who's in each
 // room is shown on the other side); no sound crosses. The bot keeps one message in the voice
 // channel's chat up to date ("On Glofly in #hangout: …").
 export const discordBridgeVoice = pgTable(
@@ -2515,7 +2515,7 @@ export const discordBridgeVoice = pgTable(
   (t) => [index("discord_bridge_voice_bridge_idx").on(t.bridgeId)],
 );
 
-// ───────────── Campfire (phase 1, Nov 2026): the tabletop ─────────────
+// ───────────── Campfire (phase 1): the tabletop ─────────────
 // A campaign lives in a constellation (opened from a voice nebula) or a group chat. Everything a
 // player sees is filtered on the server (campfire/view.ts): fog, the GM layer, notes, NPC sheets.
 
@@ -2536,12 +2536,12 @@ export const campfireCampaigns = pgTable(
     settings: jsonb("settings").$type<CampaignSettings>().notNull(),
     combat: jsonb("combat").$type<CombatState>(),
     music: jsonb("music").$type<MusicState>(),
-    // Round A (Nov 2026): the hub's pitch and banner, party loot, and where it stood when it moved here.
+    // The hub's pitch and banner, party loot, and where it stood when it moved here.
     pitch: text("pitch").notNull().default(""),
     bannerFileId: uuid("banner_file_id").references((): AnyPgColumn => campfireFiles.id, { onDelete: "set null" }),
     loot: jsonb("loot").$type<PartyLoot>(),
     progress: jsonb("progress").$type<CampaignProgress>(),
-    // Round B (Nov 2026): pause and spotlight.
+    // Pause and spotlight.
     live: jsonb("live").$type<TableLive>(),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -2566,7 +2566,7 @@ export const campfireMembers = pgTable(
     // "gm" | "player"
     role: text("role").notNull().default("player"),
     joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
-    // Round B: the game master removed them from this table (they can't open it until let back in).
+    // The game master removed them from this table (they can't open it until let back in).
     removedAt: timestamp("removed_at", { withTimezone: true }),
   },
   (t) => [primaryKey({ columns: [t.campaignId, t.userId] }), index("campfire_members_user_idx").on(t.userId)],
@@ -2640,7 +2640,7 @@ export const campfireTokens = pgTable(
     showName: boolean("show_name").notNull().default(true),
     controlledBy: uuid("controlled_by").array().notNull().default(sql`'{}'::uuid[]`),
     z: integer("z").notNull().default(0),
-    // Round B: height in feet, the game master's lock, and rounds left on timed conditions.
+    // Height in feet, the game master's lock, and rounds left on timed conditions.
     elevation: integer("elevation").notNull().default(0),
     locked: boolean("locked").notNull().default(false),
     conditionTimers: jsonb("condition_timers").$type<Record<string, number>>().notNull().default({}),
@@ -2693,7 +2693,7 @@ export const campfirePending = pgTable(
   (t) => [index("campfire_pending_campaign_idx").on(t.campaignId)],
 );
 
-// ───────────── Campfire Round A: sessions, quests, journal, homebrew (Nov 2026) ─────────────
+// ───────────── Campfire Round A: sessions, quests, journal, homebrew ─────────────
 
 export const campfireSessions = pgTable(
   "campfire_sessions",
@@ -2853,7 +2853,7 @@ export const campfireTracks = pgTable(
   (t) => [index("campfire_tracks_campaign_idx").on(t.campaignId)],
 );
 
-// Round B: the game master's own sound board clips (uploaded audio, 15 s at most).
+// The game master's own sound board clips (uploaded audio, 15 s at most).
 export const campfireSounds = pgTable(
   "campfire_sounds",
   {

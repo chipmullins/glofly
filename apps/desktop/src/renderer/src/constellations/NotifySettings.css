@@ -1,4 +1,4 @@
-/* Communities round 4.2 (approved board 23): a constellation's notification window. */
+/* Communities round 4.2: a constellation's notification window. */
 
 .nf-sheet {
   max-width: 540px;
@@ -253,7 +253,7 @@
   min-width: 80px;
 }
 
-/* The bell on a nebula (board 23, right): constellation link + mute choices */
+/* The bell on a nebula (right): constellation link + mute choices */
 .cx-menu-note {
   margin-left: auto;
   padding-left: 12px;

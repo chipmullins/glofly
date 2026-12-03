@@ -50,7 +50,7 @@ import { parseSlashCommand, type ConstellationCommand } from '@glofly/shared'
 import { integrations } from '@/api/integrations'
 import { useCallStripHeight } from '@/calls/CallOverlay'
 
-// A text nebula (canvas boards 4 and 4b): the chat with role colors and badges, @you rows,
+// A text nebula: the chat with role colors and badges, @you rows,
 // polls, the voice Join card, and the read-only / timed-out states. Messages go through the same
 // routes as any chat (the server checks who can post).
 
@@ -104,14 +104,14 @@ export function NebulaChat({
   const composer = useRef<ComposerHandle>(null)
   const list = useRef<FlatList<NebulaRowInfo>>(null)
   const uploads = useUploads(n.conversationId)
-  // 0.7.3: pinned messages (pinning: people who can manage messages here), send later
+  // Pinned messages (pinning: people who can manage messages here), send later
   const pinsApi = usePins(n.conversationId)
   const scheduled = useScheduled(n.conversationId)
   const [pinsOpen, setPinsOpen] = useState(false)
   const [scheduledOpen, setScheduledOpen] = useState(false)
   const [laterText, setLaterText] = useState<string | null>(null)
   const voice = useVoice(n.conversationId)
-  // Communities round: the constellation's slash commands and bot buttons.
+  // The constellation's slash commands and bot buttons.
   const [commands, setCommands] = useState<ConstellationCommand[]>([])
   const hasBots = c.members.some((m) => m.user.bot)
   useEffect(() => {
@@ -189,7 +189,7 @@ export function NebulaChat({
   useKeyCommand('escape', () => setSearching(false), focused && searching)
 
   function onSend(text: string) {
-    // Communities round: a bot's slash command posts my message through the server and tells the bot.
+    // A bot's slash command posts my message through the server and tells the bot.
     const command = !editing && !uploads.items.length ? parseSlashCommand(text) : null
     if (command && commands.some((x) => x.name === command.name)) {
       setReply(null)
@@ -278,7 +278,7 @@ export function NebulaChat({
   }
 
   /** Press and hold a message: reactions, Reply, Copy, Report; moderators get Time out and Delete. */
-  /** Communities round: a message's thread (board 20) */
+  /** A message's thread */
   function openThread(m: Message) {
     if (m.thread) router.push({ pathname: '/constellations/[cid]/thread/[tid]', params: { cid: c.id, tid: m.thread.id, nid: n.id } })
   }
@@ -297,7 +297,7 @@ export function NebulaChat({
       ...(canAct ? [{ key: 'reply', label: 'Reply', icon: <Icon name="reply" size={18} color={N.ink} /> }] : []),
       ...(m.body && !special(m) ? [{ key: 'copy', label: 'Copy text', icon: <Icon name="copy" size={18} color={N.ink} /> }] : []),
       ...(c.forwarding !== false && !m.deleted && !m.event && !m.lantern && !m.poll && !m.game && !m.buttons?.length ? [{ key: 'forward', label: 'Forward', icon: <Icon name="send" size={18} color={N.ink} /> }] : []),
-      // Communities round: a thread off this message (or open the one it has)
+      // A thread off this message (or open the one it has)
       ...(!m.deleted && !m.event && !m.lantern && (m.thread || (canAct && (!n.threadsStaffOnly || can(c, 'manageNebulas') || can(c, 'deleteMessages'))))
         ? [{ key: 'thread', label: m.thread ? 'Open trail' : 'Start a trail', icon: <Icon name="reply" size={18} color={N.ink} /> }]
         : []),
@@ -413,7 +413,7 @@ export function NebulaChat({
 
   const latest = useRef({ react, jumpTo, messageMenu })
   latest.current = { react, jumpTo, messageMenu }
-  // 0.8.0: opened from the Inbox or search at a message
+  // Opened from the Inbox or search at a message
   const loadedOnce = !!messages?.loaded
   useEffect(() => {
     if (!loadedOnce) return
@@ -424,7 +424,7 @@ export function NebulaChat({
   const onQuote = useCallback((mid: string) => void latest.current.jumpTo(mid), [])
   const onPhoto = useCallback((m: Message, index: number) => setViewer({ message: m, index }), [])
   const onFace = useCallback((uid: string) => openMemberSheet(c.id, uid), [c.id])
-  // 4.2 (board 30): @everyone / @here / @Role in messages and the @ list
+  // @everyone / @here / @Role in messages and the @ list
   const groups = useMemo(() => mentionGroupsOf(c, meId), [c, meId])
   const renderRow = useCallback(
     ({ item: raw }: { item: NebulaRowInfo }) => {
@@ -454,7 +454,7 @@ export function NebulaChat({
     [c, meId, people, members, highlight, canAct, onReact, onQuote, onFace, onPhoto, memberIds, firstNew, newSince, eventCards, onButton, groups],
   )
 
-  // Phones: swipe left on the chat for the members (the canvas's other way in, besides the button).
+  // Phones: swipe left on the chat for the members (besides the button).
   const membersSwipe = Gesture.Fling()
     .runOnJS(true)
     .enabled(!wide)

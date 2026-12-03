@@ -7,7 +7,7 @@ import { inform } from '@/ui/dialogs'
 import { useCall } from './controller'
 import { setWatchDucking, setWatchMixing } from './media'
 
-// Watch Together (0.5.0) on phones: what the call you're in is watching, kept up to date from
+// Watch Together on phones: what the call you're in is watching, kept up to date from
 // the server, and the buttons that change it (same rules as the desktop app: every button goes
 // through the server, which tells everyone).
 
@@ -68,7 +68,7 @@ export function startWatch() {
   useCall.subscribe((s) => followWatch(s.call?.id ?? null))
   // iPhone: the call's echo canceller turns the video's sound down; less so while a video is on.
   useWatchStore.subscribe((s) => setWatchDucking(!!s.watch))
-  // iPhone (Oct 31): the video's own audio session silenced the call both ways; while a video is
+  // iPhone: the video's own audio session silenced the call both ways; while a video is
   // on, the call's session mixes with it (media.tsx setWatchMixing).
   useWatchStore.subscribe((s, prev) => {
     if (!!s.watch !== !!prev.watch) void setWatchMixing(!!s.watch)

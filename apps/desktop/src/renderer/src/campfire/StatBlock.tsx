@@ -25,7 +25,7 @@ import { useRollNow } from './sheetCore'
 import { CfWindow, SvgIcon } from './sheetBits'
 import './sheet.css'
 
-// GMs only (approved board SheetNpc): a monster's stat block, ready to roll. Either an NPC at the
+// GMs only: a monster's stat block, ready to roll. Either an NPC at the
 // table (its own sheet and HP) or one straight from the compendium (placing it makes NPCs).
 // Its rolls are GM-only so players never learn a monster's bonuses.
 
@@ -187,7 +187,7 @@ export function StatBlock({
         ? (t.tokens.find((x) => x.id === selectedId && x.characterId === ch.id) ?? null)
         : null))
     : null
-  // 0.11.3: pick the attack, then click the token it attacks (rolls only if it's in range).
+  // Pick the attack, then click the token it attacks (rolls only if it's in range).
   const toHit = async (a: SheetAttack): Promise<void> => {
     const ex = attackExpressions(sheet, a)
     await attackWith(
@@ -447,7 +447,7 @@ export function StatBlock({
 
 /**
  * "Melee Weapon Attack: +6 to hit, reach 5 ft., one target." → "Melee weapon attack, reach 5 ft,
- * one target." (the to-hit is on the button next to it, as on the board).
+ * one target." (the to-hit is on the button next to it).
  */
 function attackText(text: string): string {
   return text

@@ -108,7 +108,7 @@ function isBody(value: unknown): boolean {
   }
 }
 
-/** 0.8.2: pages a desktop alert can open (renderer Page names). */
+/** Pages a desktop alert can open (renderer Page names). */
 const ALERT_PAGES = new Set([
   'dashboard',
   'accounts',
@@ -120,7 +120,7 @@ const ALERT_PAGES = new Set([
   'audit'
 ])
 
-/** 0.8.2: a native notification for a Control alert; clicking it brings Control forward on that page. */
+/** A native notification for a Control alert; clicking it brings Control forward on that page. */
 function showAlert(title: string, body: string, page: string): void {
   if (!Notification.isSupported()) return
   const notification = new Notification({ title, body, silent: false })
@@ -175,7 +175,7 @@ function setUpIpc(): void {
     }
     return { ok: true, saved: true }
   })
-  // Oct 28, 2026: Accounts → Export data. The server writes the export into the audit log.
+  // Accounts → Export data. The server writes the export into the audit log.
   ipcMain.handle('control:export-account', async (event, id: unknown, note: unknown) => {
     if (!fromApp(event) || !mainWindow || typeof id !== 'string' || !text(note, 500)) {
       return { ok: false, message: 'Not allowed.' }

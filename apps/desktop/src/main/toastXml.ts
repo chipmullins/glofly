@@ -1,4 +1,4 @@
-// Glofly's own Windows notifications (0.9.3, approved canvas "Glofly Windows notifications:
+// Glofly's own Windows notifications (0.9.3 "Glofly Windows notifications:
 // today vs new"). Pure: builds the toast XML Windows draws, and reads back what a press on it
 // means. No Electron here, so it can be tested on its own (test/toastXml.test.ts).
 //

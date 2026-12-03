@@ -2,7 +2,7 @@ import type { DiscordVoicePresence } from '@glofly/shared'
 import { bridgeAvatarUrl } from '../lib/media'
 import './DiscordVoice.css'
 
-// Nov 28: under a voice nebula paired with a Discord voice channel (Settings → Discord bridge):
+// Under a voice nebula paired with a Discord voice channel (Settings → Discord bridge):
 // who's in that Discord channel right now, and a way to open it in Discord. No sound crosses; the
 // people in this nebula show in Discord the same way (the bridge's message in that channel's chat).
 

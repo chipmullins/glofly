@@ -1,4 +1,4 @@
-// Communities round 2: talking to Discord for the bridge (REST API v10 and OAuth2). Glofly's own
+// Talking to Discord for the bridge (REST API v10 and OAuth2). Glofly's own
 // Discord application ("Glofly Bridge"), set in .env:
 //
 //   DISCORD_CLIENT_ID=…        Developer Portal → your application → OAuth2 → Client ID
@@ -33,7 +33,7 @@ export const BOT_PERMISSIONS = (
 ).toString();
 
 /**
- * Gateway intents: servers, voice states (Nov 28: who's in voice channels; not privileged), server
+ * Gateway intents: servers, voice states (who's in voice channels; not privileged), server
  * messages, message content (a privileged intent: turn it on in the Developer Portal).
  */
 export const INTENTS = (1 << 0) | (1 << 7) | (1 << 9) | (1 << 15);
@@ -73,7 +73,7 @@ export async function discord<T>(method: string, path: string, body?: unknown, a
 }
 
 /**
- * Nov 28: a webhook post with files (multipart: payload_json + files[n]). Webhook calls carry their
+ * A webhook post with files (multipart: payload_json + files[n]). Webhook calls carry their
  * own token in the address, so no bot token is sent.
  */
 export async function discordFiles<T>(path: string, payload: unknown, files: { name: string; data: Buffer; type: string }[]): Promise<T> {

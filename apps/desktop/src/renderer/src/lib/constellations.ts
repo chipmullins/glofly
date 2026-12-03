@@ -39,7 +39,7 @@ import type {
   WelcomeSettings
 } from '@glofly/shared/constellations'
 
-// Glofly 2.0: Constellations and My games, as the screens call them. Every request goes through
+// Constellations and My games, as the screens call them. Every request goes through
 // window.glofly.constellations.request (the main process / web bridge only lets /constellations/…
 // and /games/… through).
 
@@ -68,7 +68,7 @@ export const api = {
     description?: string | null
   }) => call<Detail>('POST', '/constellations', values),
   /** The dashboard's "Adventure to new constellations": top tags and up to 3 to try */
-  // The nebula dock on Glofly home (2.0)
+  // The nebula dock on Glofly home
   pins: () => call<{ pins: PinnedNebula[] }>('GET', '/constellations/pins'),
   /** Nebulas with news (0.12.0: the main sidebar's Constellations section) */
   news: () => call<{ news: NebulaNews[] }>('GET', '/constellations/news'),
@@ -101,7 +101,7 @@ export const api = {
   dismissInvite: (inviteId: string) =>
     call<null>('POST', `/constellations/invites/${inviteId}/dismiss`),
   get: (id: string) => call<Detail>('GET', base(id)),
-  // 0.9.3: pinned to the sidebar (up to 5)
+  // Pinned to the sidebar (up to 5)
   sidebarPin: (id: string, on: boolean) =>
     call<null>(on ? 'PUT' : 'DELETE', `${base(id)}/sidebar-pin`),
   orderSidebarPins: (ids: string[]) =>
@@ -134,7 +134,7 @@ export const api = {
     call<Detail>('POST', `${base(id)}/welcome`, { agreed, roleIds }),
   myRoles: (id: string, roleIds: string[]) =>
     call<Detail>('PUT', `${base(id)}/me/roles`, { roleIds }),
-  /** 4.3 onboarding (boards 25–27) */
+  /** 4.3 onboarding */
   saveOnboarding: (id: string, body: { enabled: boolean; questions: OnboardingQuestion[]; optionalNebulaIds: string[] }) =>
     call<Detail>('PUT', `${base(id)}/onboarding`, body),
   answerOnboarding: (id: string, answers: Record<string, string[]>, done: boolean) =>
@@ -162,7 +162,7 @@ export const api = {
   leave: (id: string) => call<null>('POST', `${base(id)}/leave`),
   readAll: (id: string) => call<null>('POST', `${base(id)}/read`),
   notify: (id: string, level: NotifyLevel) => call<null>('PUT', `${base(id)}/notify`, { level }),
-  /** 4.2 (board 23): the rest of the notification window (mute: null unmutes) */
+  /** The rest of the notification window (mute: null unmutes) */
   notifySettings: (
     id: string,
     body: {
@@ -179,7 +179,7 @@ export const api = {
     call<Detail>('POST', `${base(id)}/categories`, { name }),
   renameCategory: (id: string, categoryId: string, name: string) =>
     call<Detail>('PATCH', `${base(id)}/categories/${categoryId}`, { name }),
-  /** 0.8.0: who can see a category (and everything inside it) */
+  /** Who can see a category (and everything inside it) */
   categoryVisibility: (
     id: string,
     categoryId: string,
@@ -204,7 +204,7 @@ export const api = {
       visibility?: NebulaVisibility
       roleIds?: string[]
       forum?: Partial<Omit<ForumSettings, 'tags'>> & { tags?: (Omit<ForumTag, 'id'> & { id?: string })[] }
-      // Communities round 2: stage nebulas
+      // Stage nebulas
       stageSpeakerLimit?: number
     }
   ) => call<Detail & { nebulaId: string }>('POST', `${base(id)}/nebulas`, values),
@@ -218,11 +218,11 @@ export const api = {
       categoryId: string | null
       visibility: NebulaVisibility
       roleIds: string[]
-      // Communities round: threads + forums
+      // Threads + forums
       threadsStaffOnly: boolean
       threadCloseDays: number
       forum: Partial<Omit<ForumSettings, 'tags'>> & { tags?: (Omit<ForumTag, 'id'> & { id?: string })[] }
-      // Communities round 2: stage nebulas
+      // Stage nebulas
       stageSpeakerLimit: number
     }>
   ) => call<Detail>('PATCH', `${base(id)}/nebulas/${nebulaId}`, changes),
@@ -232,7 +232,7 @@ export const api = {
     call<null>('POST', `${base(id)}/nebulas/${nebulaId}/voice/mute`, { userId, muted }),
   voiceDisconnect: (id: string, nebulaId: string, userId: string) =>
     call<null>('POST', `${base(id)}/nebulas/${nebulaId}/voice/disconnect`, { userId }),
-  /** 0.7.5: a watch-only pass to peek at a screen share before joining */
+  /** A watch-only pass to peek at a screen share before joining */
   voicePreview: (id: string, nebulaId: string) =>
     call<VoicePreviewPass>('POST', `${base(id)}/nebulas/${nebulaId}/voice/preview`),
   addRole: (
@@ -252,7 +252,7 @@ export const api = {
       color: RoleColor
       permissions: ConstellationPermission[]
       selfAssign: boolean
-      /** 4.2: anyone can @mention this role */
+      /** Anyone can @mention this role */
       mentionable: boolean
     }>
   ) => call<Detail>('PATCH', `${base(id)}/roles/${roleId}`, changes),
@@ -287,13 +287,13 @@ export const api = {
     ),
   // My games
   myGames: () => call<{ visibility: MyGamesVisibility; games: MyGame[] }>('GET', '/games/me'),
-  /** 0.9.1: "Find a game" (IGDB through Glofly; available false = not set up on this server) */
+  /** "Find a game" (IGDB through Glofly; available false = not set up on this server) */
   searchGames: (q: string) =>
     call<{ games: import('@glofly/shared').GameSearchResult[]; available: boolean }>(
       'GET',
       `/games/search?q=${encodeURIComponent(q)}`
     ),
-  /** Communities round: the card under a cfx.re/join link */
+  /** The card under a cfx.re/join link */
   cfxCard: (code: string) => call<CfxServerCard>('GET', `/games/cfx/${encodeURIComponent(code)}`),
   setGamesVisibility: (visibility: MyGamesVisibility) =>
     call<{ visibility: MyGamesVisibility }>('PUT', '/games/me/settings', { visibility }),
@@ -317,7 +317,7 @@ function encodeKey(key: string): string {
 
 /**
  * The highest role someone has in a constellation (Owner first, Member last). Roles people pick
- * themselves (0.7.5) are labels: they never count here.
+ * themselves are labels: they never count here.
  */
 export function topRole(c: ConstellationDetail, userId: string): ConstellationRole {
   if (c.ownerId === userId) return c.roles[0]
@@ -432,7 +432,7 @@ export function usePinnedNebulas(enabled: boolean): {
   return { pins, reload, setPins }
 }
 
-/** 0.12.0 (board 4): nebulas with news for the main sidebar's Constellations section. */
+/** Nebulas with news for the main sidebar's Constellations section. */
 export function useNebulaNews(enabled: boolean): { news: NebulaNews[]; reload: () => void } {
   const [news, setNews] = useState<NebulaNews[]>([])
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)

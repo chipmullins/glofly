@@ -7,7 +7,7 @@ import { api } from '../lib/constellations'
 import { MicIconLine } from './bits'
 import './Feel.css'
 
-// 0.7.5 "See who's in voice" (canvas board 11, approved): faces under each voice nebula, a soft
+// 0.7.5 "See who's in voice": faces under each voice nebula, a soft
 // glow pulse on whoever's talking, stacked faces when it's busy, and a LIVE preview of a screen
 // share on hover (a watch-only peek: no sound, hidden from the room, ended after a short while).
 

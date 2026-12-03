@@ -5,13 +5,13 @@ import { storage } from "../storage";
 import { noteRedisError, takeSlot } from "../rateLimit";
 import { firstLink, previewFor, previewImageKey, savePreviewImage } from "./links";
 
-// Link previews (0.5.0): made in the background after a message is sent (or edited), then
+// Link previews: made in the background after a message is sent (or edited), then
 // everyone gets the message again with its card (message:updated). See links.ts for the fetching.
 
 const LINKS_PER_MINUTE = 30;
 const PER_PERSON_PER_MINUTE = 6;
 
-// 0.8.0: counted in Redis (shared by every server process, kept through restarts). If Redis
+// Counted in Redis (shared by every server process, kept through restarts). If Redis
 // can't be reached, the counts fall back to this server's memory, as before.
 let recent: number[] = [];
 const bySender = new Map<string, number[]>();

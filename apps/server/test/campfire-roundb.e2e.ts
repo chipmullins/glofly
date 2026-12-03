@@ -1,4 +1,4 @@
-// Campfire Round B (Nov 2026): movement on your turn (speed, Dash, terrain, undo), timed
+// Campfire Round B: movement on your turn (speed, Dash, terrain, undo), timed
 // conditions, legendary actions, pause, spotlight, moving everyone's view, removing someone,
 // whispers, locks and the sound board. Run like campfire.e2e.ts:
 //

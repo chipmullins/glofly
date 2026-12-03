@@ -1,4 +1,4 @@
-// Communities round (Nov 2026): Sign in with Glofly (OAuth 2.0 + OpenID Connect, PKCE), against a
+// Sign in with Glofly (OAuth 2.0 + OpenID Connect, PKCE), against a
 // real server with real Postgres and Redis. Not part of `npm test`:
 //
 //   npm run dev -w apps/server
@@ -91,7 +91,7 @@ test("discovery and keys", { skip }, async () => {
   assert.equal(k.json.keys[0].d, undefined, "never the private part");
 });
 
-// 0.9.0: apps are only made in Glofly Control (admin/oauthApps.ts). Here they're put in the table the
+// Apps are only made in Glofly Control (admin/oauthApps.ts). Here they're put in the table the
 // same way Control does: Glofly's own, a privacy link, only the secret's SHA-256 stored.
 const madeApps: string[] = [];
 async function makeApp(o: { name: string; redirectUris: string[]; scopes: string[]; confidential: boolean; firstParty?: boolean }) {

@@ -31,7 +31,7 @@ import type { LiveFx } from './useTable'
 import { GLOW_KEY, speakingGlowOn, useMovement } from './tableHooks'
 import './roundB.css'
 
-// Campfire Round B on desktop/web (approved boards MoveDesktop, GmScreen, Voice, Terrain):
+// Campfire Round B on desktop/web (GmScreen, Voice, Terrain):
 // the movement bar on your turn, group actions on several tokens, the paused / spotlight /
 // whisper banners, the game master screen, and the sound board.
 

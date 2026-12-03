@@ -9,7 +9,7 @@ import { useTheme } from '@/ui/theme'
 import { haptic } from '@/constellations/motion'
 import { GAME_LOOK } from '@/lib/gameLinks'
 
-// Communities round (Nov 2026): Link a game server (approved canvas board 13). The code the game
+// Link a game server. The code the game
 // shows (6 digits, 10 minutes, one use) → "Link to Cozy RP's FiveM server?" → Link.
 
 export default function LinkCode() {

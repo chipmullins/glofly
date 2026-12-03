@@ -34,14 +34,14 @@ export const CSP = [
   "default-src 'none'",
   "script-src 'self'",
   "style-src 'self' 'unsafe-inline'",
-  // i.ytimg.com: the YouTube video's picture in the Watch together dialog (0.5.0)
+  // i.ytimg.com: the YouTube video's picture in the Watch together dialog
   `img-src 'self' data: blob: ${API_URL} https://i.ytimg.com https://media.giphy.com`,
   "font-src 'self'",
   `media-src 'self' blob: mediastream: ${API_URL}`,
   `connect-src 'self' ${API_URL} ${wsOrigin} wss://*.livekit.cloud https://*.livekit.cloud`,
   "worker-src 'self'",
   "manifest-src 'self'",
-  // Only the Glofly server's Watch Together player page (0.5.0)
+  // Only the Glofly server's Watch Together player page
   `frame-src ${API_URL}`,
   "frame-ancestors 'none'",
   "object-src 'none'",

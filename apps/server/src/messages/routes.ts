@@ -220,7 +220,7 @@ export async function hydrate(rows: MessageRow[]) {
     .orderBy(messageReactions.createdAt);
 
   const files = await attachmentsOf([...ids, ...replyIds]);
-  // Communities round: thread chips on messages threads were started from (nebulas only).
+  // Thread chips on messages threads were started from (nebulas only).
   const chips = await chipsFor(rows.filter((r) => !r.threadId).map((r) => r.id));
   const votes = await votesFor(rows.filter((r) => r.poll && !r.deletedAt).map((r) => r.id));
 
@@ -252,7 +252,7 @@ export async function hydrate(rows: MessageRow[]) {
       createdAt: r.createdAt,
       editedAt: deleted ? null : r.editedAt,
       deleted,
-      // Group events ("Chip renamed the group"): shown as a line, not a message bubble.
+      // Group events: shown as a line, not a message bubble.
       event: legacy ? null : (r.event ?? null),
       // Event lines added after 0.2.0 (a group photo): 0.2.1+ apps show these as lines; older
       // apps don't know them, so for them it's a plain message ("changed the group photo").
@@ -284,20 +284,20 @@ export async function hydrate(rows: MessageRow[]) {
       game: deleted || !r.game ? null : publicGame(r.game as unknown as GameState),
       lantern: r.lantern,
       lanternFadeAt: r.lanternFadeAt?.toISOString() ?? null,
-      // Communities round: a bot's buttons (left out entirely when there are none).
+      // A bot's buttons (left out entirely when there are none).
       ...(r.buttons?.length && !deleted ? { buttons: r.buttons } : {}),
-      // Communities round: threads (left out for ordinary messages).
+      // Threads (left out for ordinary messages).
       ...(r.threadId ? { threadId: r.threadId, ...(r.alsoInNebula ? { alsoInNebula: true } : {}) } : {}),
       ...(chips.has(r.id) ? { thread: chips.get(r.id) } : {}),
-      // 0.9.3: forwarded (older apps just show the text).
+      // Forwarded (older apps just show the text).
       ...(r.forwarded && !deleted ? { forwarded: r.forwarded } : {}),
-      // Communities round 2: a copy of a followed announcement.
+      // A copy of a followed announcement.
       ...(r.crosspost && !deleted ? { crosspost: r.crosspost } : {}),
-      // Communities round 2: copied from Discord (deleted ones keep the name: who it was).
+      // Copied from Discord (deleted ones keep the name: who it was).
       ...(r.bridged ? { bridged: r.bridged } : {}),
-      // 0.9.3: a constellation's Live alert (older apps show the text and link preview).
+      // A constellation's Live alert (older apps show the text and link preview).
       ...(r.liveCard && !deleted ? { liveCard: r.liveCard } : {}),
-      // Communities round 2: custom emoji in its text or reactions (older apps show :name:).
+      // Custom emoji in its text or reactions (older apps show :name:).
       ...(r.emojis?.length && !deleted ? { emojis: r.emojis } : {}),
       // Campfire: a /roll (older apps show the text, "🎲 Chip rolled 1d20+3: 17 (14 + 3)").
       ...(r.roll && !deleted ? { roll: r.roll } : {}),
@@ -314,7 +314,7 @@ function legacyEvent(event: ChatEvent | null): { body: string } | null {
 function quoteOf(list: { kind: "image" | "file"; name: string; voice?: unknown; video?: unknown }[] | undefined) {
   const first = list?.[0];
   // voice: so a reply to a voice message can say "Voice message" (0.2.1+; older apps show the name).
-  // video (0.5.0): likewise "Video".
+  // video: likewise "Video".
   return first
     ? { kind: first.kind, name: first.name, count: list.length, voice: !!first.voice, video: !!first.video }
     : null;
@@ -360,7 +360,7 @@ async function shareReadPosition(conversationId: string, readerId: string, partn
 }
 
 export type Access = {
-  /** "nebula" (2.0): a constellation's nebula; its members are the constellation's members. */
+  /** "nebula": a constellation's nebula; its members are the constellation's members. */
   kind: "dm" | "group" | "nebula";
   memberIds: string[];
   /** DMs: the other person */
@@ -373,7 +373,7 @@ export type Access = {
   conversationId: string;
 };
 
-/** A nebula message as a notification's text (2.0). */
+/** A nebula message as a notification's text. */
 function nebulaPreview(m: { body: string; attachments: Parameters<typeof attachmentSummary>[0] }): string {
   return (shortBody(m.body) || attachmentSummary(m.attachments)).replace(/\s+/g, " ").trim().slice(0, 160);
 }
@@ -405,7 +405,7 @@ export async function access(conversationId: string, myId: string): Promise<Acce
     .where(eq(conversationMembers.conversationId, conversationId));
   const memberIds = members.map((m) => m.userId);
   if (!memberIds.includes(myId)) return null; // not your chat
-  // 2.0: a nebula of a constellation taken down in Control is closed to everyone.
+  // A nebula of a constellation taken down in Control is closed to everyone.
   if (conversation.kind === "nebula" && !(await nebulaChatOpen(conversationId))) return null;
   // Restricted (family) accounts can't use constellations at all, nebula chats included (someone
   // restricted after joining one is still listed as a member).
@@ -424,7 +424,7 @@ export async function access(conversationId: string, myId: string): Promise<Acce
 /**
  * The same yes/no as `access`, without loading everyone in the chat: one indexed lookup for my
  * membership. For read paths that don't need the member list (history, pictures and files), so a
- * 25,000-member nebula doesn't load 25,000 rows per picture (robustness round, Nov 14).
+ * 25,000-member nebula doesn't load 25,000 rows per picture (robustness round).
  */
 export async function canRead(conversationId: string, myId: string): Promise<boolean> {
   const [row] = await db
@@ -478,7 +478,7 @@ async function summaries(myId: string, conversationIds?: string[]) {
     .where(
       and(
         eq(conversationMembers.userId, myId),
-        // Nebulas (2.0) never show in anyone's chat list (and older apps never hear of them).
+        // Nebulas never show in anyone's chat list (and older apps never hear of them).
         ne(conversations.kind, "nebula"),
         conversationIds ? inArray(conversations.id, conversationIds) : undefined,
       ),
@@ -514,7 +514,7 @@ async function summaries(myId: string, conversationIds?: string[]) {
     await db
       .selectDistinctOn([messages.conversationId], messageFields)
       .from(messages)
-      // 0.12.0: a chat I cleared shows no last message until a new one arrives.
+      // A chat I cleared shows no last message until a new one arrives.
       .where(and(inArray(messages.conversationId, ids), notClearedBy(myId)))
       .orderBy(messages.conversationId, desc(messages.createdAt), desc(messages.id)),
   );
@@ -579,7 +579,7 @@ async function summaries(myId: string, conversationIds?: string[]) {
       joinedAt: c.joinedAt.toISOString(),
       // When I closed it in my sidebar. The app hides it until a newer message arrives.
       closedAt: c.closedAt?.toISOString() ?? null,
-      // 0.12.0: when I cleared it for me (nothing at or before this shows). Older apps ignore it.
+      // When I cleared it for me (nothing at or before this shows). Older apps ignore it.
       clearedAt: c.clearedAt?.toISOString() ?? null,
     };
     if (c.kind === "group") {
@@ -737,7 +737,7 @@ const MUTE_HOURS = { "1h": 1, "8h": 8, "24h": 24 } as const;
 // notifications from this chat for a while (mentions of me still get through).
 conversationsRouter.put("/:id/mute", async (req, res) => {
   const id = idParam.safeParse(req.params.id);
-  // 0.9.3: { duration: "until", until } mutes to a moment the app picked ("Mute until tomorrow" on a
+  // { duration: "until", until } mutes to a moment the app picked ("Mute until tomorrow" on a
   // Windows notification: 8 AM the next day where you are), from a minute to 8 days ahead.
   const duration = z
     .object({ duration: z.enum(["1h", "8h", "24h", "forever", "until"]), until: z.string().datetime({ offset: true }).optional() })
@@ -1093,7 +1093,7 @@ conversationsRouter.patch("/:id", groupLimiter, async (req, res) => {
 });
 
 // ---------------------------------------------------------------------------------------
-// Group photos (0.2.1). Anyone in the group can set or remove it; a line in the chat says so.
+// Group photos. Anyone in the group can set or remove it; a line in the chat says so.
 
 /** Removes a group photo file (a new one replaced it, or the group is gone). */
 export async function removeGroupPhoto(conversationId: string, version: string): Promise<void> {
@@ -1375,7 +1375,7 @@ conversationsRouter.get("/messages/search", searchLimiter, async (req, res) => {
 
   // Words are matched as typed, anywhere in the message, ignoring case. % and _ match literally.
   const pattern = `%${q.data.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
-  // Every chat I'm in, but not nebulas (2.0): those are searched one nebula at a time (`chat`).
+  // Every chat I'm in, but not nebulas: those are searched one nebula at a time (`chat`).
   const myChats = db
     .select({ id: conversationMembers.conversationId })
     .from(conversationMembers)
@@ -1422,7 +1422,7 @@ conversationsRouter.get("/:id/messages", async (req, res) => {
   }
   const limit = z.coerce.number().int().min(1).max(100).catch(50).parse(req.query.limit);
   const before = idParam.safeParse(req.query.before);
-  // Communities round: ?thread=<id> lists a thread's replies; otherwise the chat's own timeline.
+  // ?thread=<id> lists a thread's replies; otherwise the chat's own timeline.
   let inThread = undefined;
   if (req.query.thread !== undefined) {
     const tid = idParam.safeParse(req.query.thread);
@@ -1469,7 +1469,7 @@ conversationsRouter.post("/:id/messages", sendLimiter, async (req, res) => {
     .optional()
     .safeParse(req.body?.attachmentIds ?? undefined);
   const attachmentIds = files.success ? [...new Set(files.data ?? [])] : [];
-  // 0.5.0: a GIF ({ gif: { id } }: no text; its link goes in the body for older apps), or a
+  // A GIF ({ gif: { id } }: no text; its link goes in the body for older apps), or a
   // lantern message ({ lantern: true }: fades once everyone else has read it).
   const gifId = typeof req.body?.gif?.id === "string" ? (req.body.gif.id as string) : null;
   const lantern = req.body?.lantern === true;
@@ -1477,11 +1477,11 @@ conversationsRouter.post("/:id/messages", sendLimiter, async (req, res) => {
     ? ({ success: true, data: "" } as const)
     : (attachmentIds.length ? captionBody : messageBody).safeParse(req.body?.body);
   const replyTo = z.uuid().optional().safeParse(req.body?.replyToId ?? undefined);
-  // Communities round: a reply in a thread / forum post (nebulas), maybe also shown in the nebula.
+  // A reply in a thread / forum post (nebulas), maybe also shown in the nebula.
   const threadParam = z.uuid().optional().safeParse(req.body?.threadId ?? undefined);
   const wantsAlsoInNebula = req.body?.alsoInNebula === true;
   const myId = me(res).id;
-  // 0.7.5: apps send a clientId with each new message; a retry of the same message (the first
+  // Apps send a clientId with each new message; a retry of the same message (the first
   // try reached us, its answer didn't reach them) gets the first one back instead of a copy.
   const clientId = clientIdOf(req.body?.clientId);
 
@@ -1563,7 +1563,7 @@ conversationsRouter.post("/:id/messages", sendLimiter, async (req, res) => {
     res.status(400).json({ error: "star_chart", message: FORUM_NEEDS_SIGNAL });
     return;
   }
-  // Communities round 2: per-nebula and per-constellation limits (big constellations).
+  // per-nebula and per-constellation limits (big constellations).
   if (chat.kind === "nebula") {
     const busy = await nebulaBusy(id.data);
     if (busy) {
@@ -1621,9 +1621,9 @@ conversationsRouter.post("/:id/messages", sendLimiter, async (req, res) => {
   // Communities round 4.2: @everyone, @here and @Role (nebulas; only if you may).
   const group = chat.kind === "nebula" && !gif ? await groupMentionsFor(text, id.data, chat.memberIds, myId) : NO_GROUP_MENTIONS;
   const mentioned = [...new Set([...mentions, ...group.groupMentions])];
-  // Communities round 2: custom emoji (the ids the app picked; only ones I may use here).
+  // Custom emoji (the ids the app picked; only ones I may use here).
   const emojis = gif ? null : await emojisForMessage(myId, id.data, text, req.body?.emojis);
-  // Communities round 2: AutoMod's mention cap (Night watch → Safety).
+  // AutoMod's mention cap (Night watch → Safety).
   if (chat.kind === "nebula") {
     const capped = await mentionCapGate(id.data, myId, text, mentions, group.mentionRoles, !!group.mentionEveryone);
     if (capped) {
@@ -1685,10 +1685,10 @@ conversationsRouter.post("/:id/messages", sendLimiter, async (req, res) => {
   if (dedupeKey) await redis.set(dedupeKey, inserted.id, { EX: CLIENT_ID_SECONDS }).catch(() => {});
   const [message] = await hydrate([inserted]);
   // Instantly to everyone in the chat (all their signed-in devices). Your own copy carries the
-  // clientId it was sent with (0.7.5), so your apps can match it to the one waiting to send.
+  // clientId it was sent with, so your apps can match it to the one waiting to send.
   const mineCopy = clientId ? { ...message, clientId } : message;
   if (thread) {
-    // Communities round: thread replies go to apps that know threads; the thread's chip and
+    // Thread replies go to apps that know threads; the thread's chip and
     // counts update for everyone who can see the nebula. Followers (and anyone @mentioned) are
     // notified, by their own nebula settings.
     await noteReply(thread, inserted.id, myId, inserted.createdAt);
@@ -1701,14 +1701,14 @@ conversationsRouter.post("/:id/messages", sendLimiter, async (req, res) => {
     toolHook("onNebulaMessage", id.data, inserted.id, "created");
     if (!alsoInNebula) {
       res.status(201).json({ message: mineCopy });
-      // 4.2: "Trails and signals I follow" off = only mentions reach you (board 23).
+      // "Trails and signals I follow" off = only mentions reach you.
       const told = new Set([...(await followersOf(thread.id, true)), ...mentioned]);
       inBackground(notifyMessage({ ...message, groupMentions: group.groupMentions }, { ...chat, memberIds: chat.memberIds.filter((u) => told.has(u)) }));
       inBackground(addLinkPreview(inserted.id, id.data, text, myId));
       return;
     }
   }
-  // Communities round 2: one send to everyone but me (big constellations), my own copy to me.
+  // One send to everyone but me (big constellations), my own copy to me.
   emitToUsers(chat.memberIds.filter((id) => id !== myId), "message:new", modernOnly(chat) ? { message, nebula: true } : { message }, modernOnly(chat));
   for (const userId of chat.memberIds.filter((id) => id === myId)) {
     const m = mineCopy;
@@ -1727,7 +1727,7 @@ conversationsRouter.post("/:id/messages", sendLimiter, async (req, res) => {
     notifyMessage({ ...(lantern ? { ...message, body: "🏮 Lantern message", attachments: [] } : message), groupMentions: group.groupMentions }, chat),
   );
   inBackground(notifyRead(myId, id.data, res.locals.sessionId));
-  // 0.5.0: the first link gets a preview a moment later (message:updated).
+  // The first link gets a preview a moment later (message:updated).
   if (!gif && !lantern) inBackground(addLinkPreview(inserted.id, id.data, text, myId));
   // 0.5.0 Glows: writing to a friend counts toward today's glow.
   if (chat.partner) inBackground(noteGlow(myId, chat.partner));
@@ -1772,13 +1772,13 @@ export async function postScheduledText(
   myId: string,
   text: string,
   replyToId: string | null,
-  // Communities round: a bot's buttons (the bot API only).
+  // A bot's buttons (the bot API only).
   buttons: MessageButton[] | null = null,
   // 0.9.3 Live alerts: the card, and the role ping an admin set up (checked when they chose it).
   extra: {
     liveCard?: LiveCard;
     approvedPing?: { everyone: "everyone" | "here" | null; roleIds: string[] };
-    // Communities round 2: a message the Discord bridge copied in (its author's Discord name).
+    // A message the Discord bridge copied in (its author's Discord name).
     bridged?: BridgedFrom;
   } = {},
 ): Promise<{ ok: true; messageId: string } | { ok: false; reason: string }> {
@@ -1790,7 +1790,7 @@ export async function postScheduledText(
   if (chat.kind === "nebula") {
     const refused = await automodGate(conversationId, myId, text, replyToId);
     if (refused) return { ok: false, reason: refused.message };
-    // Communities round 2: bots and scheduled messages count toward a busy nebula's limits too.
+    // Bots and scheduled messages count toward a busy nebula's limits too.
     const busy = await nebulaBusy(conversationId);
     if (busy) return { ok: false, reason: busy };
   }
@@ -1846,8 +1846,8 @@ export async function postScheduledText(
 }
 
 // ---------------------------------------------------------------------------------------
-// 0.9.3: forwarding (approved canvas "Glofly: forwarding, formatting, live alerts, Steam",
-// boards 1–2). One message to up to 5 chats, groups or nebulas, with an optional note.
+// Forwarding (,
+// ). One message to up to 5 chats, groups or nebulas, with an optional note.
 
 export const FORWARD_MAX_TARGETS = 5;
 /** Files copied by one forward, at most (each target gets its own copy). */
@@ -2111,7 +2111,7 @@ export async function markUnreadFrom(conversationId: string, myId: string, messa
 }
 
 /**
- * 0.5.0: posts a special message (a poll, a game) the way sending does: the chat moves to the
+ * Posts a special message (a poll, a game) the way sending does: the chat moves to the
  * top, it counts as read for the sender, everyone gets it live, phones get a notification.
  */
 export async function postSpecial(
@@ -2121,7 +2121,7 @@ export async function postSpecial(
   values: { body: string; poll?: PollInfo; game?: GameInfo; sticker?: { image: Buffer; width: number; height: number }; replyToId?: string | null },
   sessionId?: string,
 ) {
-  // A sticker (0.5.0) is stored as a photo of its own, so older apps show it as one.
+  // A sticker is stored as a photo of its own, so older apps show it as one.
   const stickerId = values.sticker ? randomUUID() : null;
   if (values.sticker && stickerId) {
     const base = { id: stickerId, conversationId, kind: "image" as const };
@@ -2167,7 +2167,7 @@ export async function postSpecial(
   return message;
 }
 
-/** 0.5.0: a message in a chat I'm in (null otherwise). */
+/** A message in a chat I'm in (null otherwise). */
 export async function messageIn(conversationId: string, messageId: string) {
   return findMessage(conversationId, messageId);
 }
@@ -2180,7 +2180,7 @@ async function loadForChange(conversationIdRaw: unknown, messageIdRaw: unknown, 
   const chat = await access(conversationId.data, myId);
   if (chat === null) return { status: 404 as const };
   const message = await findMessage(conversationId.data, messageId.data);
-  // Group events ("Chip renamed the group") can't be edited, deleted or reacted to. 0.7.5: except
+  // Group events can't be edited, deleted or reacted to. 0.7.5: except
   // a 👋 on a constellation's "Priya joined. Say hi!" line (its Say hi button).
   const waving = message?.event?.type === "cxJoined" && wave === "👋";
   if (!message || (message.event && !waving)) return { status: 404 as const };
@@ -2211,7 +2211,7 @@ conversationsRouter.patch("/:id/messages/:messageId", sendLimiter, async (req, r
     res.status(400).json({ error: "invalid", message: "This kind of message can't be edited." });
     return;
   }
-  // 0.9.3: a forward is someone else's words.
+  // A forward is someone else's words.
   if (message.forwarded) {
     res.status(400).json({ error: "invalid", message: "Forwarded messages can't be edited." });
     return;
@@ -2241,7 +2241,7 @@ conversationsRouter.patch("/:id/messages/:messageId", sendLimiter, async (req, r
     // Mentions follow the new text (an edit doesn't notify anyone again).
     const mentions = chat.kind !== "dm" ? await mentionsIn(body.data, chat.memberIds, myId) : [];
     const group = chat.kind === "nebula" ? await groupMentionsFor(body.data, conversationId, chat.memberIds, myId) : NO_GROUP_MENTIONS;
-    // Communities round 2: custom emoji the edit adds (the ones it had stay: reactions use them too).
+    // Custom emoji the edit adds (the ones it had stay: reactions use them too).
     const added = await emojisForMessage(myId, conversationId, body.data, req.body?.emojis);
     const had = message.emojis ?? [];
     const emojis = [...had, ...(added ?? []).filter((a) => !had.some((h) => h.name === a.name))].slice(0, 30);
@@ -2274,7 +2274,7 @@ conversationsRouter.delete("/:id/messages/:messageId", async (req, res) => {
   }
   const { message, conversationId, chat } = found;
   if (message.senderId !== myId) {
-    // 2.0: in a nebula, people who can delete messages can delete anyone's (logged in Moderation).
+    // In a nebula, people who can delete messages can delete anyone's (logged in Moderation).
     const mod = chat.kind === "nebula" ? await canModerateNebula(conversationId, myId, message.senderId) : null;
     if (!mod) {
       res.status(403).json({ error: "forbidden", message: "You can only delete your own messages." });
@@ -2344,7 +2344,7 @@ conversationsRouter.put("/:id/messages/:messageId/reactions/:emoji", sendLimiter
     res.status(404).json({ error: "not_found" });
     return;
   }
-  // Communities round 2: a custom emoji (":name:"). New apps say which one (?id=); pressing an
+  // A custom emoji (":name:"). New apps say which one (?id=); pressing an
   // existing ":name:" chip (any app) adds the same one again.
   let customAdd: EmojiRef | null = null;
   const key = String(req.params.emoji);
@@ -2616,7 +2616,7 @@ conversationsRouter.get("/:id/attachments/:attachmentId/m4a", async (req, res) =
   res.end(data);
 });
 
-// GET /conversations/:id/attachments/:attachmentId/video — a video (0.5.0), played in the chat:
+// GET /conversations/:id/attachments/:attachmentId/video — a video, played in the chat:
 // its real type, shown inline, and in pieces (Range) so it can start before it has all loaded.
 conversationsRouter.get("/:id/attachments/:attachmentId/video", async (req, res) => {
   const row = await loadAttachment(req.params.id, req.params.attachmentId, me(res).id);
@@ -2662,7 +2662,7 @@ conversationsRouter.get("/:id/attachments/:attachmentId/video", async (req, res)
 });
 
 // GET /conversations/:id/attachments/:attachmentId/:variant — preview | full (photos), file
-// (files), poster (a video's picture, 0.5.0).
+// (files), poster (a video's picture).
 conversationsRouter.get("/:id/attachments/:attachmentId/:variant", async (req, res) => {
   const row = await loadAttachment(req.params.id, req.params.attachmentId, me(res).id);
   const variant = z.enum(["preview", "full", "file", "poster"]).safeParse(req.params.variant);

@@ -5,7 +5,7 @@ import { cx } from '@/api/constellations'
 import { Text } from '@/ui/kit'
 import { N } from './ui'
 
-// Communities round (FiveM/RedM quick wins): a cfx.re/join link becomes a card on phones too.
+// A cfx.re/join link becomes a card on phones too.
 // FiveM and RedM are PC games, so the button opens Cfx.re's own page for the server (people
 // join from their computer). With the server lookup on, the card shows name, game and players.
 

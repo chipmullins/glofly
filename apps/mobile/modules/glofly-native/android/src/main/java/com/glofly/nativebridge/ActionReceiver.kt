@@ -17,7 +17,7 @@ class ActionReceiver : BroadcastReceiver() {
     const val READ = "com.glofly.action.READ"
     const val DECLINE = "com.glofly.action.DECLINE"
     const val HANG_UP = "com.glofly.action.HANG_UP"
-    /** 0.8.0: a chat's notification (or the whole stack) was swiped away. */
+    /** A chat's notification (or the whole stack) was swiped away. */
     const val DISMISSED = "com.glofly.action.DISMISSED"
     const val DISMISSED_ALL = "com.glofly.action.DISMISSED_ALL"
   }

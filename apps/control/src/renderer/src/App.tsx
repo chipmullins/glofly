@@ -41,7 +41,7 @@ export default function App(): JSX.Element {
     then: null as 'message' | 'friend' | null,
     n: 0
   })
-  // 0.8.2: Constellations / Inbox opened on one (the command bar, an alert).
+  // Constellations / Inbox opened on one (the command bar, an alert).
   const [constellationOpen, setConstellationOpen] = useState({ id: null as string | null, n: 0 })
   const [inboxOpen, setInboxOpen] = useState({ id: null as string | null, n: 0 })
   const [creating, setCreating] = useState(false)
@@ -51,7 +51,7 @@ export default function App(): JSX.Element {
   const [newErrors, setNewErrors] = useState(0)
   // Glofly is paused (Server → Pause Glofly): a banner on every page and "Paused" in the sidebar.
   const [paused, setPaused] = useState(false)
-  // 0.8.2: Lockdown ("Lockdown" in the sidebar), Inbox replies to read, the command bar.
+  // Lockdown ("Lockdown" in the sidebar), Inbox replies to read, the command bar.
   const [lockdown, setLockdown] = useState(false)
   const [inboxUnread, setInboxUnread] = useState(0)
   const [commandOpen, setCommandOpen] = useState(false)
@@ -82,13 +82,13 @@ export default function App(): JSX.Element {
     return () => clearInterval(timer)
   }, [session])
 
-  // 0.8.2: the quick notes, once per session.
+  // The quick notes, once per session.
   useEffect(() => {
     if (session) void loadQuickNotes(true)
     else forgetQuickNotes()
   }, [session])
 
-  // 0.8.2: new alerts become desktop notifications (when that's on in Server → Alerts). The first
+  // New alerts become desktop notifications (when that's on in Server → Alerts). The first
   // check only notes the newest alert, so old ones don't pop up.
   useEffect(() => {
     if (!session) return
@@ -135,7 +135,7 @@ export default function App(): JSX.Element {
     []
   )
 
-  // 0.8.2: Ctrl+K / ⌘K (command bar), G then a letter (pages), ? (shortcuts).
+  // Ctrl+K / ⌘K (command bar), G then a letter (pages), ? (shortcuts).
   useEffect(() => {
     if (!session) return
     let goAt = 0

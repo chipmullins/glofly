@@ -44,7 +44,7 @@ export function apnsFor(data: PushData, ttlSeconds: number, sounds: DeviceSounds
   const aps: Record<string, unknown> = { "mutable-content": 0 };
   if (data.type === "message") {
     aps.alert = { title: data.title || data.senderName || "Glofly", body: data.text || "New message" };
-    // 0.8.0: one stack per chat (see messageThread), summarised as "N new messages from <chat>".
+    // One stack per chat (see messageThread), summarised as "N new messages from <chat>".
     aps["thread-id"] = messageThread(data);
     aps["summary-arg"] = messageSummaryArg(data);
     aps["summary-arg-count"] = 1;
@@ -55,7 +55,7 @@ export function apnsFor(data: PushData, ttlSeconds: number, sounds: DeviceSounds
     aps["thread-id"] = "friends";
     aps.sound = messageSound;
   } else if (data.type === "friend_online" || data.type === "friend_joined") {
-    // 0.3.0: "Maya is online" / "Maya joined Glofly from your invite".
+    // "Maya is online" / "Maya joined Glofly from your invite".
     aps.alert = { title: data.title || "Glofly", body: data.text || "" };
     aps["thread-id"] = data.type === "friend_online" ? "online" : "friends";
     aps.sound = messageSound;

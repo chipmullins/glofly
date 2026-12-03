@@ -1,4 +1,4 @@
-/* Constellations (Glofly 2.0). Approved Oct 13: docs/design/constellations/ and the exact spec in
+/* Constellations (Glofly 2.0). docs/design/constellations/ and the exact spec in
    the project doc glofly-2.0-plans.md. The timings, curves and colors below are the approved ones:
    keep them exactly. The night sky is dark in every theme; inside a constellation, the chat and the
    member list follow the app's theme (light by default, like the mockup). */
@@ -1323,7 +1323,7 @@
 .cx-night.on.cx-quick {
   animation-duration: 400ms;
 }
-/* 0.12.2: the quick hop home mirrors the way in: the night closes back into the circle it opened
+/* The quick hop home mirrors the way in: the night closes back into the circle it opened
    from (the Constellations button), with Glofly home already settling in underneath. No sliding
    apart, no blur (the old slide read as a jump). */
 .cx-night.leave.cx-quick {
@@ -1360,7 +1360,7 @@
   animation-duration: 260ms;
 }
 
-/* 0.7.1: the live invite pop-up (over Glofly home and the night side). Night style, like the
+/* The live invite pop-up (over Glofly home and the night side). Night style, like the
    dashboard's Invites rows. */
 .cx-invite-pop {
   position: fixed;
@@ -1446,7 +1446,7 @@
   }
 }
 
-/* ───────────── Nov 6, 2026: your constellations as star-chart cards (no colored banner) ─────────────
+/* ───────────── Your constellations as star-chart cards (no colored banner) ─────────────
    The card is one warm dark surface; its own star pattern sits top right behind the text, and the
    icon glows in a ring of the constellation's color. The dashboard's sky and fireflies stay behind. */
 .cx-card.cx-card--mine {

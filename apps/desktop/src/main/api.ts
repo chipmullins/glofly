@@ -89,11 +89,11 @@ import { upgradeEvents } from '@glofly/shared/events'
 export { upgradeEvents }
 
 /**
- * 2.0: a request the window may pass to /constellations/… or /games/… (Constellations, My games):
+ * A request the window may pass to /constellations/… or /games/… (Constellations, My games):
  * a known method, one of those paths in plain characters (ids, codes, simple query strings) and a
  * small JSON body.
  */
-/** Communities round: Settings → Connected apps and Developer (Sign in with Glofly) only. */
+/** Settings → Connected apps and Developer (Sign in with Glofly) only. */
 export function isAppsRequest(method: unknown, path: unknown, body: unknown): boolean {
   if (!['GET', 'POST', 'PATCH', 'DELETE'].includes(method as string)) return false
   if (typeof path !== 'string' || path.length > 200) return false
@@ -125,7 +125,7 @@ export function isConstellationRequest(
   )
     return false
   if (typeof path !== 'string' || path.length > 300) return false
-  // Communities round 2: /emoji/… (the picker, "From Night Raiders", sending a sticker) too.
+  // /emoji/… (the picker, "From Night Raiders", sending a sticker) too.
   if (!/^\/(constellations|games|emoji)(\/[A-Za-z0-9_-]+)*\/?(\?[A-Za-z0-9=&%._+-]*)?$/.test(path))
     return false
   if (body === undefined || body === null) return true
@@ -136,7 +136,7 @@ export function isConstellationRequest(
   }
 }
 
-/** 0.7.3: the routes the "tools" gateway passes on (two-step settings, quiet hours, pins, mark
+/** The routes the "tools" gateway passes on (two-step settings, quiet hours, pins, mark
  *  unread, send later): those exact shapes only, plain ids, small JSON bodies. */
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 const TOOL_PATHS = [

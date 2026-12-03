@@ -13,7 +13,7 @@ import { setFx, setPlan, useFx, useMovePlan, type Movement } from './roundB'
 import { FireButton } from './ui'
 import { useFire, useStill } from './lib'
 
-// Round B in the phone's table (the approved PhoneMove and PhonePaused boards): the movement row in
+// Round B in the phone's table: the movement row in
 // the bottom sheet, the "table is paused" cover over the map, and the cards for the spotlight, a
 // moved view, a whisper and short notices.
 

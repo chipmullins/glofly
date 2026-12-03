@@ -31,7 +31,7 @@ type Props = {
   onLongPress: (chat: ConversationSummary) => void
   onJoin?: (chat: ConversationSummary) => void
   now: number
-  /** 0.7.5: bumped to the top by a new message: glows once (a new number = a new glow) */
+  /** Bumped to the top by a new message: glows once (a new number = a new glow) */
   glowKey?: number
 }
 
@@ -41,7 +41,7 @@ export const ChatRow = memo(function ChatRow({ chat, meId, nameOf, presence, typ
   const wide = useWide()
   const open = useStore((s) => wide && s.viewing === chat.id)
   const title = chatTitle(chat)
-  // 0.5.0: your glow with a friend, and a 🎂 on their birthday.
+  // Your glow with a friend, and a 🎂 on their birthday.
   const glow = useSocial((s) => (chat.kind === 'dm' ? s.glows[chat.partner.id] : undefined))
   const birthday = useSocial((s) => chat.kind === 'dm' && s.birthdays.includes(chat.partner.id))
   const muted = isMuted(chat, now)
