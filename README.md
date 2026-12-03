@@ -4,7 +4,7 @@
 
 <h1 align="center">Glofly</h1>
 
-<p align="center">A free messenger for you and your friends: chat, calls, communities and a tabletop for 5e games, all in one place.</p>
+<p align="center">A cross-platform messenger with voice and video calls, communities and a 5e tabletop.</p>
 
 <p align="center">
   <a href="https://glofly.app"><b>glofly.app</b></a> ·
@@ -14,14 +14,11 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20iOS%20%7C%20Android%20%7C%20Web-f7841f" alt="Platform: Windows, macOS, iOS, Android, Web">
-  <img src="https://img.shields.io/badge/price-free%2C%20no%20ads-3d2775" alt="Free, no ads">
 </p>
 
 ## Why I built this
 
-It always bugged me how much of Discord sits behind a paywall. Better stream quality, bigger uploads, using your emoji in other servers, a nicer profile: all of it costs extra. My friends and I also play D&D, and they wanted one place where we could chat and run the game, without paying for anything and without a tabletop site open in another tab.
-
-So I built Glofly. It's a messenger first, with chats, calls and communities, and nothing is locked behind a subscription. During a call you can open Campfire, a 5e tabletop, and play right there.
+I wanted the features Discord charges for, free, for my friends and me. We also play D&D, and the group wanted one place to chat and run the game instead of a chat app in one window and a tabletop site in another. So I built Glofly: a messenger with chats, calls and communities, plus Campfire, a 5e tabletop you can open during a call.
 
 It's also the project I've wanted to build for a long time. A messenger touches almost every hard problem I wanted to learn: real-time delivery, voice and video, five platforms talking to one server, security, and shipping updates without breaking the versions people already have installed.
 
@@ -37,7 +34,7 @@ It's also the project I've wanted to build for a long time. A messenger touches 
 - **Watch Together.** YouTube, Twitch, Vimeo and Kick kept in sync for everyone in a call.
 - **Constellations.** Communities of up to 25,000 members with roles, text, voice, forum, stage and announcement channels, folders, moderation tools and custom emoji.
 - **Campfire.** A 5e tabletop inside calls: maps with fog of war, tokens, a character builder, shared dice and initiative. *(In testing.)*
-- **Connections.** A two-way Discord bridge (messages and who's in voice), Steam for "what I'm playing" and game time, Twitch and Kick live alerts, a bot API, and "Sign in with Glofly" for my other apps.
+- **Connections.** A two-way Discord bridge (messages and who's in voice), Steam for "what I'm playing" and game time, Twitch and Kick live alerts, a bot API, and "Sign in with Glofly," which my roommate expense app, Gloslate, uses for its accounts.
 
 ## Tech stack
 
@@ -80,6 +77,8 @@ flowchart LR
 
 **Shipping safely.** Database migrations only add things, and the server keeps working with the previous app versions, since people update at different times. One command (`npm run release`) versions, tags and builds a release.
 
+**Scaling.** Constellations go up to 25,000 members. I load-tested that size, and member lists load in pages so a big community doesn't send everyone the whole list. Calls run on LiveKit Cloud today, and because LiveKit is open source, they can move to my own servers later without changing the apps.
+
 **Getting updates to people.** The desktop app checks for an update every time it opens and installs it before the window appears. If it has been open for more than 4 hours, it asks the user to update. The web version always loads the newest release. On phones, most updates arrive over the air in the background, with no App Store or Play Store review. Only changes to native code need a new store build. That was one of the main reasons I chose React Native and Expo: one codebase for iPhone and Android, and fixes that reach everyone the same day.
 
 ## Glofly Control: the admin side
@@ -90,14 +89,6 @@ Admin tools aren't hidden pages in the main app. They're two separate apps, Glof
 - **Emergency controls.** "Pause Glofly" for maintenance, "Lockdown" to stop new joins and posts during an attack, and "End all calls."
 - **Security.** Every admin sign-in needs a password plus an authenticator code, sessions are short and limited to approved networks, and the iPhone signs every request with a key that never leaves the phone.
 - **Audit log.** Every admin action is recorded, and the database itself refuses to change or delete those records.
-
-## Built to grow
-
-Glofly's user base is small today, but I made the expensive decisions early so it can grow without a rewrite:
-
-- **Big communities.** Constellations are load-tested at 25,000 members, with paged member lists and per-channel limits.
-- **Calls.** LiveKit can move from the cloud onto Glofly's own servers if cost calls for it.
-- **Other apps.** "Sign in with Glofly" already powers **Gloslate**, my app for roommates that tracks shared expenses.
 
 ## Problems I ran into
 
@@ -122,6 +113,20 @@ Making photos public would have exposed everyone's pictures to anyone with the U
 ### A stream title could ping a whole community
 
 Constellations can post a card when a streamer goes live, and the card includes the stream's title. That title comes from Twitch or Kick, so anyone could set it to "@everyone" and ping every member of a big community. Mentions are now never parsed from outside text. The only ping that goes out is the one the community's owner picked in settings, and it's limited to mentions that person is already allowed to use.
+
+## Known limitations
+
+- **No end-to-end encryption.** Messages are encrypted in transit and the server enforces who can read what, but the server can technically read them. Adding it would mean rethinking search, link previews and moderation.
+- **One server.** The API, Redis and the web app run on a single EC2 instance (the database is on RDS). If that box goes down, Glofly goes down until it's back. Fine at this size, but it's the first thing to change if usage grows.
+- **Windows builds aren't code-signed yet**, so new users see a SmartScreen warning the first time they install.
+- **Campfire is still in testing**, and some connections (Twitch, Kick, parts of the Discord bridge) have mostly been tested against stand-in servers rather than heavy real-world use.
+- **Two-step sign-in by text is built but switched off** until there's a paid sending number. Email codes work today.
+
+## What I'd do differently
+
+- **Set up code signing on day one.** Windows auto-updates are tied to the publisher's signature, so switching from unsigned to signed later is more work than starting signed.
+- **Design call layouts around container size from the start**, instead of finding out on a big monitor that window-based sizing breaks.
+- **Slow down on features sooner.** I built a lot quickly. A few weeks of only fixing and testing earlier would have caught issues before users did.
 
 ## Run it locally
 
@@ -156,7 +161,7 @@ site/              The glofly.app website
 
 ## Status
 
-Glofly is live on every platform with real users, and it's where my friends and I play. I built it solo, starting in October 2026: I designed every screen, chose the architecture, wrote the specs, tested on real devices and ran every release. Next is the 1.0 release: a feature freeze, signed Windows builds and a round of real-world testing.
+Glofly is live, with a small group of users, mostly friends and people they've invited, and my D&D group plays in Campfire. I built it solo, starting in October 2026: I designed every screen, chose the architecture, wrote the specs, tested on real devices and ran every release. Next is a 1.0 release: a feature freeze, signed Windows builds and real-world testing.
 
 ## Credits
 
