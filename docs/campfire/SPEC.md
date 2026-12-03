@@ -1,8 +1,7 @@
 # Campfire: phase 1 spec (branch `campfire`)
 
 Campfire is a virtual tabletop for 5e-style games inside Glofly calls, meant to replace Roll20 for a group
-that already hangs out on Glofly. Built on the `campfire` branch only: never merge into `dev` until Chip says
-so. "Campfire" is a working name; never call it "D&D" or "Dungeons & Dragons" anywhere users see
+that already hangs out on Glofly. Built on the `campfire` branch only: never merge into `dev` until it's ready. "Campfire" is a working name; never call it "D&D" or "Dungeons & Dragons" anywhere users see
 (Wizards of the Coast trademarks). Say "5e" or "fifth edition rules".
 
 Approved look: the "Glofly Campfire (tabletop)" canvas, copied into `docs/design/campfire/*.dc.html`
@@ -367,10 +366,10 @@ Terrain. Keep screens matching them. Migration 0060 (add-only): `campfire_sounds
 ## Round C (PROPOSAL, Nov 11, 2026; not approved, nothing built): lighting and vision, map imports, faster rolls
 
 Boards (canvas "Glofly Campfire (tabletop)", Round C row at y=11420): C_WallsTool, C_DarkView, C_Lighting, C_Import,
-C_QuickRoll, C_Tables, C_PhoneDark, C_PhoneQuick. When Chip approves, copy them into `docs/design/campfire/` and
+C_QuickRoll, C_Tables, C_PhoneDark, C_PhoneQuick. Once I approve them, copy them into `docs/design/campfire/` and
 change this heading to approved. Size: about 1.5–2× Round B. Migration 0061 (add-only).
 
-### Decisions to confirm with Chip (proposed answers)
+### Open decisions (proposed answers)
 1. **"Players see"** defaults to *their own character* (GM can switch a campaign to *the whole party*).
 2. **Existing scenes keep today's behavior** (manual fog only). Line of sight and lighting are per scene; new scenes
    start in Daylight with line of sight on; GM picks Darkness when it matters.

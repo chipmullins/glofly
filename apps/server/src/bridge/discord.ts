@@ -71,21 +71,21 @@ import { CDN, discordAvatarKey, discordAvatarRef, gloflyAvatarSigOk, gloflyAvata
 import { forgetVoicePair, loadVoicePairs, onVoiceEvent, startVoiceBridge, startVoicePair, voiceSettingsChanged } from "./voice";
 import { DiscordGateway } from "./gateway";
 
-// Communities round 2 (Nov 2026), boards 5a–5b: the Discord ↔ Glofly bridge.
+// The Discord ↔ Glofly bridge.
 //
 //   GET    /constellations/:id/discord                  Settings → Discord bridge (DiscordBridgeInfo)
 //   POST   /constellations/:id/discord/connect          → { url } "Add the Glofly Bridge bot" (opens Discord)
 //   GET    /bridge/discord/callback?code&state&guild_id   where Discord sends people back (a small page)
 //   PUT    /constellations/:id/discord/settings         { edits?, files?, names?, everyone? }
 //   POST   /constellations/:id/discord/pairs            { discordChannelId, nebulaId } or { discordChannelId, newNebula: true }
-//                                                        (Nov 28: a voice channel pairs with a voice nebula: who's in voice)
+//                                                        (a voice channel pairs with a voice nebula: who's in voice)
 //   DELETE /constellations/:id/discord/voice/:vid        unpair a voice channel
 //   PATCH  /constellations/:id/discord/pairs/:pid       { paused }
 //   DELETE /constellations/:id/discord/pairs/:pid
 //   POST   /constellations/:id/discord/note             { where: "discord" | "glofly" }  "Tell members"
 //   DELETE /constellations/:id/discord                  turn the bridge off (copies stay)
 //   GET    /bridge/avatars/:discordUserId/:hash         a Discord person's picture (Glofly's copy)
-//   GET    /bridge/glofly-avatars/:user/:version/:sig.png  Nov 28: a Glofly person's picture for Discord (signed)
+//   GET    /bridge/glofly-avatars/:user/:version/:sig.png  a Glofly person's picture for Discord (signed)
 //
 // Who: the owner or "Edit constellation settings" (like Integrations). The bridge acts in Glofly as
 // a bot with an API key (messages:read + messages:write on the paired nebulas only), so every
@@ -463,7 +463,7 @@ async function pairChannel(
     return fail("That Discord channel is already bridged.", 409);
   }
 
-  // Nov 28: "+ New nebula" right from the pairing screen. An ordinary nebula (moved, renamed and
+  // "+ New nebula" right from the pairing screen. An ordinary nebula (moved, renamed and
   // unpaired like any other), in the category named like the Discord one, else the first category.
   let n: typeof nebulas.$inferSelect | undefined;
   if (target === "new") {
@@ -531,7 +531,7 @@ async function pairChannel(
 }
 
 /**
- * 0.12.0: a channel made in a bridged Discord server is bridged by itself while "Bridge new
+ * A channel made in a bridged Discord server is bridged by itself while "Bridge new
  * channels" is on (the default). A nebula of the same name that isn't bridged yet is used, else a
  * new one (same category rule as "+ New nebula"). Never for channels hidden from @everyone, a
  * frozen constellation or a lost bot; nothing happens if the bridge is full.
@@ -566,7 +566,7 @@ async function autoBridge(c: DiscordChannel): Promise<void> {
     }
     console.warn(`Discord bridge: didn't bridge the new channel #${c.name}: ${done.error}`);
   }
-  // No match (or it couldn't pair): ask the people who manage the bridge (Chip, Nov 28).
+  // No match (or it couldn't pair): ask the people who manage the bridge.
   let parent: string | null = null;
   if (c.parent_id) {
     try {
@@ -783,7 +783,7 @@ discordRouter.get("/bridge/avatars/:uid/:hash", async (req, res) => {
   sendStream(file.stream, res);
 });
 
-// Nov 28: a Glofly person's picture, for Discord (webhook avatar_url). Public but signed: only the
+// A Glofly person's picture, for Discord (webhook avatar_url). Public but signed: only the
 // server makes these addresses (bridge/avatars.ts), and only for the person's current photo.
 const gloflyPngs = new Map<string, Buffer>();
 discordRouter.get("/bridge/glofly-avatars/:uid/:version/:sig", async (req, res) => {
@@ -921,7 +921,7 @@ async function inboundDelete(d: { id: string; channel_id: string }): Promise<voi
 
 // ───────────── Glofly → Discord ─────────────
 
-/** Security review (Nov 11): a paired nebula that became role-only or optional stops going to Discord. */
+/** Security review: a paired nebula that became role-only or optional stops going to Discord. */
 async function stillOpen(nebulaId: string): Promise<boolean> {
   const [n] = await db.select({ visibility: nebulas.visibility, optional: nebulas.optional, userIds: nebulas.userIds }).from(nebulas).where(eq(nebulas.id, nebulaId));
   return !!n && n.visibility === "everyone" && !n.optional && !n.userIds.length;
@@ -950,7 +950,7 @@ async function outbound(conversationId: string, messageId: string, change: "crea
         .where(eq(attachments.messageId, m.id))
         .orderBy(attachments.position)
     : [];
-  // Nov 28: pictures and files go to Discord as real attachments (up to Discord's upload limit);
+  // Pictures and files go to Discord as real attachments (up to Discord's upload limit);
   // anything bigger stays a line of text.
   const upload: { name: string; data: Buffer; type: string }[] = [];
   const fileLines: string[] = [];
@@ -980,7 +980,7 @@ async function outbound(conversationId: string, messageId: string, change: "crea
   const payload = {
     content,
     username: webhookName(sender?.name ?? "Glofly member"),
-    // Nov 28: a public, signed address (Discord can't sign in to load /avatars/…).
+    // A public, signed address (Discord can't sign in to load /avatars/…).
     ...(sender?.avatarVersion ? { avatar_url: gloflyAvatarUrl(base, m.senderId, sender.avatarVersion) } : {}),
     // Nobody in Discord is pinged from Glofly.
     allowed_mentions: { parse: [] },

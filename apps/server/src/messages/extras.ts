@@ -123,7 +123,7 @@ extrasRouter.post("/:id/polls", createLimiter, async (req, res) => {
   const found = await load(res, req.params.id);
   if (!found) return;
   const { chat, conversationId } = found;
-  // Groups and (2.0) nebulas.
+  // Groups and nebulas.
   if (chat.kind === "dm") {
     res.status(400).json({ error: "invalid", message: "Polls are for groups and nebulas." });
     return;
@@ -141,7 +141,7 @@ extrasRouter.post("/:id/polls", createLimiter, async (req, res) => {
     res.status(400).json({ error: "invalid", message: "Give at least two different choices." });
     return;
   }
-  // Communities round 2: a busy nebula's limits count stickers, polls and games too.
+  // A busy nebula's limits count stickers, polls and games too.
   if (chat.kind === "nebula") {
     const busy = await nebulaBusy(chat.conversationId);
     if (busy) {
@@ -225,7 +225,7 @@ extrasRouter.post("/:id/games", createLimiter, async (req, res) => {
     for (let i = 0; i < TRIVIA_COUNT && pool.length; i++) picked.push(pool.splice(randomInt(pool.length), 1)[0]);
     game = newTrivia(myId, picked);
   }
-  // Communities round 2: a busy nebula's limits count stickers, polls and games too.
+  // A busy nebula's limits count stickers, polls and games too.
   if (chat.kind === "nebula") {
     const busy = await nebulaBusy(chat.conversationId);
     if (busy) {

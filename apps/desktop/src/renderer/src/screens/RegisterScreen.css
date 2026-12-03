@@ -382,7 +382,7 @@
   cursor: pointer;
 }
 
-/* 0.8.0: signing up from a friend's invite link */
+/* Signing up from a friend's invite link */
 .register-invited {
   display: flex;
   flex-direction: column;

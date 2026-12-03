@@ -2,7 +2,7 @@
 //                        npm run release -- minor   (0.1.4 → 0.2.0)
 //                        npm run release -- 0.3.0   (exactly that)
 //
-// Run from the repo root on Chip's PC, on the dev branch with everything committed.
+// Run from the repo root on the release PC, on the dev branch with everything committed.
 // It: checks everything is ready → bumps the version → commits, pushes dev, moves main to
 // it and tags it → if server code changed, stops so the server is updated first → builds
 // the Windows installer (retrying the known "spawn UNKNOWN" hiccup) → uploads the files
@@ -60,7 +60,7 @@ if (!ok('git merge-base --is-ancestor origin/dev HEAD')) {
   fail('GitHub has newer commits on dev. Get them first:  git pull')
 }
 if (!ok('git merge-base --is-ancestor origin/main HEAD')) {
-  fail('main has commits that dev doesn\'t. Ask Claude to sort out the branches before releasing.')
+  fail('main has commits that dev doesn\'t. Merge main into dev before releasing.')
 }
 
 // Anything the live server runs (server code, deploy files, the website) changed since the last release?

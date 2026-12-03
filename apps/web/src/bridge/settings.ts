@@ -26,7 +26,7 @@ type Saved = {
 const KEY = 'glofly:app-settings'
 
 const saved: Saved = {
-  // 0.7.4: a first visit follows the device's light / dark setting; browsers that used Glofly
+  // A first visit follows the device's light / dark setting; browsers that used Glofly
   // before keep light unless they picked something (load).
   theme: 'system',
   accent: 'orange',
@@ -85,7 +85,7 @@ const ALERT_SOUNDS: AlertSound[] = [
   'none'
 ]
 /**
- * Oct 29–30, 2026: the call, message, message sent, login and log out rows offer only Chip's picks (and None); a saved older sound falls
+ * The call, message, message sent, login and log out rows offer only the picked sounds (and None); a saved older sound falls
  * back to the new default. Keep in step with ROW_CHOICES (renderer/src/lib/sounds.ts) and the
  * desktop's app-settings.ts.
  */
@@ -192,9 +192,9 @@ function load(): void {
     // Then Hollow wood for friend online (Dewdrop before) and Night breeze for friend requests (Firefly chime).
     if (v < 4 && saved.sounds.friendOnline === 'dewdrop') saved.sounds.friendOnline = 'hollowWood'
     if (v < 4 && saved.sounds.friendRequest === 'chime') saved.sounds.friendRequest = 'nightBreeze'
-    // 7 (0.8.8): Glo-fly hummed became the login default (Glo-fly Robot in 0.8.7).
+    // 7: Glo-fly hummed became the login default (Glo-fly Robot in 0.8.7).
     if (v < 7 && saved.sounds.login === 'gloflyChord') saved.sounds.login = 'gloflyHum'
-    // 8 (Nov 5, 2026): Duskwing is the login default; Glo-fly hummed isn't offered any more.
+    // 8: Duskwing is the login default; Glo-fly hummed isn't offered any more.
     if (v < 8 && saved.sounds.login === 'gloflyHum') saved.sounds.login = 'duskwing'
   }
   const n = value.notifications as Partial<NotificationSettings> | undefined

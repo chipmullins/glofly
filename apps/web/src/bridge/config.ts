@@ -8,7 +8,7 @@ export const BUILD = __GLOFLY_BUILD__
 export const APP_HEADERS: Record<string, string> = {
   'X-Glofly-Version': VERSION,
   'X-Glofly-Platform': 'web',
-  // Communities round: this app knows threads and forum nebulas; round 2 (stages, announcements); Campfire (Nov 2026)
+  // This app knows threads and forum nebulas; round 2 (stages, announcements); Campfire
   'X-Glofly-Features': 'threads, round2, campfire, campfire2'
 }
 

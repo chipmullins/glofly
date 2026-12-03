@@ -6,7 +6,7 @@ import {
 } from '@glofly/shared/constellations'
 import './TemplatePicker.css'
 
-// 0.8.0 templates (approved Templates board, with Chip's change): "Start empty" at the top (dashed
+// 0.8.0 templates: "Start empty" at the top (dashed
 // +), a small "Choose a premade template" divider, then Friends hangout, Gaming squad and Study
 // group. The right side shows what you'll get: nebulas (with "only <role>" chips), the roles
 // members can pick, house rules, the welcome and the accent. The Create button takes the accent.

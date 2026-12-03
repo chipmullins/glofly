@@ -31,7 +31,7 @@ final class CallTones {
   func play(_ name: String, repeat repeating: Bool, volume: Float) -> Bool {
     // The message sound and ringtone are the ones picked in Settings (ToneChoices).
     let picked = name == "message" ? ToneChoices.message() : name == "ringtone" ? ToneChoices.ringtone() : nil
-    // 0.7.0: a message sound's own file name (the constellation message sound) plays as itself.
+    // A message sound's own file name (the constellation message sound) plays as itself.
     let named = name.hasPrefix("glofly_msg_") ? name : nil
     guard let file = picked ?? CallTones.files[name] ?? named,
           let url = Bundle.main.url(forResource: file, withExtension: "caf"),
@@ -57,7 +57,7 @@ final class CallTones {
   }
 }
 
-/// The message sound and ringtone picked in Settings → Notifications & sounds (Oct 13), as .caf
+// / The message sound and ringtone picked in Settings → Notifications & sounds, as .caf
 /// names in the app. A phone setting, kept in UserDefaults (it survives signing out). Names that
 /// aren't in this build fall back to the originals.
 enum ToneChoices {

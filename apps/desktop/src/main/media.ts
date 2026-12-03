@@ -4,13 +4,13 @@ import { isUserId } from './api'
 // Photos are only given to signed-in people, so the window can't load them straight
 // from the server (it never sees the session token). Instead it asks for
 //   glofly-media://avatars/<userId>/<version>                       profile photos
-//   glofly-media://groups/<conversationId>/<version>                group photos (0.2.1)
+//   glofly-media://groups/<conversationId>/<version>                group photos
 //   glofly-media://attachments/<conversationId>/<id>/<preview|full> photos in chats
-//   glofly-media://attachments/<conversationId>/<id>/voice          voice messages (0.2.1)
-//   glofly-media://attachments/<conversationId>/<id>/poster         a video's picture (0.5.0)
-//   glofly-media://attachments/<conversationId>/<id>/video          a video, streamed (0.5.0)
-//   glofly-media://previews/<conversationId>/<messageId>            a link preview's picture (0.5.0)
-//   glofly-media://stickers/<stickerId>                             a sticker in your tray (0.5.0)
+//   glofly-media://attachments/<conversationId>/<id>/voice          voice messages
+//   glofly-media://attachments/<conversationId>/<id>/poster         a video's picture
+//   glofly-media://attachments/<conversationId>/<id>/video          a video, streamed
+//   glofly-media://previews/<conversationId>/<messageId>            a link preview's picture
+//   glofly-media://stickers/<stickerId>                             a sticker in your tray
 //   glofly-media://campfire/<fileId>                                Campfire maps, portraits, music
 // and this fetches them with the token, here in the main process. Only these shapes are
 // allowed, and only WebP images (re-saved by the server) or voice audio (Opus in WebM/Ogg, AAC in MP4; checked
@@ -51,18 +51,18 @@ function serverPathFor(
   campfire?: boolean
 } | null {
   const parts = url.pathname.split('/').slice(1)
-  // Campfire (Nov 2026): a table's map, token picture, portrait, handout picture or music track.
+  // Campfire: a table's map, token picture, portrait, handout picture or music track.
   if (url.host === 'campfire' && parts.length === 1 && isUserId(parts[0])) {
     return { path: `/campfire/files/${parts[0]}`, maxBytes: 26 * MB, campfire: true }
   }
   if (url.host === 'avatars' && parts.length === 2 && parts.every(isUserId)) {
     return { path: `/avatars/${parts[0]}/${parts[1]}`, maxBytes: 2 * MB }
   }
-  // Communities round 2: a constellation's emoji or sticker (glofly-media://emoji/<id>)
+  // A constellation's emoji or sticker (glofly-media://emoji/<id>)
   if (url.host === 'emoji' && parts.length === 1 && isUserId(parts[0])) {
     return { path: `/emoji/${parts[0]}/image`, maxBytes: 1 * MB }
   }
-  // Communities round 2: a Discord person's picture, copied by the bridge
+  // A Discord person's picture, copied by the bridge
   // (glofly-media://bridge-avatars/<discordUserId>/<hash>)
   if (
     url.host === 'bridge-avatars' &&
@@ -72,22 +72,22 @@ function serverPathFor(
   ) {
     return { path: `/bridge/avatars/${parts[0]}/${parts[1]}`, maxBytes: 1 * MB }
   }
-  // 0.9.1: a game's box art (glofly-media://game-covers/<IGDB image id>)
+  // A game's box art (glofly-media://game-covers/<IGDB image id>)
   if (url.host === 'game-covers' && parts.length === 1 && /^[a-z0-9]{2,40}$/.test(parts[0])) {
     return { path: `/games/cover/${parts[0]}`, maxBytes: 1 * MB }
   }
-  // 0.9.1: a profile header (glofly-media://headers/<userId>/<version>)
+  // A profile header (glofly-media://headers/<userId>/<version>)
   if (url.host === 'headers' && parts.length === 2 && parts.every(isUserId)) {
     return { path: `/headers/${parts[0]}/${parts[1]}`, maxBytes: 4 * MB }
   }
   if (url.host === 'groups' && parts.length === 2 && parts.every(isUserId)) {
     return { path: `/conversations/${parts[0]}/photo/${parts[1]}`, maxBytes: 2 * MB }
   }
-  // 2.0: a constellation's icon (glofly-media://constellation-icons/<constellationId>/<version>)
+  // A constellation's icon (glofly-media://constellation-icons/<constellationId>/<version>)
   if (url.host === 'constellation-icons' && parts.length === 2 && parts.every(isUserId)) {
     return { path: `/constellations/${parts[0]}/icon/${parts[1]}`, maxBytes: 2 * MB }
   }
-  // 0.7.5: its banner photo (glofly-media://constellation-banners/<constellationId>/<version>)
+  // Its banner photo (glofly-media://constellation-banners/<constellationId>/<version>)
   if (url.host === 'constellation-banners' && parts.length === 2 && parts.every(isUserId)) {
     return { path: `/constellations/${parts[0]}/banner/${parts[1]}`, maxBytes: 2 * MB }
   }
@@ -126,7 +126,7 @@ function serverPathFor(
       audio: true
     }
   }
-  // 0.5.0: a video, passed through piece by piece as the player asks (never kept in memory).
+  // A video, passed through piece by piece as the player asks (never kept in memory).
   if (
     url.host === 'attachments' &&
     parts.length === 3 &&

@@ -13,7 +13,7 @@
 # (Settings → Secrets and variables → Actions) holding the glofly-release IAM user's access key:
 # RELEASE_AWS_ACCESS_KEY_ID and RELEASE_AWS_SECRET_ACCESS_KEY. Without them the step is skipped.
 #
-# Signing (Oct 12): with these repository secrets the app is signed with Glofly's Developer ID,
+# Signing: with these repository secrets the app is signed with Glofly's Developer ID,
 # notarized by Apple and set to update itself (a .zip + latest-mac.yml go up with the .dmg):
 #   MAC_CERTIFICATE_P12       the "Developer ID Application" certificate + key as a .p12, base64
 #   MAC_CERTIFICATE_PASSWORD  the .p12's password

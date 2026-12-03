@@ -19,7 +19,7 @@ export interface Storage {
   /** Bytes start..end (inclusive) of a file, for videos that are played as they load. */
   getRange(key: string, start: number, end: number): Promise<Readable | null>;
   remove(key: string): Promise<void>;
-  /** 0.9.3: copies a file inside storage (forwarding), never through the server's memory. False: no such file. */
+  /** Copies a file inside storage (forwarding), never through the server's memory. False: no such file. */
   copy(from: string, to: string): Promise<boolean>;
 }
 

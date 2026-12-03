@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { prefs } from './storage'
 
-// 0.7.5: the welcome flow (ui/WelcomeFlow.tsx) for a brand-new account, like the desktop app. It's
+// The welcome flow (ui/WelcomeFlow.tsx) for a brand-new account, like the desktop app. It's
 // marked "waiting" on this phone when the account is made (api/auth.ts register), so it shows once,
 // comes back if Glofly is closed halfway, and never shows for people who already had an account.
 

@@ -6,7 +6,7 @@ import type { HitFx, PingFx } from './useTable'
 import { FlameIcon } from './icons'
 import './roundA.css'
 
-// Round A polish: the tour's practice table (approved board "Tour"). Just you and three sample
+// The tour's practice table. Just you and three sample
 // goblins on a small built room; everything happens in this window and nothing is saved or sent.
 // Each step waits for you to try it (move, target, attack), with Next to skip ahead.
 

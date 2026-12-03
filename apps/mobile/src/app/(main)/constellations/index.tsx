@@ -21,7 +21,7 @@ import { StatusDot } from '@/ui/Avatar'
 import { YourBans } from '@/constellations/YourBans'
 import { ArrangeList, FolderCard, folderChoices, folderMenuItems, useRail } from '@/constellations/Folders'
 
-// Board 2: your constellations (full-width cards), invites, and "Adventure to new
+// your constellations (full-width cards), invites, and "Adventure to new
 // constellations" (kinds, popular tags, three to try). Scrolling down tucks the header into a bar.
 
 type Sheet = { kind: 'create' | 'join' } | { kind: 'ask'; entry: DirectoryEntry } | null
@@ -34,7 +34,7 @@ export default function Dashboard() {
   const invites = useCx((s) => s.invites)
   const loaded = useCx((s) => s.loaded)
   const [sheet, setSheet] = useState<Sheet>(null)
-  // 0.12.0: the same order and folders as the desktop rail; Arrange = long-press and drag
+  // The same order and folders as the desktop rail; Arrange = long-press and drag
   const rail = useRail()
   const [arranging, setArranging] = useState(false)
   const [discover, setDiscover] = useState<{ tags: string[]; suggestions: DirectoryEntry[] } | null>(null)
@@ -239,7 +239,7 @@ function Card({ card, onPress, onLongPress }: { card: ConstellationCard; onPress
   const label = `${card.name}. ${card.memberCount} members, ${card.onlineCount} online. ${role}.${mention ? ` ${card.mentionCount} mentions of you.` : card.unreadCount ? ` ${card.unreadCount} new.` : ''}${card.voice ? ` ${voiceLine(card.voice.people, card.voice.nebulaName, card.voice.total)}.` : ''}`
   const edge = mention ? hexA(N.violet, 0.45) : glow ? hexA(t.accent, 0.4) : N.line2
   return (
-    // 0.12.1 (canvas "Glofly cleaner phone layout", board F): a soft wash of its color from the top
+    // A soft wash of its color from the top
     // corner under its star pattern, the role next to the name, one badge, and strips for a mention
     // (violet) or who's in voice (green, with Join) that open that nebula.
     <Pressable
@@ -377,7 +377,7 @@ function InviteCard({ invite, onJoin }: { invite: ConstellationInvite; onJoin: (
 /** "Adventure to new constellations": kinds, popular tags and up to three to try. */
 function Adventure({ discover, onJoin }: { discover: { tags: string[]; suggestions: DirectoryEntry[] } | null; onJoin: (e: DirectoryEntry) => void }) {
   return (
-    // Nov 6, 2026: a purple panel, like the computer and browser dashboards.
+    // A purple panel, like the computer and browser dashboards.
     <View style={{ gap: 12, marginTop: 6, padding: 16, borderRadius: 22, backgroundColor: 'rgba(58,36,104,0.38)', borderWidth: 1, borderColor: '#3a2a4a', overflow: 'hidden' }}>
       <View>
         <Text display size={22} accessibilityRole="header">

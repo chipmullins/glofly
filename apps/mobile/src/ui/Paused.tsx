@@ -6,7 +6,7 @@ import { Button, Text } from './kit'
 import { useSession } from '@/state/session'
 import { SERVER_URL } from '@/lib/config'
 
-// "Glofly is paused" (0.4.0): Glofly Control paused everyone (Server → Pause Glofly). Covers the
+// "Glofly is paused": Glofly Control paused everyone (Server → Pause Glofly). Covers the
 // whole app, asks the server's /status every 30 seconds while Glofly is on screen, and goes away
 // by itself once it's back (the live connection and everything else load again then).
 

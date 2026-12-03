@@ -52,7 +52,7 @@ export function isShowNotification(value: unknown): value is ShowNotification {
 }
 
 // ---------------------------------------------------------------------------------------
-// 0.9.3: Glofly's own Windows notifications (round photo, buttons, call style, pictures).
+// Glofly's own Windows notifications (round photo, buttons, call style, pictures).
 
 /** Settings → Notifications & sounds → "Glofly-style notifications" (Windows; on by default). */
 let richOn = true
@@ -305,7 +305,7 @@ export function clearAllNotifications(): void {
 }
 
 /**
- * Oct 30, 2026: a notification on purpose (Settings' "Send a test", and once after the first
+ * A notification on purpose (Settings' "Send a test", and once after the first
  * sign-in on a Mac, so macOS asks "Allow notifications from Glofly?" right then instead of on
  * the first real message, which would be lost if the answer was slow). macOS also hides the Dock's
  * unread badge until Glofly's notifications are allowed (the "Badges" switch).

@@ -63,7 +63,7 @@ export type SignedIn = {
   expiresAt: string
   admin: AdminUser
   backupCodesLeft: number
-  /** Oct 28, 2026: the Face ID sign-in secret (only after a password + code sign-in that asked for it) */
+  /** The Face ID sign-in secret (only after a password + code sign-in that asked for it) */
   remember?: string
   /** Until when Face ID can sign this phone back in */
   rememberUntil?: string
@@ -229,7 +229,7 @@ export function createTransport(deps: TransportDeps) {
       return f
     },
 
-    /** Oct 28, 2026: Face ID sign-in. The key must be unlocked (that's the Face ID part). */
+    /** Face ID sign-in. The key must be unlocked (that's the Face ID part). */
     async resume(remember: string): Promise<SignedIn | Failure> {
       token = null
       expiresAt = null

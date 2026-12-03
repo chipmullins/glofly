@@ -11,7 +11,7 @@ import { Chip, ChipRow, Glyph, N, NightButton } from '@/constellations/ui'
 import { haptic } from '@/constellations/motion'
 import { ago, metaOf, TONE, titleOf } from '@/constellations/nightwatch'
 
-// Communities round 2: Night watch on a phone (approved board 1e, left): the queue for moderators.
+// Night watch on a phone (left): the queue for moderators.
 // Tapping an item opens it (watch-item) with one-tap actions. Safety is set up on a computer.
 
 type Tab = 'all' | 'report' | 'held' | 'appeal'

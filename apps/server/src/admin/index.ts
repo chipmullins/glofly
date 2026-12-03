@@ -19,7 +19,7 @@ import { insightsRouter } from "./insights";
 //   1. only from the admin's network (ADMIN_IPS; Caddy checks this too on the live server)
 //   2. only if Control is set up on this server (ADMIN_KEY)
 //   3. sign-in routes, then everything else needs an admin session
-// 0.8.2: a request signed by an approved phone passes step 1 from anywhere (devices.ts).
+// A request signed by an approved phone passes step 1 from anywhere (devices.ts).
 
 export const controlRouter = Router();
 
@@ -37,7 +37,7 @@ controlRouter.use((_req, res, next) => {
   }
   next();
 });
-// 0.8.2: approving a phone (Control for iPhone) happens before signing in on it.
+// Approving a phone (Control for iPhone) happens before signing in on it.
 controlRouter.use("/devices", devicePairRouter);
 controlRouter.use("/auth", adminAuthRouter);
 controlRouter.use(
@@ -53,6 +53,6 @@ controlRouter.use(
   opsRouter,
   inboxRouter,
   insightsRouter,
-  // Communities round: Sign in with Glofly apps.
+  // Sign in with Glofly apps.
   oauthAppsAdminRouter,
 );

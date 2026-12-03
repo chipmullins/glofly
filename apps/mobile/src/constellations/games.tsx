@@ -10,7 +10,7 @@ import { Icon } from '@/ui/icons'
 import { Text } from '@/ui/kit'
 import { font, useTheme } from '@/ui/theme'
 
-// My games (canvas board 10): the games someone has played, with their playtime. Drawn in Glofly's
+// My games: the games someone has played, with their playtime. Drawn in Glofly's
 // own colors (light or dark), not the night side's.
 
 /** "SV" for Stardew Valley, "HD" for Hades. */
@@ -23,7 +23,7 @@ export function gameInitials(name: string): string {
 
 export function GameTile({ name, size, radius, ring, cover }: { name: string; size: number; radius: number; ring?: string; cover?: string }) {
   const [bg] = colorsFor(gameKey(name))
-  // 0.9.1: box art (IGDB, served by Glofly) when known.
+  // Box art (IGDB, served by Glofly) when known.
   if (cover)
     return (
       <View style={{ width: size, height: size, borderRadius: radius, backgroundColor: bg, overflow: 'hidden', borderWidth: ring ? 2 : 0, borderColor: ring }}>

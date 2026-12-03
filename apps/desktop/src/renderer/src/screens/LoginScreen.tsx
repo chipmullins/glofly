@@ -17,14 +17,14 @@ export type LoginDetails = {
 export type LoginProblem =
   | { message: string }
   | { deleteAfter: string }
-  /** 0.7.3: the password was right; a two-step code was sent */
+  /** The password was right; a two-step code was sent */
   | { twoStep: TwoStepInfo }
 
 type LoginScreenProps = {
   /** Resolves to null on success, or what went wrong. */
   onLogin: (details: LoginDetails) => Promise<LoginProblem | null>
   onCreateAccount: () => void
-  /** 0.7.3: signed in by a two-step code or a QR code */
+  /** Signed in by a two-step code or a QR code */
   onSignedIn: (user: SignedInUser) => void
   busy?: boolean
   /** Shown above the form, e.g. after deleting an account. */
@@ -203,7 +203,7 @@ export default function LoginScreen({
   busy = false,
   notice = null
 }: LoginScreenProps): React.JSX.Element {
-  /** 0.7.3: waiting for a two-step code / showing the QR code */
+  /** Waiting for a two-step code / showing the QR code */
   const [twoStep, setTwoStep] = useState<TwoStepInfo | null>(null)
   const [qr, setQr] = useState(false)
   const [identifier, setIdentifier] = useState('')

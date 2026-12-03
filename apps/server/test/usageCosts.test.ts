@@ -30,7 +30,7 @@ test("just over the free call minutes moves to the $50 plan", () => {
 });
 
 test("projection scales month-so-far to the whole month", () => {
-  // Oct 2026 has 31 days; halfway through (Oct 16, 12:00 UTC) doubles the count.
+  // Oct 2026 has 31 days; halfway through (12:00 UTC) doubles the count.
   const mid = new Date(Date.UTC(2026, 9, 16, 12));
   assert.equal(Math.round(projectToMonth(100, mid)), 200);
   // The first hours of a month count as a full day (no wild 700× projections).

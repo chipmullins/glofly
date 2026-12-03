@@ -30,7 +30,7 @@ import kotlin.math.abs
 object Notifier {
   const val CH_MESSAGES = "glofly_messages"
   const val CH_FRIENDS = "glofly_friends"
-  /** "Maya is online" (0.3.0): its own channel so it can be turned off in Android's settings. */
+  /** "Maya is online": its own channel so it can be turned off in Android's settings. */
   const val CH_ONLINE = "glofly_online"
   const val CH_CALLS = "glofly_calls_ring"
   const val CH_CALLS_SILENT = "glofly_calls_silent"
@@ -44,7 +44,7 @@ object Notifier {
   fun callId(callId: String) = 2_000_000 + abs(callId.hashCode() % 1_000_000)
   const val FRIENDS_ID = 3_000_001
   const val ONGOING_ID = 3_000_002
-  /** 0.8.0: the summary that stacks several chats' notifications together. */
+  /** The summary that stacks several chats' notifications together. */
   const val MESSAGES_SUMMARY_ID = 3_000_003
   const val GROUP_MESSAGES = "com.glofly.MESSAGES"
   private const val EXTRA_CONVERSATION = "glofly.conversationId"
@@ -56,7 +56,7 @@ object Notifier {
   private fun rawOr(context: Context, name: String, fallback: String): String =
     if (context.resources.getIdentifier(name, "raw", context.packageName) != 0) name else fallback
 
-  // Chosen sounds (Oct 13). Android fixes a channel's sound when it's made, so each sound choice
+  // Chosen sounds. Android fixes a channel's sound when it's made, so each sound choice
   // gets its own channel: the defaults keep the original ids, others add "__<sound>". The old one is
   // deleted when you pick another, so Android's settings show one "Messages" and one "Incoming calls".
   private fun messageSoundName(context: Context) = rawOr(context, PushStore.messageSound(context), "glofly_message")
@@ -363,7 +363,7 @@ object Notifier {
   }
 
   /**
-   * 0.3.0: "Maya is online" (online = true) or "Maya joined Glofly from your invite". One per
+   * "Maya is online" (online = true) or "Maya joined Glofly from your invite". One per
    * person, replaced by the next; tapping opens their profile.
    */
   fun showFriendAlert(context: Context, userId: String, name: String, avatar: String?, text: String, online: Boolean) {

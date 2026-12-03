@@ -1,4 +1,4 @@
-// Oct 28, 2026: Drizzle's "Failed query" hid why Postgres refused a push registration.
+// Drizzle's "Failed query" hid why Postgres refused a push registration.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { pgCode, withDatabaseReason } from "../src/dbErrors";

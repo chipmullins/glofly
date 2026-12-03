@@ -26,7 +26,7 @@ import { emitToUser } from "../realtime";
 import { fireConstellationEvent } from "../integrations/events";
 import { logIntegration } from "../integrations/keys";
 
-// Communities round (Nov 2026): Glofly tools, built in and free (approved canvas board 15).
+// Glofly tools, built in and free.
 // They post as one "Glofly" member per constellation (constellations.tool_bot_id, a bot account that
 // can't sign in), through the normal message path (so AutoMod, frozen and read-only still apply).
 // Their buttons are handled here, not sent to any outside bot. Every setting is checked again.

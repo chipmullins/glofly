@@ -393,7 +393,7 @@ const combatInput = z.discriminatedUnion("op", [
   z.object({ op: z.literal("start"), tokenIds: uuidList(100).optional() }),
   z.object({ op: z.literal("add"), tokenIds: uuidList(100) }),
   z.object({ op: z.literal("remove"), tokenId: z.uuid() }),
-  // 0.11.3: monsters roll at once, players get a prompt to roll their own; `rest` rolls whoever
+  // Monsters roll at once, players get a prompt to roll their own; `rest` rolls whoever
   // still hasn't (the game master's "Roll for the rest").
   z.object({ op: z.literal("rollAll"), rest: z.boolean().optional() }),
   z.object({ op: z.literal("roll"), tokenId: z.uuid() }),
@@ -430,7 +430,7 @@ playRouter.post("/campaigns/:id/combat", actLimiter, async (req, res) => {
   const d = parsed.data;
   // Players may only roll initiative for their own token, and end their own turn ("End my turn").
   if (!t.gm && d.op !== "roll" && d.op !== "next" && d.op !== "dash" && d.op !== "undoMove") return bad(res, "Only the game master runs the turn order.", 403);
-  // Round B: Dash and Undo last move change the turn's movement, not the order.
+  // Dash and Undo last move change the turn's movement, not the order.
   if (d.op === "dash" || d.op === "undoMove") {
     const out = await turnMoveOp(t, d.op);
     if ("error" in out) return bad(res, out.error, out.status ?? 409);
@@ -455,7 +455,7 @@ playRouter.post("/campaigns/:id/combat", actLimiter, async (req, res) => {
   const chars = await charactersInfo(t.campaign.id);
   const playerToken = (tk: TokenRow) =>
     tk.controlledBy.some((u) => u !== t.userId) || (!!tk.characterId && !!chars.get(tk.characterId)?.ownerId && chars.get(tk.characterId)?.ownerId !== t.userId);
-  // 0.11.3: a player who isn't at the table right now gets rolled for, so the fight doesn't wait.
+  // A player who isn't at the table right now gets rolled for, so the fight doesn't wait.
   const atTable = new Set(presentAt(t.campaign.id));
   const playerHere = (tk: TokenRow) =>
     tk.controlledBy.some((u) => u !== t.userId && atTable.has(u)) ||
@@ -582,7 +582,7 @@ playRouter.post("/campaigns/:id/combat", actLimiter, async (req, res) => {
       break;
     }
   }
-  // 0.11.3: the last player's initiative is in: the order is set, the first turn starts.
+  // The last player's initiative is in: the order is set, the first turn starts.
   let rollingDone = false;
   if (combat?.rolling && d.op !== "rollAll" && !combat.entries.some((e) => e.player && e.init === null)) {
     delete combat.rolling;
@@ -591,7 +591,7 @@ playRouter.post("/campaigns/:id/combat", actLimiter, async (req, res) => {
     rollingDone = true;
   }
   if (combat?.rolling && (d.op === "next" || d.op === "prev")) return bad(res, "Waiting for everyone to roll initiative.", 409, "rolling");
-  // Round B: a new turn starts fresh (movement, legendary actions, timed conditions).
+  // A new turn starts fresh (movement, legendary actions, timed conditions).
   const turnMoved = combat && (rollingDone || (d.op === "rollAll" && !combat.rolling) || d.op === "start" || d.op === "next" || d.op === "prev" || ((d.op === "reorder" || d.op === "remove") && combat.entries[combat.turn]?.tokenId !== currentId));
   if (combat && turnMoved && combat.entries.length) combat = await startTurn(t.campaign, combat);
   const [row] = await db.update(campfireCampaigns).set({ combat, updatedAt: new Date() }).where(eq(campfireCampaigns.id, t.campaign.id)).returning();

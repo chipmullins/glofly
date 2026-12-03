@@ -1,6 +1,6 @@
 import AVFoundation
 
-/// iPhone calls start on the speaker (Oct 13), voice and video alike.
+// / iPhone calls start on the speaker, voice and video alike.
 ///
 /// Why not just add `.defaultToSpeaker` to the call's audio policy: with that option iOS's
 /// "default" route *is* the speaker, so the Audio button could never switch to the earpiece

@@ -22,7 +22,7 @@ import { fireConstellationEvent } from "../integrations/events";
 import { toolHook } from "../toolHooks";
 import { syncNebulaAccess } from "./access";
 
-// Joining and leaving (2.0). A constellation's members are also members of each of its nebulas'
+// Joining and leaving. A constellation's members are also members of each of its nebulas'
 // conversations (so every chat feature works there); these keep the two in step.
 
 export class ConstellationFull extends Error {}
@@ -43,13 +43,13 @@ export async function addMember(tx: Tx, constellationId: string, userId: string,
   const mine = await tx.$count(constellationMembers, eq(constellationMembers.userId, userId));
   if (mine >= CONSTELLATIONS_JOINED_MAX) throw new TooManyConstellations();
   const now = new Date();
-  // 0.12.0: someone who has arranged their constellations gets the new one at the bottom.
+  // Someone who has arranged their constellations gets the new one at the bottom.
   const [{ last }] = await tx
     .select({ last: sql<number | null>`max(${constellationMembers.position})` })
     .from(constellationMembers)
     .where(eq(constellationMembers.userId, userId));
   await tx.insert(constellationMembers).values({ constellationId, userId, joinedAt: now, welcomedAt: opts.welcomed ? now : null, position: last === null ? null : last + 1 });
-  // 0.8.0: only the nebulas they may see (role-only ones need the role). Everything already there
+  // Only the nebulas they may see (role-only ones need the role). Everything already there
   // counts as read (a newcomer doesn't start with 500 unread).
   await syncNebulaAccess(constellationId, { userIds: [userId], tx });
   // Joined: their invites and request for it are done.
@@ -65,12 +65,12 @@ export async function addMember(tx: Tx, constellationId: string, userId: string,
 /** After someone joined: everyone sees them, and their dashboard gets the new card. */
 export async function afterJoin(constellationId: string, userId: string): Promise<void> {
   await constellationChanged(constellationId);
-  // Communities round: outgoing webhooks (Integrations).
+  // Outgoing webhooks (Integrations).
   fireConstellationEvent(constellationId, "member.joined", userId);
-  // Communities round: Glofly tools (welcome message, logging). Loaded when needed: no import cycle.
+  // Glofly tools (welcome message, logging). Loaded when needed: no import cycle.
   toolHook("onJoin", constellationId, userId);
   emitToUser(userId, "constellations:changed", {}, true);
-  // 0.7.5: "Priya joined. Say hi!" and member milestones (never stops the join if it fails).
+  // "Priya joined. Say hi!" and member milestones (never stops the join if it fails).
   await celebrateJoin(constellationId, userId).catch((err) => console.error("Join line failed", err));
 }
 
@@ -105,7 +105,7 @@ export async function removeMember(constellationId: string, userId: string): Pro
   if (removed === null) return false;
   await removeFiles(removed);
   for (const id of chatIds) await removeFromChatCall(id, userId);
-  // Communities round 2: off any live stage too.
+  // Off any live stage too.
   await dropFromStages(constellationId, userId);
   fireConstellationEvent(constellationId, "member.left", userId);
   toolHook("onLeave", constellationId, userId);

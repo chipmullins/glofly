@@ -15,7 +15,7 @@ import { Portrait } from '@/campfire/CharacterSheet'
 import { pickSquarePhoto } from '@/lib/photos'
 import { APP_SETTINGS } from '@/lib/config'
 
-// "Start Campfire" (Start board): the campaigns saved with this voice nebula or group chat, and a
+// "Start Campfire": the campaigns saved with this voice nebula or group chat, and a
 // new one. A game master picking one in a call lights it for everyone in the call ("Campfire is
 // lit · Join"); players just sit down at it. Building maps and running the game is on a computer.
 

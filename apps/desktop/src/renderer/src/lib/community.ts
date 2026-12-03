@@ -11,7 +11,7 @@ import type {
   SearchHas
 } from '@glofly/shared'
 
-// Constellations community tools (0.8.0, approved Oct 20 boards 9, 13, 14, 15): search across a
+// Constellations community tools (13, 14, 15): search across a
 // constellation, events with RSVP, AutoMod lite and the Inbox. Requests go through the same
 // gateway as the rest of Constellations (window.glofly.constellations.request: only /constellations/…).
 

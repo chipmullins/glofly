@@ -24,7 +24,7 @@ function playerHeaders(res: Response, kind: "html" | "js"): void {
       "default-src 'none'",
       "script-src 'self'",
       "style-src 'unsafe-inline'",
-      // 0.7.1: Twitch, Vimeo and Dailymotion's own embed players too (each driven by its
+      // Twitch, Vimeo and Dailymotion's own embed players too (each driven by its
       // documented postMessage messages; still no script of theirs on this address).
       "frame-src https://www.youtube-nocookie.com https://player.twitch.tv https://player.vimeo.com https://www.dailymotion.com https://geo.dailymotion.com https://player.kick.com",
       "img-src 'self' data:",
@@ -74,22 +74,22 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
 
 // Plain old JavaScript (no build step, runs in every browser and web view). The app says what to
 // do; each site's player is driven with its own postMessage protocol:
-//   YouTube: answers "readyToListen" with "listening" (0.7.2), then "command" messages; answers
+//   YouTube: answers "readyToListen" with "listening", then "command" messages; answers
 //   "initialDelivery" / "infoDelivery" / "onStateChange". No answer → one reload, then "limited".
-//   Vimeo (0.7.1): JSON {method, value}; answers {event: ready/play/pause/ended/timeupdate…}.
-//   Dailymotion (0.7.2): its new player has no message API: "limited", driven by reloading it.
-//   Twitch (0.7.1): the embed proxy messages {namespace, eventName, params}; answers UPDATE_STATE.
+//   Vimeo: JSON {method, value}; answers {event: ready/play/pause/ended/timeupdate…}.
+//   Dailymotion: its new player has no message API: "limited", driven by reloading it.
+//   Twitch: the embed proxy messages {namespace, eventName, params}; answers UPDATE_STATE.
 // States use YouTube's numbers everywhere: -1 unstarted, 0 ended, 1 playing, 2 paused, 3 buffering.
 const PLAYER_JS = String.raw`(function () {
   'use strict';
   var SITES = {
     youtube: { origins: ['https://www.youtube-nocookie.com'], id: /^[A-Za-z0-9_-]{11}$/, name: 'YouTube' },
     vimeo: { origins: ['https://player.vimeo.com'], id: /^\d{5,12}(?::[0-9a-f]{6,20})?$/, name: 'Vimeo' },
-    // 0.7.2: Dailymotion's old embed (www.dailymotion.com/embed/…?api=postMessage) now redirects to
+    // Dailymotion's old embed (www.dailymotion.com/embed/…?api=postMessage) now redirects to
     // its new player, which has no message API without Dailymotion's own script: "limited" below.
     dailymotion: { origins: ['https://geo.dailymotion.com', 'https://www.dailymotion.com'], id: /^x[a-z0-9]{4,12}$/i, name: 'Dailymotion' },
     twitch: { origins: ['https://player.twitch.tv'], id: /^(v\d{5,14}|c:[A-Za-z0-9_]{3,25})$/, name: 'Twitch' },
-    // 0.9.3: Kick's official embed (live channels). No message API: "limited", like Dailymotion.
+    // Kick's official embed (live channels). No message API: "limited", like Dailymotion.
     kick: { origins: ['https://player.kick.com'], id: /^c:[a-z0-9_-]{2,40}$/, name: 'Kick' }
   };
   var box = document.getElementById('player');
@@ -98,9 +98,9 @@ const PLAYER_JS = String.raw`(function () {
   var videoId = null;
   /** The site's player answered (or "limited": Glofly drives it by reloading it) */
   var heard = false;
-  /** 0.7.2: the player really talks to us (YouTube: after initialDelivery, not just readyToListen) */
+  /** The player really talks to us (YouTube: after initialDelivery, not just readyToListen) */
   var apiReady = false;
-  /** 0.7.2: no message API: play / pause / skips reload the player at the right moment */
+  /** No message API: play / pause / skips reload the player at the right moment */
   var limited = false;
   var widgetId = 0;
   var listenTimer = null;
@@ -119,7 +119,7 @@ const PLAYER_JS = String.raw`(function () {
   function tell(msg) {
     msg.glofly = 'watch';
     if (native) window.ReactNativeWebView.postMessage(JSON.stringify(msg));
-    // 0.9.3: the desktop app's <webview> (Twitch, Kick): its preload passes reports to the window.
+    // The desktop app's <webview> (Twitch, Kick): its preload passes reports to the window.
     else if (window.gloflyHost && typeof window.gloflyHost.post === 'function') window.gloflyHost.post(msg);
     else if (window.parent !== window) window.parent.postMessage(msg, '*');
   }

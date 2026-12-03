@@ -365,7 +365,7 @@ const glofly: GloflyApi = {
     request: (method: ConstellationMethod, path: string, body?: unknown) =>
       ipcRenderer.invoke('apps:request', method, path, body ?? null)
   },
-  // Campfire (Nov 2026): the tabletop's routes, uploads and token drags.
+  // Campfire: the tabletop's routes, uploads and token drags.
   campfire: {
     request: (method: ConstellationMethod, path: string, body?: unknown) =>
       ipcRenderer.invoke('campfire:request', method, path, body ?? null),

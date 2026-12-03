@@ -91,13 +91,13 @@ export default function ChatScreen() {
   const allPresence = useStore((s) => s.presence)
   const typing = useStore((s) => s.typing[id])
   const call = useStore((s) => s.calls[id])
-  // 0.7.3: a call is starting (e.g. the microphone prompt is up): Call can't be pressed again
+  // A call is starting (e.g. the microphone prompt is up): Call can't be pressed again
   const startingCall = useCall((s) => s.connecting && !s.call)
-  // 0.8.3: already in a call somewhere (the group's Join is then off)
+  // Already in a call somewhere (the group's Join is then off)
   const inAnyCall = useCall((s) => !!s.call)
   // The call this phone is in (to tell "in it here" from "in it on another device")
   const callHereId = useCall((s) => s.call?.id ?? null)
-  // 0.5.0: your glow with this friend, and their birthday.
+  // Your glow with this friend, and their birthday.
   const partnerGlow = useSocial((s) => (chat?.kind === 'dm' ? s.glows[chat.partner.id] : undefined))
   const partnerBirthday = useSocial((s) => chat?.kind === 'dm' && s.birthdays.includes(chat.partner.id))
   const outbox = useOutbox((s) => s.items)
@@ -109,10 +109,10 @@ export default function ChatScreen() {
   /** A message to scroll to once it's in the list (after loading older pages). */
   const [pendingJump, setPendingJump] = useState<string | null>(null)
   const [viewer, setViewer] = useState<ViewerState | null>(null)
-  // 0.5.0: GIFs, polls and lantern messages.
+  // GIFs, polls and lantern messages.
   const [gifOpen, setGifOpen] = useState(false)
   const [pollOpen, setPollOpen] = useState(false)
-  /** Groups (0.5.2): picking who a new call rings */
+  /** Groups: picking who a new call rings */
   const [ringSome, setRingSome] = useState(false)
   const [lantern, setLantern] = useState(false)
   const [lanternFor, setLanternFor] = useState(id)
@@ -126,7 +126,7 @@ export default function ChatScreen() {
   // Ticks only while "typing…" can run out (it redrew the whole chat every 3 seconds).
   const now = useListNow(typing ? { [id]: typing } : {})
   const uploads = useUploads(id)
-  // 0.7.3: pinned messages, send later
+  // Pinned messages, send later
   const pinsApi = usePins(id)
   const scheduled = useScheduled(id)
   const [pinsOpen, setPinsOpen] = useState(false)
@@ -168,7 +168,7 @@ export default function ChatScreen() {
   useEffect(() => {
     if (hasChat) return
     let live = true
-    // 0.7.0: a nebula's notification opens glofly://chat/<its conversation>: fly into that nebula.
+    // A nebula's notification opens glofly://chat/<its conversation>: fly into that nebula.
     void placeOfChat(id).then((place) => {
       if (!live || !place) return
       live = false
@@ -487,7 +487,7 @@ export default function ChatScreen() {
   const iAmIn = inCall && call.members.find((m) => m.userId === meId)?.state === 'joined'
   // You're in this chat's call, but on another device (the computer): offer to bring it here.
   const onOtherDevice = !!iAmIn && call?.status === 'ongoing' && callHereId !== call.id
-  // Groups of 3+ (0.5.2): a new call can ring only some of the group.
+  // Groups of 3+: a new call can ring only some of the group.
   const canRingSome = isGroup && !inCall && chat.memberCount > 2
   const ringSomeHint = canRingSome ? 'Long-press to choose who to ring' : undefined
 
@@ -544,7 +544,7 @@ export default function ChatScreen() {
               </Pressable>
             ) : (
               <>
-                {/* Groups (0.5.2): long-press to choose who to ring. */}
+                {/* Groups: long-press to choose who to ring. */}
                 <IconButton name="phone" label="Voice call" accessibilityHint={ringSomeHint} box={44} onPress={() => void startCallIn(id, false)} onLongPress={canRingSome ? () => setRingSome(true) : undefined} disabled={!!inCall || startingCall} />
                 <IconButton name="video" label="Video call" accessibilityHint={ringSomeHint} box={44} size={24} onPress={() => void startCallIn(id, true)} onLongPress={canRingSome ? () => setRingSome(true) : undefined} disabled={!!inCall || startingCall} />
               </>
@@ -555,7 +555,7 @@ export default function ChatScreen() {
         </View>
       </View>
 
-      {/* 0.8.3: a group call you're not in: who's in it, and Join */}
+      {/* A group call you're not in: who's in it, and Join */}
       {isGroup && inCall && !iAmIn && call ? <JoinBar call={call} people={me ? [...chat.members, me] : chat.members} onJoin={(video) => void joinCallIn(id, video)} busy={inAnyCall} /> : null}
       <ReconnectingStrip />
       <PinnedBar pins={pinsApi.pins} onOpen={() => setPinsOpen(true)} />
@@ -578,7 +578,7 @@ export default function ChatScreen() {
               <Spinner />
             </View>
           ) : messages?.loaded && !messages.hasMore && !messages.list.length && chat.clearedAt ? (
-            // 0.12.0: a chat I cleared starts over quietly.
+            // A chat I cleared starts over quietly.
             <View>
               <EmptyScene
                 kind="hello"
@@ -587,7 +587,7 @@ export default function ChatScreen() {
               />
             </View>
           ) : messages?.loaded && !messages.hasMore && !messages.list.length ? (
-            // 0.7.5: a brand-new chat says hi with a wave instead of an empty page.
+            // A brand-new chat says hi with a wave instead of an empty page.
             <View>
               <EmptyScene
                 kind={isGroup ? 'group' : 'hello'}

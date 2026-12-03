@@ -49,7 +49,7 @@ import {
 } from './tableHooks'
 import { FlameIcon, Icon } from './icons'
 
-// The table (Main board for game masters, Player board for players): header with who's at the
+// The table: header with who's at the
 // table, the tool rail, the map, and the side panels (turn order, rolls, sheet, handouts, music,
 // and for GMs "Add to the map"), with the dice tray under them.
 
@@ -128,7 +128,7 @@ function TableReady({
   const [fogMode, setFogMode] = useState<'reveal' | 'hide'>('reveal')
   const [fogBrush, setFogBrush] = useState<FogBrush>('box')
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  // 0.11.2: a single click only selects a token; a double-click opens its card (menu)
+  // A single click only selects a token; a double-click opens its card (menu)
   const [cardId, setCardId] = useState<string | null>(null)
   const [targetId, setTargetId] = useState<string | null>(null)
   const [armed, setArmed] = useState<ArmedAttack | null>(null)
@@ -185,7 +185,7 @@ function TableReady({
   const line = message ?? pingLine
 
   const hideRef = useRef<((id: string, hidden: boolean) => Promise<void>) | null>(null)
-  // 0.11.3: Ctrl+Z puts back your last token moves (newest first).
+  // Ctrl+Z puts back your last token moves (newest first).
   const undoMoves = useRef<{ id: string; x: number; y: number }[]>([])
   const undoRef = useRef<(() => void) | null>(null)
   // Escape lets go of the selected token, its card and the target; T targets the selected token
@@ -209,7 +209,7 @@ function TableReady({
         !e.altKey &&
         selectedId
       ) {
-        // 0.11.3: H hides the selected creature from players (or shows it again).
+        // H hides the selected creature from players (or shows it again).
         const tk = t.tokens.find((x) => x.id === selectedId)
         if (tk && tk.layer !== 'map') void hideRef.current?.(tk.id, tk.layer !== 'gm')
       } else if (
@@ -287,7 +287,7 @@ function TableReady({
     targetId,
     setTargetId,
     attackWith: async (attacker, a, fire, fallback) => {
-      // 0.11.3: a two-handed weapon needs both hands (no shield held).
+      // A two-handed weapon needs both hands (no shield held).
       const ch = attacker?.characterId
         ? t.characters.find((c) => c.id === attacker.characterId)
         : null
@@ -300,7 +300,7 @@ function TableReady({
         return say(
           `${ch!.name} has a shield equipped. Unequip it (Equipment) to use ${a.name.replace(/ \(two hands\)$/, '')} with both hands.`
         )
-      // 0.11.3: each shot takes one arrow / bolt / bullet from the inventory (when it's tracked).
+      // Each shot takes one arrow / bolt / bullet from the inventory (when it's tracked).
       const ammo = sheet ? ammoStack(sheet.inventory, a) : null
       if (ammo && ammo.qty <= 0) return say(`${ch!.name} is out of ${ammo.name.toLowerCase()}.`)
       if (ammo && ch) {
@@ -384,7 +384,7 @@ function TableReady({
     if (!r.ok) say(r.message)
     else ctl.update((s) => ({ ...s, music: r.data.music }))
   }
-  // 0.11.3: hide a creature from players (the GM layer) or show it again.
+  // Hide a creature from players (the GM layer) or show it again.
   const setTokenHidden = async (id: string, hidden: boolean): Promise<void> => {
     const r = await cf.patch<Token>(`/campfire/tokens/${id}`, { layer: hidden ? 'gm' : 'tokens' })
     if (!r.ok) say(r.message)
@@ -916,7 +916,7 @@ function TableReady({
                 fogBrush={fogBrush}
                 selectedId={selectedId}
                 onSelect={(id) => {
-                  // An attack waiting for its target (0.11.3): this click picks it.
+                  // An attack waiting for its target: this click picks it.
                   if (armed && id && id !== armed.attackerId) {
                     const attacker = t.tokens.find((x) => x.id === armed.attackerId)
                     const target = t.tokens.find((x) => x.id === id)

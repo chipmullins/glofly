@@ -4,8 +4,8 @@ import '../constellations/Integrations.css'
 import './AppsSettings.css'
 import ConfirmDialog from '../components/ConfirmDialog'
 
-// Communities round (Nov 2026): Settings → Linked game servers + Enter a code (approved canvas
-// boards 7 and 8). Through window.glofly.apps.request (it lets /account/game-links… through).
+// Settings → Linked game servers + Enter a code (
+// ). Through window.glofly.apps.request (it lets /account/game-links… through).
 
 const call = <T,>(method: 'GET' | 'POST' | 'DELETE', path: string, body?: unknown): Promise<ApiResult<T>> =>
   window.glofly.apps.request<T>(method, path, body)

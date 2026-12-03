@@ -1,6 +1,5 @@
-// Communities round (Nov 2026): constellation Integrations. API keys for bots and game servers,
-// each locked to one constellation. Approved mockups: the "Glofly communities round: Integrations,
-// bots & Sign in with Glofly" canvas (boards 1–4, 11). The server checks every rule here again.
+// Constellation Integrations. API keys for bots and game servers,
+// each locked to one constellation. The server checks every rule here again.
 
 /** What a key may do. Anything not listed is refused. */
 export type IntegrationScope =
@@ -202,7 +201,7 @@ export type InteractionPayload = {
   createdAt: string
 }
 
-// ───────────── Linked game servers (communities round, Nov 2026) ─────────────
+// ───────────── Linked game servers ─────────────
 
 export type GameLinkGame = 'fivem' | 'redm' | 'minecraft'
 export const GAME_LINK_GAMES: Record<GameLinkGame, string> = { fivem: 'FiveM', redm: 'RedM', minecraft: 'Minecraft' }
@@ -244,7 +243,7 @@ export type GameLinkPreview = {
   replaces: string | null
 }
 
-// ───────────── Reading messages (bridges, communities round) ─────────────
+// ───────────── Reading messages (bridges) ─────────────
 
 /** A message as a key with "messages:read" sees it (GET /api/v1/nebulas/:id/messages and pushes). */
 export type BridgeMessage = {

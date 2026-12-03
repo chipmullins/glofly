@@ -58,7 +58,7 @@ import { creditFor, rulesOf } from '@glofly/shared/campfire/rulesData'
 import { LevelUp } from './LevelUp'
 import './sheet.css'
 
-// The character sheet as a window over the table (approved boards SheetOverview / SheetActions):
+// The character sheet as a window over the table:
 // header (portrait, name, race · class · background · alignment, XP, D&D Beyond link, who plays
 // it, rests), the vitals strip (AC, HP with temp HP and Damage/Heal/Temp, Initiative, Speed,
 // Proficiency, Hit dice), the concentration banner, six tabs and "Roll with" for every roll.
@@ -616,7 +616,7 @@ function Overview({
   const [editSkills, setEditSkills] = useState(false)
   const [allConditions, setAllConditions] = useState(false)
   const shownConditions = CONDITIONS.filter((c) => c.id !== 'exhaustion')
-  // The common ones first (as on the board); the rest behind "+ N more" unless they're on.
+  // The common ones first; the rest behind "+ N more" unless they're on.
   const firstConditions = shownConditions.filter((c) => COMMON_CONDITIONS.includes(c.id))
   const rest = shownConditions.filter((c) => !COMMON_CONDITIONS.includes(c.id))
   const conditionList = allConditions
@@ -938,7 +938,7 @@ function ActionsSection({
   const target = targetId ? t.tokens.find((x) => x.id === targetId) : null
   const advWord = rollWith === 'adv' ? ' (advantage)' : rollWith === 'dis' ? ' (disadvantage)' : ''
 
-  // 0.11.3: pick the weapon, then click the token to attack (rolls only if it's in range;
+  // Pick the weapon, then click the token to attack (rolls only if it's in range;
   // past normal range it's at disadvantage).
   const toHit = async (a: SheetAttack): Promise<void> => {
     const ex = attackExpressions(sheet, a)

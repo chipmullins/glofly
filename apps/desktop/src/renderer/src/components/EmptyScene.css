@@ -112,7 +112,7 @@
 .scene-button:hover {
   background: var(--glo-accent-tint);
 }
-/* 0.8.0: a quiet text link under the buttons ("Email an invite instead") */
+/* A quiet text link under the buttons ("Email an invite instead") */
 .scene-link {
   flex-basis: 100%;
   min-height: 32px;

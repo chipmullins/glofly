@@ -7,7 +7,7 @@ import { authHeaders } from '@/api/http'
 import { fileUrl } from './api'
 import { useMusicPrefs } from './music'
 
-// Round B on phones (the approved PhoneMove and PhonePaused boards): movement on your turn (a
+// Round B on phones: movement on your turn (a
 // planned path you confirm with "Move here", Dash, Undo), the table's live moments (paused,
 // spotlight, the game master moving everyone's view, whispers, short notices) and the sound board.
 

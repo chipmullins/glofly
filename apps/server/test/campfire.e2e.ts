@@ -1,4 +1,4 @@
-// Campfire (phase 1, Nov 2026): the tabletop, against a real server with Postgres and Redis.
+// Campfire (phase 1): the tabletop, against a real server with Postgres and Redis.
 // Run like integrations.e2e.ts:
 //
 //   npm run dev -w apps/server            (in one terminal; a dev database, never production)
@@ -581,7 +581,7 @@ test("the turn order", { skip }, async () => {
   assert.equal(start.status, 200, JSON.stringify(start.json));
   assert.equal(start.json.combat.round, 1);
   assert.equal(start.json.combat.entries.find((e: any) => e.tokenId === tok.trap).hidden, true, "GM-layer tokens start hidden");
-  // 0.11.3: monsters roll at once; Thorin's player (at the table) rolls his own.
+  // Monsters roll at once; Thorin's player (at the table) rolls his own.
   await call(`/campfire/campaigns/${campaignId}/presence`, { method: "POST", token: p1.token, body: {} });
   const rolled = await c({ op: "rollAll" });
   assert.equal(rolled.json.combat.rolling, true);

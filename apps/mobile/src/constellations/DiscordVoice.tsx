@@ -3,7 +3,7 @@ import type { DiscordVoicePresence } from "@glofly/shared";
 import { SERVER_URL } from "@/lib/config";
 import { Text } from "@/ui/kit";
 
-// Nov 28: under a voice nebula paired with a Discord voice channel: who's in that Discord channel,
+// Under a voice nebula paired with a Discord voice channel: who's in that Discord channel,
 // and "Open in Discord". No sound crosses; the people in this nebula show in Discord the same way.
 
 const namesLine = (names: string[]): string =>

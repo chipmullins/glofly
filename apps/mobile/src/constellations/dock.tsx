@@ -43,7 +43,7 @@ import { haptic, useReduceMotion } from './motion'
 import { Glyph, HomeGlyph, OpenGloflyGlyph } from './ui'
 import { NIGHT_TAB_HEIGHT } from './ui'
 
-// The DM Dock on phones (board 8a): your Glofly chats without leaving the night. Swipe up on Home
+// The DM Dock on phones: your Glofly chats without leaving the night. Swipe up on Home
 // (or hold it, or tap the firefly in a nebula's header): chat heads peek up; keep pulling for All
 // chats; a chat opens as a mini chat sheet. A DM that arrives while you're up there drops in as a
 // peek banner with a quick reply. Drawn in Glofly's own dark colors, in every theme.
@@ -130,7 +130,7 @@ function ChatHeads() {
   const reduce = useReduceMotion((s) => s.on)
   const heads = chats.slice(0, 4)
   const nameOf = makeNameOf(people)
-  // 0.12.3: the newest unread chat, to answer straight from here
+  // The newest unread chat, to answer straight from here
   const latest = chats.find((x) => x.unreadCount > 0 && !isMuted(x)) ?? null
   return (
     <View style={{ borderRadius: 26, backgroundColor: c.bg, borderWidth: 1, borderColor: c.line, boxShadow: '0 -8px 40px rgba(0,0,0,0.6), 0 0 30px rgba(255,165,74,0.16)', paddingTop: 8, paddingHorizontal: 14, paddingBottom: 14, gap: 12 }}>
@@ -139,7 +139,7 @@ function ChatHeads() {
         <Text display size={18} style={{ flex: 1 }} accessibilityRole="header">
           Your chats
         </Text>
-        {/* 0.12.3: the firefly opens this sheet; this is the way all the way back to Glofly */}
+        {/* The firefly opens this sheet; this is the way all the way back to Glofly */}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Open Glofly"
@@ -223,7 +223,7 @@ function ChatHeads() {
   )
 }
 
-/** iPad: All chats in a popover beside Home in the strip (canvas "iPad voice stage"). */
+/** iPad: All chats in a popover beside Home in the strip. */
 function DmPopover() {
   const { c } = useTheme()
   const insets = useSafeAreaInsets()
@@ -309,7 +309,7 @@ export function AllChats({ onClose, popover }: { onClose: () => void; popover?: 
         keyboardShouldPersistTaps="handled"
         ListEmptyComponent={
           filter === 'unread' && !q.trim() && chats.length ? (
-            // 0.7.5: an empty Unread is good news.
+            // An empty Unread is good news.
             <EmptyScene kind="caughtUp" small night title="You’re all caught up" text="Every message is read. Your fireflies are safe in the jar for now.">
               <Button compact kind="secondary" label="Back to all chats" onPress={() => setFilter('all')} />
             </EmptyScene>

@@ -13,13 +13,13 @@ export type PhonePrefs = {
   /** Picked message sound and ringtone (@glofly/shared PHONE_MESSAGE_SOUNDS / PHONE_RINGTONES ids). */
   messageSound: string
   ringtone: string
-  /** 0.7.0: messages in constellations (a message sound id; Lantern by default). */
+  /** Messages in constellations (a message sound id; Lantern by default). */
   constellationSound: string
-  /** 0.7.3: send error reports to Glofly (what broke, never message text). On by default. */
+  /** Send error reports to Glofly (what broke, never message text). On by default. */
   errorReports: boolean
-  /** 0.9.3: a face hops when that person messages you (lib/hop.ts). On by default. */
+  /** A face hops when that person messages you (lib/hop.ts). On by default. */
   hops: boolean
-  /** 0.12.0 (board 5): how chats look on this phone. Rows (default) or Moments; no bubbles. */
+  /** How chats look on this phone. Rows (default) or Moments; no bubbles. */
   chatStyle: 'rows' | 'moments'
 }
 
@@ -29,7 +29,7 @@ export const usePhonePrefs = create<PhonePrefs & { loaded: boolean }>(() => ({ .
 
 export async function loadPhonePrefs(): Promise<void> {
   const saved = await prefs.get<Partial<PhonePrefs> & { soundDefaults?: number }>('phone', {})
-  // 0.7.0: Low comet became the default message sound; the old default (Firefly chime) moves over once.
+  // Low comet became the default message sound; the old default (Firefly chime) moves over once.
   if ((saved.soundDefaults ?? 1) < 3 && saved.messageSound === 'chime') saved.messageSound = DEFAULT_PHONE_MESSAGE_SOUND
   const { soundDefaults: _v, ...rest } = saved
   usePhonePrefs.setState({ ...defaults, ...rest, loaded: true })

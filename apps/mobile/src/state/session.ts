@@ -14,7 +14,7 @@ type SessionState = {
   user: SignedInUser | null
   /** The server needs a newer Glofly: the update screen covers everything. */
   updateRequired: UpdateRequired | null
-  /** 0.4.0: Glofly is paused (Glofly Control → Server): "Glofly is paused" covers everything. */
+  /** Glofly is paused (Glofly Control → Server): "Glofly is paused" covers everything. */
   paused: Paused | null
   /** Shown once on the login screen after being signed out by the server (e.g. password changed). */
   signedOutNote: string | null

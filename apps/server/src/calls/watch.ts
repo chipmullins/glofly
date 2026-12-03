@@ -21,7 +21,7 @@ import { callParticipants, conversationMembers } from "../db/schema";
 import { isNebulaChat } from "../constellations/chats";
 import { emitToUser, emitToUserByFeature, someAppLacks } from "../realtime";
 
-// Watch Together (Oct 2026): a YouTube video everyone in a call watches at the same moment.
+// Watch Together: a YouTube video everyone in a call watches at the same moment.
 //
 // One small state per call, kept here in memory (like the ring timers): which video, playing or
 // paused, and where it was at a moment of this server's clock. Every change goes to everyone in
@@ -55,7 +55,7 @@ async function membersOf(conversationId: string): Promise<string[]> {
 }
 
 /**
- * Who hears about a call's video: everyone in the chat; for a voice nebula (2.0), only the people
+ * Who hears about a call's video: everyone in the chat; for a voice nebula, only the people
  * in the room (newer apps only, which modern says).
  */
 async function audienceOf(conversationId: string, callId: string): Promise<{ ids: string[]; modern: boolean }> {
@@ -93,7 +93,7 @@ export function watchUpdate(callId: string, level: number | boolean = 2): WatchU
 }
 
 /**
- * 0.7.1: when a playing video reaches its end, everyone is told it ended (paused at the end) at
+ * When a playing video reaches its end, everyone is told it ended (paused at the end) at
  * that moment, so no app is left thinking it should still be playing (which made it play again).
  */
 function scheduleEnd(callId: string, entry: Entry): void {
@@ -127,7 +127,7 @@ async function announce(callId: string, conversationId: string): Promise<void> {
   for (const userId of audience.ids) void emitToUserByFeature(userId, "watch:updated", feature, payload, older, audience.modern);
 }
 
-/** Does everyone else in the call have an app that can show this site? (0.7.1) */
+/** Does everyone else in the call have an app that can show this site? */
 export async function othersNeedUpdate(callId: string, conversationId: string, userId: string, site: WatchSite): Promise<boolean> {
   if (site === "youtube") return false;
   const feature = siteLevel(site) === 2 ? WATCH_KICK_FEATURE : WATCH_SITES_FEATURE;
@@ -295,7 +295,7 @@ export async function watcherLeft(callId: string, userId: string): Promise<void>
   await announce(callId, entry.conversationId);
 }
 
-/** Add people (0.5.2) moved the call to a new group: what it's watching is told to that group. */
+/** Add people moved the call to a new group: what it's watching is told to that group. */
 export function moveWatch(callId: string, conversationId: string): void {
   const entry = watching.get(callId);
   if (entry) entry.conversationId = conversationId;

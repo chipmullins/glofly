@@ -27,7 +27,7 @@ import { NightModal } from './sheet'
 import { flyIn } from './transition'
 import { ConstellationIcon, Face, N } from './ui'
 
-// 0.7.5 Constellations polish on phones, "community and identity" (the approved boards 1, 2, 3, 6
+// 0.7.5 Constellations polish on phones, "community and identity" ( 1, 2, 3, 6
 // and 12, drawn in the phone app's night style): banner photos and accent colors, the welcome when
 // you join, invite cards in chats, join lines with Say hi, milestone cards, and the member card's
 // "playing now" and mutual friends.
@@ -346,7 +346,7 @@ export function WelcomeSheet({ c }: { c: ConstellationDetail }) {
   const me = c.members.find((m) => m.user.id === meId)?.user
   const [, redraw] = useState(0)
   const rules = c.rules ?? []
-  // 4.3: with onboarding on, its questions pick roles instead (right after this).
+  // With onboarding on, its questions pick roles instead (right after this).
   const pickable = c.onboarding?.enabled ? [] : c.roles.filter((r) => r.selfAssign)
   const steps = ['about', ...(rules.length ? ['rules'] : []), ...(pickable.length ? ['roles'] : [])] as const
   const [at, setAt] = useState(0)

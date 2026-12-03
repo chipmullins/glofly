@@ -233,7 +233,7 @@ export function PencilIcon(p: IconProps): React.JSX.Element {
   )
 }
 
-/** 0.12.0 Clear chat (an eraser), as drawn on the sidebar canvas's board 8. */
+/** Clear chat (an eraser). */
 export function EraserIcon(p: IconProps): React.JSX.Element {
   return (
     <Svg strokeWidth={1.9} {...p}>
@@ -396,7 +396,7 @@ export function ShrinkIcon(p: IconProps): React.JSX.Element {
   )
 }
 
-/** The arrow on a call line in the chat ("Chip started a video call"). */
+/** The arrow on a call line in the chat. */
 export function CallLineIcon({ missed = false }: { missed?: boolean }): React.JSX.Element {
   return (
     <svg
@@ -560,7 +560,7 @@ export function MinimizeIcon(p: IconProps): React.JSX.Element {
   )
 }
 
-// ---- Watch Together (0.5.0) ----
+// ---- Watch Together ----
 
 /** A screen with a play mark: the Watch button. */
 export function WatchIcon(p: IconProps): React.JSX.Element {

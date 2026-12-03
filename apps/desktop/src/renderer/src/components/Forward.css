@@ -1,4 +1,4 @@
-/* 0.9.3 Forward a message (approved boards 1–2). */
+/* 0.9.3 Forward a message. */
 .forward-dialog {
   max-width: 560px;
 }
@@ -170,7 +170,7 @@
   color: var(--glo-muted);
 }
 
-/* A forwarded message in a chat (board 2). */
+/* A forwarded message in a chat. */
 .message-forward {
   display: flex;
   flex-direction: column;
@@ -195,7 +195,7 @@
   color: var(--glo-good-text);
 }
 
-/* Communities round 2 (board 3b): a copy of a followed announcement. */
+/* A copy of a followed announcement. */
 .message-crosspost .message-forward-label b {
   color: var(--glo-text);
 }
@@ -227,7 +227,7 @@
   cursor: pointer;
 }
 
-/* Communities round 2 (board 5b): a message from Discord through the bridge. */
+/* A message from Discord through the bridge. */
 .message-via {
   display: inline-flex;
   align-items: center;

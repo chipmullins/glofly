@@ -1,4 +1,4 @@
-/* Constellations community tools (0.8.0, approved Oct 20 boards 9, 13, 14, 15): event cards, the
+/* Constellations community tools: event cards, the
    Upcoming chip, the event toast, constellation search, the Inbox and the AutoMod page. The card
    heads, the chip, the toast and the Inbox are night-dark in every theme (the mockups' colors);
    the rest follows the light / dark theme. */
@@ -204,7 +204,7 @@
 
 /* ───────────── Upcoming chip (sidebar, night) ───────────── */
 .ev-chip {
-  /* Nov 28: a little room under the constellation's header (it sat right against it). */
+  /* A little room under the constellation's header (it sat right against it). */
   margin: 8px 8px 10px;
   width: calc(100% - 16px);
   padding: 10px 12px;
@@ -1423,7 +1423,7 @@
   transform-origin: 50% 100%;
 }
 
-/* 0.12.0: a new Discord channel to bridge (DiscordNewChannels): three choices, the main one on its own row */
+/* A new Discord channel to bridge (DiscordNewChannels): three choices, the main one on its own row */
 .dc-new-toast .ev-toast-actions {
   flex-wrap: wrap;
 }

@@ -1,5 +1,5 @@
-// Communities round 2 (Nov 11, 2026): custom emoji + stickers per constellation, free, usable in
-// any chat while you're a member (approved canvas "Glofly communities round 2", boards 2a–2c).
+// Custom emoji + stickers per constellation, free, usable in
+// any chat while you're a member.
 
 export const CONSTELLATION_EMOJI_MAX = 150
 export const CONSTELLATION_STICKERS_MAX = 60

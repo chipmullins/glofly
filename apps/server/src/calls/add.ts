@@ -20,7 +20,7 @@ import { roomCapacity } from "./livekit";
 import { announceCall, callMoved, isInCall, reload, ringMore, type CallRow } from "./service";
 import { moveWatch } from "./watch";
 
-// Add people (0.5.2): someone in a call brings more people in, without anyone dropping out.
+// Add people: someone in a call brings more people in, without anyone dropping out.
 //
 //   1-on-1 call → a new group is made with both of you and the people picked (named like any new
 //   group: after its members). The call itself moves to that group: same call, same LiveKit room,

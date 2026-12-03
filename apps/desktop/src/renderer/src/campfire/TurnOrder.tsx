@@ -6,7 +6,7 @@ import { useCf } from './ctx'
 import { hpColor, ringFor } from './geometry'
 import { RollRow } from './Rolls'
 
-// The turn order (Main board: GM; Player board: everyone): roll initiative, next/previous turn,
+// The turn order: roll initiative, next/previous turn,
 // drag (or ▲▼) to fix ties, set a number by hand, hide from players, remove, end the fight.
 
 function hpOf(token: Token | undefined): { pct: number; text: string } | null {
@@ -53,7 +53,7 @@ function useMine(): (e: CombatEntry) => boolean {
 }
 
 /**
- * 0.11.3: when the game master rolls
+ * When the game master rolls
  * initiative, monsters roll at once and each player gets this to roll their own. The turn order
  * starts once everyone has.
  */
@@ -121,7 +121,7 @@ export function TurnOrder({ withRolls }: { withRolls?: boolean }): React.JSX.Ele
   const [dragId, setDragId] = useState<string | null>(null)
   const [askHidden, setAskHidden] = useState(false)
   const tokens = new Map(t.tokens.map((x) => [x.id, x]))
-  // 0.11.3: hidden creatures on this map when a fight starts (they'd be left out of the order).
+  // Hidden creatures on this map when a fight starts (they'd be left out of the order).
   const hiddenHere = t.tokens.filter((x) => x.sceneId === t.scene?.id && x.layer === 'gm')
   const rollInitiative = async (reveal: boolean): Promise<void> => {
     setAskHidden(false)

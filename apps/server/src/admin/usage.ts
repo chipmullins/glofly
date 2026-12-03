@@ -24,7 +24,7 @@ export async function saveSentBytes(): Promise<void> {
         updated_at = now()`);
 }
 
-/** Chip's monthly budget for Glofly (Control → Usage & costs), or null for none. */
+/** The monthly budget for Glofly (Control → Usage & costs), or null for none. */
 export async function getBudget(): Promise<number | null> {
   const [row] = await db.select().from(serverSettings).where(eq(serverSettings.key, "usageBudget"));
   const v = (row?.value ?? {}) as { monthly?: unknown };

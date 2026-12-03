@@ -1,4 +1,4 @@
-// Face ID sign-in on Control for iPhone (Oct 28, 2026) against the LIVE local server, with the same
+// Face ID sign-in on Control for iPhone against the LIVE local server, with the same
 // transport the app ships. Needs the local server on 127.0.0.1:4000 with the UI-check admin (chipm).
 //
 //   cd apps/control-mobile && npx tsx test/faceid.e2e.ts

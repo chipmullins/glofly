@@ -19,7 +19,7 @@ import { noteRefusedCode, noteSignIn } from "./alerts";
 //      → a short-lived "challenge" (5 minutes, 5 tries)
 //   2. POST /admin/auth/code      { challenge, code }  (authenticator app) or { challenge, backupCode }
 //      → an admin session: 60 minutes, then sign in again. Tied to the network it started on.
-//   Oct 28, 2026, approved phones only: step 2 with { remember: true } also answers a "remember"
+//   Approved phones only: step 2 with { remember: true } also answers a "remember"
 //   secret. POST /admin/auth/resume { remember } (signed with the phone's key, which the phone only
 //   unlocks with Face ID) then starts a new phone session without the password and code, for 14
 //   days after that sign-in. Signing out on the phone or removing it ends that.
@@ -184,7 +184,7 @@ adminAuthRouter.post("/code", codeLimiter, async (req, res) => {
   }
 
   await redis.del(key);
-  // 0.8.2: on an approved phone the session is shorter and belongs to that phone, not a network.
+  // On an approved phone the session is shorter and belongs to that phone, not a network.
   const device = res.locals.adminDevice as SignedDevice | undefined;
   if (device && device.adminId !== admin.id) {
     res.status(401).json({ error: "start_over", message: "This phone is approved for someone else." });

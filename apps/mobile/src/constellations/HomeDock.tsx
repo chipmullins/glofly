@@ -22,7 +22,7 @@ import { useNebulaChat } from './useNebula'
 import { usePreloadCx } from './feel'
 import { CountBadge, ConstellationIcon, Caps, Glyph, N, SpeakerGlyph, StarGlyph } from './ui'
 
-// The nebula dock on Glofly home (board 8b), the same "portal" as the DM Dock: swipe up on the
+// The nebula dock on Glofly home, the same "portal" as the DM Dock: swipe up on the
 // Constellations tab (or hold it) and your constellations, pinned nebulas, Mentions and the voice
 // nebula you're in peek up over home; keep pulling for the full sheet. A pinned nebula opens as a
 // mini chat right there. Night colors in both themes.
@@ -92,7 +92,7 @@ function Icons({ size = 50 }: { size?: number }) {
 }
 
 function MentionsRow({ chevron }: { chevron?: boolean }) {
-  // 0.8.0: the Inbox (mentions, replies, events, join requests) in place of Mentions
+  // The Inbox (mentions, replies, events, join requests) in place of Mentions
   const mentions = useCommunity((s) => s.inbox?.all) ?? 0
   useEffect(() => startCommunity(), [])
   return (

@@ -2,7 +2,7 @@ import { Dimensions, Platform, useWindowDimensions } from 'react-native'
 import * as Device from 'expo-device'
 import { create } from 'zustand'
 
-// iPad (0.4.0): on a wide screen Glofly shows two panes like the desktop app: the chat list (and
+// iPad: on a wide screen Glofly shows two panes like the desktop app: the chat list (and
 // Friends, Groups, Settings) on the left, the open chat on the right. Narrow windows (a phone,
 // or an iPad in Split View / Stage Manager made small) keep the phone layout.
 
@@ -32,7 +32,7 @@ export function isWideNow(): boolean {
 export const isTablet = Platform.OS !== 'web' && Device.deviceType === Device.DeviceType.TABLET
 
 /**
- * 0.8.3: a tablet-sized screen right now: an iPad, or a phone whose current screen is big (iPhone
+ * A tablet-sized screen right now: an iPad, or a phone whose current screen is big (iPhone
  * Duo opened, a foldable Android unfolded). Follows folding and unfolding.
  */
 export function bigScreenNow(): boolean {

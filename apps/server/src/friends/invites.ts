@@ -10,7 +10,7 @@ import { emitToUser } from "../realtime";
 import { inBackground, notifyFriendJoined } from "../push/notify";
 import { blockedEitherWay, pair } from "./rules";
 
-// "Invite your friends" (0.3.0, under Add friend): enter an email and Glofly sends a branded
+// "Invite your friends" (under Add friend): enter an email and Glofly sends a branded
 // email saying who invited them, with a link to glofly.app/join. Making an account from that link
 // works even when sign-ups are invite-only, counts the email as confirmed (they opened our link),
 // and makes them friends with everyone who invited that address.

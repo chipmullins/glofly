@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { prefersReducedMotion } from './skyData'
 
-// The Constellations transition's state (Transition.dc.html, approved; timings from the mockup's
+// The Constellations transition's state (Transition.dc.html; timings from the mockup's
 // Component: sweep → space at 1050 ms, return → home at 2100 ms). Kept in the main screen,
 // because it moves the normal screen too.
 
@@ -13,11 +13,11 @@ export type CxPlace = { constellationId: string; nebulaId: string | null } | nul
 
 const SWEEP_MS = 1050
 const RETURN_MS = 2100
-// 0.7.1: once you're in a constellation, going back and forth is a quick hop.
+// Once you're in a constellation, going back and forth is a quick hop.
 const QUICK_SWEEP_MS = 420
 const QUICK_RETURN_MS = 620
 
-// ---- Where you were (0.7.1): the Constellations button takes you back there ----
+// ---- Where you were: the Constellations button takes you back there ----
 
 const LAST_KEY = 'glofly.cxLastPlace'
 type LastPlace = { userId: string; place: NonNullable<CxPlace> }
@@ -67,7 +67,7 @@ export function lastPlaceIn(userId: string, constellationIds: string[]): CxPlace
 
 /**
  * The transition's state, kept in the main screen (it moves the normal screen too). `quick`:
- * you're in at least one constellation, so going there and back is a quick hop (0.7.1); the
+ * you're in at least one constellation, so going there and back is a quick hop; the
  * full starry swipe and firefly swarm play while you aren't in any yet.
  */
 export function useConstellationsPhase(quickAllowed = false): {
@@ -111,7 +111,7 @@ export function useConstellationsPhase(quickAllowed = false): {
     if (timer.current) clearTimeout(timer.current)
     timer.current = null
     setStart(place)
-    // 0.7.1: turned around on the way home: straight back up, without starting the swipe over
+    // Turned around on the way home: straight back up, without starting the swipe over
     // (that flashed the normal screen between the two animations).
     if (phaseRef.current === 'return') {
       setPhase('space')

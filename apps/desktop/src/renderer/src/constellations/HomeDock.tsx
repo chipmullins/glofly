@@ -39,17 +39,17 @@ import type { CxPlace } from './phase'
 import { preloadLastPlace } from './preload'
 import './Dock.css'
 import './HomeDock.css'
-// 0.8.0: the Inbox replaces Mentions in the dock
+// The Inbox replaces Mentions in the dock
 import { useInboxCounts } from '../lib/community'
 import { InboxIcon, InboxPanel } from './Inbox'
 
-// The nebula dock on Glofly home (2.0; approved Oct 17, canvas boards 9–14): your constellations,
+// The nebula dock on Glofly home (approved Oct 17): your constellations,
 // nebulas you pinned, your @mentions and the voice nebula you're in, without leaving Glofly.
 // It reuses the DM Dock's look and motion (Dock.css): hidden until the mouse touches the very
 // bottom edge, the magnify, the tooltips, panels and mini chats popped up above their item.
 
 const MAX_OPEN = 3
-/** 0.12.1: what a nebula dragged out of the dock carries (MainScreen's sidebar takes it to pin it). */
+/** What a nebula dragged out of the dock carries (MainScreen's sidebar takes it to pin it). */
 export const NEBULA_DRAG = 'application/x-glofly-nebula'
 const firstName = (u: PublicUser): string => u.displayName.trim().split(/\s+/)[0] || u.username
 const quiet = (n: Nebula): boolean =>
@@ -220,7 +220,7 @@ export default function HomeDock({
     unread: number
     more: boolean
   }>({ list: [], unread: 0, more: false })
-  // 0.8.0: the Inbox (mentions, replies, events, join requests) in place of Mentions
+  // The Inbox (mentions, replies, events, join requests) in place of Mentions
   const inbox = useInboxCounts(true)
   const inboxCount = inbox.counts?.all ?? 0
   const itemRefs = useRef(new Map<string, HTMLElement>())
@@ -415,7 +415,7 @@ export default function HomeDock({
     return null
   }
 
-  // 0.12.2: a nebula picked from a constellation's list opens beside the list (the list stays, and
+  // A nebula picked from a constellation's list opens beside the list (the list stays, and
   // closing the chat leaves you on it), when the window has room; otherwise it replaces the list.
   function openNebula(
     constellationId: string,
@@ -601,7 +601,7 @@ export default function HomeDock({
   return (
     <div className="dock-root hd-root">
       {/* The very bottom edge raises the dock (the message box above stays clickable). */}
-      {/* 0.7.4: it says what it is (it only exists for people in a constellation: MainScreen). */}
+      {/* It says what it is (it only exists for people in a constellation: MainScreen). */}
       <div
         className="dock-edge hd-edge"
         aria-hidden="true"
@@ -1016,7 +1016,7 @@ export default function HomeDock({
   )
 }
 
-/** A constellation's nebulas, popped up above its icon (board 10). */
+/** A constellation's nebulas, popped up above its icon. */
 export function NebulaList({
   card,
   detail,
@@ -1121,7 +1121,7 @@ export function NebulaList({
                 return (
                   <li key={n.id}>
                     <div
-                      // 0.12.1: drag a nebula onto Glofly's sidebar to pin it there (and to this dock)
+                      // Drag a nebula onto Glofly's sidebar to pin it there (and to this dock)
                       draggable={
                         !pinned && (n.kind === 'text' || n.kind === 'announcement') && !!cxId
                       }
@@ -1213,7 +1213,7 @@ export function NebulaList({
   )
 }
 
-/** A nebula's chat popped up above the dock (board 11). */
+/** A nebula's chat popped up above the dock. */
 export function NebulaMini({
   opened,
   detail,
@@ -1478,14 +1478,14 @@ export function NebulaMini({
           const sender = personOf(m.senderId)
           const role = roleOf(m.senderId)
           const previous = visible[i - 1]
-          // 0.12.1: a Discord person (the bridge) shows as themselves, not as the Glofly Bridge bot
+          // A Discord person (the bridge) shows as themselves, not as the Glofly Bridge bot
           const bridged = m.bridged ?? null
           const grouped =
             previous &&
             previous.senderId === m.senderId &&
             (previous.bridged?.name ?? null) === (bridged?.name ?? null) &&
             new Date(m.createdAt).getTime() - new Date(previous.createdAt).getTime() < 5 * 60_000
-          // 0.7.1: voice messages play right here.
+          // Voice messages play right here.
           const voices = m.deleted ? [] : m.attachments.filter((a) => a.kind === 'file' && a.voice)
           const others = m.attachments.filter((a) => !voices.includes(a))
           const body = bridged && !m.deleted ? bridgedText(m.body, bridged) : m.body

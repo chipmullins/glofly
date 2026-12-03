@@ -6,7 +6,7 @@ import { sendEmail } from "../email/send";
 import { newSignInEmail } from "../email/templates";
 import { deviceAppName } from "@glofly/shared";
 
-// "New sign-in to your Glofly account" (0.7.3): emailed when an account signs in on a device it
+// "New sign-in to your Glofly account": emailed when an account signs in on a device it
 // hasn't used before (same device name and app = the same device). Devices signed in when 0.7.3
 // arrived were added by migration 0033, so nobody gets one for those. The same key formula is in
 // that migration: change both together.

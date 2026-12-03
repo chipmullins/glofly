@@ -1,4 +1,4 @@
-// Profiles 2.0 (0.9.1, canvas "Glofly profiles"): a header image, pronouns, a board of up to 6
+// A header image, pronouns, a board of up to 6
 // tiles, mutual friends and constellations, and an activity list. Shared by the server and apps.
 
 import type { PublicUser } from './types'
@@ -74,9 +74,9 @@ export type ProfileExtras = {
   counts?: { mutualFriends: number; mutualConstellations: number }
   /** Whether the Activity tab has anything you may see */
   activityShown?: boolean
-  /** Whether their My games is shared with you (0.9.2) */
+  /** Whether their My games is shared with you */
   gamesShown?: boolean
-  /** 0.9.3: their Steam profile page (they chose to show it; follows who sees My games) */
+  /** Their Steam profile page (they chose to show it; follows who sees My games) */
   steamUrl?: string
   /** Your own profile only */
   privacy?: ProfilePrivacy

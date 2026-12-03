@@ -50,7 +50,7 @@ export async function friendMenu(p: PublicUser) {
       { key: 'voice', label: 'Voice call', icon: 'phone' },
       { key: 'video', label: 'Video call', icon: 'video' },
       { key: 'profile', label: 'View profile', icon: 'user' },
-      // 0.9.3: friends who stream on Twitch or Kick
+      // Friends who stream on Twitch or Kick
       ...(useFriendsLive.getState().live[p.id] || useFriendsLive.getState().muted.includes(p.id)
         ? [{ key: 'live', label: useFriendsLive.getState().muted.includes(p.id) ? `Unmute ${p.displayName.split(/\s+/)[0]}'s live alerts` : `Mute ${p.displayName.split(/\s+/)[0]}'s live alerts`, icon: 'bellOff' as const }]
         : []),

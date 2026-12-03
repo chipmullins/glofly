@@ -1,4 +1,4 @@
-// Campfire (phase 1, Nov 2026): a virtual tabletop for fifth edition rules inside Glofly calls.
+// Campfire (phase 1): a virtual tabletop for fifth edition rules inside Glofly calls.
 // Every API type the server and the apps agree on. The server filters everything per viewer
 // (fog of war, GM-only layers, notes, NPC sheets, monster numbers, GM-only rolls), so a player's
 // app only ever receives what that player may see.
@@ -156,7 +156,7 @@ export type SheetItem = {
   name: string
   qty: number
   notes: string
-  /** Optional (Round A, Nov 2026): weight in lb each, worn/held, attuned, and what the item is */
+  /** Optional: weight in lb each, worn/held, attuned, and what the item is */
   weight?: number
   equipped?: boolean
   attuned?: boolean
@@ -243,7 +243,7 @@ export type Sheet5e = {
   /** The GM locked it: players can't change HP max or AC */
   locked: boolean
   monster: MonsterInfo | null
-  /** Optional (Nov 10, 2026; older sheets don't have them) */
+  /** Optional (2026, older sheets don't have them) */
   /** Experience points */
   xp?: number
   /** Heroic inspiration */
@@ -252,7 +252,7 @@ export type Sheet5e = {
   acNote?: string
   /** Senses for player characters ("Darkvision 60 ft"); monsters keep theirs in `monster.senses` */
   senses?: string
-  /** Round A (Nov 2026): coins, and how the character was made */
+  /** coins, and how the character was made */
   coins?: { cp: number; sp: number; ep: number; gp: number; pp: number }
   /** Which 5e rules it was built with ("2014" / "2024") */
   rules?: '2014' | '2024'
@@ -303,7 +303,7 @@ export type CampaignSettings = {
   diceVisibility: 'all' | 'gm'
   /** GMs only (never sent to players): new monsters go on the GM layer, hidden */
   placeHidden?: boolean
-  /** Round A (Nov 2026; older campaigns don't have them) */
+  /** Round A (older campaigns don't have them) */
   /** Which 5e rules: '2014' (SRD 5.1, older campaigns) or '2024' (SRD 5.2) */
   rules?: '2014' | '2024'
   /** During a fight, players move their tokens only on their own turn */
@@ -312,7 +312,7 @@ export type CampaignSettings = {
   leveling?: 'milestone' | 'xp'
   /** How the ruler and movement count diagonals on squares */
   diagonal?: '5' | '5-10'
-  /** Round B: every token stays where it is (players can't move any) */
+  /** Every token stays where it is (players can't move any) */
   tokensLocked?: boolean
 }
 export const DEFAULT_CAMPAIGN_SETTINGS: CampaignSettings = { gmApprovesDamage: true, showMonsterHp: 'bloodied', diceVisibility: 'all' }
@@ -333,18 +333,18 @@ export type CampaignSummary = {
   myCharacter?: CampaignCharacterCard | null
 }
 
-/** A player character in a few words (Start board). */
+/** A player character in a few words. */
 export type CampaignCharacterCard = { id: string; name: string; portraitFileId: string | null; line: string }
 
 export type Campaign = CampaignSummary & {
   settings: CampaignSettings
   createdAt: string
   live?: TableLive
-  /** 0.11.2: whoever made it, or a constellation admin, may delete it (only in the table's own answer) */
+  /** Whoever made it, or a constellation admin, may delete it (only in the table's own answer) */
   canDelete?: boolean
 }
 
-/** Round B: the table's live state (pause, spotlight). */
+/** The table's live state (pause, spotlight). */
 export type TableLive = {
   paused: { by: string; message: string; at: string } | null
   spotlight: string | null
@@ -371,7 +371,7 @@ export const MAP_THEMES: readonly MapTheme[] = ['stone', 'wood', 'grass', 'cave'
 
 export type Point = [number, number]
 /**
- * 0.11.2: what every built piece may carry. `hidden`: the game master hid it from players until
+ * What every built piece may carry. `hidden`: the game master hid it from players until
  * they reveal it. `layer`: the map layer (BuiltMap.layers) it's on; a hidden layer hides all of
  * its pieces. Players never receive hidden pieces, layer names or these two fields.
  */
@@ -381,10 +381,10 @@ export type DoorState = 'open' | 'closed' | 'locked'
 export type BuiltWall = { id: string; points: Point[]; door?: { state: DoorState } } & PieceShown
 export type BuiltObject = { id: string; kind: string; x: number; y: number; w: number; h: number; rotation: number } & PieceShown
 export type BuiltNote = { id: string; x: number; y: number; text: string } & PieceShown
-/** Round B: painted terrain (movement costs double in it) */
+/** Painted terrain (movement costs double in it) */
 export type TerrainKind = 'difficult' | 'water'
 export type BuiltTerrain = { id: string; kind: TerrainKind; points: Point[] } & PieceShown
-/** 0.11.2: a named map layer ("Upstairs", "Secret vault"). Hidden layers aren't sent to players. */
+/** A named map layer ("Upstairs", "Secret vault"). Hidden layers aren't sent to players. */
 export type MapLayer = { id: string; name: string; hidden?: true }
 export type BuiltMap = {
   floors: BuiltFloor[]
@@ -392,7 +392,7 @@ export type BuiltMap = {
   objects: BuiltObject[]
   notes: BuiltNote[]
   terrain?: BuiltTerrain[]
-  /** 0.11.2: GM-only (players get none) */
+  /** GM-only (players get none) */
   layers?: MapLayer[]
 }
 
@@ -455,11 +455,11 @@ export type Token = {
   controlledBy: string[]
   z: number
   updatedAt: string
-  /** Round B (optional for older servers): height in feet (flying, climbing) */
+  /** Height in feet (flying, climbing) */
   elevation?: number
-  /** Round B: the game master locked it (players can't move it) */
+  /** The game master locked it (players can't move it) */
   locked?: boolean
-  /** Round B: rounds left on timed conditions (condition → rounds) */
+  /** Rounds left on timed conditions (condition → rounds) */
   conditionTimers?: Record<string, number>
 }
 
@@ -596,15 +596,15 @@ export type CombatEntry = {
   init: number | null
   dex: number
   hidden: boolean
-  /** Round B: feet moved this turn, Dash taken, the last move (for Undo), legendary actions used this round */
+  /** Feet moved this turn, Dash taken, the last move (for Undo), legendary actions used this round */
   moved?: number
   dashed?: boolean
   lastMove?: { x: number; y: number; cost: number } | null
   legendaryUsed?: number
-  /** 0.11.3: a player's token (they roll their own initiative) */
+  /** A player's token (they roll their own initiative) */
   player?: boolean
 }
-/** rolling (0.11.3): players are still rolling initiative; the first turn starts once they all have. */
+/** rolling: players are still rolling initiative; the first turn starts once they all have. */
 export type CombatState = { round: number; turn: number; entries: CombatEntry[]; rolling?: boolean }
 /** What a viewer gets: hidden entries left out for players; `current` null when it's hidden. */
 export type CombatView = CombatState & { current: string | null }
@@ -673,7 +673,7 @@ export type SrdSpell = SrdSpellSummary & {
 
 /** The live-connection feature apps send to get Campfire events. */
 export const CAMPFIRE_FEATURE = 'campfire'
-/** 0.11.2: apps that keep built pieces' hidden marks and map layers when they save a map. */
+/** Apps that keep built pieces' hidden marks and map layers when they save a map. */
 export const CAMPFIRE_HIDE_FEATURE = 'campfire2'
 
 /** Every event carries these; a gap in `seq` means "load the table again". */
@@ -682,7 +682,7 @@ export type CampfireEvents = {
   'campfire:opened': CampfireEventBase & { callId: string; name: string; by: string }
   'campfire:closed': CampfireEventBase & { callId: string }
   'campfire:state': CampfireEventBase & { reason: string }
-  /** Round A: the campaign hub changed (sessions, RSVPs, quests, journal, loot, homebrew) */
+  /** The campaign hub changed (sessions, RSVPs, quests, journal, loot, homebrew) */
   'campfire:hub': CampfireEventBase & { reason: string }
   'campfire:token': CampfireEventBase & ({ op: 'upsert'; token: Token } | { op: 'delete'; tokenId: string; sceneId: string })
   'campfire:scene': CampfireEventBase & { op: 'upsert' | 'activate' | 'delete'; scene: Scene | null; sceneId: string; scenes: SceneSummary[]; tokens?: Token[] }
@@ -697,17 +697,17 @@ export type CampfireEvents = {
   'campfire:ping': CampfireEventBase & { userId: string; sceneId: string; x: number; y: number }
   'campfire:presence': CampfireEventBase & { present: string[] }
   'campfire:members': CampfireEventBase & { members: CampaignMember[] }
-  /** Round B: pause / spotlight changed */
+  /** Pause / spotlight changed */
   'campfire:live': CampfireEventBase & { live: TableLive }
-  /** Round B: the game master moved everyone's view */
+  /** The game master moved everyone's view */
   'campfire:view': CampfireEventBase & { sceneId: string; x: number; y: number; by: string }
-  /** Round B: a sound board sound (built-in id or an uploaded sound's file) */
+  /** A sound board sound (built-in id or an uploaded sound's file) */
   'campfire:sound': CampfireEventBase & { builtin: string | null; fileId: string | null; volume: number }
-  /** Round B: the game master is (or stopped) whispering to you */
+  /** The game master is (or stopped) whispering to you */
   'campfire:whisper': CampfireEventBase & { from: string; to: string; on: boolean }
-  /** Round B: a short line for everyone ("Bless ended on Wren") */
+  /** A short line for everyone ("Bless ended on Wren") */
   'campfire:notice': CampfireEventBase & { text: string }
-  /** Round B: the game master removed you from this table */
+  /** The game master removed you from this table */
   'campfire:removed': CampfireEventBase & { userId: string }
 }
 

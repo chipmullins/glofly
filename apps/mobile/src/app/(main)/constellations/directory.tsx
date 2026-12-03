@@ -14,7 +14,7 @@ import { AskToJoinSheet, JoinButton } from '@/constellations/CreateJoin'
 import { haptic } from '@/constellations/motion'
 import { ConstellationIcon, N } from '@/constellations/ui'
 
-// The directory (canvas board 2, "Directory search"): search public constellations, narrow by
+// The directory ("Directory search"): search public constellations, narrow by
 // kind and tag, "Open to join", and join or ask to join right from the list.
 
 export default function DirectoryScreen() {

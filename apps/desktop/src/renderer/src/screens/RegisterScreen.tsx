@@ -21,7 +21,7 @@ type RegisterScreenProps = {
   ) => Promise<{ fields: Record<string, string>; message?: string } | null>
   onLogin: () => void
   busy?: boolean
-  /** 0.8.0: signing up from a friend's invite link: "Chip invited you" above the form */
+  /** Signing up from a friend's invite link: "Chip invited you" above the form */
   friendCode?: string | null
 }
 
@@ -151,7 +151,7 @@ export default function RegisterScreen({
   busy = false,
   friendCode = null
 }: RegisterScreenProps): React.JSX.Element {
-  // 0.8.0: whose invite link brought them here (null: none, or it doesn't work any more)
+  // Whose invite link brought them here (null: none, or it doesn't work any more)
   const [inviter, setInviter] = useState<{ code: string; name: string; dead: boolean } | null>(null)
   useEffect(() => {
     if (!friendCode) return

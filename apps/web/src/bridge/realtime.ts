@@ -99,7 +99,7 @@ export function connectRealtime(onUnauthorized: () => void): void {
       if (event) forward(event)
     })
   }
-  // Campfire (Nov 2026): the tabletop's events (already filtered for me by the server).
+  // Campfire: the tabletop's events (already filtered for me by the server).
   for (const name of CAMPFIRE_EVENT_NAMES) {
     socket.on(name, (p) => {
       const event = cleanCampfireEvent(name, p)
@@ -130,7 +130,7 @@ export function connectRealtime(onUnauthorized: () => void): void {
   })
 
   // Only these events are passed on, and only their expected fields.
-  // 0.7.3: pins, marked unread, send later (ids only; the screens ask for the rest).
+  // pins, marked unread, send later (ids only; the screens ask for the rest).
   socket.on('pins:changed', (p) => {
     if (typeof p?.conversationId === 'string')
       forward({ type: 'pins:changed', conversationId: p.conversationId })
@@ -139,7 +139,7 @@ export function connectRealtime(onUnauthorized: () => void): void {
     if (typeof p?.conversationId === 'string')
       forward({ type: 'scheduled:changed', conversationId: p.conversationId })
   })
-  // 0.12.0: I cleared a chat for me (here or on another device), or undid it.
+  // I cleared a chat for me (here or on another device), or undid it.
   socket.on('conversation:cleared', (p) => {
     if (typeof p?.conversationId === 'string')
       forward({
@@ -148,7 +148,7 @@ export function connectRealtime(onUnauthorized: () => void): void {
         clearedAt: typeof p.clearedAt === 'string' ? p.clearedAt : null
       })
   })
-  // 0.12.0: a new Discord channel auto-bridge couldn't match (only to people who manage the bridge).
+  // A new Discord channel auto-bridge couldn't match (only to people who manage the bridge).
   socket.on('discord:newChannel', (p) => {
     if (typeof p?.constellationId === 'string') forward({ type: 'discord:newChannel', constellationId: p.constellationId })
   })
@@ -186,12 +186,12 @@ export function connectRealtime(onUnauthorized: () => void): void {
     const reaction = cleanWatchReaction(p)
     if (reaction) forward({ type: 'watch:reaction', ...reaction })
   })
-  // 0.5.0: a swarm of fireflies across a chat.
+  // A swarm of fireflies across a chat.
   socket.on('chat:fireflies', (p) => {
     const swarm = cleanFireflies(p)
     if (swarm) forward({ type: 'chat:fireflies', ...swarm })
   })
-  // 0.5.0: glows, hangs, birthdays or broadcasts changed (the app fetches /social again).
+  // glows, hangs, birthdays or broadcasts changed (the app fetches /social again).
   socket.on('social:changed', () => forward({ type: 'social:changed' }))
   socket.on('hang:ping', (p) => {
     if (typeof p?.userId === 'string' && typeof p?.until === 'string') {
@@ -222,7 +222,7 @@ export function connectRealtime(onUnauthorized: () => void): void {
     const call = cleanCall(p?.call)
     if (call) forward({ type: 'call:updated', call, caller: cleanUser(p?.caller) })
   })
-  // 0.3.0: a friend you asked about came online / someone joined from your invite.
+  // A friend you asked about came online / someone joined from your invite.
   socket.on('friend:online', (p) => {
     const user = cleanUser(p?.user)
     if (user) forward({ type: 'friend:online', user })
@@ -231,7 +231,7 @@ export function connectRealtime(onUnauthorized: () => void): void {
     const user = cleanUser(p?.user)
     if (user) forward({ type: 'friend:joined', user })
   })
-  // 0.8.0: someone added you with your invite link.
+  // Someone added you with your invite link.
   socket.on('friend:linked', (p) => {
     const user = cleanUser(p?.user)
     if (user) forward({ type: 'friend:linked', user })

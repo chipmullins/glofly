@@ -57,7 +57,7 @@ import { STAGE_SPEAKER_CHOICES } from '@glofly/shared/stages'
 import { FollowersList, FollowingList } from './Follow'
 import './Settings2.css'
 
-// Constellation settings (Roles.dc.html, approved): a left menu (Overview, Nebulas & categories,
+// Constellation settings (Roles.dc.html): a left menu (Overview, Nebulas & categories,
 // Roles, Members, Invites, Moderation, Delete constellation). Roles: highest first with colors and
 // counts; the selected role's name, color and permission checkboxes. The other pages follow its
 // look. Each page shows only what your role lets you do; the server checks everything again.
@@ -106,7 +106,7 @@ export default function ConstellationSettings({
   onDeleted: () => void
   onProblem: (message: string) => void
 }): React.JSX.Element {
-  // Communities round 2: the old Moderation page is the mod log now.
+  // The old Moderation page is the mod log now.
   const [page, setPage] = useState<SettingsPageName>(
     initialPage === 'moderation' ? 'modlog' : initialPage
   )
@@ -147,7 +147,7 @@ export default function ConstellationSettings({
     'manageRoles',
     'manageConstellation'
   ].some((p) => can(c, p as ConstellationPermission))
-  // Communities round 2 (board 1a): the "Night watch" group (Dashboard, Mod log, Appeals, Safety,
+  // The "Night watch" group (Dashboard, Mod log, Appeals, Safety,
   // AutoMod) and "Extras".
   const pages: {
     id: SettingsPageName
@@ -161,7 +161,7 @@ export default function ConstellationSettings({
     { id: 'roles', name: 'Roles', show: true },
     { id: 'members', name: 'Members', show: true },
     { id: 'invites', name: 'Invites', show: true },
-    // Communities round 4.3: questions new members answer (board 25).
+    // Communities round 4.3: questions new members answer.
     {
       id: 'onboarding',
       name: 'Onboarding',
@@ -176,17 +176,17 @@ export default function ConstellationSettings({
       name: 'AutoMod',
       show: can(c, 'manageConstellation') || can(c, 'deleteMessages')
     },
-    // Communities round 2 (board 2a): emoji + stickers (everyone sees them; managers change them).
+    // Emoji + stickers (everyone sees them; managers change them).
     { id: 'emoji', name: 'Emoji & stickers', show: true, group: 'Extras', isNew: true },
-    // Communities round (Nov 2026): API keys, webhooks, bots (Owner / Edit constellation settings).
+    // API keys, webhooks, bots (Owner / Edit constellation settings).
     {
       id: 'integrations',
       name: 'Integrations',
       show: can(c, 'manageConstellation')
     },
-    // Communities round 2 (board 5a): the Discord ↔ Glofly bridge.
+    // The Discord ↔ Glofly bridge.
     { id: 'discord', name: 'Discord bridge', show: can(c, 'manageConstellation'), group: 'Extras', isNew: true },
-    // 0.9.3: Twitch, Kick and YouTube alerts (board 4).
+    // Twitch, Kick and YouTube alerts.
     { id: 'liveAlerts', name: 'Live alerts', show: can(c, 'manageConstellation') }
   ]
   const title =
@@ -547,7 +547,7 @@ function NebulasPage({ c, busy, run }: PageProps): React.JSX.Element {
   )
   const [newCategory, setNewCategory] = useState<string>(c.categories[0]?.id ?? '')
   const [catName, setCatName] = useState('')
-  /** 0.7.1: "+ New category" picked in the new nebula's Category list: its name, typed in place */
+  /** "+ New category" picked in the new nebula's Category list: its name, typed in place */
   const [inlineCat, setInlineCat] = useState<string | null>(null)
   const [editing, setEditing] = useState<string | null>(null)
   const [draft, setDraft] = useState<{
@@ -556,7 +556,7 @@ function NebulasPage({ c, busy, run }: PageProps): React.JSX.Element {
     readOnly: boolean
     visibility: NebulaVisibility
     roleIds: string[]
-    // Communities round: threads + forums
+    // Threads + forums
     threadsStaffOnly: boolean
     threadCloseDays: number
     forum: ForumDraft | null
@@ -572,7 +572,7 @@ function NebulasPage({ c, busy, run }: PageProps): React.JSX.Element {
     visibility: 'everyone',
     roleIds: []
   })
-  /** 0.8.0: the category whose "Who can see" is open */
+  /** The category whose "Who can see" is open */
   const [catGate, setCatGate] = useState<string | null>(null)
   const [drag, setDrag] = useState<string | null>(null)
   const cats = [...c.categories].sort((a, b) => a.position - b.position)
@@ -625,7 +625,7 @@ function NebulasPage({ c, busy, run }: PageProps): React.JSX.Element {
                 name: newName,
                 kind: newKind,
                 categoryId: newCategory || null,
-                // Communities round: a new forum starts with a few tags (changed in its settings)
+                // A new forum starts with a few tags (changed in its settings)
                 ...(newKind === 'forum' ? { forum: { tags: STARTER_TAGS } } : {})
               })
             )
@@ -1189,7 +1189,7 @@ function CategoryName({
   )
 }
 
-/** The Category list's "+ New category" choice (0.7.1). */
+/** The Category list's "+ New category" choice. */
 const NEW_CATEGORY = '__new_category__'
 
 function DeleteCategory({
@@ -1373,7 +1373,7 @@ function RolesPage({ c, busy, run }: PageProps): React.JSX.Element {
             )}
           </div>
 
-          {/* 0.7.5: roles members pick themselves ("What do you play?" when they join) */}
+          {/* Roles members pick themselves ("What do you play?" when they join) */}
           {role.kind === 'custom' && (
             <label className="cx-perm cx-perm--last cx-self-assign">
               <span style={{ flex: 1 }}>
@@ -1398,7 +1398,7 @@ function RolesPage({ c, busy, run }: PageProps): React.JSX.Element {
               />
             </label>
           )}
-          {/* 4.2 (approved board 24): members can @mention it */}
+          {/* Members can @mention it */}
           {role.kind !== 'member' && role.kind !== 'owner' && (
             <label className="cx-perm cx-perm--last cx-self-assign">
               <span style={{ flex: 1 }}>
@@ -1488,7 +1488,7 @@ function MembersPage({
   const [bans, setBans] = useState<ConstellationBan[] | null>(null)
   const [query, setQuery] = useState('')
   const [transferTo, setTransferTo] = useState<PublicUser | null>(null)
-  /** 0.7.2: whose Roles picker is open (roles from Settings, not only the member list's menu) */
+  /** Whose Roles picker is open (roles from Settings, not only the member list's menu) */
   const [rolesFor, setRolesFor] = useState<string | null>(null)
   /** Roles you can give: below your own (the Owner can give any), never Owner or Member */
   const assignable = c.roles

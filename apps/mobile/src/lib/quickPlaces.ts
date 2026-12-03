@@ -1,6 +1,6 @@
 import type { Href } from 'expo-router'
 
-// 0.7.5: the settings the Chats search can open on phones (the desktop's Ctrl+K quick switcher
+// The settings the Chats search can open on phones (the desktop's Ctrl+K quick switcher
 // has its own list), with words people might type for them.
 
 export type PhoneSettingsPlace = { id: string; name: string; where: string; href: Href; keywords: string }

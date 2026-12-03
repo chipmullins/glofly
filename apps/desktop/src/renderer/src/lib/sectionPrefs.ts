@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-// 0.12.0 (sidebar canvas board 4): which main-sidebar sections are folded or hidden, and what the
+// Which main-sidebar sections are folded or hidden, and what the
 // Constellations section shows. Kept on this device (components/SidebarSections.tsx draws them).
 
 export type SectionKey = 'pinned' | 'cx' | 'chats'

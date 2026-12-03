@@ -84,7 +84,7 @@ export function loadMessages(
 ): Promise<ApiResult<MessagePage>> {
   const params = new URLSearchParams()
   if (beforeMessageId) params.set('before', beforeMessageId)
-  // Communities round: a thread's replies
+  // A thread's replies
   if (threadId) params.set('thread', threadId)
   const query = params.size ? `?${params}` : ''
   return request<MessagePage>('GET', `/conversations/${conversationId}/messages${query}`)
@@ -187,7 +187,7 @@ export async function reactToMessage(
   emoji: string,
   on: boolean
 ): Promise<ApiResult<Message>> {
-  // Communities round 2: a custom emoji comes as ":name:#<id>" (the id says which picture).
+  // A custom emoji comes as ":name:#<id>" (the id says which picture).
   const custom = /^(:[A-Za-z0-9_]{2,32}:)#([0-9a-f-]{36})$/i.exec(emoji)
   const key = custom ? custom[1] : emoji
   if (!custom && emoji.length > 32)
@@ -242,7 +242,7 @@ export async function muteConversation(
   return result.ok ? { ok: true, data: { mutedUntil: result.data.mutedUntil ?? null } } : result
 }
 
-/** 0.9.3: forwards a message (the server checks every place). */
+/** Forwards a message (the server checks every place). */
 export const forwardMessage = (
   messageId: string,
   to: string[],
@@ -261,7 +261,7 @@ export async function forwardTargets(): Promise<ApiResult<ForwardTarget[]>> {
   return result.ok ? { ok: true, data: result.data.targets } : result
 }
 
-/** 0.9.3: mutes until a set moment ("Mute until tomorrow" on a Windows notification). */
+/** Mutes until a set moment ("Mute until tomorrow" on a Windows notification). */
 export async function muteConversationUntil(
   conversationId: string,
   until: string

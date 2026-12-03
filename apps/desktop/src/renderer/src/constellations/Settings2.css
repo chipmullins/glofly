@@ -1,4 +1,4 @@
-/* Constellation settings (Roles.dc.html, approved Oct 13). The mockup's light surface, drawn with
+/* Constellation settings (Roles.dc.html). The mockup's light surface, drawn with
    the app's theme variables so dark mode works too (the mockup's colors are the light theme's:
    #f7f0e9 sidebar, #fbdcc4 accent-soft, #fbf5ef subtle, #eaddd1 line, #dcc8b8 border, #6b5547
    muted). Role colors come from inline styles. */
@@ -29,7 +29,7 @@
   outline: none;
 }
 
-/* 0.12.0: short windows keep a small gap above and below instead of 40px */
+/* Short windows keep a small gap above and below instead of 40px */
 @media (max-height: 720px) {
   .cx-settings-backdrop {
     padding-top: 16px;
@@ -557,7 +557,7 @@
   font-size: 14px;
 }
 
-/* Roles (exact mockup) */
+/* Roles */
 .cx-roles-note {
   margin: 0 0 16px;
   font-size: 14px;
@@ -802,7 +802,7 @@
   }
 }
 
-/* 0.7.1: Nebulas & categories → Categories */
+/* Nebulas & categories → Categories */
 .cx-settings-cat-row {
   display: flex;
   align-items: center;
@@ -833,7 +833,7 @@
   cursor: default;
 }
 
-/* 0.7.2: roles on each member in Settings → Members (as chips), and the Roles picker under the row */
+/* Roles on each member in Settings → Members (as chips), and the Roles picker under the row */
 .cx-settings-member {
   display: flex;
   flex-direction: column;
@@ -984,7 +984,7 @@
   padding: 10px 12px;
 }
 
-/* Communities round 2: group names in the settings menu ("Night watch", "Extras"). */
+/* Group names in the settings menu ("Night watch", "Extras"). */
 .cx-settings-group-name {
   padding: 12px 12px 4px;
   font-size: 11px;

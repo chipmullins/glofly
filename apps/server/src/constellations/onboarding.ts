@@ -16,7 +16,7 @@ import { db } from "../db";
 import { constellationCategories, constellationMemberRoles, constellationMembers, constellationRoles, constellations, nebulas } from "../db/schema";
 import type { Tx } from "../messages/routes";
 
-// Communities round 4.3 (approved boards 25–28): onboarding.
+// Communities round 4.3: onboarding.
 //
 // Owners and admins write a few questions; new members answer them right after the welcome
 // screen. An answer gives roles members may pick themselves (labels, never permissions) and shows

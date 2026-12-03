@@ -67,7 +67,7 @@ socialRouter.get("/", async (_req, res) => {
     .filter((u) => u.hangUntil && u.hangUntil > now && (!u.hangWith || u.hangWith.includes(myId)))
     .map((u) => ({ userId: u.id, until: u.hangUntil!.toISOString() }));
   const body: SocialToday = {
-    // 0.8.3: only for people who turned on Settings → Show glows (every app version then hides them).
+    // Only for people who turned on Settings → Show glows (every app version then hides them).
     glows: mine?.showGlows ? await glowsOf(myId) : {},
     hanging,
     myHang: mine?.hangUntil && mine.hangUntil > now ? { until: mine.hangUntil.toISOString(), with: mine.hangWith ?? null } : null,

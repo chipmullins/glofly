@@ -1,7 +1,7 @@
 import type { ApiResult, Message } from '@glofly/shared'
 import type { ThreadSummary } from '@glofly/shared/threads'
 
-// Communities round (Nov 2026): threads + forum posts (server threads/routes.ts), through the
+// Threads + forum posts (server threads/routes.ts), through the
 // constellations gateway (only /constellations/… goes through it).
 
 const call = <T,>(method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE', path: string, body?: unknown): Promise<ApiResult<T>> =>

@@ -52,7 +52,7 @@ export default function App(): React.JSX.Element {
     })
   }, [])
 
-  // Oct 30, 2026 (desktop): quitting Glofly plays the log-off sound if you're signed in; the main
+  // Quitting Glofly plays the log-off sound if you're signed in; the main
   // process waits for it (at most 2.5 s) before quitting.
   const signedIn = screen.name === 'app'
   useEffect(() => {
@@ -64,7 +64,7 @@ export default function App(): React.JSX.Element {
     })
   }, [signedIn])
 
-  // 0.8.0: glofly:// links and chat.glofly.app/?friend=<code> (a friend's invite link).
+  // glofly:// links and chat.glofly.app/?friend=<code> (a friend's invite link).
   useEffect(() => startDeepLinks(), [])
   // Signed out with a friend's invite link waiting: sign-up (the link makes you friends), and
   // the code goes with it. Signed in, MainScreen asks "Add Chip as a friend?".
@@ -94,7 +94,7 @@ export default function App(): React.JSX.Element {
       .then((user) => {
         if (cancelled) return
         const signUp = !user && peekDeepLink()?.kind === 'friend'
-        // Oct 30, 2026: opening Glofly signed in plays the login sound too (after the launch
+        // Opening Glofly signed in plays the login sound too (after the launch
         // updater, which runs before this window exists). Not when it starts hidden in the tray
         // with the computer, and not in a browser (every page load would chime).
         if (user && !isWeb && !window.glofly.app.launchedHidden) playSound('login')
@@ -135,7 +135,7 @@ export default function App(): React.JSX.Element {
     return null
   }
 
-  // 0.7.3: signed in with a two-step code or a QR code.
+  // Signed in with a two-step code or a QR code.
   const handleSignedIn = useCallback(
     (user: SignedInUser) => setScreen({ name: 'takeoff', form: 'login', user, isNew: false }),
     []
@@ -149,12 +149,12 @@ export default function App(): React.JSX.Element {
       friendCode ? { ...request, friendLink: friendCode } : request
     )
     if (!result.ok) return { fields: result.fields, message: result.message }
-    // 0.8.0: signed up from a friend's invite link: "You and Chip are friends now!" once inside.
+    // Signed up from a friend's invite link: "You and Chip are friends now!" once inside.
     if (friendCode) {
       setFriendCode(null)
       noteJoinedWith(result.linkedFriend ?? null)
     }
-    // 0.7.5: the welcome flow shows once the app opens (photo, look, friends).
+    // The welcome flow shows once the app opens (photo, look, friends).
     startWelcomeFlow(result.user.id)
     setScreen({ name: 'takeoff', form: 'register', user: result.user, isNew: true })
     // The photo picked on the Register screen goes up while the firefly flies. If it doesn't

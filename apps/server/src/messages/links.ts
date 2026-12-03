@@ -6,7 +6,7 @@ import sharp from "sharp";
 import type { LinkPreviewInfo } from "../db/schema";
 import { storage } from "../storage";
 
-// Link previews (0.5.0): the first link in a message gets a card with the page's title, site and
+// Link previews: the first link in a message gets a card with the page's title, site and
 // picture. The server fetches the page (never the apps, so nobody's address goes to the site),
 // only reads the bits it needs, and saves a small copy of the picture, served by Glofly.
 //
@@ -298,7 +298,7 @@ export async function savePreviewImage(conversationId: string, messageId: string
   await storage.put(previewImageKey(conversationId, messageId), image, "image/webp");
 }
 
-// ---- Communities round (Nov 2026): outgoing webhooks ----
+// ---- Communities round: outgoing webhooks ----
 
 /**
  * POSTs a small JSON body to a public address only (the same checks as link previews: the name is

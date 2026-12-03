@@ -4,7 +4,7 @@ import { db } from "../db";
 import { automodHeld, constellationAppeals, constellationReports, constellations } from "../db/schema";
 import { can, type Standing } from "./perms";
 
-// Communities round 2: what the constellation detail says about Night watch (a leaf module, so
+// What the constellation detail says about Night watch (a leaf module, so
 // views.ts can use it without importing the whole dashboard).
 
 /** Any of these opens Night watch (the same people who saw the old Moderation page). */

@@ -9,7 +9,7 @@ import { Icon } from '@/ui/icons'
 import { Button, Text } from '@/ui/kit'
 import { useTheme } from '@/ui/theme'
 
-// 0.8.3: a group has a call going and you're not in it. Shows who's in it (faces and names) before
+// A group has a call going and you're not in it. Shows who's in it (faces and names) before
 // you join; tap it for the whole list, including who's being rung. Like desktop's join bar.
 
 type Who = { person: PublicUser; state: 'joined' | 'ringing' }

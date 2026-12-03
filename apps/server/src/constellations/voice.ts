@@ -6,7 +6,7 @@ import { onNebulaCallChange, peopleInCall } from "../calls/service";
 import { voiceMutedIn } from "../calls/voiceMutes";
 import { emitToUser } from "../realtime";
 
-// Who's in each voice nebula (2.0). A voice nebula's room is a call on its conversation
+// Who's in each voice nebula. A voice nebula's room is a call on its conversation
 // (calls/service.ts joinVoiceRoom). Screen sharing is reported by the apps in the room (LiveKit
 // tells them who's sharing), so the sidebar's LIVE badge follows `sharing`.
 
@@ -22,7 +22,7 @@ export function setSharing(callId: string, userId: string, on: boolean): void {
 }
 
 /**
- * Nov 28: who's in each voice nebula's paired Discord voice channel (bridge/voice.ts keeps it up to
+ * who's in each voice nebula's paired Discord voice channel (bridge/voice.ts keeps it up to
  * date from Discord's Gateway). Kept here so the sidebar state carries it without this file
  * importing the bridge.
  */
@@ -87,7 +87,7 @@ export async function announceVoice(conversationId: string): Promise<void> {
   if (!n) return;
   const state = (await voiceStatesOf(n.constellationId)).find((v) => v.nebulaId === n.id);
   if (!state) return;
-  // 0.8.0: only people who can see it (role-only voice nebulas): its conversation's members.
+  // Only people who can see it (role-only voice nebulas): its conversation's members.
   const viewers = await db.select({ userId: conversationMembers.userId }).from(conversationMembers).where(eq(conversationMembers.conversationId, conversationId));
   for (const v of viewers) emitToUser(v.userId, "constellation:voice", { constellationId: n.constellationId, voice: state }, true);
   for (const l of voiceListeners) {

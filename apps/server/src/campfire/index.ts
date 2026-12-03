@@ -10,7 +10,7 @@ import { campaignRow } from "./perms";
 import { broadcast, forgetAudience } from "./state";
 import { presentAt } from "./live";
 
-// Campfire (phase 1, Nov 2026): the tabletop, mounted at /campfire after the Pause gate.
+// Campfire (phase 1): the tabletop, mounted at /campfire after the Pause gate.
 // Its own JSON limit (sheets, built maps and handouts are bigger than chat requests).
 
 export const campfireRouter = Router();

@@ -126,7 +126,7 @@ export async function applyHit(campaign: CampaignRow, hit: HitInput): Promise<Hi
   };
   await emitToken(campaign, scene, token, row);
   await emitHit(campaign, event);
-  // Round A: the session's counts (who was defeated or went down, the biggest hit).
+  // The session's counts (who was defeated or went down, the biggest hit).
   if (result.taken > 0) {
     const who = character?.name || token.name || "Someone";
     const [by] = hit.attackerTokenId ? await db.select({ name: campfireTokens.name }).from(campfireTokens).where(eq(campfireTokens.id, hit.attackerTokenId)) : [];

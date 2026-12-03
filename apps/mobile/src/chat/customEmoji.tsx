@@ -5,7 +5,7 @@ import { emojiNamesIn, splitEmoji, type EmojiRef, type EmojiSet } from '@glofly/
 import { authHeaders, request, url } from '@/api/http'
 import { onSignOut } from '@/state/session'
 
-// Communities round 2 (approved board 2c): custom emoji + stickers per constellation on phones.
+// Custom emoji + stickers per constellation on phones.
 // A message keeps ":name:" in its text; `emojis` says which pictures those names are.
 
 export const emojiSource = (id: string) => ({ uri: url(`/emoji/${id}/image`), headers: authHeaders(), cacheKey: `emoji-${id}` })

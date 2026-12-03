@@ -1,9 +1,9 @@
-// Communities round 2 (Nov 11, 2026): moderation at scale, "Night watch" (approved canvas
-// "Glofly communities round 2", boards 1a–1e). Types and rules the server and every app share.
+// Moderation at scale, "Night watch" (
+// "Glofly communities round 2"). Types and rules the server and every app share.
 
 import type { PublicUser } from './types'
 
-// ───────────── Safety: verification, raid protection, mention cap (board 1d) ─────────────
+// ───────────── Safety: verification, raid protection, mention cap ─────────────
 
 export type VerificationLevel = 'off' | 'low' | 'medium' | 'high'
 
@@ -146,7 +146,7 @@ export function mentionCount(people: readonly string[], roles: readonly string[]
   return new Set(people).size + new Set(roles).size + (everyoneOrHere ? 1 : 0)
 }
 
-// ───────────── Bans + appeals (board 1c) ─────────────
+// ───────────── Bans + appeals ─────────────
 
 export type BanAppeals = 'now' | 'later' | 'never'
 /** "Can appeal after 7 days" */
@@ -205,7 +205,7 @@ export function appealOpensAt(appeals: BanAppeals, bannedAt: number, lastDeniedA
   return at
 }
 
-// ───────────── Night watch: the queue (board 1a) ─────────────
+// ───────────── Night watch: the queue ─────────────
 
 export type ReportStatus = 'open' | 'actioned' | 'dismissed'
 export const MOD_REPORT_REASONS: readonly { id: string; name: string }[] = [
@@ -277,7 +277,7 @@ export type NightWatch = {
   can: { delete: boolean; timeout: boolean; ban: boolean; safety: boolean }
 }
 
-/** Mod log filters (board 1b). */
+/** Mod log filters. */
 export type ModLogFilter = 'all' | 'bans' | 'timeouts' | 'kicks' | 'deleted' | 'automod' | 'safety' | 'roles' | 'settings'
 export const MOD_LOG_FILTERS: readonly { id: ModLogFilter; name: string; actions: readonly string[] }[] = [
   { id: 'all', name: 'Every action', actions: [] },

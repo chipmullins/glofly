@@ -19,7 +19,7 @@ import { joinStage, leaveStage, setStageMic, stageApi, startStage, useOnStage } 
 import { useCalls } from '../calls/callState'
 import './Stage.css'
 
-// Communities round 2, board 3a (approved): a stage nebula. Speakers big in the middle (the host
+// A stage nebula. Speakers big in the middle (the host
 // tagged), the listening faces and count below, Raise hand / Leave quietly; managers get the raised
 // hands with Invite and the stage controls on the right. "Riley invited you to speak" pops up for a
 // listener who was asked up.

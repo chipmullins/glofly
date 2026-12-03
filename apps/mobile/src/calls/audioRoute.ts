@@ -4,7 +4,7 @@ import { chooseFrom } from '@/ui/dialogs'
 import { audioRoutes, currentAudioRoute, selectAudioRoute, type AudioRoute } from './media'
 
 // Where the call plays (speaker, the phone's earpiece, headphones, Bluetooth): the call screen's
-// Audio button, and (0.7.1) the voice nebula stage's, so both work the same way.
+// Audio button, and the voice nebula stage's, so both work the same way.
 
 export const ROUTE_LABEL: Record<AudioRoute, string> = { speaker: 'Speaker', earpiece: 'Phone', headset: 'Headphones', bluetooth: 'Bluetooth' }
 export const ROUTE_ICON: Record<AudioRoute, IconName> = { speaker: 'speaker', earpiece: 'earpiece', headset: 'speaker', bluetooth: 'bluetooth' }

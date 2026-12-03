@@ -5,7 +5,7 @@ import { confirm, inform } from '@/ui/dialogs'
 import { patchConversation } from '@/state/store'
 import { startChatOver } from '@/state/sync'
 
-// 0.12.0 "Clear chat (just for you)" on phones (approved board 8 on the sidebar canvas): the chat
+// 0.12.0 "Clear chat (just for you)" on phones: the chat
 // menu's last choice, one "are you sure?", then a few seconds of Undo in the chat. Nothing is
 // deleted and everyone else still sees every message.
 

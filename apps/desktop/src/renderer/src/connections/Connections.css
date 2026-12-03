@@ -1,4 +1,4 @@
-/* 0.9.3 Settings → Connections (boards 6 and 8) and the LIVE bits around the app. */
+/* 0.9.3 Settings → Connections and the LIVE bits around the app. */
 .cn {
   display: flex;
   flex-direction: column;
@@ -175,7 +175,7 @@
   line-height: 1;
 }
 
-/* "Chip went live on Kick" (board 9): the dark card at the bottom, like the call toasts */
+/* "Chip went live on Kick": the dark card at the bottom, like the call toasts */
 .live-toast {
   position: fixed;
   left: 50%;
@@ -286,7 +286,7 @@
   vertical-align: 1px;
 }
 
-/* Profile card (board 9): live on Twitch or Kick, and the Steam profile link */
+/* Profile card: live on Twitch or Kick, and the Steam profile link */
 .profile-names .live-pill,
 .profile-name-row .live-pill {
   color: #ffffff;

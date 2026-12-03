@@ -7,7 +7,7 @@ import {
 } from '@glofly/shared'
 import type { ApiResult, Message } from '../../../preload/api-types'
 
-// Communities round 2: custom emoji + stickers per constellation (approved boards 2a–2b). The
+// Custom emoji + stickers per constellation. The
 // picker's sets (every constellation you're in) are loaded once and kept fresh by live events.
 // A message's text keeps `:name:`; sending says which pictures those names mean (their ids).
 

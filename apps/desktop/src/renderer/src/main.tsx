@@ -13,7 +13,7 @@ import { startTitleBarColor } from './lib/titleBar'
 import { setSoundSettings } from './lib/sounds'
 import { setNotificationSettings } from './lib/notify'
 
-// 0.7.0: the game overlay's window is this same page opened with #overlay (src/main/overlay.ts).
+// The game overlay's window is this same page opened with #overlay (src/main/overlay.ts).
 const isOverlay = window.location.hash === '#overlay' && !!window.glofly.overlay
 if (isOverlay) document.documentElement.classList.add('overlay')
 
@@ -31,7 +31,7 @@ if (window.glofly.platform === 'darwin' && !isOverlay)
 startAppearance()
 // Scrollbars only show while scrolling.
 startScrollbars()
-// Menus and dialogs close with a short animation (0.7.5).
+// Menus and dialogs close with a short animation.
 startMotion()
 
 // Which sounds play (Settings → Notifications & sounds).
@@ -46,7 +46,7 @@ for (const type of ['dragover', 'drop'] as const) {
   window.addEventListener(type, (e) => e.preventDefault())
 }
 
-// 0.7.3: anything that breaks is reported (Settings → Privacy → Send error reports).
+// Anything that breaks is reported (Settings → Privacy → Send error reports).
 startErrorReports()
 
 createRoot(document.getElementById('root')!).render(

@@ -1,7 +1,7 @@
 import type { ChatRoll } from '@glofly/shared/campfire/types'
 import './RollCard.css'
 
-// Campfire's /roll in any chat (Start board, "In the nebula's chat"): the server rolls it and
+// Campfire's /roll in any chat ("In the nebula's chat"): the server rolls it and
 // saves an optional `roll` on the message; its body is the plain text older apps show. A message
 // with a roll that doesn't look right falls back to that text.
 

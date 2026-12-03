@@ -7,7 +7,7 @@ import { publicUsers, unreadFor } from "./views";
 import { alertFor, laterMute } from "./activity";
 import { mentionsUserSql } from "./groupMentions";
 
-// The nebula dock on Glofly home (2.0, approved Oct 17 boards 9–14): nebulas you pinned there,
+// The nebula dock on Glofly home: nebulas you pinned there,
 // and every @mention of you across your constellations. Only constellations you're in and that
 // aren't taken down count.
 
@@ -33,7 +33,7 @@ export async function pinsFor(userId: string): Promise<PinnedNebula[]> {
       constellationMembers,
       and(eq(constellationMembers.constellationId, constellations.id), eq(constellationMembers.userId, userId)),
     )
-    // 0.8.0: only nebulas I can still see (role-only ones need the role).
+    // Only nebulas I can still see (role-only ones need the role).
     .innerJoin(conversationMembers, and(eq(conversationMembers.conversationId, nebulas.conversationId), eq(conversationMembers.userId, userId)))
     .where(and(eq(nebulaPins.userId, userId), isNull(constellations.takenDownAt)))
     .orderBy(asc(nebulaPins.position), asc(nebulaPins.createdAt));
@@ -184,7 +184,7 @@ export async function readAllMentions(userId: string): Promise<string[]> {
 }
 
 /**
- * 0.7.1: nebulas with news for you, newest first (the phone's Chats list shows them): unread
+ * Nebulas with news for you, newest first (the phone's Chats list shows them): unread
  * messages it would notify you about (its "Notify me about" setting or the constellation's, not
  * while muted), or any unread @mention of you. At most 10.
  */

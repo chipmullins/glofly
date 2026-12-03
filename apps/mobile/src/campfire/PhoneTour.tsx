@@ -6,7 +6,7 @@ import { prefs } from '@/lib/storage'
 import { FireButton } from '@/campfire/ui'
 import { useFire } from '@/campfire/lib'
 
-// Round A: the first-time tour on a phone (approved board "Tour"): a few cards over the table,
+// The first-time tour on a phone: a few cards over the table,
 // once per phone (replay from the hub's "How Campfire works"). Nothing on the table changes.
 
 const PLAYER = [

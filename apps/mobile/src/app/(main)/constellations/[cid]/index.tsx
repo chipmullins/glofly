@@ -32,8 +32,8 @@ import { can, stepNebula, topRole, roleColor, STATUS_WORD } from '@/constellatio
 import { useKeyCommand } from '@/lib/keys'
 import { Face, N, NightButton, NightCenter, SearchBox } from '@/constellations/ui'
 
-// Inside a constellation. Phones (canvas board 4): the icon strip (swipe sideways to switch),
-// the banner, categories → nebulas, and the night tab bar. iPad (the iPad board): the strip down
+// Inside a constellation. Phones: the icon strip (swipe sideways to switch),
+// the banner, categories → nebulas, and the night tab bar. iPad: the strip down
 // the left, the nebula sidebar, the open nebula, and the members.
 
 /** The nebula to open first on iPad: one with news, else the first text nebula. */
@@ -55,7 +55,7 @@ export default function ConstellationHome() {
   useEffect(() => {
     void loadDetail(cid)
   }, [cid])
-  // 0.7.1: the Constellations tab brings you back here
+  // The Constellations tab brings you back here
   useEffect(() => {
     rememberCxPlace(cid, nebulaParam ?? null)
   }, [cid, nebulaParam])
@@ -95,9 +95,9 @@ export default function ConstellationHome() {
       ) : (
         <PhoneLayout c={c} onAdd={() => setSheet(true)} sheet={sheet} closeSheet={() => setSheet(false)} />
       )}
-      {/* 0.7.5: the welcome, once, right after you join (about, rules, pick your roles) */}
+      {/* The welcome, once, right after you join (about, rules, pick your roles) */}
       <WelcomeSheet c={c} />
-      {/* 4.3: the questions, right after the welcome (board 28) */}
+      {/* The questions, right after the welcome */}
       <OnboardingSheet c={c} />
     </>
   )
@@ -164,7 +164,7 @@ function PhoneLayout({ c, onAdd, sheet, closeSheet }: { c: ConstellationDetail; 
             <View style={{ paddingTop: 14, paddingHorizontal: 12 }}>
               <NebulaList c={c} onOpen={openNebula} />
             </View>
-            {/* 0.7.5: a constellation with just you in it says what to do next */}
+            {/* A constellation with just you in it says what to do next */}
             {c.members.length === 1 && (can(c, 'invite') || can(c, 'manageNebulas')) ? (
               <EmptyScene kind="constellation" small night title="Your constellation is ready" text="It’s quiet with just you. Invite a few friends, then add a voice nebula to hang out in.">
                 {can(c, 'invite') ? <NightButton label="Invite friends" onPress={() => router.push({ pathname: '/constellations/[cid]/settings/invites', params: { cid: c.id } })} /> : null}
@@ -234,7 +234,7 @@ function WideLayout({ c, nebulaParam, onAdd, sheet, closeSheet }: { c: Constella
               <Icon name={micOn ? 'mic' : 'micOff'} size={18} color={N.ink2} />
             </Pressable>
           ) : null}
-          {/* 0.12.0 board 1 (iPad sidebar): labeled Manage / Options instead of a gear */}
+          {/* 0.12.0: labeled Manage / Options instead of a gear */}
           <Pressable accessibilityRole="button" accessibilityLabel={`${SETTINGS_PERMISSIONS.some((p) => can(c, p)) ? 'Manage' : 'Options for'} ${c.name}`} onPress={() => router.push({ pathname: '/constellations/[cid]/settings', params: { cid: c.id } })} style={{ height: 40, paddingHorizontal: 12, borderRadius: 20, backgroundColor: N.card2, borderWidth: 1, borderColor: 'rgba(255,179,71,0.4)', flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <Icon name="sliders" size={15} color="#ffd38f" />
             <Text size={13} weight="bold" style={{ color: '#ffd38f' }}>

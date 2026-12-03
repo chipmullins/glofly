@@ -46,7 +46,7 @@ import { broadcast, emitCharacter } from "./state";
 import { notifySessionReminder } from "../push/notify";
 import { setSessionNoter } from "./sessionHook";
 
-// Campfire Round A (Nov 2026): the campaign hub. Sessions (planned times, RSVPs, recaps drafted
+// Campfire Round A: the campaign hub. Sessions (planned times, RSVPs, recaps drafted
 // from what the server counted while it was played), quests, the NPC and place journal, party
 // loot with an even split, the campaign's own homebrew, and switching over mid-campaign.
 //

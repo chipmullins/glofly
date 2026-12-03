@@ -198,7 +198,7 @@ const ALLOWED: [string, RegExp][] = [
   ['POST', new RegExp(`^/admin/announcements/${ID}/end$`)],
   ['GET', new RegExp(`^/admin/app-version${QUERY}$`)],
   ['PUT', new RegExp(`^/admin/app-version$`)],
-  // 0.4.0: Server (Pause Glofly, Restart server) and restricted (family) accounts
+  // Server (Pause Glofly, Restart server) and restricted (family) accounts
   ['GET', new RegExp(`^/admin/server$`)],
   ['PUT', new RegExp(`^/admin/server/pause$`)],
   ['POST', new RegExp(`^/admin/server/restart$`)],
@@ -206,15 +206,15 @@ const ALLOWED: [string, RegExp][] = [
   ['PUT', new RegExp(`^/admin/accounts/${ID}/restricted$`)],
   ['POST', new RegExp(`^/admin/accounts/${ID}/friends$`)],
   ['POST', new RegExp(`^/admin/accounts/${ID}/friends/${ID}/remove$`)],
-  // 2.0: Constellations (list, take down, restore, delete)
+  // Constellations (list, take down, restore, delete)
   ['GET', new RegExp(`^/admin/constellations${QUERY}$`)],
   ['GET', new RegExp(`^/admin/constellations/${ID}$`)],
   ['POST', new RegExp(`^/admin/constellations/${ID}/(take-down|restore|delete)$`)],
-  // 0.7.3: Errors (the apps' error reports)
+  // Errors (the apps' error reports)
   ['GET', new RegExp(`^/admin/errors${QUERY}$`)],
   ['POST', new RegExp(`^/admin/errors/${ID}/(resolve|reopen)$`)],
   ['DELETE', new RegExp(`^/admin/errors$`)],
-  // 0.8.2: approved phones, alerts, quick notes, lockdown, end calls, uptime, team messages + Inbox,
+  // Approved phones, alerts, quick notes, lockdown, end calls, uptime, team messages + Inbox,
   // add a friend for anyone (the family route above), constellation freeze / invites / transfer
   ['GET', new RegExp(`^/admin/devices$`)],
   ['POST', new RegExp(`^/admin/devices/pair-code$`)],
@@ -231,16 +231,16 @@ const ALLOWED: [string, RegExp][] = [
   ['GET', new RegExp(`^/admin/inbox$`)],
   ['GET', new RegExp(`^/admin/inbox/${ID}$`)],
   ['POST', new RegExp(`^/admin/constellations/${ID}/(freeze|invites|transfer)$`)],
-  // Oct 27–28, 2026: Usage & costs, Insights, what's live where, pending deletions, Support, export
+  // Usage & costs, Insights, what's live where, pending deletions, Support, export
   ['GET', new RegExp(`^/admin/usage$`)],
   ['PUT', new RegExp(`^/admin/usage/budget$`)],
   ['GET', new RegExp(`^/admin/insights${QUERY}$`)],
-  // Communities round 2 (Nov 2026): Insights → Big constellations
+  // Insights → Big constellations
   ['GET', new RegExp(`^/admin/insights/big$`)],
   ['GET', new RegExp(`^/admin/(live|deletions)$`)],
   ['GET', new RegExp(`^/admin/accounts/${ID}/support$`)],
   ['POST', new RegExp(`^/admin/accounts/${ID}/export$`)],
-  // Communities round (Nov 2026): Sign in with Glofly apps (switch off, mark Glofly's own)
+  // Sign in with Glofly apps (switch off, mark Glofly's own)
   ['GET', new RegExp(`^/admin/oauth-apps$`)],
   ['POST', new RegExp(`^/admin/oauth-apps/new$`)],
   ['POST', new RegExp(`^/admin/oauth-apps/${ID}$`)],
@@ -268,7 +268,7 @@ export async function call(method: string, path: string, body?: unknown): Promis
   return failure(raw)
 }
 
-// 0.7.3: Control's own unexpected errors, sent like the apps' (POST /errors). At most 20 per
+// Control's own unexpected errors, sent like the apps' (POST /errors). At most 20 per
 // launch, each different error once a minute. Nothing about accounts goes with it.
 let errorsSent = 0
 const lastSent = new Map<string, number>()

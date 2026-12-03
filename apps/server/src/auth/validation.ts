@@ -66,7 +66,7 @@ export const registerSchema = z.object({
   deviceName: z.string().trim().max(60).optional(),
   // Needed while sign-ups are invite only (Control → Sign-ups). Checked in the route.
   inviteCode: z.string().trim().max(20).optional(),
-  // 0.8.0: signed up from a friend's invite link (glofly.app/i/<code>): friends right away. A link
+  // Signed up from a friend's invite link (glofly.app/i/<code>): friends right away. A link
   // that doesn't work never stops the sign-up (checked in the route).
   friendLink: z.string().trim().max(40).optional(),
 });
@@ -81,7 +81,7 @@ export const loginSchema = z.object({
   deviceName: z.string().trim().max(60).optional(),
   // Logging in to an account that's set to be deleted: true restores it.
   restore: z.boolean().default(false),
-  // 0.7.3: this app can ask for a two-step code (older apps can't: they're told to update)
+  // This app can ask for a two-step code (older apps can't: they're told to update)
   twoStepAware: z.boolean().default(false),
 });
 

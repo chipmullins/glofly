@@ -1,4 +1,4 @@
-// Communities round (Nov 2026): incoming + outgoing webhooks, against a real server with real
+// Incoming + outgoing webhooks, against a real server with real
 // Postgres and Redis. Not part of `npm test`. The dev server must allow local addresses so the
 // outgoing hooks can reach this test's own little receiver:
 //

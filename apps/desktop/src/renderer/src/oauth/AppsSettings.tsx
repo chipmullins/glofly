@@ -8,8 +8,8 @@ const initialsOf = (name: string): string =>
 import './AppsSettings.css'
 import ConfirmDialog from '../components/ConfirmDialog'
 
-// Communities round (Nov 2026): Settings → Connected apps and Developer (Sign in with Glofly;
-// approved canvas boards 6 and 10). Through window.glofly.apps.request, which only lets
+// Settings → Connected apps and Developer (Sign in with Glofly;
+// ). Through window.glofly.apps.request, which only lets
 // /account/connected-apps… and /developer/apps… through.
 
 const call = <T,>(method: 'GET' | 'POST' | 'PATCH' | 'DELETE', path: string, body?: unknown): Promise<ApiResult<T>> =>

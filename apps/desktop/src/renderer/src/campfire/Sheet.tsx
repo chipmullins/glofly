@@ -17,7 +17,7 @@ import { classesLine, useRollNow, useSheetEditor } from './sheetCore'
 import { Portrait, SvgIcon } from './sheetBits'
 import './sheet.css'
 
-// The Sheet tab (Player board's right side, the GM's Sheet tab): a short version of the sheet
+// The Sheet tab (the GM's Sheet tab): a short version of the sheet
 // (portrait, HP, AC/speed/hit dice, abilities and attacks, tap to roll) and the button that opens
 // the whole sheet as a window over the table (SheetWindow). GMs open NPCs' stat blocks from here.
 
@@ -246,7 +246,7 @@ function ShortSheet({ ch }: { ch: Character }): React.JSX.Element {
       gmOnly: npcRolls
     })
 
-  // 0.11.3: pick the weapon, then click the token to attack (rolls only if it's in range).
+  // Pick the weapon, then click the token to attack (rolls only if it's in range).
   const attack = async (a: SheetAttack): Promise<void> => {
     const ex = attackExpressions(sheet, a)
     await attackWith(

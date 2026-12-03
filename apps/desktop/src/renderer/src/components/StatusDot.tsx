@@ -21,7 +21,7 @@ export default function StatusDot({
   size = 12,
   mobile = false
 }: StatusDotProps): React.JSX.Element {
-  // 0.7.5: when someone's status changes, the new dot pops in gently (not on first show).
+  // When someone's status changes, the new dot pops in gently (not on first show).
   const shown = useRef<string | null>(null)
   const key = `${status}${mobile ? '-m' : ''}`
   const [changed, setChanged] = useState(false)

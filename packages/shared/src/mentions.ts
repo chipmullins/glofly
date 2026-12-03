@@ -50,7 +50,7 @@ export const mentionsMe = (
   (!!myRoleIds && (!!m.mentionEveryone || !!m.mentionRoles?.some((r) => myRoleIds.includes(r))))
 
 // ---------------------------------------------------------------------------------------
-// Communities round 4.2: @everyone, @here and @Role (nebulas; approved board 24)
+// Communities round 4.2: @everyone, @here and @Role (nebulas)
 
 /** A role as far as mentions care. */
 export type MentionableRole = { id: string; name: string }
@@ -118,7 +118,7 @@ export function groupMentionsIn(
 }
 
 /**
- * While typing "@ev" in a nebula: the group choices that match (board 24's list puts @everyone,
+ * While typing "@ev" in a nebula: the group choices that match ('s list puts @everyone,
  * @here and roles above people). `canEveryone` = you have "Mention @everyone, @here and all
  * roles"; otherwise only roles anyone can mention.
  */

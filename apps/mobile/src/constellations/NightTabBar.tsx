@@ -17,7 +17,7 @@ import { startCommunity, useCommunity } from './communityTools'
 import { useEffect } from 'react'
 export { NIGHT_TAB_HEIGHT } from './ui'
 
-// The tab bar inside Constellations (0.12.3, canvas "Glofly cleaner phone layout" row G): the
+// The tab bar inside Constellations: the
 // firefly · Constellations · Activity · Explore · You. The firefly opens your Glofly chats (a sheet
 // with "Open Glofly" in it); the way all the way home is that button or the firefly at the start of
 // a constellation's top row. Constellations = the constellation you were last in; Explore = all of
@@ -29,7 +29,7 @@ export function NightTabBar({ active }: { active: NightTab }) {
   const insets = useSafeAreaInsets()
   const me = useSession((s) => s.user)
   const unread = useStore((s) => unreadTotal(Object.values(s.conversations)))
-  // 0.8.0: the Inbox (mentions, replies, events, join requests) on the old Mentions tab
+  // The Inbox (mentions, replies, events, join requests) on the old Mentions tab
   const mentions = useCommunity((s) => s.inbox?.all) ?? useCx.getState().mentionsUnread
   useEffect(() => startCommunity(), [])
   const dockOpen = useDock((s) => s.dm !== null)
@@ -58,7 +58,7 @@ export function NightTabBar({ active }: { active: NightTab }) {
     else router.navigate(tab === 'mentions' ? '/constellations/mentions' : '/constellations/you')
   }
 
-  // 0.12.1: a floating dock like Glofly home's (ui/Dock.tsx), in the night sky's own colors: the
+  // A floating dock like Glofly home's (ui/Dock.tsx), in the night sky's own colors: the
   // bar keeps its place at the bottom (so nothing moves), the pill floats in it.
   return (
     <View style={{ paddingTop: 4, paddingHorizontal: 12, paddingBottom: Math.max(insets.bottom, 12) + 6, alignItems: 'center' }}>

@@ -10,7 +10,7 @@ const KEY = 'control.privateKey'
 const DEVICE = 'control.deviceId'
 const NAME = 'control.phoneName'
 const USERNAME = 'control.username'
-// Oct 28, 2026: the Face ID sign-in secret and until when it works. A plain entry: it's useless
+// The Face ID sign-in secret and until when it works. A plain entry: it's useless
 // without a signature from the private key, which only Face ID unlocks.
 const REMEMBER = 'control.remember'
 

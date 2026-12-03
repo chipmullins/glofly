@@ -139,7 +139,7 @@ export function GifPicker({
   onPick: (gif: GifInfo) => void
   /** 0.5.0 custom stickers: the Stickers tab */
   onPickSticker: (sticker: Sticker) => void
-  /** Communities round 2: one of a constellation's stickers */
+  /** One of a constellation's stickers */
   onPickCxSticker?: (stickerId: string) => void
   onClose: () => void
 }): React.JSX.Element {
@@ -334,7 +334,7 @@ function StickerTray({
   onPickCx?: (stickerId: string) => void
 }): React.JSX.Element {
   const [stickers, setStickers] = useState<Sticker[] | null>(null)
-  // Communities round 2: each constellation's stickers (inside-only ones only there).
+  // Each constellation's stickers (inside-only ones only there).
   const place = useEmojiPlace()
   const cxSets = usableSets(useEmojiSets(), place).filter((s) => s.stickers.length)
   const [making, setMaking] = useState(false)

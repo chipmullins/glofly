@@ -1,5 +1,5 @@
 """Glofly sung lines, round 5 (Oct 28, 2026): round 3's cute synthetic voice (not a real person,
-which Chip disliked in round 4) singing round 4's witty lines, pronounced more clearly: crisper
+which I disliked in round 4) singing round 4's witty lines, pronounced more clearly: crisper
 consonants, sharper vowels, a fourth formant and a little more time on each syllable.
 
 Run:  python sung2026b.py <out-folder>   (numpy + scipy; ffmpeg on PATH)

@@ -84,7 +84,7 @@ export type RunningProgram = { exe: string; title: string }
 export type GameState = {
   /** Game detection works on this computer (Windows) */
   supported: boolean
-  /** 0.11.4: when the detected game was first seen (ISO), and the program found (none for Steam) */
+  /** When the detected game was first seen (ISO), and the program found (none for Steam) */
   since?: string | null
   exe?: string | null
   /** "Show what I'm playing" */
@@ -131,7 +131,7 @@ export type NotificationSettings = {
   enabled: boolean
   /** "Show message preview": off shows "New message" instead of the text */
   preview: boolean
-  /** 0.9.3, Windows: Glofly's own notifications (photos, buttons, calls that stay up). Default on. */
+  /** Windows: Glofly's own notifications (photos, buttons, calls that stay up). Default on. */
   rich?: boolean
 }
 
@@ -147,11 +147,11 @@ export type ShowNotification = {
   icon: string | null
   /** Calls stay until answered or dismissed */
   call?: boolean
-  /** 0.9.3: Glofly's own Windows notification (ignored elsewhere: the Mac keeps the plain one) */
+  /** Glofly's own Windows notification (ignored elsewhere: the Mac keeps the plain one) */
   rich?: RichNotification
 }
 
-/** 0.9.3: a place a message can be forwarded to. */
+/** A place a message can be forwarded to. */
 export type ForwardTarget = {
   conversationId: string
   kind: 'dm' | 'group' | 'nebula'
@@ -170,7 +170,7 @@ export type ForwardResult = {
   failed: { conversationId: string; reason: string }[]
 }
 
-/** 0.9.3: the buttons a Glofly Windows notification can have. */
+/** The buttons a Glofly Windows notification can have. */
 export type ToastButtonId =
   | 'read'
   | 'mute-1h'
@@ -185,12 +185,12 @@ export type ToastButtonId =
   | 'open'
   | 'not-now'
   | 'join-voice'
-  /** 0.9.3: "Mute Chip's live alerts" */
+  /** "Mute Chip's live alerts" */
   | 'mute-live'
 
 export type ToastButton = { id: ToastButtonId; label: string; style?: 'success' | 'critical' }
 
-/** 0.9.3 (approved canvas "Glofly Windows notifications: today vs new"). */
+/** 0.9.3. */
 export type RichNotification = {
   kind: 'message' | 'mention' | 'call' | 'request' | 'live' | 'invite' | 'voice' | 'other'
   /** "Glofly · Night Raiders › #general" (Windows' small attribution line) */
@@ -221,14 +221,14 @@ export type AlertSound =
   | 'dewdrop'
   | 'starfall'
   | 'pebble'
-  /** 0.2.2: from the "no answer" round, offered for any short sound */
+  /** From the "no answer" round, offered for any short sound */
   | 'pluck'
   | 'fade'
   /** 0.7.0 */
   | 'comet'
-  /** 0.7.0: the default message sound */
+  /** The default message sound */
   | 'lowComet'
-  /** 0.7.0: the night-sky set (Hollow wood, Night breeze and Lantern are defaults) */
+  /** The night-sky set (Hollow wood, Night breeze and Lantern are defaults) */
   | 'twinStars'
   | 'constellation'
   | 'nebula'
@@ -242,12 +242,12 @@ export type AlertSound =
   | 'aurora'
   | 'skyLantern'
   | 'deepSpace'
-  /** Oct 29, 2026: the call sounds (Chip's picks; the only choices for the call rows) */
+  /** The call sounds (the only choices for the call rows) */
   | 'whistleUp'
   | 'whistleDown'
   | 'bubbleIn'
   | 'bubbleOut'
-  /** Oct 30, 2026: the soft round (tools/sounds/soft2026.py, talkbox2026.py): message, login, log out, message sent */
+  /** The soft round (tools/sounds/soft2026.py, talkbox2026.py): message, login, log out, message sent */
   | 'mmHm'
   | 'nudge'
   | 'tapShoulder'
@@ -277,10 +277,10 @@ export type AlertSound =
   | 'breeze'
   | 'hop'
   | 'none'
-/** Ringing sounds (they loop). 0.2.2 adds the in- and out- sets; ring and jingle are Chip's originals. */
+/** Ringing sounds (they loop). 0.2.2 adds the in- and out- sets; ring and jingle are the originals. */
 export type CallSound = 'ring' | 'jingle' | OutgoingSound | IncomingSound | 'none'
 export type OutgoingSound =
-  /** Oct 29, 2026: the only outgoing choice */
+  /** The only outgoing choice */
   | 'humHum'
   | 'synthArp'
   | 'lantern'
@@ -297,7 +297,7 @@ export type OutgoingSound =
   | 'steelOut'
   | 'digital'
 export type IncomingSound =
-  /** Oct 29, 2026: the only ringtone choice */
+  /** The only ringtone choice */
   | 'doowop'
   | 'fireflyDance'
   | 'glowBells'
@@ -323,12 +323,12 @@ export type SoundSettings = {
   /** "Ringtone & jingle volume": the ringtone and outgoing call jingle, 0–100 */
   callVolume: number
   message: AlertSound
-  /** A message in a constellation's nebula (0.7.0; older saved settings don't have it) */
+  /** A message in a constellation's nebula (older saved settings don't have it) */
   constellationMessage?: AlertSound
   friendRequest: AlertSound
-  /** A friend you asked about comes online (0.3.0; older saved settings don't have it) */
+  /** A friend you asked about comes online (older saved settings don't have it) */
   friendOnline?: AlertSound
-  /** Oct 30, 2026: your own message is sent (older saved settings don't have it: off) */
+  /** Your own message is sent (older saved settings don't have it: off) */
   messageSent?: AlertSound
   login: AlertSound
   /** You log out */
@@ -372,20 +372,20 @@ export type AppSettings = {
 /** Watch Together: what the timeline buttons can ask for. */
 export type WatchControlAction = 'play' | 'pause' | 'seek' | 'back' | 'forward'
 
-/** 2.0: the methods the constellations gateway allows. */
+/** The methods the constellations gateway allows. */
 export type ConstellationMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
-/** 0.7.3: a sign-in step's answer: signed in, a two-step code is needed, or what went wrong. */
+/** A sign-in step's answer: signed in, a two-step code is needed, or what went wrong. */
 export type LoginStepResult =
   | LoginResult
   | { ok: false; reason: 'two_step'; message: string; twoStep: LoginTwoStep['twoStep'] }
   | { ok: false; reason: 'code_expired' | 'wrong_code'; message: string }
 
-/** 0.7.3: the QR code sign-in's answer while it waits (or signed in once the phone approves). */
+/** The QR code sign-in's answer while it waits (or signed in once the phone approves). */
 export type QrPollResult =
   QrLoginState | { state: 'signed-in'; user: SignedInUser } | { state: 'error'; message: string }
 
-/** 0.8.0: a glofly:// link Glofly was opened with: a friend's invite link or a constellation invite. */
+/** A glofly:// link Glofly was opened with: a friend's invite link or a constellation invite. */
 export type DeepLink = { kind: 'friend'; code: string } | { kind: 'constellation'; code: string }
 
 /** What a Jump List task or Dock menu item asks for (see `shortcuts`). */
@@ -394,20 +394,20 @@ export type ShortcutAction =
 
 export type GloflyEvent =
   | ServerEvent
-  /** Campfire (Nov 2026): a tabletop event (name + the server's payload, filtered for me) */
+  /** Campfire: a tabletop event (name + the server's payload, filtered for me) */
   | import('../main/campfireEvents').CampfireWireEvent
-  /** Oct 30, 2026 (desktop): Glofly is quitting: play the log-off sound, then call app.goodbyeDone */
+  /** Glofly is quitting: play the log-off sound, then call app.goodbyeDone */
   | { type: 'app:goodbye' }
-  /** 0.7.3: pins changed in a chat; my own devices: marked unread / send-later list changed */
+  /** Pins changed in a chat; my own devices: marked unread / send-later list changed */
   | { type: 'pins:changed'; conversationId: string }
   | { type: 'conversation:unread'; conversationId: string; lastReadAt: string }
-  /** 0.12.0: Clear chat (just for you), from any of my devices; null = undone */
+  /** Clear chat (just for you), from any of my devices; null = undone */
   | { type: 'conversation:cleared'; conversationId: string; clearedAt: string | null }
-  /** 0.12.0: a new Discord channel waits for a manager to choose (constellation's bridge) */
+  /** A new Discord channel waits for a manager to choose (constellation's bridge) */
   | { type: 'discord:newChannel'; constellationId: string }
   /** Jump List / Dock menu: call `shortcuts.take()` and do what it returns */
   | { type: 'shortcut'; action: ShortcutAction }
-  /** 0.8.0: Glofly was opened with a glofly:// link: call `links.take()` */
+  /** Glofly was opened with a glofly:// link: call `links.take` */
   | { type: 'deep-link' }
   | { type: 'scheduled:changed'; conversationId: string }
   /** Push to talk: the chosen key went down or came up */
@@ -417,7 +417,7 @@ export type GloflyEvent =
   | { type: 'appearance'; accent: AccentChoice; dark: boolean }
   /** A Windows notification was clicked (Glofly is already brought to the front). */
   | { type: 'notification:click'; conversationId: string | null; key?: string }
-  /** 0.9.3: a button on a Glofly Windows notification that the window carries out */
+  /** A button on a Glofly Windows notification that the window carries out */
   | { type: 'notification:action'; key: string; action: ToastButtonId; conversationId: string | null }
   /** Web only: the browser's notification permission changed (asked from a click). */
   | { type: 'notifications:permission'; permission: 'granted' | 'denied' | 'default' }
@@ -436,7 +436,7 @@ export type WebInfo = {
   /** Screen sharing works in this browser (desktop browsers) */
   screenShare: boolean
   /**
-   * Communities round (Nov 2026): the Sign in with Glofly consent page (chat.glofly.app/oauth/authorize
+   * The Sign in with Glofly consent page (chat.glofly.app/oauth/authorize
    * opens the app, which asks once you're signed in). `query` is the address's ?… part.
    */
   oauth?: {
@@ -476,7 +476,7 @@ export type OverlaySettings = {
 export type OverlayInfo = {
   /** Windows only */
   supported: boolean
-  /** "Try it" is showing (0.9.2) */
+  /** "Try it" is showing */
   previewing?: boolean
   settings: OverlaySettings
   /** Games Glofly has seen you play (for the per-game switches) */
@@ -547,18 +547,18 @@ export type GloflyApi = {
     onProblem: (listener: (message: string) => void) => () => void
   }
   auth: {
-    /** 0.7.3: may answer reason 'two_step' (a code was sent: finish with loginCode). */
+    /** May answer reason 'two_step' (a code was sent: finish with loginCode). */
     login: (request: LoginRequest) => Promise<LoginStepResult>
-    /** 0.7.3: the two-step code (or a backup code) for a sign-in that asked for one. */
+    /** The two-step code (or a backup code) for a sign-in that asked for one. */
     loginCode: (challenge: string, code: string) => Promise<LoginStepResult>
-    /** 0.7.3: another code, or by the other way ("by email instead"). */
+    /** Another code, or by the other way ("by email instead"). */
     loginResend: (
       challenge: string,
       method?: TwoStepMethod
     ) => Promise<ApiResult<LoginTwoStep['twoStep']>>
-    /** 0.7.3: a QR code to sign in with a phone (keepSignedIn as the checkbox says). */
+    /** A QR code to sign in with a phone (keepSignedIn as the checkbox says). */
     qrStart: (keepSignedIn: boolean) => Promise<ApiResult<QrLoginStart>>
-    /** 0.7.3: how the QR code is doing; signed in once the phone approves. */
+    /** How the QR code is doing; signed in once the phone approves. */
     qrPoll: (id: string, secret: string) => Promise<QrPollResult>
     /** Creates an account and signs it in (kept signed in). */
     register: (request: RegisterRequest) => Promise<RegisterResult>
@@ -573,7 +573,7 @@ export type GloflyApi = {
     logout: () => Promise<void>
     /** Emails a reset link if the username or email belongs to an account. */
     forgotPassword: (identifier: string) => Promise<ForgotPasswordResult>
-    /** 0.8.0: whose friend invite link this is (no sign-in needed). Null: it doesn't work. */
+    /** Whose friend invite link this is (no sign-in needed). Null: it doesn't work. */
     friendLinkInfo: (code: string) => Promise<FriendLinkInfo | null>
   }
   friends: {
@@ -587,20 +587,20 @@ export type GloflyApi = {
     remove: (userId: string) => Promise<ApiResult<null>>
     block: (userId: string) => Promise<ApiResult<null>>
     unblock: (userId: string) => Promise<ApiResult<null>>
-    /** "Notify me when they come online" for a friend (0.3.0) */
+    /** "Notify me when they come online" for a friend */
     setOnlineAlert: (
       userId: string,
       on: boolean
     ) => Promise<ApiResult<{ on: boolean; mode?: OnlineAlertsMode }>>
-    /** "Invite your friends": emails them a link to join Glofly (0.3.0) */
+    /** "Invite your friends": emails them a link to join Glofly */
     invite: (email: string) => Promise<ApiResult<null>>
-    /** 0.8.0: your invite link (made the first time) and how many joined from it */
+    /** Your invite link (made the first time) and how many joined from it */
     myLink: () => Promise<ApiResult<MyFriendLink>>
-    /** 0.8.0: a new invite link; the old one stops working right away */
+    /** A new invite link; the old one stops working right away */
     resetLink: () => Promise<ApiResult<MyFriendLink>>
-    /** 0.8.0: whose invite link this is and what they are to you */
+    /** Whose invite link this is and what they are to you */
     previewLink: (code: string) => Promise<ApiResult<FriendLinkPreview>>
-    /** 0.8.0: become friends with the link's owner */
+    /** Become friends with the link's owner */
     acceptLink: (code: string) => Promise<ApiResult<FriendLinkAccepted>>
   }
   settings: {
@@ -645,7 +645,7 @@ export type GloflyApi = {
     signOutOtherDevices: () => Promise<ApiResult<{ signedOut: number }>>
   }
   /**
-   * 0.7.3: two-step settings, quiet hours, pins, mark unread and send later: one gateway for
+   * two-step settings, quiet hours, pins, mark unread and send later: one gateway for
    * those routes only (lib/tools.ts wraps them with their types).
    */
   tools: {
@@ -655,13 +655,13 @@ export type GloflyApi = {
       body?: unknown
     ) => Promise<ApiResult<T>>
   }
-  /** 0.7.3: an error report (Control → Errors). Fire and forget. */
+  /** An error report (Control → Errors). Fire and forget. */
   reportError: (report: ErrorReport) => void
-  /** 0.7.3: Settings → Privacy "Send error reports" (the main process's own errors follow it). */
+  /** Settings → Privacy "Send error reports" (the main process's own errors follow it). */
   setErrorReports: (on: boolean) => void
   status: {
     get: () => Promise<ApiResult<MyStatus>>
-    /** 0.11.4: share your game or not (or stop showing one) on your open Glofly computers */
+    /** Share your game or not (or stop showing one) on your open Glofly computers */
     activitySharing: (change: { share?: boolean; hide?: string }) => Promise<ApiResult<{ ok: true }>>
     /**
      * Change your status and/or custom status (empty text clears it). 0.8.0: `statusClearAfter`
@@ -678,12 +678,12 @@ export type GloflyApi = {
     /** Uploads a new profile photo (up to 8 MB). The server crops it and removes hidden photo data. */
     setPhoto: (data: ArrayBuffer, type: PhotoType) => Promise<ApiResult<{ avatarVersion: string }>>
     removePhoto: () => Promise<ApiResult<{ avatarVersion: null }>>
-    /** 0.9.1: a header image for your card (up to 8 MB, kept whole so it can be moved). */
+    /** A header image for your card (up to 8 MB, kept whole so it can be moved). */
     setHeader: (data: ArrayBuffer, type: PhotoType) => Promise<ApiResult<{ header: ProfileHeader }>>
     removeHeader: () => Promise<ApiResult<{ header: null }>>
-    /** 0.9.1: friends and constellations you share with someone (if they show them). */
+    /** Friends and constellations you share with someone (if they show them). */
     mutuals: (userId: string) => Promise<ApiResult<Mutuals & { shown: boolean }>>
-    /** 0.9.1: their recent games and public constellations joined (if they show them). */
+    /** Their recent games and public constellations joined (if they show them). */
     activity: (
       userId: string,
       as?: 'friend' | 'everyone'
@@ -724,7 +724,7 @@ export type GloflyApi = {
     messages: (
       conversationId: string,
       beforeMessageId?: string,
-      /** Communities round: a thread's replies instead of the chat's own timeline */
+      /** A thread's replies instead of the chat's own timeline */
       threadId?: string
     ) => Promise<ApiResult<MessagePage>>
     /** Messages containing these words (2+ characters), in one chat or all of them. */
@@ -739,7 +739,7 @@ export type GloflyApi = {
       body: string,
       replyToId?: string,
       attachmentIds?: string[],
-      /** 0.5.0: a lantern message (fades once everyone else has read it) */
+      /** A lantern message (fades once everyone else has read it) */
       options?: SendOptions
     ) => Promise<ApiResult<Message>>
     /** Uploads a photo or file (up to 25 MB) to send with the next message. */
@@ -761,9 +761,9 @@ export type GloflyApi = {
       on: boolean
     ) => Promise<ApiResult<Message>>
     markRead: (conversationId: string) => Promise<ApiResult<null>>
-    /** 0.9.3: forwards a message to up to 5 chats, groups or nebulas (with an optional note first) */
+    /** Forwards a message to up to 5 chats, groups or nebulas (with an optional note first) */
     forward: (messageId: string, to: string[], note: string) => Promise<ApiResult<ForwardResult>>
-    /** 0.9.3: where you can forward to (recent chats, groups and nebulas you can post in) */
+    /** Where you can forward to (recent chats, groups and nebulas you can post in) */
     forwardTargets: () => Promise<ApiResult<ForwardTarget[]>>
     /** Pins a chat to the top of the sidebar (up to 10, saved on your account), or unpins it. */
     pin: (conversationId: string, pinned: boolean) => Promise<ApiResult<null>>
@@ -780,19 +780,19 @@ export type GloflyApi = {
     close: (conversationId: string, closed: boolean) => Promise<ApiResult<null>>
     typing: (conversationId: string) => void
   }
-  /** 0.5.0: glows, "Want to hang?", birthdays, Year in Glow. */
+  /** glows, "Want to hang?", birthdays, Year in Glow. */
   /**
    * 2.0 Constellations and My games: requests to the server's /constellations/… and /games/…
    * routes (lib/constellations.ts wraps them with their types).
    */
   /**
-   * Communities round (Nov 2026): Sign in with Glofly settings. Only Settings → Connected apps
+   * Sign in with Glofly settings. Only Settings → Connected apps
    * (/account/connected-apps…) and Developer (/developer/apps…) go through here.
    */
   apps: {
     request: <T = unknown>(method: ConstellationMethod, path: string, body?: unknown) => Promise<ApiResult<T>>
   }
-  /** Campfire (Nov 2026): /campfire/… routes, uploads (raw file + kind) and live token drags */
+  /** Campfire: /campfire/… routes, uploads (raw file + kind) and live token drags */
   campfire: {
     request: <T = unknown>(
       method: ConstellationMethod,
@@ -813,14 +813,14 @@ export type GloflyApi = {
       path: string,
       body?: unknown
     ) => Promise<ApiResult<T>>
-    /** The icon photo, or (0.7.5) the banner photo with `which: 'banner'` */
+    /** The icon photo, or the banner photo with `which: 'banner'` */
     setIcon: (
       constellationId: string,
       data: ArrayBuffer,
       type: PhotoType,
       which?: 'icon' | 'banner'
     ) => Promise<ApiResult<{ iconVersion?: string; bannerVersion?: string }>>
-    /** Communities round 2: a new emoji or sticker (the picture is cleaned on the server) */
+    /** A new emoji or sticker (the picture is cleaned on the server) */
     addEmoji: (
       constellationId: string,
       data: ArrayBuffer,
@@ -849,7 +849,7 @@ export type GloflyApi = {
   }
   /** 0.5.0 Broadcast now: your screen (and its sound) for any friend to drop in and watch. */
   broadcasts: {
-    /** notify false (Oct 30, 2026): friends aren't pinged (they still see you in Who's live). */
+    /** notify false: friends aren't pinged (they still see you in Who's live). */
     start: (title: string | null, notify?: boolean) => Promise<ApiResult<BroadcastJoin>>
     stop: () => Promise<ApiResult<null>>
     mine: () => Promise<ApiResult<{ broadcast: Broadcast | null; viewers: PublicUser[] }>>
@@ -901,7 +901,7 @@ export type GloflyApi = {
   calls: {
     /**
      * Calls a friend. Returns the pass to join the call's room right away (it rings meanwhile).
-     * `ring` (groups, 0.5.2): only these people are rung; the rest of the group can join.
+     * `ring` (groups): only these people are rung; the rest of the group can join.
      */
     start: (conversationId: string, video: boolean, ring?: string[]) => Promise<ApiResult<CallJoin>>
     /** Ringing and ongoing calls in your chats (to show an incoming call after a restart). */
@@ -933,7 +933,7 @@ export type GloflyApi = {
      * Security → Screen & System Audio Recording). Always "granted" on Windows.
      */
     screenAccess: () => Promise<'granted' | 'denied' | 'not-determined' | 'restricted' | 'unknown'>
-    /** 0.5.0: the sound that goes with a shared screen or window (renderer lib/screenSound.ts). */
+    /** The sound that goes with a shared screen or window (renderer lib/screenSound.ts). */
     screenSound: {
       /**
        * 'app': only the shared window's app, or the whole computer without Glofly (Windows 10
@@ -950,7 +950,7 @@ export type GloflyApi = {
       onEnded: (callback: () => void) => () => void
     }
   }
-  /** Watch Together (0.5.0): a YouTube video everyone in the call watches at the same moment. */
+  /** Watch Together: a YouTube video everyone in the call watches at the same moment. */
   watch: {
     /** The server's video player page, shown in a frame (null if refused). */
     playerUrl: () => Promise<string | null>
@@ -995,7 +995,7 @@ export type GloflyApi = {
     clear: (key: string) => void
     /** The unread count on the taskbar icon; `image` is the badge drawn by the window. */
     badge: (count: number, image: string | null) => void
-    /** Desktop app (Oct 30, 2026): shows a sample notification (welcome: the first-run one). */
+    /** Desktop app: shows a sample notification (welcome: the first-run one). */
     test?: (welcome?: boolean) => Promise<boolean>
     /** Desktop app: the computer's notification settings for Glofly. */
     openSettings?: () => void
@@ -1009,7 +1009,7 @@ export type GloflyApi = {
     take: () => Promise<ShortcutAction | null>
   }
   /**
-   * 0.8.0: glofly:// links (a friend's invite link, a constellation invite). On a `deep-link`
+   * glofly:// links (a friend's invite link, a constellation invite). On a `deep-link`
    * event, and once at startup, call take(): null means there's nothing waiting.
    */
   links: {
@@ -1038,13 +1038,13 @@ export type GloflyApi = {
     list: () => Promise<ApiResult<{ notices: TeamNotice[]; announcement: Announcement | null }>>
     /** "I understand" */
     seen: (noticeId: string) => Promise<ApiResult<null>>
-    /** 0.8.2: answer a Glofly Team message that allows replies */
+    /** Answer a Glofly Team message that allows replies */
     reply: (noticeId: string, body: string) => Promise<ApiResult<null>>
   }
   /** Set when the server needs a newer Glofly (checked at startup). */
   appStatus: {
     updateRequired: () => Promise<UpdateRequired | null>
-    /** 0.4.0: Glofly is paused (Glofly Control), or null */
+    /** Glofly is paused (Glofly Control), or null */
     paused: () => Promise<Paused | null>
     /** Asks the server right now; null once Glofly is back (the window then gets app:resumed) */
     checkPaused: () => Promise<Paused | null>
@@ -1071,12 +1071,12 @@ export type GloflyApi = {
 
 export type SendOptions = {
   lantern?: boolean
-  /** 0.7.5: the same id on a retry, so the server never makes a copy */
+  /** The same id on a retry, so the server never makes a copy */
   clientId?: string
-  /** Communities round: a reply in a thread / forum post; alsoInNebula shows it in the nebula too */
+  /** A reply in a thread / forum post; alsoInNebula shows it in the nebula too */
   threadId?: string
   alsoInNebula?: boolean
-  /** Communities round 2: the custom emoji the text uses (their ids) */
+  /** The custom emoji the text uses (their ids) */
   emojis?: string[]
 }
 export type GifPage = { gifs: GifInfo[]; next: number | null }

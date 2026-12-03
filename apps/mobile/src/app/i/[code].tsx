@@ -11,7 +11,7 @@ import { Screen } from '@/ui/Screen'
 import { Button, Notice, Spinner, Text } from '@/ui/kit'
 import { useTheme } from '@/ui/theme'
 
-// 0.8.0: a friend's invite link opened on this phone (glofly://i/<code> from "Open in Glofly" on
+// A friend's invite link opened on this phone (glofly://i/<code> from "Open in Glofly" on
 // glofly.app/i/<code>). Signed in: "Add Chip as a friend?" (nothing happens until you say yes).
 // Signed out: sign up from the link (you'll be friends right away) or log in first.
 

@@ -1,6 +1,6 @@
 """Glofly peaceful words, round 7 (Oct 30, 2026): more "Glo-fly" (log in) and "Good-bye" (log off).
 
-Chip picked "Glo-fly (hummed)" from talkbox2026.py as the login default and wants more like it:
+I picked "Glo-fly (hummed)" from talkbox2026.py as the login default and wants more like it:
 pretty, peaceful, not loud, the words still just about clear. Same method as the hummed one
 (the word's shape from Kokoro, re-sung by the WORLD vocoder on a melody, its envelope blurred so it's
 no particular person, breathy), plus: two- and three-voice harmonies, slower and whispery takes,
@@ -160,7 +160,7 @@ def build():
 
 
 def build_warm():
-    """Round 7b (Oct 30, 2026): Chip liked "Glo-fly (warm)" and found the rest squeaky. So: lower
+    """Round 7b (Oct 30, 2026): I liked "Glo-fly (warm)" and found the rest squeaky. So: lower
     notes (A3-A4, an alto's range), formants left where they are or lowered a little (shift <= 1.0, no
     chipmunk), less vibrato, softer top end, slow glides."""
     p, bell, kal, felt = soft.pad, soft.softbell, soft.softkal, soft.felt

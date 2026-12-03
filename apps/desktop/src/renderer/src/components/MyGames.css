@@ -1,4 +1,4 @@
-/* My games (2.0): the pop-out beside a profile card. */
+/* My games: the pop-out beside a profile card. */
 .mg-anchor {
   position: relative;
 }
@@ -20,7 +20,7 @@
   .profile-wrap > .mg-panel {
     position: static;
     flex: none;
-    /* 0.9.1: slides out from behind the card (its width + the gap), the card easing over */
+    /* Slides out from behind the card (its width + the gap), the card easing over */
     --glo-side-w: 354px;
   }
   .profile-wrap > .profile-dialog {
@@ -253,7 +253,7 @@
   max-height: min(620px, calc(100vh - 80px));
 }
 
-/* 0.9.1: box art (IGDB) */
+/* Box art (IGDB) */
 .mg-tile--cover {
   position: relative;
   overflow: hidden;
@@ -275,7 +275,7 @@
   text-decoration: underline;
 }
 
-/* 0.9.3: games Steam counted (board 7). The tag sits on the tile, inside its edges. */
+/* Games Steam counted. The tag sits on the tile, inside its edges. */
 .mg-tile-wrap {
   position: relative;
   flex: none;

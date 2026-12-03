@@ -17,7 +17,7 @@ import { can, outranks, roleColor, topRole } from '@/constellations/roles'
 import { runDetail, SettingsScreen, useSettingsDetail } from '@/constellations/settingsKit'
 import { Caps, Card, Glyph, N, NightButton, SearchBox, Segmented } from '@/constellations/ui'
 
-// Members (canvas board 7b): join requests (Decline / Let in), everyone, bans (Unban), and
+// Members: join requests (Decline / Let in), everyone, bans (Unban), and
 // transferring ownership.
 
 type Tab = 'requests' | 'everyone' | 'bans'
@@ -38,7 +38,7 @@ function Members({ c }: { c: ConstellationDetail }) {
   const [requests, setRequests] = useState<JoinRequest[] | null>(null)
   const [bans, setBans] = useState<ConstellationBan[] | null>(null)
   const [q, setQ] = useState('')
-  // 0.7.2: give roles right from Settings (it used to be only in the member sheet)
+  // Give roles right from Settings (it used to be only in the member sheet)
   const [rolesFor, setRolesFor] = useState<string | null>(null)
   const assignable = c.roles.filter((r) => r.kind !== 'owner' && r.kind !== 'member' && (c.me.owner || r.position < c.me.rank))
   const mayGiveRoles = (userId: string) => can(c, 'manageRoles') && assignable.length > 0 && (outranks(c, meId, userId) || (userId === meId && c.me.owner))

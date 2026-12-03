@@ -43,7 +43,7 @@ function serverUrl(setting: string | undefined): string {
 /** Sent with every request so Glofly Control can show which app versions are in use. */
 export const VERSION_HEADER = {
   'X-Glofly-Version': app.getVersion(),
-  // Communities round: this app knows threads and forum nebulas; round 2 (stages, announcements); Campfire (Nov 2026)
+  // This app knows threads and forum nebulas; round 2 (stages, announcements); Campfire
   'X-Glofly-Features': 'threads, round2, campfire, campfire2'
 }
 
@@ -80,7 +80,7 @@ export { API_URL }
 
 const UNREACHABLE = "Can't reach Glofly right now. Check your connection and try again."
 
-/** "Keep me signed in" from the password step, for the two-step code that finishes it (0.7.3). */
+/** "Keep me signed in" from the password step, for the two-step code that finishes it. */
 let pendingKeep = false
 
 async function postAuth(path: string, body: unknown): Promise<Response | null> {
@@ -98,7 +98,7 @@ async function postAuth(path: string, body: unknown): Promise<Response | null> {
 
 export async function login(request: LoginRequest): Promise<LoginStepResult> {
   pendingKeep = request.keepSignedIn
-  // twoStepAware (0.7.3): this app can ask for a two-step code.
+  // twoStepAware: this app can ask for a two-step code.
   const response = await postAuth('/auth/login', {
     ...request,
     deviceName: DEVICE_NAME,
@@ -108,14 +108,14 @@ export async function login(request: LoginRequest): Promise<LoginStepResult> {
   return signInAnswer(response, request.keepSignedIn)
 }
 
-/** 0.7.3: the two-step code (or a backup code). */
+/** The two-step code (or a backup code). */
 export async function loginCode(challenge: string, code: string): Promise<LoginStepResult> {
   const response = await postAuth('/auth/login/code', { challenge, code })
   if (!response) return { ok: false, reason: 'unreachable', message: UNREACHABLE }
   return signInAnswer(response, pendingKeep)
 }
 
-/** 0.7.3: another code (optionally the other way). */
+/** Another code (optionally the other way). */
 export async function loginResend(
   challenge: string,
   method?: TwoStepMethod
@@ -149,7 +149,7 @@ export async function qrStart(keepSignedIn: boolean): Promise<ApiResult<QrLoginS
   }
 }
 
-/** 0.7.3: how the QR code is doing. Approved: signed in here (token kept like a login's). */
+/** How the QR code is doing. Approved: signed in here (token kept like a login's). */
 export async function qrPoll(id: string, secret: string): Promise<QrPollResult> {
   const response = await postAuth(`/auth/qr/${id}/poll`, { secret })
   if (!response) return { state: 'error', message: UNREACHABLE }
@@ -246,7 +246,7 @@ async function signInAnswer(response: Response, keepSignedIn: boolean): Promise<
   }
 }
 
-/** 0.8.0: who the sign-up made you friends with (from a friend's invite link). */
+/** Who the sign-up made you friends with (from a friend's invite link). */
 function cleanLinkedFriend(u: unknown): PublicUser | null {
   const x = u as Record<string, unknown> | null
   if (!x || typeof x.id !== 'string' || !/^[0-9a-f-]{36}$/i.test(x.id)) return null
@@ -365,7 +365,7 @@ export async function signupMode(): Promise<SignupMode | null> {
   }
 }
 
-/** 0.8.0: whose friend invite link this is (the sign-up screen's "Chip invited you"). */
+/** Whose friend invite link this is. */
 export async function friendLinkInfo(code: string): Promise<FriendLinkInfo | null> {
   try {
     const response = await fetch(`${API_URL}/i/${encodeURIComponent(code)}/info`, {

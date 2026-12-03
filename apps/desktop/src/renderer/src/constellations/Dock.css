@@ -1,4 +1,4 @@
-/* The DM Dock (Oct 17). Exact values from the approved
+/* The DM Dock. Exact values from the
    "Glofly Constellations · DM Dock" canvas: Main (the hint), Revealed (the dock and its magnify),
    Popup (a chat above its face), Arrives (the peek), NightSky (on the dashboard), Prototype (the
    motion). Above the night layer (45), under Glofly's dialogs (50). */
@@ -645,7 +645,7 @@
 .mini-chat-compose {
   flex: none;
   padding: 0 12px 12px;
-  /* 0.11.2: the picture button sits beside the message field */
+  /* The picture button sits beside the message field */
   display: flex;
   align-items: center;
   gap: 6px;
@@ -674,7 +674,7 @@
   opacity: 0.45;
   cursor: default;
 }
-/* 0.11.2: pictures in a message, and the ones waiting to be sent */
+/* Pictures in a message, and the ones waiting to be sent */
 .mini-photos {
   display: grid;
   grid-template-columns: repeat(2, 118px);
@@ -905,7 +905,7 @@
   }
 }
 
-/* ───────────── All chats (approved Oct 17, canvas board 7) ─────────────
+/* ───────────── All chats (approved Oct 17) ─────────────
    The dock's All chats button opens every chat in a dark panel above it (the dock's style); a
    row opens that chat's mini chat. 380 × 520, tail under the button. */
 .dock-all.dock-item--current {
@@ -1274,7 +1274,7 @@
   opacity: 0.7;
 }
 
-/* 0.7.1: voice messages in the mini chat */
+/* Voice messages in the mini chat */
 .mini-msg .voice-bubble {
   width: 270px;
   max-width: 100%;
@@ -1284,7 +1284,7 @@
   margin-top: 4px;
 }
 
-/* 0.11.2: a picture opened from a dock chat covers the whole window (above Campfire's layer). */
+/* A picture opened from a dock chat covers the whole window (above Campfire's layer). */
 .mini-photo-viewer {
   position: relative;
   z-index: 80;

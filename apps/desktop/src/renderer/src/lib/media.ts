@@ -10,11 +10,11 @@ const server = isWeb && web ? web.apiUrl : null
 export const avatarUrl = (userId: string, version: string): string =>
   server ? `${server}/avatars/${userId}/${version}` : `glofly-media://avatars/${userId}/${version}`
 
-/** 0.9.1: a profile's header image. */
+/** A profile's header image. */
 export const headerUrl = (userId: string, version: string): string =>
   server ? `${server}/headers/${userId}/${version}` : `glofly-media://headers/${userId}/${version}`
 
-/** 0.9.1: a game's box art (IGDB, served by Glofly). */
+/** A game's box art (IGDB, served by Glofly). */
 export const gameCoverUrl = (id: string): string =>
   server ? `${server}/games/cover/${id}` : `glofly-media://game-covers/${id}`
 
@@ -24,22 +24,22 @@ export const groupPhotoUrl = (conversationId: string, version: string): string =
     ? `${server}/conversations/${conversationId}/photo/${version}`
     : `glofly-media://groups/${conversationId}/${version}`
 
-/** 0.7.5: a constellation's banner photo. */
+/** A constellation's banner photo. */
 export const constellationBannerUrl = (constellationId: string, version: string): string =>
   server
     ? `${server}/constellations/${constellationId}/banner/${version}`
     : `glofly-media://constellation-banners/${constellationId}/${version}`
 
-/** 2.0: a constellation's icon photo. */
+/** A constellation's icon photo. */
 export const constellationIconUrl = (constellationId: string, version: string): string =>
   server
     ? `${server}/constellations/${constellationId}/icon/${version}`
     : `glofly-media://constellation-icons/${constellationId}/${version}`
 
-/** Communities round 2: a constellation's custom emoji or sticker picture. */
+/** A constellation's custom emoji or sticker picture. */
 export const emojiUrl = (id: string): string =>
   server ? `${server}/emoji/${id}/image` : `glofly-media://emoji/${id}`
 
-/** Communities round 2: a Discord person's picture (the bridge's copy), "<discordUserId>/<hash>". */
+/** A Discord person's picture (the bridge's copy), "<discordUserId>/<hash>". */
 export const bridgeAvatarUrl = (avatar: string): string =>
   server ? `${server}/bridge/avatars/${avatar}` : `glofly-media://bridge-avatars/${avatar}`

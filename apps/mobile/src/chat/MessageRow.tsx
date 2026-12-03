@@ -20,7 +20,7 @@ import { GameCard, GifView, LanternTag, LinkCard, PollCard, useLanternFade } fro
 import { RollCard, chatRollOf } from '@/campfire/RollCard'
 import { InviteCard, inviteCodeIn } from '@/constellations/community'
 
-// One message in a chat (0.12.0: Rows or Moments, no bubbles; the sidebar canvas's board 5), reply
+// One message in a chat (0.12.0: Rows or Moments, no bubbles), reply
 // quotes, reactions, @mentions, event lines, "Seen", and the failed-to-send state.
 
 export type RowInfo = {
@@ -34,7 +34,7 @@ export type RowInfo = {
   receipt: string | null
   mentionsMe: boolean
   outgoing: 'sending' | 'failed' | null
-  /** 0.7.5: still on its way after 1.5 s (dims, "Sending…") */
+  /** Still on its way after 1.5 s (dims, "Sending…") */
   slow?: boolean
 }
 
@@ -51,7 +51,7 @@ type Props = {
   onRetry: (m: Message) => void
   onAvatarPress: (userId: string) => void
   onOpenPhoto: (m: Message, index: number) => void
-  /** 0.5.0: you can vote and play (friends, not blocked) */
+  /** You can vote and play (friends, not blocked) */
   canAct: boolean
   /** Everyone in the chat, you included (games) */
   memberIds: string[]
@@ -120,7 +120,7 @@ function Body({ text, members, mine, emojis }: { text: string; members: PublicUs
   )
 }
 
-/** 0.9.3: "Forwarded from Maya Reyes · 9:03 PM" on a forwarded message. */
+/** "Forwarded from Maya Reyes · 9:03 PM" on a forwarded message. */
 export function ForwardedLabel({ forwarded, color }: { forwarded: NonNullable<Message['forwarded']>; color: string }) {
   const at = new Date(forwarded.at)
   const time = Number.isNaN(at.getTime()) ? '' : ` · ${clockTime(forwarded.at)}`
@@ -140,7 +140,7 @@ export const MessageRow = memo(function MessageRow({ row, meId, isGroup, people,
   const mine = m.senderId === meId
   const sender = people[m.senderId]
   const lanternOpacity = useLanternFade(m.lantern && !m.deleted ? m.lanternFadeAt : null)
-  // 0.12.0 (sidebar canvas board 5): no bubbles on phones. Rows (the default): everyone on the
+  // No bubbles on phones. Rows (the default): everyone on the
   // left with picture, name and time at the start of a run; yours say "You" in orange. Moments
   // (Settings → Appearance → Chat style): each run in a soft card, yours warm-tinted.
   const moments = usePhonePrefs((p) => p.chatStyle) === 'moments'
@@ -203,7 +203,7 @@ export const MessageRow = memo(function MessageRow({ row, meId, isGroup, people,
   const last = !row.joinedBelow
   const face = mine ? (meUser ?? sender) : sender
   // A GIF, poll or game: the body is only the plain-text version for older apps.
-  // Campfire (Nov 2026): a `/roll` message carries `roll` (a card); its body is the plain text.
+  // Campfire: a `/roll` message carries `roll` (a card); its body is the plain text.
   const roll = m.deleted ? null : chatRollOf(m)
   const special = !m.deleted && !!(m.gif || m.poll || m.game || roll)
   const lantern = !!m.lantern && !m.deleted
@@ -377,7 +377,7 @@ export const MessageRow = memo(function MessageRow({ row, meId, isGroup, people,
                   )}
                 </Pressable>
               </Animated.View>
-              {/* 0.7.5: a constellation invite link becomes a card */}
+              {/* A constellation invite link becomes a card */}
               {!m.deleted && inviteCodeIn(m.body) ? (
                 <View style={{ alignSelf: 'flex-start' }}>
                   <InviteCard code={inviteCodeIn(m.body)!} />

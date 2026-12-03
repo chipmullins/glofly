@@ -107,7 +107,7 @@ export function TurnOrderPanel({ table, meId, onClose }: { table: TableState; me
   )
 }
 
-// 0.11.2: the table opens with the newest 100 rolls; older ones load 100 at a time.
+// The table opens with the newest 100 rolls; older ones load 100 at a time.
 const ROLL_PAGE = 100
 
 export function RollsPanel({ campaignId, table, meId, onClose }: { campaignId: string; table: TableState; meId: string; onClose: () => void }) {
@@ -310,7 +310,7 @@ export function MusicPanel({ music, onClose }: { music: { title: string | null; 
   )
 }
 
-/** GMs: damage waiting for an OK (Round board's box): apply, change the amount, or skip. */
+/** GMs: damage waiting for an OK: apply, change the amount, or skip. */
 export function PendingBox({ table, pending }: { table: TableState; pending: PendingDamage }) {
   const fire = useFire()
   const [amount, setAmount] = useState(pending.amount)

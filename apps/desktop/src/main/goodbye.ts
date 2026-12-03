@@ -1,6 +1,6 @@
 import { app, BrowserWindow, ipcMain, powerMonitor } from 'electron'
 
-// Oct 30, 2026: quitting Glofly (Quit Glofly in the tray, Cmd/Ctrl+Q, or closing the window when
+// Quitting Glofly (Quit Glofly in the tray, Cmd/Ctrl+Q, or closing the window when
 // it doesn't stay in the tray) plays the log-off sound, like signing out does. The windows hide at
 // once so quitting still feels instant; the app itself waits for the sound (at most MAX_MS), then
 // quits for real. Never for an update install (markQuitting → skipGoodbye) or a computer shutdown.

@@ -19,7 +19,7 @@ import { WatchView } from './WatchView'
 import type { PlayerState } from './watchSync'
 import type { Tile } from './controller'
 
-// Watch Together on phones (the "Glofly Watch Together" mockup, phone artboard): the video at
+// Watch Together on phones (phone artboard): the video at
 // the top, controls for everyone, who's here, the call's chat with firefly reactions. Sideways,
 // the video fills the screen and its controls show for a few seconds after a tap.
 
@@ -218,7 +218,7 @@ function SeekBar({ position, duration, enabled, onSeek, onRefused }: { position:
   const [drag, setDrag] = useState<number | null>(null)
   const frac = duration ? Math.min(1, Math.max(0, (drag ?? position) / duration)) : 0
   const at = (x: number) => Math.min(1, Math.max(0, x / w)) * duration
-  // 0.7.1: a tap on the line seeks too (the pan only started after a drag, so taps did nothing),
+  // A tap on the line seeks too (the pan only started after a drag, so taps did nothing),
   // and someone who can't skip is told why.
   const pan = enabled
     ? Gesture.Pan()
@@ -258,7 +258,7 @@ function SyncPill({ state, onLongPress }: { state: PlayerState; onLongPress?: ()
   if (state.error) return null
   const [label, bg, fg] =
     state.status === 'sync' ? ['In sync', '#1F3A2A', '#6FD39A'] : state.status === 'paused' ? ['Paused', '#3A2A22', '#D9C2B1'] : state.status === 'ended' ? ['Ended', '#3A2A22', '#D9C2B1'] : ['Catching up…', '#3A2C14', '#FFC86A']
-  // 0.7.2: a long press shows the player details (to read out to Claude).
+  // A long press shows the player details.
   return (
     <Pressable onLongPress={onLongPress} delayLongPress={600} accessibilityHint="Long press for player details" style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, backgroundColor: bg }}>
       <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: fg }} />
@@ -299,7 +299,7 @@ function useWatchInfo(watch: WatchState) {
 function Controls({ watch, meId, state, compact, onRefused }: { watch: WatchState; meId: string; state: PlayerState; compact?: boolean; onRefused: () => void }) {
   const { position, duration } = useWatchInfo(watch)
   const can = canControlWatch(watch, meId)
-  // 0.7.1: a button someone can't use says why ("Only Jordan can pause and skip") instead of nothing.
+  // A button someone can't use says why ("Only Jordan can pause and skip") instead of nothing.
   const tryIt = (run: () => void) => (can ? run() : onRefused())
   const [details, setDetails] = useState(false)
   return (
@@ -323,7 +323,7 @@ function Controls({ watch, meId, state, compact, onRefused }: { watch: WatchStat
       </View>
       {state.limited && !compact ? (
         <Text size={12} style={{ color: '#FFD7A6', textAlign: 'center' }}>
-          {watch.site === 'dailymotion' ? "Dailymotion's player can't be kept exactly in step: skips reload the video, and you may need to tap play on it." : watch.site === 'kick' ? "Kick's player can't be talked to: pausing reloads the stream, and you may need to tap play on it." : "Glofly can't talk to the video player right now, so skips and pauses reload the video. Long-press the pill and tell Claude what it says."}
+          {watch.site === 'dailymotion' ? "Dailymotion's player can't be kept exactly in step: skips reload the video, and you may need to tap play on it." : watch.site === 'kick' ? "Kick's player can't be talked to: pausing reloads the stream, and you may need to tap play on it." : "Glofly can't talk to the video player right now, so skips and pauses reload the video. Long-press the pill and include what it says when you report it."}
         </Text>
       ) : null}
       {details ? (
@@ -495,7 +495,7 @@ function CallChat({ conversationId, meId, nameOf }: { conversationId: string; me
  * video fills the screen; a tap shows the controls for a few seconds), or sideways with the call
  * showing (`parked`: the video keeps playing out of sight).
  *
- * 0.7.1: one component for all three, with the video at the same place inside it, so turning the
+ * One component for all three, with the video at the same place inside it, so turning the
  * phone no longer makes a new player (which reloaded the video and paused it).
  */
 export function WatchScreen({
@@ -526,7 +526,7 @@ export function WatchScreen({
   /** Upright: shrink to the small player / back to big */
   onMinimize?: () => void
   onExpand?: () => void
-  /** 0.7.2: inside a voice nebula's stage, which has its own tiles: the video and its controls only, as wide as the stage */
+  /** Inside a voice nebula's stage, which has its own tiles: the video and its controls only, as wide as the stage */
   embedded?: boolean
 }) {
   const { width, height } = useWindowDimensions()
@@ -563,7 +563,7 @@ export function WatchScreen({
     </Text>
   )
 
-  // 0.7.2: a voice nebula's stage. The upright screen used to be squeezed into the stage's box, so
+  // A voice nebula's stage. The upright screen used to be squeezed into the stage's box, so
   // Stop watching (and the controls) sat below the bottom where nobody could reach them.
   if (embedded) {
     const h = (boxW * 9) / 16
@@ -687,7 +687,7 @@ export function WatchScreen({
               return (
                 <View key={t.userId} style={{ alignItems: 'center', gap: 4 }} accessibilityLabel={`${t.local ? 'You' : p.displayName}${t.speaking ? ', talking' : ''}${t.micMuted ? ', muted' : ''}`}>
                   {t.camera ? (
-                    // 0.9.1: live faces, so you can see each other react to the video.
+                    // Live faces, so you can see each other react to the video.
                     <View style={{ width: 72, height: 96, borderRadius: 14, overflow: 'hidden', backgroundColor: '#000', boxShadow: t.speaking ? '0 0 0 3px #FF9F43' : undefined }}>
                       <CallVideo track={t.camera} mirror={t.local} style={{ width: 72, height: 96 }} />
                     </View>

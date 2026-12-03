@@ -1,4 +1,4 @@
-// Communities round 2, item 4: a big constellation for load testing (generated data, never real
+// Item 4: a big constellation for load testing (generated data, never real
 // people). Makes an owner and a member you can sign in as, a constellation with MEMBERS generated
 // members (default 12,000) and MESSAGES messages (default 200,000) spread over its text nebulas
 // and the last 7 days, then times the routes a member's app calls and prints the query plans of

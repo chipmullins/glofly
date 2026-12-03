@@ -32,7 +32,7 @@ import './Constellations.css'
 
 type Props = {
   phase: CxPhase
-  /** 0.7.1: a quick hop (you're in a constellation already) instead of the full swipe and swarm */
+  /** A quick hop (you're in a constellation already) instead of the full swipe and swarm */
   quick?: boolean
   origin: { x: number; y: number }
   start: CxPlace
@@ -129,7 +129,7 @@ function Space(props: Props): React.JSX.Element {
     setStartSeen(props.start)
     if (props.start) setPlace(props.start)
   }
-  // 0.7.1: the last look at each constellation, so flying back in shows it straight away (no
+  // The last look at each constellation, so flying back in shows it straight away (no
   // "Flying in…" flash) while the fresh copy loads.
   const [loadedDetail, setDetailState] = useState<ConstellationDetail | null>(() =>
     props.start ? (detailCache.get(props.start.constellationId) ?? null) : null
@@ -227,7 +227,7 @@ function Space(props: Props): React.JSX.Element {
           return { ...d, voice: event.voice.userIds.length > 0 || event.voice.discord ? [...others, event.voice] : others }
         })
       } else if (event.type === 'stage:updated' && event.constellationId === here) {
-        // Communities round 2: a stage started, changed or ended.
+        // A stage started, changed or ended.
         setDetail((d) => {
           if (!d || d.id !== event.constellationId) return d
           const others = (d.stages ?? []).filter((s) => s.nebulaId !== event.nebulaId)
@@ -407,7 +407,7 @@ function Space(props: Props): React.JSX.Element {
           }}
         />
       )}
-      {/* 0.12.0: a new Discord channel auto-bridge couldn't match (managers only) */}
+      {/* A new Discord channel auto-bridge couldn't match (managers only) */}
       {detail && place && dialog?.kind !== 'settings' && (
         <DiscordNewChannels
           key={detail.id}

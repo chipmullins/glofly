@@ -1,4 +1,4 @@
-// 0.11.3: what a new character of each class starts with, from the SRD (5.1 for the 2014 rules, 5.2 for
+// What a new character of each class starts with, from the SRD (5.1 for the 2014 rules, 5.2 for
 // 2024). 2014 classes choose between (a) and (b) for each line, some lines say "any simple weapon";
 // 2024 classes take package A, or the gold instead and buy their own gear (the shop).
 // The builders (desktop/web and phones) show these; `resolveGear` turns the choices into the

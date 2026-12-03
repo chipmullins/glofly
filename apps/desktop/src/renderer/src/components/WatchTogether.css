@@ -1,4 +1,4 @@
-/* Watch Together (0.5.0): the shared video in a call, its controls, firefly reactions, full
+/* Watch Together: the shared video in a call, its controls, firefly reactions, full
    screen, and the Start dialog. Values from the "Glofly Watch Together" mockup. The call stays
    dark in every theme; the dialog follows the theme. */
 
@@ -66,7 +66,7 @@
   height: 100%;
   border: 0;
 }
-/* 0.9.3: Twitch and Kick in the desktop app (a <webview>; it sizes its page with flex). */
+/* Twitch and Kick in the desktop app (a <webview>; it sizes its page with flex). */
 .watch-player webview {
   display: flex;
   background: #000;
@@ -79,7 +79,7 @@
 .watch-player-shield--can {
   cursor: pointer;
 }
-/* 0.7.1: Glofly's own play button in the middle of a stopped video (the site's button sat under
+/* Glofly's own play button in the middle of a stopped video (the site's button sat under
    the shield and did nothing). */
 .watch-center-play {
   display: grid;
@@ -102,7 +102,7 @@
   transform: scale(1.06);
   background: rgba(28, 18, 16, 0.78);
 }
-/* 0.7.1: kept playing (and loaded) while the call shows someone big; just out of sight. */
+/* Kept playing (and loaded) while the call shows someone big; just out of sight. */
 .watch--parked {
   position: absolute !important;
   width: 1px !important;
@@ -871,7 +871,7 @@
   color: var(--glo-muted);
 }
 
-/* 0.7.2: the player details (Alt-click the sync pill) and the "limited player" note */
+/* The player details (Alt-click the sync pill) and the "limited player" note */
 .watch-pill-wrap {
   display: inline-flex;
 }
@@ -894,7 +894,7 @@
   color: #ffd7a6;
 }
 
-/* 0.9.3 (board 8): "Works with" in the Start dialog */
+/* "Works with" in the Start dialog */
 .watch-sites {
   display: flex;
   flex-direction: column;

@@ -6,7 +6,7 @@ import { Text } from '@/ui/kit'
 import { haptic } from './motion'
 import { N } from './ui'
 
-// 0.8.0 role-only nebulas (approved RoleNebulas board), the phone version: "Who can see this
+// 0.8.0 role-only nebulas, the phone version: "Who can see this
 // nebula" (or category) in the edit sheet. Everyone, or only these roles; the Owner and admins
 // always see it. The server enforces everything.
 

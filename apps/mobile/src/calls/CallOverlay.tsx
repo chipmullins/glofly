@@ -162,7 +162,7 @@ export function CallStrip() {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={voice ? `In ${voice.nebulaName}. Tap to go back to it` : `Call with ${title}. Tap to go back to it`}
-      // Glofly 2.0: a voice nebula's stage is on the night side.
+      // A voice nebula's stage is on the night side.
       onPress={() => (voice ? flyIn(null, ['/constellations', '/constellations/voice']) : router.push('/call'))}
       style={{ paddingTop: insets.top + 4, paddingBottom: 6, height: insets.top + 58, backgroundColor: '#1C1210', flexDirection: 'row', alignItems: 'center', paddingLeft: 18, paddingRight: 8, gap: 10 }}
     >
@@ -199,7 +199,7 @@ function Toast({ text }: { text: string }) {
 }
 
 /** Puts the call strip above the app while a call goes on (and not on the call screen itself). */
-// Nov 5, 2026: the call strip pushes the
+// The call strip pushes the
 // screen down, but KeyboardAvoidingView measures itself from its parent, not the screen's top, so it
 // left out the strip's height and the box sat that much behind the keyboard. Screens with a message
 // box pass this as their keyboardVerticalOffset.
@@ -212,7 +212,7 @@ export function WithCallStrip({ children }: { children: React.ReactNode }) {
   const voice = useCall((s) => !!s.voice)
   const path = usePathname()
   const insets = useSafeAreaInsets()
-  // Glofly 2.0: on the night side a voice nebula has its own green bar (and its stage).
+  // On the night side a voice nebula has its own green bar (and its stage).
   const night = path === '/constellations' || path.startsWith('/constellations/')
   const [stripH, setStripH] = useState(0)
   if (!call || path === '/call' || (voice && night)) return <>{children}</>

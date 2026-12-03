@@ -24,7 +24,7 @@ import { signature } from "./events";
 import { isToolBot, toolButton } from "../tools/tools";
 import { logIntegration } from "./keys";
 
-// Communities round (Nov 2026): bots in chats (approved mockup board 4).
+// Bots in chats.
 //
 //   GET  /constellations/:id/commands                               the / menu (members)
 //   POST /constellations/:id/commands/run      { nebulaId, input }  "/whitelist apply": posts my
@@ -179,7 +179,7 @@ interactionsRouter.post("/:id/messages/:messageId/buttons/:buttonId", clickLimit
     bad(res, "That button isn't there any more.", 404);
     return;
   }
-  // Communities round: Glofly tools' own buttons (tickets, button roles, giveaways) are handled here.
+  // Glofly tools' own buttons (tickets, button roles, giveaways) are handled here.
   if (await isToolBot(s.constellationId, m.senderId)) {
     if (s.timedOutUntil) return void bad(res, "You're timed out for now.", 403);
     const r = await toolButton(s.constellationId, m.id, buttonId, s.userId);

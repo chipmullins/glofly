@@ -23,7 +23,7 @@ import { CONSTELLATIONS_OWNED_MAX } from "@glofly/shared";
 import { logAction, noteSchema } from "./audit";
 import { admin, invalid, ip } from "./routes";
 
-// Glofly Control → Constellations (2.0): every constellation, with its owner and size; take one
+// Glofly Control → Constellations: every constellation, with its owner and size; take one
 // down (hidden from everyone at once, kept for the record), bring it back, or delete it for good.
 // Reports about nebula messages arrive in Reports like any other (the snapshot names the
 // constellation).

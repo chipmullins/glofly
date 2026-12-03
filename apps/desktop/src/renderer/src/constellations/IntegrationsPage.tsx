@@ -17,8 +17,7 @@ import { integrations, type KeyFields } from '../lib/integrations'
 import './Integrations.css'
 import ToolsSection from './ToolsSection'
 
-// Communities round (Nov 2026): constellation settings → Integrations, drawn from the approved
-// "Glofly communities round" canvas (boards 1–3). Keys, webhook addresses and signing secrets are
+// Constellation settings → Integrations. Keys, webhook addresses and signing secrets are
 // shown once; making or changing anything asks for your password again; the server checks it all.
 
 const ago = (iso: string | null, now: number): string => {
@@ -59,7 +58,7 @@ export function Sheet({
   children: React.ReactNode
   onClose: () => void
   wide?: boolean
-  /** 0.9.1: only its own button closes it (a secret shown once mustn't vanish on a stray click or Escape) */
+  /** Only its own button closes it (a secret shown once mustn't vanish on a stray click or Escape) */
   sticky?: boolean
 }): React.JSX.Element {
   useEffect(() => {

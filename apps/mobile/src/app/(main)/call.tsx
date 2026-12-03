@@ -51,7 +51,7 @@ export default function CallScreen() {
   /** Watch Together: the Start / Change video sheet, and full screen when sideways */
   const [watchSheet, setWatchSheet] = useState<'start' | 'change' | null>(null)
   const [watchFull, setWatchFull] = useState(true)
-  // 0.9.1: upright, the video can shrink to a corner so the call (everyone's faces) shows.
+  // upright, the video can shrink to a corner so the call (everyone's faces) shows.
   const [watchSmall, setWatchSmall] = useState(false)
   const watchState = useWatchStore((x) => (s.call && x.callId === s.call.id ? x.watch : null))
   const campfireLit = useCampfire((x) => !!s.call && Object.values(x.lit).some((l) => l.callId === s.call?.id))
@@ -130,9 +130,9 @@ export default function CallScreen() {
   useEffect(() => {
     if (!watching) setWatchSmall(false)
   }, [watching])
-  // Add people (0.5.2): groups any time; 1-on-1 once they've picked up (it becomes a group call).
+  // Add people: groups any time; 1-on-1 once they've picked up (it becomes a group call).
   const canAdd = !!call && meJoined && (isGroup || (call.status === 'ongoing' && !!chat))
-  // On your own in a group call (0.5.2): the last minute's countdown, with Stay.
+  // On your own in a group call: the last minute's countdown, with Stay.
   const soloLeft = isGroup && meJoined ? soloCountdown(call?.soloEndsAt, now) : null
 
   async function pickRoute() {
@@ -318,7 +318,7 @@ export default function CallScreen() {
         </View>
       </View>
 
-      {/* 0.7.1: one Watch Together player for upright, sideways full screen and sideways with the
+      {/* One Watch Together player for upright, sideways full screen and sideways with the
           call showing (parked, still playing), so turning the phone doesn't reload the video. */}
       {watch && call ? (
         <WatchScreen
@@ -476,7 +476,7 @@ function Grid({ tiles, ringing, personOf, pinned, onPin, top, bottom, left = 0, 
   }
   // Pick the number of columns that makes the tiles biggest for this screen shape: upright, 3
   // people are 2 + 1; sideways they're 3 in a row. Past ~9 people the tiles scroll.
-  // 0.11.3: upright, 3 or more never stack in one column (one
+  // upright, 3 or more never stack in one column (one
   // column scored a little higher on a tall phone but gave wide, short strips); the 3rd tile sits
   // centered under the first two, the same size as in a 4-person call.
   const n = Math.max(all.length, 1)
@@ -550,7 +550,7 @@ function SelfPip({ track, mirror, top, bottom, landscape }: { track: VideoTrack;
 }
 
 /**
- * Add people (0.5.2). Groups: ring people in the group who aren't in the call, or add friends who
+ * Add people. Groups: ring people in the group who aren't in the call, or add friends who
  * aren't in the group (they join it, then ring). 1-on-1: pick friends, and the call carries on in a
  * new group with everyone (nobody is cut off).
  */

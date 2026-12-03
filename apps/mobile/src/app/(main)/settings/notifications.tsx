@@ -143,7 +143,7 @@ export default function NotificationSettings() {
   )
 }
 
-/** 0.7.3: quiet hours (on every device; off until turned on). */
+/** Quiet hours (on every device; off until turned on). */
 function QuietHoursSection() {
   const quiet = useQuietHours((s) => s.quiet)
   const loaded = useQuietHours((s) => s.loaded)

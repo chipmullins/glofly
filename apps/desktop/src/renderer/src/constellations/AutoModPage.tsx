@@ -10,7 +10,7 @@ import {
 import { community, type AutoModLogItem, type AutoModPageData } from '../lib/community'
 import './Community.css'
 
-// Constellation settings → AutoMod (0.8.0, approved Oct 20 board 14). The checks run on the
+// Constellation settings → AutoMod. The checks run on the
 // server, so no app can skip them; everything AutoMod does lands in the log with an Undo.
 
 function Switch({

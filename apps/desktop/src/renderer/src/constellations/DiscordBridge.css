@@ -1,4 +1,4 @@
-/* Communities round 2, board 5a + Nov 28 canvas "Glofly Discord bridge setup": Settings → Discord bridge. */
+/* Settings → Discord bridge. */
 .dc-bridge {
   display: flex !important;
   flex-direction: row !important;
@@ -210,7 +210,7 @@
   outline-offset: 2px;
 }
 
-/* ---- Nov 28: the page (channels beside nebulas) ---- */
+/* ---- The page (channels beside nebulas) ---- */
 .dc-step--later {
   background: var(--glo-subtle);
   border-color: var(--glo-line);
@@ -386,7 +386,7 @@
   color: #ffc48e;
 }
 
-/* ---- Nov 28: the setup dialog ---- */
+/* ---- The setup dialog ---- */
 .dcs {
   width: 960px;
   max-width: 100%;
@@ -652,7 +652,7 @@
   accent-color: var(--glo-accent);
 }
 
-/* 0.12.0: a channel made in Discord later that auto-bridge couldn't match */
+/* A channel made in Discord later that auto-bridge couldn't match */
 .dc-new-tag {
   margin-left: 6px;
   padding: 1px 7px;

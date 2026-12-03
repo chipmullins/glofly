@@ -8,7 +8,7 @@ import { Icon } from '@/ui/icons'
 import { Text } from '@/ui/kit'
 import { attachmentUrl } from './media'
 
-// A video from a chat (0.5.0), full screen with the phone's own player controls. It streams from
+// A video from a chat, full screen with the phone's own player controls. It streams from
 // the Glofly server with the session (so nobody else can load it).
 
 export function VideoPlayer({ conversationId, attachment, onClose }: { conversationId: string; attachment: Attachment; onClose: () => void }) {

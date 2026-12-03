@@ -12,8 +12,7 @@ import DiscordSetup from './DiscordSetup'
 import './DiscordBridge.css'
 
 // Constellation settings → Discord bridge. Owner or "Edit constellation settings" (like Integrations).
-// Communities round 2 (board 5a) made the bot, the pairs and the switches. Nov 28 (approved canvas
-// "Glofly Discord bridge setup"): after the bot is added, a setup dialog pairs channels (DiscordSetup);
+// After the bot is added, a setup dialog pairs channels (DiscordSetup);
 // this page shows Discord's channels beside Glofly's nebulas, with "+ New #name" right on a row
 // (an ordinary nebula in the matching category), and voice channels (who's in voice, no sound).
 
@@ -28,7 +27,7 @@ const TOGGLES: { key: keyof DiscordBridgeSettings; label: string; note?: string 
   { key: 'files', label: 'Pictures and files (up to 25 MB)' },
   { key: 'names', label: 'Discord nicknames + avatars in Glofly' },
   { key: 'everyone', label: '@everyone / @here pings from Discord' },
-  // 0.12.0: on by default (older bridges too).
+  // On by default (older bridges too).
   {
     key: 'autoBridge',
     label: 'Bridge new Discord channels automatically',
@@ -375,7 +374,7 @@ function PairTable({
       <div key={ch.id} className={p ? 'dc-row dc-row--paired' : 'dc-row'}>
         <span className="dc-chip dc-chip--discord">
           {voice ? <SpeakerGlyph /> : '#'} {ch.name}
-          {/* 0.12.0: made in Discord later, waiting for someone to pick (auto-bridge found no match) */}
+          {/* Made in Discord later, waiting for someone to pick (auto-bridge found no match) */}
           {!p && b.newChannels?.some((x) => x.id === ch.id) && <span className="dc-new-tag">New on Discord</span>}
         </span>
         <span className={p ? 'dc-arrow dc-arrow--on' : 'dc-arrow'} aria-hidden="true">

@@ -27,16 +27,16 @@ export type PlayerInfo = {
   error: string | null
   muted: boolean
   time: number
-  /** 0.7.2: the site's player can't be talked to here; Glofly reloads it for skips */
+  /** The site's player can't be talked to here; Glofly reloads it for skips */
   limited?: boolean
-  /** 0.7.2: the diagnostics line */
+  /** The diagnostics line */
   diag?: string
 }
 
 type Props = Parameters<typeof Player>[0]
 
 /**
- * 0.9.3: Twitch and Kick only play when every page above their player has a real web address.
+ * Twitch and Kick only play when every page above their player has a real web address.
  * The desktop app's window is a file, so for those two the player page is shown in a <webview>
  * (a page of its own at the server's address; locked down in main/watchView.ts) instead of an
  * iframe. It looks and behaves the same. The browser version always uses the iframe.
@@ -338,7 +338,7 @@ function Player({
         />
       )}
       {/* Clicks on the video are Glofly's play / pause, except when a tap is needed to start. */}
-      {/* Dailymotion's new player can't be talked to: its own buttons stay usable (0.7.2). */}
+      {/* Dailymotion's new player can't be talked to: its own buttons stay usable. */}
       {!tapToStart && watch.site !== 'dailymotion' && watch.site !== 'kick' && (
         <div
           className={

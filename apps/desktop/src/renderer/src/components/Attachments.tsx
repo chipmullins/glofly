@@ -140,7 +140,7 @@ export function MessageAttachments({
   return (
     <div className="attachments">
       {stickers.map((a) => {
-        // A sticker (0.5.0): see-through, no frame, a comfortable size.
+        // A sticker: see-through, no frame, a comfortable size.
         const scale = Math.min(1, 168 / Math.max(a.width ?? 168, a.height ?? 168))
         return (
           <img
@@ -192,7 +192,7 @@ export function MessageAttachments({
 }
 
 /**
- * A video (0.5.0): its picture with a play button and its length; pressing play plays it right
+ * A video: its picture with a play button and its length; pressing play plays it right
  * there (streamed as it loads, with the player's own controls, full screen included).
  */
 function VideoTile({
@@ -271,7 +271,7 @@ export function VoiceBubble({
   const [at, setAt] = useState(0) // seconds
   const [length, setLength] = useState(voice.durationMs / 1000)
   const [failed, setFailed] = useState(false)
-  // 0.7.3: 1× → 1.5× → 2× (remembered on this device, for every voice message)
+  // 1× → 1.5× → 2× (remembered on this device, for every voice message)
   const [rate, setRate] = useState(voiceRate)
   const url = voiceUrl(conversationId, attachment.id)
 

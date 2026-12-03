@@ -145,7 +145,7 @@ export const requireAuth: RequestHandler = async (req, res, next) => {
   res.locals.sessionId = found.session.id;
   res.locals.viaCookie = viaCookie;
   res.locals.persistent = found.session.persistent;
-  // 0.7.3: which app this request comes from ("android" / "ios" / "web"; null = desktop)
+  // Which app this request comes from ("android" / "ios" / "web"; null = desktop)
   res.locals.sessionPlatform = platform;
   // Control → Insights: this person used Glofly today (activity.ts; once a day per person).
   noteActiveDay(found.user.id, platform);

@@ -6,11 +6,11 @@ import { Text } from './kit'
 import { useHighContrast, useTheme, type Colors } from './theme'
 import { useReduceMotionOn } from './RowLife'
 
-// 0.12.1 "cleaner phone layout" (canvas "Glofly cleaner phone layout", board E): the bottom tabs
+// 0.12.1 "cleaner phone layout": the bottom tabs
 // float as a dock. The open tab is a pill with its name; the others are icons. Its colors follow
 // the theme: light = a deep-to-bright gradient of the accent with a light pill, dark = a dark tint
 // of the accent with the accent itself as the pill, high contrast = solid. The night side has its
-// own dark dock (constellations/NightTabBar.tsx) in the night sky's approved colors.
+// own dark dock (constellations/NightTabBar.tsx) in the night sky's colors.
 
 export type DockColors = { bg: string; image?: string; edge: string; pill: string; pillInk: string; icon: string; badgeRing: string }
 

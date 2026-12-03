@@ -3,7 +3,7 @@ import * as Haptics from 'expo-haptics'
 import { create } from 'zustand'
 
 // Reduce Motion (iOS Settings → Accessibility → Motion; Android "Remove animations"): the
-// Constellations transitions become instant and the sky stands still, like the approved mockup.
+// Constellations transitions become instant and the sky stands still, like.
 
 export const useReduceMotion = create<{ on: boolean }>(() => ({ on: false }))
 

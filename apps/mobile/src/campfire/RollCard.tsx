@@ -4,7 +4,7 @@ import { Text } from '@/ui/kit'
 import { DieFace } from './ui'
 import { useFire } from './lib'
 
-// `/roll` in any chat (Start board): the server rolls it and the message carries an optional
+// `/roll` in any chat: the server rolls it and the message carries an optional
 // `roll` field; this card shows it. Messages without it (or older servers) show their body text.
 
 export const chatRollOf = (m: Message): ChatRoll | null => {

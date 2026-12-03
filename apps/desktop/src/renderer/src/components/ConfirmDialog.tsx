@@ -4,7 +4,7 @@ import './dialogs.css'
 type ConfirmDialogProps = {
   title: string
   message: string
-  /** 0.12.0: a smaller second line under the message */
+  /** A smaller second line under the message */
   note?: string
   confirmLabel: string
   danger?: boolean

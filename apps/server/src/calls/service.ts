@@ -127,7 +127,7 @@ export async function describe(row: CallRow, endReason: "alone" | null = null) {
     answeredAt: row.answeredAt?.toISOString() ?? null,
     endedAt: row.endedAt?.toISOString() ?? null,
     members: await statesFor(row),
-    // 0.5.2 (older apps ignore these): the on-your-own countdown, and why it ended.
+    // The on-your-own countdown, and why it ended.
     soloEndsAt: soloEndsAt(row),
     endReason,
   };
@@ -208,7 +208,7 @@ export async function activeCallsFor(userId: string): Promise<CallRow[]> {
     )
     .innerJoin(conversations, eq(conversations.id, calls.conversationId))
     .where(inArray(calls.status, ACTIVE));
-  // Voice nebulas (2.0) only count when I'm in them: a constellation's rooms aren't "calls in my
+  // Voice nebulas only count when I'm in them: a constellation's rooms aren't "calls in my
   // chats", and older apps must never see them.
   const out: CallRow[] = [];
   for (const r of rows) {
@@ -218,7 +218,7 @@ export async function activeCallsFor(userId: string): Promise<CallRow[]> {
 }
 
 /**
- * 2.0: joins a voice nebula's room, opening it if nobody's in it. Returns the call, or null if
+ * Joins a voice nebula's room, opening it if nobody's in it. Returns the call, or null if
  * the room closed at that very moment (try again).
  */
 export async function joinVoiceRoom(conversationId: string, userId: string): Promise<CallRow | null> {
@@ -361,7 +361,7 @@ export async function closeCall(callId: string, reason: CloseReason, alsoTell: s
 }
 
 /**
- * Starts a call: the caller is in it, and everyone else in the chat is rung. Groups (0.5.2):
+ * Starts a call: the caller is in it, and everyone else in the chat is rung. Groups:
  * `ringOnly` rings just those people; the rest of the group can still join.
  */
 export async function startCall(

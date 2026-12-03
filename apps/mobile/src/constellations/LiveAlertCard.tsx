@@ -9,7 +9,7 @@ import { inform } from '@/ui/dialogs'
 import { Text } from '@/ui/kit'
 import { N } from './ui'
 
-// 0.9.3 a constellation's Live alert (approved board 5, on the night side): the site, the
+// 0.9.3 a constellation's Live alert (on the night side): the site, the
 // stream's picture (the server's copy, never loaded from Twitch, Kick or YouTube), LIVE, the title,
 // game and viewers. Watch together plays it in the call or voice nebula you're in.
 

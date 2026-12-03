@@ -1,4 +1,4 @@
-// Communities round 2 (item 4): big constellations. Over 1,000 members the detail lists only staff,
+// Big constellations. Over 1,000 members the detail lists only staff,
 // me and people online (memberCount says how many there are), and the member list loads page by
 // page from GET /constellations/:id/members (sorted by name, searchable). Generated members are
 // inserted straight into the database. Run like the other e2e tests.

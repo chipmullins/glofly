@@ -9,7 +9,7 @@ import { Text } from '@/ui/kit'
 import { Screen } from '@/ui/Screen'
 import { useTheme } from '@/ui/theme'
 
-// Settings → Notifications → Message sound / Ringtone (Oct 13): tap one to hear it and pick it,
+// Settings → Notifications → Message sound / Ringtone: tap one to hear it and pick it,
 // like a phone's own ringtone list. Used in the app and for this phone's notifications (and the
 // lock-screen ringing on iPhone).
 

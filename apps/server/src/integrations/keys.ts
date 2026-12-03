@@ -11,7 +11,7 @@ import {
 import { db } from "../db";
 import { constellationApiKeys, integrationActivity, users } from "../db/schema";
 
-// Communities round (Nov 2026): constellation API keys (Integrations). A key is 32 random bytes,
+// Constellation API keys (Integrations). A key is 32 random bytes,
 // shown once. Only its SHA-256 is stored, the way sessions are (a random 256-bit secret needs no
 // slow hash: there is nothing to guess). Each key acts as its own bot account.
 

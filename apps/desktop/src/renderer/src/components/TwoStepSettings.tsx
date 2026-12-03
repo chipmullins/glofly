@@ -3,7 +3,7 @@ import type { TwoStepStatus } from '../../../preload/api-types'
 import { cleanCode } from '@glofly/shared/security'
 import { twoStep } from '../lib/tools'
 
-// Settings → Account → Two-step sign-in (0.7.3): after the password, a code by email (or text).
+// Settings → Account → Two-step sign-in: after the password, a code by email (or text).
 
 type Flow = 'on' | 'phone' | 'off' | 'remove-phone' | 'backup'
 

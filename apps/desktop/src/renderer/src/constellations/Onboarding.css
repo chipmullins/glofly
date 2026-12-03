@@ -1,6 +1,6 @@
-/* Communities round 4.3 (approved boards 25–27): onboarding. */
+/* Communities round 4.3: onboarding. */
 
-/* ───── Settings → Onboarding (board 25) ───── */
+/* ───── Settings → Onboarding ───── */
 .ob-setup {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
@@ -315,7 +315,7 @@
   line-height: 1.5;
 }
 
-/* ───── The member's questions (board 26) ───── */
+/* ───── The member's questions ───── */
 .ob-flow {
   width: min(620px, calc(100% - 32px));
   box-sizing: border-box;
@@ -466,7 +466,7 @@
   font-size: 11px;
 }
 
-/* ───── Your answers & nebulas (board 27) ───── */
+/* ───── Your answers & nebulas ───── */
 .ob-yours {
   max-width: 600px;
   position: relative;

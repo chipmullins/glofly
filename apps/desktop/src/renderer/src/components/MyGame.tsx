@@ -1,4 +1,4 @@
-// 0.11.4 "See what you're playing" (approved canvas "Glofly: See what you're playing"): your own
+// 0.11.4 "See what you're playing": your own
 // game in your name panel, exactly as friends see it. Click it for a card with what friends see,
 // the "Show what I'm playing" switch, a way to fix a wrong game, and My games.
 //

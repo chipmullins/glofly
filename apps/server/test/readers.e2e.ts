@@ -1,4 +1,4 @@
-// Communities round (Nov 2026): messages:read for bridges (reading + pushes + the members' notice),
+// messages:read for bridges (reading + pushes + the members' notice),
 // against a real server with Postgres and Redis. Run like integrations.e2e.ts.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";

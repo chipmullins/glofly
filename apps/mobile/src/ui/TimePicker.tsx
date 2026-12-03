@@ -3,7 +3,7 @@ import { Icon } from './icons'
 import { Text } from './kit'
 import { useTheme } from './theme'
 
-// 0.7.3: a small time picker made of plain buttons (no native picker, so it ships over the air):
+// A small time picker made of plain buttons (no native picker, so it ships over the air):
 // hour − / +, minutes − / + (5-minute steps), AM / PM. Value: "HH:MM" (24-hour).
 
 const pad = (n: number) => String(n).padStart(2, '0')

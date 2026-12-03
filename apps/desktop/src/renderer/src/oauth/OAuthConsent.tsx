@@ -8,7 +8,7 @@ const initialsOf = (name: string): string =>
   (name.trim().split(/\s+/).length > 1 ? name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('') : name.slice(0, 2)).toUpperCase()
 import './OAuthConsent.css'
 
-// Communities round (Nov 2026): the Sign in with Glofly consent page (approved canvas board 5),
+// The Sign in with Glofly consent page,
 // in Glofly in a browser only. chat.glofly.app/oauth/authorize?… keeps the request for this tab
 // (apps/web install.ts); once you're signed in, this asks. Allow / Cancel send you back to the app
 // at the address the server built (one the app registered). The page can't be shown in a frame

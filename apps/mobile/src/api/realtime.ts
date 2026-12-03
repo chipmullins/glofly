@@ -71,7 +71,7 @@ function connect() {
   socket = io(origin, {
     path,
     // features: what this app knows beyond its version (0.5.2: a call can move to a new group;
-    // 0.7.0: Constellations, whose live events only go to apps that say so; Nov 2026: Campfire).
+    // Constellations, whose live events only go to apps that say so; Nov 2026: Campfire).
     auth: { token, version: APP_VERSION, platform: PLATFORM, features: ['callMove', 'constellations', 'watchSites', 'watchKick', 'campfire'] },
     transports: ['websocket'],
     reconnectionDelayMax: 10_000,
@@ -118,7 +118,7 @@ function connect() {
     if (!p?.message?.id) return
     const message = upgradeEvents(p.message)
     if (Array.isArray(p.people)) rememberPeople(p.people)
-    // 0.7.0: a nebula's message only goes into its chat (if it's open); Constellations keeps its
+    // A nebula's message only goes into its chat (if it's open); Constellations keeps its
     // own counts from constellation:activity, so the chats list and its badges never see it.
     if (p.nebula === true) {
       putMessage(message)
@@ -135,7 +135,7 @@ function connect() {
     if (!p?.message?.id) return
     const m = upgradeEvents(p.message)
     updateMessage(m)
-    // 0.9.1: trails keep their own list (they aren't in the store's chats).
+    // Trails keep their own list (they aren't in the store's chats).
     emit('message:updated', { message: m })
   })
   s.on('typing', (p: { conversationId?: string; userId?: string }) => {
@@ -153,10 +153,10 @@ function connect() {
     })
     if (p.userId === useSession.getState().user?.id) {
       emit('presence:me', p)
-      // 0.8.0: your custom status changed elsewhere or cleared itself on time: fetch it again.
+      // Your custom status changed elsewhere or cleared itself on time: fetch it again.
       const mine = useStore.getState().myStatus
       if (mine?.statusText && (p.statusText ?? null) !== mine.statusText) void refreshStatus()
-      // 0.11.4: your game changed (Settings shows it, and whether it's from Steam): fetch it again.
+      // Your game changed (Settings shows it, and whether it's from Steam): fetch it again.
       else if ((mine?.activity?.name ?? null) !== (a && typeof a.name === 'string' ? a.name : null)) void refreshStatus()
     }
   })
@@ -171,7 +171,7 @@ function connect() {
       if (c?.kind === 'dm') patchConversation(p.conversationId, { partnerReadAt: p.readAt })
     }
   })
-  // 0.3.0: a friend you asked about came online / someone joined from your invite.
+  // A friend you asked about came online / someone joined from your invite.
   s.on('friend:online', (p: { user?: PublicUser }) => {
     if (typeof p?.user?.id === 'string' && typeof p.user.displayName === 'string') emit('friend:online', p.user)
   })
@@ -181,7 +181,7 @@ function connect() {
       void refreshFriends()
     }
   })
-  // 0.8.0: someone added you with your invite link.
+  // Someone added you with your invite link.
   s.on('friend:linked', (p: { user?: PublicUser }) => {
     if (typeof p?.user?.id === 'string' && typeof p.user.displayName === 'string') {
       emit('friend:linked', p.user)
@@ -199,11 +199,11 @@ function connect() {
     void refreshConversations()
     emit('profile:changed', p?.userId)
   })
-  // 0.7.3: pins changed in a chat; a chat marked unread on another device; send-later list changed.
+  // Pins changed in a chat; a chat marked unread on another device; send-later list changed.
   s.on('pins:changed', (p: { conversationId?: string }) => {
     if (typeof p?.conversationId === 'string') emit('pins:changed', p.conversationId)
   })
-  // 0.12.0: I cleared a chat for me (here or on another device), or undid it.
+  // I cleared a chat for me (here or on another device), or undid it.
   s.on('conversation:cleared', (p: { conversationId?: string }) => {
     void refreshConversations()
     if (typeof p?.conversationId === 'string') {
@@ -237,17 +237,17 @@ function connect() {
     const reaction = cleanWatchReaction(p)
     if (reaction) emit('watch:reaction', reaction)
   })
-  // 0.5.0: a swarm of fireflies across a chat (someone long-pressed ❤️ or 🔥).
+  // A swarm of fireflies across a chat (someone long-pressed ❤️ or 🔥).
   s.on('chat:fireflies', (p) => {
     const swarm = cleanFireflies(p)
     if (swarm) emit('chat:fireflies', swarm)
   })
-  // 0.5.0: glows, hangs, birthdays or broadcasts changed (fetch /social again); a hang ping.
+  // glows, hangs, birthdays or broadcasts changed (fetch /social again); a hang ping.
   s.on('social:changed', () => emit('social:changed', null))
   s.on('hang:ping', (p: { userId?: unknown; until?: unknown }) => {
     if (typeof p?.userId === 'string' && typeof p?.until === 'string') emit('hang:ping', { userId: p.userId, until: p.until })
   })
-  // 0.7.0: Constellations' live events, checked field by field (shared cleanConstellationEvent).
+  // Constellations' live events, checked field by field (shared cleanConstellationEvent).
   for (const name of CONSTELLATION_EVENT_NAMES) {
     s.on(name, (payload: unknown) => {
       const event = cleanConstellationEvent(name, payload)

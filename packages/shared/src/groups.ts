@@ -1,5 +1,5 @@
 // Group chat helpers: what to call a chat, and the lines shown when something happens in a
-// group ("Chip added Maya and Jacob").
+// group.
 
 import type { ChatEvent, ConversationSummary, PublicUser } from './types'
 

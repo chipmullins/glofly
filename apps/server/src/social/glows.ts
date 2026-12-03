@@ -6,7 +6,7 @@ import { friendships, glows, users } from "../db/schema";
 import { pair } from "../friends/rules";
 import { emitToUser } from "../realtime";
 
-// Glows (0.5.0): a streak between two friends. Each day you both write in your 1-on-1 chat it
+// Glows: a streak between two friends. Each day you both write in your 1-on-1 chat it
 // gets brighter (up to 5); each day missed dims it by one instead of starting over.
 //
 // "A day" is Glofly's day: midnight to midnight in GLOFLY_TIME_ZONE (US Central by default),

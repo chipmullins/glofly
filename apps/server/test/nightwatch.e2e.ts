@@ -1,4 +1,4 @@
-// Communities round 2: Night watch (mod dashboard, mod log, reports, bans + appeals, Safety:
+// Night watch (mod dashboard, mod log, reports, bans + appeals, Safety:
 // verification, raid protection, mention cap), against a real server with Postgres and Redis.
 // Run like integrations.e2e.ts.
 import { test, before, after } from "node:test";

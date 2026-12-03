@@ -36,7 +36,7 @@ const MESSAGE_FILES: Record<string, number> = {
   aurora: require('../../assets/sounds/aurora.ogg'),
   skyLantern: require('../../assets/sounds/sky-lantern.ogg'),
   deepSpace: require('../../assets/sounds/deep-space.ogg'),
-  // Oct 30, 2026: the message sounds (Mm-hm is the default; the ones above stay for constellations).
+  // The message sounds (Mm-hm is the default; the ones above stay for constellations).
   mmHm: require('../../assets/sounds/msg-mmhm.ogg'),
   nudge: require('../../assets/sounds/msg-nudge.ogg'),
   tapShoulder: require('../../assets/sounds/msg-tap-shoulder.ogg'),
@@ -49,7 +49,7 @@ const MESSAGE_FILES: Record<string, number> = {
   starNudge: require('../../assets/sounds/msg-star-nudge.ogg'),
   ripple: require('../../assets/sounds/msg-ripple.ogg'),
 }
-// Oct 29, 2026: the call sounds are Chip's picks (tools/sounds/defaults2026.py). The older ringtones
+// The call sounds are the picked set (tools/sounds/defaults2026.py). The older ringtones
 // stay in assets/sounds (and natively), just not offered (@glofly/shared RETIRED_PHONE_RINGTONES).
 const RINGTONE_FILES: Record<string, number> = {
   doowop: require('../../assets/sounds/ring-in-doowop.ogg'),

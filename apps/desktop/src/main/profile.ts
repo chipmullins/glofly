@@ -1,7 +1,7 @@
 import type { ActivityItem, ApiResult, Mutuals, PhotoType, Profile, ProfileChanges, ProfileHeader } from '../preload/api-types'
 import { request } from './api'
 
-/** 0.9.1: `as` = preview what a friend / anyone else sees. */
+/** `as` = preview what a friend / anyone else sees. */
 export const getMyProfile = (as?: 'friend' | 'everyone'): Promise<ApiResult<Profile>> =>
   request('GET', as ? `/users/me/profile?as=${as}` : '/users/me/profile')
 
@@ -17,7 +17,7 @@ export const setPhoto = (
 ): Promise<ApiResult<{ avatarVersion: string }>> =>
   request('PUT', '/users/me/avatar', undefined, { data, type })
 
-/** 0.9.1: a header image for your profile card. */
+/** A header image for your profile card. */
 export const setHeader = (
   data: Uint8Array,
   type: PhotoType

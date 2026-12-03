@@ -6,7 +6,7 @@ import { usePhonePrefs } from "@/state/prefs";
 import { isQuietNow } from "@/state/quiet";
 import type { Message } from "@glofly/shared";
 
-// 0.9.3 "Hop" (the approved "Glofly Dock Hop" canvas, same rules as the desktop app's lib/hop.ts):
+// 0.9.3 "Hop" (same rules as the desktop app's lib/hop.ts):
 // when someone messages you, their face hops once in the Chats list and on the dock.
 // Pinned rows and the dock hop twice ("full"), other rows once, softly, after they move to the top.
 // Not for the chat on screen, a muted chat, your own messages, Do not disturb or quiet hours, and

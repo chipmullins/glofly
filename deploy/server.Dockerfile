@@ -35,7 +35,7 @@ COPY apps/mobile/package.json apps/mobile/
 COPY apps/control-mobile/package.json apps/control-mobile/
 COPY apps/web/package.json apps/web/
 COPY packages/shared/package.json packages/shared/
-# Custom stickers (0.5.0) use ONNX Runtime: only its Linux files are kept (it ships every platform's).
+# Custom stickers use ONNX Runtime: only its Linux files are kept (it ships every platform's).
 RUN npm ci -w @glofly/server --omit=dev --ignore-scripts --no-audit --no-fund && npm cache clean --force \
   && rm -rf node_modules/onnxruntime-node/bin/napi-v*/win32 node_modules/onnxruntime-node/bin/napi-v*/darwin
 
@@ -51,9 +51,9 @@ COPY --from=build /app/packages/shared/dist /app/packages/shared/dist
 WORKDIR /app/apps/server
 COPY --from=build /app/apps/server/dist ./dist
 COPY apps/server/drizzle ./drizzle
-# The small background-removal model for custom stickers (0.5.0, src/stickers/cutout.ts).
+# The small background-removal model for custom stickers (src/stickers/cutout.ts).
 COPY apps/server/models ./models
-# Outfit Bold for the initials on friend invite link previews (0.8.0, src/friends/linkPreview.ts).
+# Outfit Bold for the initials on friend invite link previews (src/friends/linkPreview.ts).
 COPY apps/server/fonts ./fonts
 # Campfire's compendium (SRD 5.1 monsters and spells, CC BY 4.0: src/campfire/srd/README.md).
 COPY apps/server/src/campfire/srd ./dist/campfire/srd

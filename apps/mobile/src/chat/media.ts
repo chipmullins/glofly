@@ -18,7 +18,7 @@ export const imageSource = (conversationId: string, a: Attachment, variant: 'pre
   cacheKey: `att-${a.id}-${variant}`,
 })
 
-/** A video's picture (0.5.0). */
+/** A video's picture. */
 export const posterSource = (conversationId: string, a: Attachment) => ({
   uri: attachmentUrl(conversationId, a, 'poster'),
   headers: authHeaders(),

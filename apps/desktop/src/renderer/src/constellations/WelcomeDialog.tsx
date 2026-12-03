@@ -9,7 +9,7 @@ import { BannerArt } from './identity'
 import './WelcomeDialog.css'
 import './RoleVisibility.css'
 
-// 0.7.5 Constellations polish, "Welcome when you join" (the approved Welcome board): shown once,
+// "Welcome when you join": shown once,
 // right after you fly in for the first time. The about (with friends who are already there), the
 // house rules with "I agree", and "What do you play?": roles members can pick themselves. Steps
 // without anything to show are skipped. Owners write the about and rules in Settings → Overview.
@@ -70,7 +70,7 @@ export default function WelcomeDialog({
   onProblem: (message: string) => void
 }): React.JSX.Element {
   const rules = c.rules ?? []
-  // 4.3: with onboarding on, its questions pick roles instead (right after this).
+  // With onboarding on, its questions pick roles instead (right after this).
   const pickable = c.onboarding?.enabled ? [] : c.roles.filter((r) => r.selfAssign)
   const steps: Step[] = [
     'about',
@@ -277,10 +277,10 @@ export default function WelcomeDialog({
   )
 }
 
-/** 0.8.0: does picking a role here show role-only nebulas? (From the server.) */
+/** Does picking a role here show role-only nebulas? (From the server.) */
 const hasUnlocks = (c: ConstellationDetail): boolean => Object.keys(c.unlocks ?? {}).length > 0
 
-/** 0.8.0 "You'll see: #valorant, #minecraft" as roles are picked (RoleNebulas board). */
+/** 0.8.0 "You'll see: #valorant, #minecraft" as roles are picked. */
 export function YoullSee({
   c,
   picks

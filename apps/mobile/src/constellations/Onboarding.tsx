@@ -9,7 +9,7 @@ import { needsWelcome } from './community'
 import { haptic } from './motion'
 import { N } from './ui'
 
-// Communities round 4.3 (approved board 28): onboarding on phones. New members answer the
+// Communities round 4.3: onboarding on phones. New members answer the
 // questions right after the welcome sheet, then see "Your …". Setting it up is done on a
 // computer (the desktop app or chat.glofly.app); "Your answers & nebulas" is its own page
 // (settings/answers.tsx). The server checks every answer again.
@@ -20,7 +20,7 @@ export const needsOnboarding = (c: ConstellationDetail): boolean =>
 /** Closed (answered) here while Glofly is open, so a reload doesn't bring it back. */
 const answeredFor = new Set<string>()
 
-/** One question's answers, as tall cards (board 28). */
+/** One question's answers, as tall cards. */
 export function QuestionCards({ q, picked, onPick }: { q: OnboardingQuestion; picked: string[]; onPick: (ids: string[]) => void }) {
   return (
     <View accessibilityRole={q.multi ? undefined : 'radiogroup'} style={{ gap: 12 }}>
@@ -67,7 +67,7 @@ export function OnboardingSheet({ c }: { c: ConstellationDetail }) {
   const { width, height } = useWindowDimensions()
   const questions = c.onboarding?.questions ?? []
   const [atRaw, setAt] = useState(0)
-  // 0.9.1: an admin may remove a question while you're on it: never past the last one.
+  // An admin may remove a question while you're on it: never past the last one.
   const at = Math.min(atRaw, Math.max(0, questions.length - 1))
   const [answers, setAnswers] = useState<Record<string, string[]>>(() => ({ ...(c.me.onboarding?.answers ?? {}) }))
   const [done, setDone] = useState<ConstellationDetail | null>(null)
