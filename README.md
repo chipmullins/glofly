@@ -68,15 +68,19 @@ flowchart LR
   S --> X["<b>Discord bridge</b><br/>bot + webhooks"]
 ```
 
-**Sending a message.** The app sends an HTTP request. The server checks your session, your membership, the rate limit and the content, then saves the message in a database transaction and pushes it over Socket.IO to every member's private room, which reaches all their signed-in devices. Phones that aren't open get a push notification.
+### How a few key pieces work
 
-**Permissions.** The server never trusts the app about who you are or what you can see. Every read and write checks membership on the server, and asking for a chat you're not in returns "not found," so changing an ID in a request reveals nothing.
+**Signing in.** Passwords are hashed with Argon2id, and two-step sign-in by email or text and QR-code sign-in are both available. Each sign-in creates a random session token. The server stores only a SHA-256 hash of it, so a database leak doesn't hand out working sessions. Desktop and phones keep the token in the operating system's secure storage. The browser version uses an httpOnly cookie with CSRF protection.
 
-**Signing in.** Passwords are hashed with Argon2id. Each sign-in creates a random session token, and the server stores only a SHA-256 hash of it, so a database leak doesn't hand out working sessions. Two-step sign-in and QR-code sign-in are both available.
+**Permissions.** The server never trusts the app about who you are or what you can see. Every request is identified from its session, and every read or write checks membership on the server. Asking for a chat you're not in gets "not found," so changing an ID in a request reveals nothing.
 
-**Presence.** Each device keeps a key alive in Redis with a heartbeat. A clean disconnect waits a few seconds before showing "offline," so a Wi-Fi blip doesn't make your status flicker.
+**Sending a message.** The app sends an HTTP request. The server checks your session, your membership, the rate limit and the content, then saves the message in a database transaction. It then pushes it over Socket.IO to every member's private room, which reaches all their signed-in devices. Phones that aren't open get a push notification.
 
-**Shipping safely.** Database migrations only ever add things, and the server keeps working with older app versions, since people update at different times. One command (`npm run release`) versions, tags and builds a release.
+**Presence.** Each connected device keeps a key alive in Redis with a heartbeat. Idle devices count as Away. A clean disconnect waits a few seconds before showing "offline," so a Wi-Fi blip doesn't flicker your status. A crashed device is caught when its key expires.
+
+**Shipping safely.** Database migrations only add things, and the server keeps working with the previous app versions, since people update at different times. One command (`npm run release`) versions, tags and builds a release.
+
+**Getting updates to people.** The desktop app checks for an update every time it opens and installs it before the window appears. If it has been open for more than 4 hours, it asks the user to update. The web version always loads the newest release. On phones, most updates arrive over the air in the background, with no App Store or Play Store review. Only changes to native code need a new store build. That was one of the main reasons I chose React Native and Expo: one codebase for iPhone and Android, and fixes that reach everyone the same day.
 
 ## Glofly Control: the admin side
 
