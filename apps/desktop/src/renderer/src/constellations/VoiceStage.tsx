@@ -20,9 +20,9 @@ import { SwapVideoIcon } from '../components/icons'
 import { SpeakerIcon } from './bits'
 import './Voice.css'
 
-// A voice nebula (VoiceNebula.dc.html, approved): a shared screen big with a LIVE tag and tiles
+// A voice nebula (VoiceNebula.dc.html): a shared screen big with a LIVE tag and tiles
 // beside it (talking glow), controls Mute / Camera / Share / Leave, "Drop in any time · no
-// ringing". Watch Together works here too (Oct 17): a Watch button beside Share.
+// ringing". Watch Together works here too: a Watch button beside Share.
 
 type Tile = {
   person: PublicUser
@@ -47,7 +47,7 @@ function TileFace({
 }: {
   tile: Tile
   large: boolean
-  /** Right-click: this person's volume, just for you (0.7.1) */
+  /** Right-click: this person's volume, just for you */
   onMenu?: (x: number, y: number) => void
 }): React.JSX.Element {
   const [bg, fg] = tile.me ? ['#f47a1f', '#2a1406'] : colorsFor(tile.person.id)
@@ -143,7 +143,7 @@ export default function VoiceStage({
   timedOut: boolean
   onJoin: () => void
   onOpenChat: () => void
-  /** Campfire (Nov 2026): the voice nebula's conversation (its campaigns live there) */
+  /** Campfire: the voice nebula's conversation (its campaigns live there) */
   campfireHome?: string
 }): React.JSX.Element {
   const calls = useCalls()
@@ -151,14 +151,14 @@ export default function VoiceStage({
   void calls.tick // re-render as the room changes
   const [picking, setPicking] = useState(false)
   const [watchDialog, setWatchDialog] = useState<'start' | 'change' | null>(null)
-  // 0.7.1: the call's audio settings (mic, speakers, each person's volume, mute for me), as in a call
+  // The call's audio settings (mic, speakers, each person's volume, mute for me), as in a call
   const [audioOpen, setAudioOpen] = useState(false)
   const [volumeFor, setVolumeFor] = useState<{ person: PublicUser; x: number; y: number } | null>(
     null
   )
   const [playerUrl, setPlayerUrl] = useState<string | null>(null)
   const screenBox = useRef<HTMLDivElement>(null)
-  // 0.7.2: the video's size comes from the height of the box it sits in (--area-h, as in a call).
+  // The video's size comes from the height of the box it sits in (--area-h, as in a call).
   // Without it the video had no width at all: a black box with only the controls showing.
   const watchBox = useRef<HTMLDivElement>(null)
   const [watchBoxH, setWatchBoxH] = useState(0)

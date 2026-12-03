@@ -35,7 +35,7 @@ import { webhookAddressProblem } from "../messages/links";
 import { deliver, hookTokenHash, hookUrl, newHookToken, newSigningSecret, webhookInfo } from "./webhooks";
 import { randomUUID } from "node:crypto";
 
-// Communities round (Nov 2026): constellation settings → Integrations (approved mockup boards 1–3).
+// Constellation settings → Integrations.
 // Only the Owner, or a role with "Edit constellation settings", can see or change keys. Making,
 // resetting or changing a key asks for the person's password again. Every change is logged in
 // Integrations → Activity.

@@ -1,12 +1,12 @@
 """Glofly login "Glo-fly", round 9 (Nov 5, 2026).
 
-Round 7 (re-sung speech) sounded like a real person and round 8 hid the word. Chip pointed at two
+Round 7 (re-sung speech) sounded like a real person and round 8 hid the word. I picked two
 round 3 sounds he likes: "Hel-lo (deep)" (low, smooth) and "Glo-fly!" (the app singing its own
 name, but high: G5 -> D6). So: round 3's homemade synthetic voice (sung2026.py, no speech engine,
 no person) singing "Glo-fly" in Hel-lo (deep)'s smooth style and register, around C4-A4.
 
 Run:  python glofly2026c.py <out-folder>   (numpy + scipy; ffmpeg on PATH)
-      python glofly2026c.py --install <repo root>   writes Chip's picks (Nov 5) into the desktop app:
+      python glofly2026c.py --install <repo root>   writes the picked voices into the desktop app:
         Duskwing  = deep-long  -> login-duskwing.ogg  (the login default)
         Low glow  = deep-c     -> login-low-glow.ogg
       Every sound is rendered in page order either way, so the files match the preview exactly
@@ -27,7 +27,7 @@ from signature2026 import SR, celesta, finish, lp, mix, n  # noqa: E402
 import soft2026 as soft  # noqa: E402
 
 GLO, FLY = 'g o u -', 'f a i -'
-# between round 3's deep (.86) and normal (1.0): smooth, not dark
+# between round 3's deep (.86) and normal: smooth, not dark
 v.STYLE['warm'] = dict(shift=.93, src='saw', vib=(4.6, .01), breath=.06, chorus=0)
 v.STYLE['warmsoft'] = dict(shift=.93, src='tri', vib=(4.6, .01), breath=.12, chorus=0)
 

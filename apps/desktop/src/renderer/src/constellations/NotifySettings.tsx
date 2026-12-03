@@ -11,7 +11,7 @@ import { ConstellationIcon } from './bits'
 import './Integrations.css'
 import './NotifySettings.css'
 
-// Communities round 4.2 (approved board 23): a constellation's notification window. Only you see
+// Communities round 4.2: a constellation's notification window. Only you see
 // these. Opened from the constellation's menu and from a nebula's bell.
 
 const LEVELS: { level: NotifyLevel; name: string; what: string }[] = [

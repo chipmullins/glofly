@@ -203,10 +203,10 @@ const strokes: Record<string, (fill: string) => React.ReactNode> = {
   ),
   pencil: () => <Path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z" />,
   trash: () => <Path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6" />,
-  // 0.12.0 boards 2/2b: folders and arranging
+  // Folders and arranging
   folder: () => <Path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />,
   grip: () => <Path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" />,
-  // 0.12.0 board 1: "Manage" / "Options" (a constellation's menu)
+  // "Manage" / "Options" (a constellation's menu)
   sliders: () => <Path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M16 4v4M10 10v4M18 16v4" />,
   // 0.12.0 Clear chat (just for you): an eraser, like the desktop's
   eraser: () => <Path d="M4 20h16M7 16l9.5-9.5a2.1 2.1 0 0 0-3-3L4 13l-1 4z" />,
@@ -316,7 +316,7 @@ const strokes: Record<string, (fill: string) => React.ReactNode> = {
     </>
   ),
   door: () => <Path d="M13 4h5a2 2 0 0 1 2 2v14M4 20h16M13 4v16L4 18V6zM10 12h.01" />,
-  // Watch Together (0.5.0)
+  // Watch Together
   watch: (fill) => (
     <>
       <Rect x="3" y="5" width="18" height="12" rx="2" />

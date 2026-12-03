@@ -11,8 +11,8 @@ import { NOTIFY_WORDS, setNebulaNotify } from '@/constellations/nebulaActions'
 import { SettingsScreen, useSettingsDetail } from '@/constellations/settingsKit'
 import { Caps, N, Radio, Toggle } from '@/constellations/ui'
 
-// Communities round 4.2 (approved board 29): a constellation's notification window on phones.
-// The same choices as the desktop's (board 23); only you see these.
+// Communities round 4.2: a constellation's notification window on phones.
+// The same choices as the desktop's; only you see these.
 
 const LEVELS: { level: NotifyLevel; name: string; what: string }[] = [
   { level: 'all', name: 'All messages', what: 'Every message you can see' },

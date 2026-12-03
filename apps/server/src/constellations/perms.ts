@@ -7,7 +7,7 @@ import { lockedDown, LOCKDOWN_MESSAGE } from "../admin/lockdown";
 import { stageChatClosedFor } from "../stages/state";
 import { verificationBlock } from "./safety";
 
-// Who may do what in a constellation (2.0). Every action is checked here on the server:
+// Who may do what in a constellation. Every action is checked here on the server:
 // the Owner can do everything; everyone else gets everything their roles allow (the Member role
 // is everyone's). Only people ranked higher can act on someone (kick, time out, change roles).
 
@@ -54,7 +54,7 @@ export async function standingOf(constellationId: string, userId: string): Promi
     .from(constellationMemberRoles)
     .where(and(eq(constellationMemberRoles.constellationId, constellationId), eq(constellationMemberRoles.userId, userId)));
   const heldIds = new Set(held.map((h) => h.roleId));
-  // 0.7.5: roles members pick themselves ("What do you play?") are labels only: they never give
+  // Roles members pick themselves ("What do you play?") are labels only: they never give
   // permissions or rank, whatever is stored on them.
   const mine = roles.filter((r) => r.kind === "member" || (heldIds.has(r.id) && !r.selfAssign));
   const owner = row.ownerId === userId;
@@ -100,7 +100,7 @@ export async function ranksOf(constellationId: string, userIds: string[]): Promi
 
 // ───────────── Nebula chats (used by messages/routes.ts) ─────────────
 
-/** 0.8.0: can I see this nebula (role-only ones)? Its conversation's members are who can. */
+/** Can I see this nebula (role-only ones)? Its conversation's members are who can. */
 async function seesChat(conversationId: string, userId: string): Promise<boolean> {
   const [row] = await db
     .select({ userId: conversationMembers.userId })
@@ -115,12 +115,12 @@ export async function canPostInNebula(conversationId: string, userId: string): P
   if (!nebula || !(await seesChat(conversationId, userId))) return false;
   const s = await standingOf(nebula.constellationId, userId);
   if (!s || s.timedOutUntil) return false;
-  // 0.8.2, Glofly Control: a frozen constellation, or a new account during Lockdown.
+  // Glofly Control: a frozen constellation, or a new account during Lockdown.
   if ((await frozen(nebula.constellationId)) || (await lockedDown(userId))) return false;
   if (nebula.readOnly && !can(s, "manageNebulas") && !can(s, "deleteMessages")) return false;
-  // Communities round 2: a live stage with listener chat off (only speakers and managers post).
+  // A live stage with listener chat off (only speakers and managers post).
   if (nebula.kind === "stage" && !can(s, "manageStages") && stageChatClosedFor(nebula.id, userId)) return false;
-  // Communities round 2 (Night watch → Safety): the verification level.
+  // The verification level.
   if (await verificationBlock(s)) return false;
   return true;
 }
@@ -157,7 +157,7 @@ export async function canModerateNebula(
   return { constellationId: nebula.constellationId };
 }
 
-/** 0.8.2: what people see in a constellation frozen in Glofly Control. */
+/** What people see in a constellation frozen in Glofly Control. */
 export const FROZEN_MESSAGE = "The Glofly team paused this constellation for now. You can still read it.";
 
 /** Frozen in Glofly Control (members can read, nobody can post or join). */

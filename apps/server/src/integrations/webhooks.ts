@@ -11,7 +11,7 @@ import { logIntegration } from "./keys";
 import { clientIp } from "./ip";
 export { deliver, fireConstellationEvent, signature } from "./events";
 
-// Communities round (Nov 2026): Integrations → Webhooks.
+// Integrations → Webhooks.
 //
 // Incoming: POST https://api.glofly.app/hooks/<id>/<token>  { text }  (Discord-style { content }
 // works too, so existing tools can point here). Posts into its one nebula as its own bot, through

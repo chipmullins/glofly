@@ -39,7 +39,7 @@ export default function Settings() {
   const insets = useSafeAreaInsets()
   const user = useSession((s) => s.user)
   const myStatus = useStore((s) => s.myStatus)
-  // 0.11.4: your game as friends see it (shared by your computer or Steam)
+  // Your game as friends see it (shared by your computer or Steam)
   const mine = useMyActivity(user?.id ?? '')
   const theme = useThemeChoice((s) => s.choice)
   const accent = useThemeChoice((s) => s.accent)
@@ -83,7 +83,7 @@ export default function Settings() {
     if (pick === 'rows' || pick === 'moments') void setPhonePref('chatStyle', pick)
   }
 
-  // 0.9.3: Contrast (kept on this phone). Match system follows the phone's own contrast setting.
+  // Contrast (kept on this phone). Match system follows the phone's own contrast setting.
   async function pickContrast() {
     const pick = await chooseFrom(CONTRASTS.map((t) => ({ key: t.key, label: t.label, checked: t.key === contrast })), 'Contrast')
     if (!pick) return
@@ -139,7 +139,7 @@ export default function Settings() {
           </Text>
         )}
       </Pressable>
-      {/* 0.9.1: your profile as others see it */}
+      {/* Your profile as others see it */}
       <Pressable
         accessibilityRole="button"
         onPress={() => router.push({ pathname: '/profile/[id]', params: { id: user.id } })}
@@ -155,10 +155,10 @@ export default function Settings() {
       <SettingsRow icon="palette" label="Theme" value={THEMES.find((t) => t.key === theme)?.label} onPress={() => void pickTheme()} />
       <SettingsRow icon="palette" label="Accent color" value={ACCENTS.find((a) => a.key === accent)?.label} onPress={() => void pickAccent()} />
       <SettingsRow icon="eye" label="Contrast" value={CONTRASTS.find((t) => t.key === contrast)?.label} onPress={() => void pickContrast()} />
-      {/* 0.12.0 (board 5): Rows is the default; Moments puts each run in a soft card. Kept on this phone. */}
+      {/* Rows is the default; Moments puts each run in a soft card. Kept on this phone. */}
       <SettingsRow icon="chat" label="Chat style" value={chatStyle === 'moments' ? 'Moments' : 'Rows'} onPress={() => void pickChatStyle()} />
 
-      {/* 0.8.0: your invite link (restricted accounts don't get one) */}
+      {/* Your invite link (restricted accounts don't get one) */}
       {!user.restricted ? (
         <>
           <SectionLabel>Friends</SectionLabel>
@@ -216,11 +216,11 @@ export default function Settings() {
 
       <SectionLabel>Account</SectionLabel>
       <SettingsRow icon="user" label="Account" detail="Email, password, devices, delete account" onPress={() => router.push('/settings/account')} />
-      {/* 0.9.3: Steam, Twitch and Kick */}
+      {/* Steam, Twitch and Kick */}
       <SettingsRow icon="live" label="Connections" detail="Twitch, Kick and Steam: live alerts and My games" onPress={() => router.push('/settings/connections')} />
-      {/* Communities round (Nov 2026): Sign in with Glofly */}
+      {/* Sign in with Glofly */}
       <SettingsRow icon="link" label="Apps & game servers" detail="Sign in with Glofly, linked game servers" onPress={() => router.push('/settings/connected-apps')} />
-      {/* 0.8.0: iPad / tablet keyboard shortcuts (also ⌘/ on the keyboard) */}
+      {/* iPad / tablet keyboard shortcuts (also ⌘/ on the keyboard) */}
       {showShortcutsInSettings() ? <SettingsRow icon="key" label="Keyboard shortcuts" detail={`${MOD}K to find a chat, ${MOD}/ for the full list`} onPress={openShortcutSheet} /> : null}
       <SettingsRow icon="info" label="About Glofly" onPress={() => router.push('/settings/about')} />
       <SettingsRow

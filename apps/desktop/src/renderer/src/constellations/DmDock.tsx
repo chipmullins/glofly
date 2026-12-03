@@ -25,13 +25,13 @@ import { CloseIcon, LinkOutIcon } from './bits'
 import { FireflyMark } from './sky'
 import './Dock.css'
 
-// The DM Dock (Oct 17; "Glofly Constellations · DM Dock" canvas, approved): while you're in
+// The DM Dock: while you're in
 // Constellations, your Glofly chats stay one move away. A soft glowing line at the bottom edge;
 // move the mouse to the very bottom and the dock rises (Home, your DMs, your groups, All chats).
 // Click a face and their chat pops up right above it. When a message arrives while the dock is
 // hidden, their face peeks up with a preview and a quick reply.
 
-// 0.11.2: pictures in the dock's chats (attach, paste, or drop; up to 4 per message)
+// Pictures in the dock's chats (attach, paste, or drop; up to 4 per message)
 const MAX_PHOTOS = 4
 const PHOTO_MAX_BYTES = 25 * 1024 * 1024
 type Pending = {
@@ -362,9 +362,9 @@ function MiniChat({
           if (m.event) return null
           const previous = messages[i - 1]
           const showName = c.kind === 'group' && !mine && previous?.senderId !== m.senderId
-          // 0.7.1: voice messages play right here (they used to show only "Voice message").
+          // Voice messages play right here (they used to show only "Voice message").
           const voices = m.deleted ? [] : m.attachments.filter((a) => a.kind === 'file' && a.voice)
-          // 0.11.2: pictures show in the dock too (tap to see them big)
+          // Pictures show in the dock too (tap to see them big)
           const photos = m.deleted ? [] : m.attachments.filter((a) => a.kind === 'image')
           const others = m.attachments.filter((a) => !voices.includes(a) && !photos.includes(a))
           const text = m.deleted
@@ -811,7 +811,7 @@ function NewChat({
   )
 }
 
-/** "All chats" from the dock (approved Oct 17, canvas board 7): every chat, without leaving. */
+/** "All chats" from the dock (approved Oct 17): every chat, without leaving. */
 function AllChats({
   me,
   chats,
@@ -1061,7 +1061,7 @@ function AllChats({
         {shown.length === 0 && (
           <li className="all-chats-empty">
             {filter === 'unread' && !query.trim() && chats.length > 0 ? (
-              // 0.7.5: an empty Unread is good news.
+              // An empty Unread is good news.
               <EmptyScene
                 kind="caughtUp"
                 layout="small"
@@ -1159,7 +1159,7 @@ export default function DmDock({
     }, 700)
   }
   useEffect(() => stayUp, [])
-  // 0.11.2: Campfire's "Chats" button raises the dock (it hides again when the mouse leaves it).
+  // Campfire's "Chats" button raises the dock (it hides again when the mouse leaves it).
   useEffect(() => {
     const show = (): void => {
       if (hideTimer.current) clearTimeout(hideTimer.current)

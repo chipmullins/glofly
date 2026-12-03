@@ -4,7 +4,7 @@ import type { CfxServerCard } from '@glofly/shared/games'
 import { api } from '../lib/constellations'
 import '../constellations/InviteCard.css'
 
-// Communities round (FiveM/RedM quick wins): a cfx.re/join/<code> link becomes a card. With the
+// A cfx.re/join/<code> link becomes a card. With the
 // server lookup on (CFX_SERVER_LOOKUP on the Glofly server) it shows the server's name, players and
 // game, and Join opens FiveM/RedM straight into it; otherwise it opens Cfx.re's own join page.
 

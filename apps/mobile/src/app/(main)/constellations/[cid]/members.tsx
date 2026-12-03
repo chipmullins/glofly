@@ -10,13 +10,13 @@ import { MemberList, openMemberSheet } from '@/constellations/Members'
 import { can } from '@/constellations/roles'
 import { N, NightCenter, NightHeader, SearchBox } from '@/constellations/ui'
 
-// Members, grouped by role (canvas board 4). Tap or hold someone for their actions.
+// Members, grouped by role. Tap or hold someone for their actions.
 
 export default function MembersScreen() {
   const { cid } = useLocalSearchParams<{ cid: string }>()
   const c = useCx((s) => s.details[cid]) ?? null
   const [q, setQ] = useState('')
-  // Communities round 2 (board 4a): big constellations only send staff + people online; a search
+  // Big constellations only send staff + people online; a search
   // asks the server, which finds anyone.
   const [found, setFound] = useState<ConstellationMember[] | null>(null)
   const partial = !!c?.membersPartial

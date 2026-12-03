@@ -1,6 +1,6 @@
 import type { Message } from '../../../preload/api-types'
 
-// 0.7.5 "New since you left" (canvas board 7, approved): you land on a glowing line where you
+// 0.7.5 "New since you left": you land on a glowing line where you
 // stopped reading, with a pill to jump up to it or mark the nebula read.
 
 /** What you hadn't read when you opened a nebula. */

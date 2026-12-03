@@ -17,7 +17,7 @@ import type {
 import { api } from '../lib/constellations'
 import './Onboarding.css'
 
-// Communities round 4.3 (approved boards 25–27): onboarding.
+// Communities round 4.3: onboarding.
 //  - OnboardingSetup: Settings → Onboarding (questions, answers, "Everyone sees").
 //  - OnboardingFlow: what a new member answers right after the welcome screen, then "Your …".
 //  - YourAnswersDialog: "Your answers & nebulas" (change an answer, Browse nebulas).
@@ -55,7 +55,7 @@ function opensFor(c: ConstellationDetail, roleIds: string[]): Nebula[] {
 const label = (n: Pick<Nebula, 'kind' | 'name'>): string =>
   n.kind === 'voice' ? n.name : `#${n.name}`
 
-// ───────────── Settings → Onboarding (board 25) ─────────────
+// ───────────── Settings → Onboarding ─────────────
 
 function Switch({
   on,
@@ -559,7 +559,7 @@ export function OnboardingSetup({
   )
 }
 
-// ───────────── The member's questions (board 26) ─────────────
+// ───────────── The member's questions ─────────────
 
 function QuestionStep({
   c,
@@ -804,7 +804,7 @@ export function OnboardingFlow({
   )
 }
 
-// ───────────── Your answers & nebulas (board 27) ─────────────
+// ───────────── Your answers & nebulas ─────────────
 
 export function YourAnswersDialog({
   c,

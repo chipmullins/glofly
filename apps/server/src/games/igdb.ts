@@ -1,4 +1,4 @@
-// Game pictures (0.9.1) from IGDB (Twitch's game database). Only the server talks to IGDB, with
+// Game pictures from IGDB (Twitch's game database). Only the server talks to IGDB, with
 // Glofly's Twitch developer app (IGDB_CLIENT_ID / IGDB_CLIENT_SECRET in deploy/.env); nothing about
 // the person is sent, only game names. Box art is fetched once, re-saved as WebP in Glofly's
 // storage and served by Glofly (GET /games/cover/:imageId), so apps never contact IGDB. IGDB's

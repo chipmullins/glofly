@@ -1,6 +1,6 @@
 import { Router, type Request } from "express";
 
-// Communities round (Nov 2026): the public API docs page, GET /docs/api (no script, strict CSP).
+// The public API docs page, GET /docs/api (no script, strict CSP).
 // For server owners and bot makers: constellation API keys, the bot API, webhooks, linked game
 // servers, reading messages for bridges, and Sign in with Glofly. Keep it in step with
 // integrations/*.ts, oauth/routes.ts and the shared integrations.ts types.

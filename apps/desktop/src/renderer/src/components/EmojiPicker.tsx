@@ -298,7 +298,7 @@ export default function EmojiPicker({
   const [position, setPosition] = useState(() => placeNear(anchor))
   // "Recently used" as it was when the picker opened, so it doesn't reshuffle while picking.
   const [recent] = useState(() => getRecent(userId))
-  // Communities round 2: a section per constellation you're in (inside-only ones only there).
+  // A section per constellation you're in (inside-only ones only there).
   const place = useEmojiPlace()
   const allSets = useEmojiSets()
   const custom = useMemo<EmojiCategory[]>(

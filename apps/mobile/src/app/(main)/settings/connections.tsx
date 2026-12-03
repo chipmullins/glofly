@@ -11,8 +11,8 @@ import { Avatar } from '@/ui/Avatar'
 import { Icon } from '@/ui/icons'
 import { useTheme } from '@/ui/theme'
 
-// 0.9.3 Settings → Connections (approved canvas "Glofly: forwarding, formatting, live alerts,
-// Steam", boards 6 and 8, drawn for phones). Linking opens Steam's, Twitch's or Kick's own
+// 0.9.3 Settings → Connections ( "Glofly: forwarding, formatting, live alerts,
+// Steam", drawn for phones). Linking opens Steam's, Twitch's or Kick's own
 // sign-in page in the browser; the server tells this screen when it's done.
 
 const LOOK: Record<ConnectionProvider, { name: string; color: string; badge: string }> = {

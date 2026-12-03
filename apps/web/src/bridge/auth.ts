@@ -48,7 +48,7 @@ async function post(path: string, body: unknown): Promise<Response> {
 export async function login(request: LoginRequest): Promise<LoginStepResult> {
   let response: Response
   try {
-    // twoStepAware (0.7.3): this app can ask for a two-step code.
+    // twoStepAware: this app can ask for a two-step code.
     response = await post('/auth/login', {
       ...request,
       deviceName: DEVICE_NAME,
@@ -60,7 +60,7 @@ export async function login(request: LoginRequest): Promise<LoginStepResult> {
   return signInAnswer(response)
 }
 
-/** 0.7.3: the two-step code (or a backup code). The cookie comes with the answer. */
+/** The two-step code (or a backup code). The cookie comes with the answer. */
 export async function loginCode(challenge: string, code: string): Promise<LoginStepResult> {
   let response: Response
   try {
@@ -193,7 +193,7 @@ async function signInAnswer(response: Response): Promise<LoginStepResult> {
   }
 }
 
-/** 0.8.0: who the sign-up made you friends with (from a friend's invite link). */
+/** Who the sign-up made you friends with (from a friend's invite link). */
 function cleanLinkedFriend(u: unknown): PublicUser | null {
   const x = u as Record<string, unknown> | null
   if (!x || typeof x.id !== 'string' || !/^[0-9a-f-]{36}$/i.test(x.id)) return null
@@ -298,7 +298,7 @@ export async function signupMode(): Promise<SignupMode | null> {
   }
 }
 
-/** 0.8.0: whose friend invite link this is (the sign-up screen's "Chip invited you"). */
+/** Whose friend invite link this is. */
 export async function friendLinkInfo(code: string): Promise<FriendLinkInfo | null> {
   if (!FRIEND_LINK_PATTERN.test(code)) return null
   try {

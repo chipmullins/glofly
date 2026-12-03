@@ -40,7 +40,7 @@ export type TableCtl = {
   /** Local changes (answers to my own requests) */
   update: (fn: (t: TableState) => TableState) => void
   upsertToken: (token: Token) => void
-  /** Round B: one-off things from the game master (view moved, a sound, a whisper, a notice) */
+  /** one-off things from the game master (view moved, a sound, a whisper, a notice) */
   live: LiveFx
 }
 
@@ -112,7 +112,7 @@ export function useTable(campaignId: string): TableCtl {
         setTimeout(() => setPings((list) => list.filter((x) => x.id !== id)), 4000)
         return
       }
-      // Round B: one-off events (not table state).
+      // one-off events (not table state).
       if (name === 'campfire:view') {
         const v = d as { sceneId: string; x: number; y: number; by: string }
         setLive((l) => ({ ...l, focus: { ...v, key: fxId++ } }))
@@ -139,7 +139,7 @@ export function useTable(campaignId: string): TableCtl {
       }
       if (name === 'campfire:state') {
         if (d.reason === 'deleted') {
-          // 0.11.2: the message only shows without a table under it (it stayed hidden before)
+          // The message only shows without a table under it (it stayed hidden before)
           setError('The game master deleted this campaign.')
           setT(null)
         } else void load()

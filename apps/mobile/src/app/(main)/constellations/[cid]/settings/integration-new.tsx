@@ -12,7 +12,7 @@ import { SettingsScreen, useSettingsDetail } from '@/constellations/settingsKit'
 import { Caps, Card, Chip, N, NightButton, NightField, Row } from '@/constellations/ui'
 import { SecretSheet } from './integrations'
 
-// Communities round (Nov 2026): a new API key on phones (approved canvas board 2).
+// A new API key on phones.
 
 export default function NewKeyScreen() {
   const { cid } = useLocalSearchParams<{ cid: string }>()

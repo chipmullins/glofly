@@ -50,7 +50,7 @@ import { FireButton } from '@/campfire/ui'
 import { useFire } from '@/campfire/lib'
 import { builderFor, roundA } from '@/campfire/roundA'
 
-// Round A on phones (approved board "BuilderPhone", "SwitchOver"): bringing your character to the
+// Round A on phones ("SwitchOver"): bringing your character to the
 // table. Build one step by step (one screen per step, the same 8 steps and the same shared math
 // as the desktop builder), or copy the numbers in from another sheet (Roll20, paper). Importing a
 // character sheet PDF is on a computer.
@@ -331,7 +331,7 @@ type Draft = {
   skills: SkillId[]
   /** Only for classes without starting-gear data (homebrew) */
   equipment: RulesItem[]
-  /** 0.11.3: the class's starting gear choices */
+  /** The class's starting gear choices */
   gear: GearSelection
   spells: SheetSpell[]
   name: string
@@ -388,7 +388,7 @@ function Builder({ campaignId, rules, startLevel, onBack }: { campaignId: string
     const feat = d.asiFeat[i]
     return feat ? { kind: 'feat', featId: feat } : { kind: 'asi', plus: d.asi[i] ?? {} }
   })
-  // 0.11.3: each class starts with its own gear (SRD), not the whole armory.
+  // Each class starts with its own gear (SRD), not the whole armory.
   const classGear = pick.cls && items?.length !== 0 ? gearFor(rules, pick.cls.id) : null
   const gearOut = classGear && items ? resolveGear(classGear, d.gear, items) : null
   const choices: BuildChoices = {
@@ -425,7 +425,7 @@ function Builder({ campaignId, rules, startLevel, onBack }: { campaignId: string
       })(),
     !!d.name.trim(),
   ]
-  // 0.11.3: what's still open on this step.
+  // what's still open on this step.
   const openText = [
     'Pick a species (and its subspecies or skill).',
     'Pick a class (and subclass at this level).',

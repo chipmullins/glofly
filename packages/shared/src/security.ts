@@ -1,4 +1,4 @@
-// 0.7.3: two-step sign-in, QR code sign-in, sign-in devices and the apps' error reports.
+// two-step sign-in, QR code sign-in, sign-in devices and the apps' error reports.
 // Types every app and the server agree on, plus a few pure helpers.
 
 // ---------------------------------------------------------------------------------------------

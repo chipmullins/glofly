@@ -11,7 +11,7 @@ import { can } from '@/constellations/roles'
 import { runDetail, SettingsScreen, useSettingsDetail } from '@/constellations/settingsKit'
 import { Caps, Card, N, NightField, Toggle } from '@/constellations/ui'
 
-// The role editor (canvas board 7): name, color, and what the role lets people do. You can only
+// The role editor: name, color, and what the role lets people do. You can only
 // give permissions you have, and only change roles below yours.
 
 export default function RoleScreen() {
@@ -27,7 +27,7 @@ function RoleEditor({ c, role }: { c: ConstellationDetail; role: ConstellationRo
   const [name, setName] = useState(role.name)
   const [color, setColor] = useState<RoleColor>(role.color)
   const [perms, setPerms] = useState<ConstellationPermission[]>(role.permissions)
-  // 4.2 (board 24): anyone can @mention it
+  // Anyone can @mention it
   const [mentionable, setMentionable] = useState(!!role.mentionable)
   const [busy, setBusy] = useState(false)
   const dirty = name.trim() !== role.name || color !== role.color || perms.slice().sort().join() !== role.permissions.slice().sort().join() || mentionable !== !!role.mentionable

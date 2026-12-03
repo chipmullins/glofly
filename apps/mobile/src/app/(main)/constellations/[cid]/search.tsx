@@ -9,7 +9,7 @@ import { community, requestJump, type CxSearchResult } from '@/constellations/co
 import { haptic } from '@/constellations/motion'
 import { Chip, ChipRow, Face, N, NightCenter, NightHeader, SearchBox, StarGlyph } from '@/constellations/ui'
 
-// Search a whole constellation on phones (0.8.0, approved board 9): every nebula you can see,
+// Search a whole constellation on phones: every nebula you can see,
 // with from: / in: / has: / before: filters, results grouped by nebula. Tap one to jump there.
 
 type Picker = 'from' | 'in' | 'has' | 'before' | null

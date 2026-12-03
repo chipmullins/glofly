@@ -53,7 +53,7 @@ const enc = encodeURIComponent
 
 // ---- Profiles and status ----
 
-/** 0.9.1: `as` previews what a friend / anyone else sees. */
+/** `as` previews what a friend / anyone else sees. */
 export const getMyProfile = (as?: 'friend' | 'everyone') => request<Profile>('GET', as ? `/users/me/profile?as=${as}` : '/users/me/profile')
 export const getProfile = (userId: string) => request<Profile>('GET', `/users/${userId}/profile`)
 export const updateProfile = (changes: ProfileChanges) => request<Profile>('PATCH', '/users/me/profile', changes)
@@ -69,7 +69,7 @@ export const getActivity = (userId: string, as?: 'friend' | 'everyone') =>
 export const removeAvatar = () => request<{ avatarVersion: null }>('DELETE', '/users/me/avatar')
 export const getMyStatus = () => request<MyStatus>('GET', '/users/me/status')
 export const setMyStatus = (changes: MyStatusChanges) => request<MyStatus>('PATCH', '/users/me/status', changes)
-/** 0.11.4: share your game or not (or stop showing one) on your open Glofly computers; 409 = none can */
+/** Share your game or not (or stop showing one) on your open Glofly computers; 409 = none can */
 export const setActivitySharing = (change: { share?: boolean; hide?: string }) => request<{ ok: true }>('PUT', '/users/me/activity-sharing', change)
 export const getPrivacy = () => request<PrivacySettings>('GET', '/users/me/settings')
 export const setPrivacy = (changes: Partial<PrivacySettings>) => request<PrivacySettings>('PATCH', '/users/me/settings', changes)
@@ -84,16 +84,16 @@ export const removeFriendRequest = async (id: string) => none(await request('DEL
 export const removeFriend = async (id: string) => none(await request('DELETE', `/friends/${id}`))
 export const blockUser = async (id: string) => none(await request('POST', `/blocks/${id}`))
 export const unblockUser = async (id: string) => none(await request('DELETE', `/blocks/${id}`))
-/** "Notify me when they come online" (0.3.0). */
+/** "Notify me when they come online". */
 export const setOnlineAlert = (id: string, on: boolean) => request<{ on: boolean; mode?: 'all' | 'selected' | 'none' }>('PUT', `/friends/${id}/online-alert`, { on })
-/** "Invite your friends": emails them a link to join Glofly (0.3.0). */
+/** "Invite your friends": emails them a link to join Glofly. */
 export const inviteFriend = async (email: string) => none(await request('POST', '/friends/invite', { email }))
-// 0.8.0: shareable friend invite links (glofly.app/i/<code>)
+// Shareable friend invite links (glofly.app/i/<code>)
 export const myFriendLink = () => request<MyFriendLink>('GET', '/friends/link')
 export const resetFriendLink = () => request<MyFriendLink>('POST', '/friends/link/reset', {})
 export const previewFriendLink = (code: string) => request<FriendLinkPreview>('GET', `/friends/link/${enc(code)}`)
 export const acceptFriendLink = (code: string) => request<FriendLinkAccepted>('POST', `/friends/link/${enc(code)}/accept`, {})
-/** Whose link this is, signed out (the sign-up screen's "Chip invited you"). */
+/** Whose link this is, signed out. */
 export const friendLinkInfo = (code: string) => request<FriendLinkInfo>('GET', `/i/${enc(code)}/info`, undefined, { auth: false })
 
 // ---- Chats ----
@@ -158,9 +158,9 @@ export const sendMessage = async (id: string, body: string, replyToId?: string, 
       ...(replyToId ? { replyToId } : {}),
       ...(attachmentIds?.length ? { attachmentIds } : {}),
       ...(lantern ? { lantern: true } : {}),
-      // 0.7.5: the same on a retry, so the server never makes a copy
+      // The same on a retry, so the server never makes a copy
       ...(clientId ? { clientId } : {}),
-      // Communities round 2: which custom emoji the text's :names: are
+      // Which custom emoji the text's :names: are
       ...(emojis?.length ? { emojis } : {}),
     }),
     (d) => d.message,
@@ -169,7 +169,7 @@ export const editMessage = async (id: string, messageId: string, body: string) =
   map(await request<{ message: Message }>('PATCH', `/conversations/${id}/messages/${messageId}`, { body }), (d) => d.message)
 export const deleteMessage = async (id: string, messageId: string) => map(await request<{ message: Message }>('DELETE', `/conversations/${id}/messages/${messageId}`), (d) => d.message)
 export const react = async (id: string, messageId: string, emoji: string, on: boolean) => {
-  // Communities round 2: a custom emoji comes as ":name:#<id>" (the id says which picture).
+  // A custom emoji comes as ":name:#<id>" (the id says which picture).
   const custom = /^(:[A-Za-z0-9_]{2,32}:)#([0-9a-f-]{36})$/i.exec(emoji)
   const key = custom ? custom[1] : emoji
   return map(
@@ -200,7 +200,7 @@ export const removeUpload = async (id: string, attachmentId: string) => none(awa
 
 // ---- Calls ----
 
-/** `ring` (groups, 0.5.2): only these people are rung; the rest of the group can join. */
+/** `ring` (groups): only these people are rung; the rest of the group can join. */
 export const startCall = (conversationId: string, video: boolean, ring?: string[]) =>
   request<CallJoin>('POST', '/calls', { conversationId, video, ...(ring?.length ? { ring } : {}) })
 export const activeCalls = async () => map(await request<{ calls: ActiveCall[] }>('GET', '/calls/active'), (d) => d.calls)
@@ -214,7 +214,7 @@ export const stayInCall = async (callId: string) => none(await request('POST', `
 export const declineCall = async (callId: string) => none(await request('POST', `/calls/${callId}/decline`))
 export const leaveCall = async (callId: string) => none(await request('POST', `/calls/${callId}/leave`))
 
-// ---- Watch Together (0.5.0) ----
+// ---- Watch Together ----
 
 export const watchGet = (callId: string) => request<WatchUpdate>('GET', `/calls/${callId}/watch?sites=2`)
 export const watchPreview = (link: string) => request<WatchPreview>('GET', `/calls/watch/preview?sites=2&link=${enc(link)}`)
@@ -241,13 +241,13 @@ export const listSessions = async () => map(await request<{ sessions: SignedInDe
 export const report = async (r: ReportRequest) => none(await request('POST', '/reports', r))
 export const getNotices = () => request<{ notices: TeamNotice[]; announcement: Announcement | null }>('GET', '/notices')
 export const noticeSeen = async (id: string) => none(await request('POST', `/notices/${id}/seen`))
-// 0.8.2: answer a Glofly Team message (goes to Glofly Control's Inbox)
+// Answer a Glofly Team message (goes to Glofly Control's Inbox)
 export const noticeReply = async (id: string, body: string) => none(await request('POST', `/notices/${id}/reply`, { body }))
 
 // ---- Push notifications ----
 
 /** voipToken: iPhone lock-screen calls (left out when there isn't one yet: the server keeps what it has). */
-/** features (0.7.0): what this app can show; "constellations" = nebula alerts (older servers ignore it). */
+/** features: what this app can show; "constellations" = nebula alerts (older servers ignore it). */
 export const registerPush = async (token: string, preview: boolean, voipToken?: string, sounds?: { messageSound: string; ringtone: string }) =>
   none(await request('PUT', '/devices/push', { token, platform: PLATFORM, preview, ...(voipToken ? { voipToken } : {}), ...(sounds ?? {}), features: ['constellations'] }))
 export const unregisterPush = async () => none(await request('DELETE', '/devices/push'))
@@ -294,7 +294,7 @@ export const sendSticker = async (id: string, conversationId: string, replyToId?
   map(
     await request<{ message: Message }>(
       'POST',
-      // Communities round 2: a constellation's sticker ("cx:<id>").
+      // A constellation's sticker ("cx:<id>").
       id.startsWith('cx:') ? `/emoji/${id.slice(3)}/send` : `/stickers/${id}/send`,
       { conversationId, ...(replyToId ? { replyToId } : {}) },
     ),

@@ -1,4 +1,4 @@
-// 0.9.3: talking to Steam, Twitch and Kick (only the server does; apps never get these keys).
+// Talking to Steam, Twitch and Kick (only the server does; apps never get these keys).
 //
 // Steam:  STEAM_API_KEY (steamcommunity.com/dev/apikey). Sign-in is Steam's OpenID 2.0 page.
 // Twitch: TWITCH_CLIENT_ID / TWITCH_CLIENT_SECRET (falls back to the IGDB app's, same Twitch

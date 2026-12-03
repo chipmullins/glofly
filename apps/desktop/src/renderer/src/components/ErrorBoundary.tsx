@@ -1,7 +1,7 @@
 import { Component, type ReactNode } from 'react'
 import { sendErrorReport } from '../lib/errorReports'
 
-// 0.7.3: if a screen breaks, a friendly "Something went wrong" instead of a blank window, and an
+// If a screen breaks, a friendly "Something went wrong" instead of a blank window, and an
 // error report (if they're on) so it can be fixed.
 
 export default class ErrorBoundary extends Component<

@@ -40,7 +40,7 @@ const base = (id: string) => `/constellations/${id}`
 export const cx = {
   dashboard: () =>
     request<{ constellations: ConstellationCard[]; invites: ConstellationInvite[]; folders?: ConstellationFolder[] }>('GET', '/constellations'),
-  /** 0.12.0: folders on the rail / Constellations tab (the whole list; saved to the account) */
+  /** Folders on the rail / Constellations tab (the whole list; saved to the account) */
   saveFolders: (folders: ConstellationFolder[]) => request<{ folders: ConstellationFolder[] }>('PUT', '/constellations/folders', { folders }),
   order: (ids: string[]) => request<null>('PUT', '/constellations/order', { ids }),
   create: (values: {
@@ -52,7 +52,7 @@ export const cx = {
     description?: string | null
   }) => request<Detail>('POST', '/constellations', values),
   pins: () => request<{ pins: PinnedNebula[] }>('GET', '/constellations/pins'),
-  /** 0.7.1: nebulas with news for you (the Chats list) */
+  /** Nebulas with news for you (the Chats list) */
   news: () => request<{ news: NebulaNews[] }>('GET', '/constellations/news'),
   pin: (id: string, nebulaId: string) => request<{ pins: PinnedNebula[] }>('PUT', `${base(id)}/nebulas/${nebulaId}/pin`),
   unpin: (id: string, nebulaId: string) => request<{ pins: PinnedNebula[] }>('DELETE', `${base(id)}/nebulas/${nebulaId}/pin`),
@@ -70,7 +70,7 @@ export const cx = {
   },
   /** Which nebula a nebula chat belongs to (a notification opens glofly://chat/<conversationId>). */
   chatOf: (conversationId: string) => request<{ constellationId: string; nebulaId: string; kind: NebulaKind }>('GET', `/constellations/chats/${conversationId}`),
-  /** 0.7.5: also who made the link and when it runs out (the invite card) */
+  /** Also who made the link and when it runs out (the invite card) */
   linkPreview: (code: string) => request<InvitePreview>('GET', `/constellations/links/${code}`),
   joinLink: (code: string) => request<Detail>('POST', `/constellations/links/${code}/join`),
   dismissInvite: (inviteId: string) => request<null>('POST', `/constellations/invites/${inviteId}/dismiss`),
@@ -84,7 +84,7 @@ export const cx = {
   // 0.7.5 community and identity
   welcomeDone: (id: string, agreed: boolean, roleIds: string[]) => request<Detail>('POST', `${base(id)}/welcome`, { agreed, roleIds }),
   myRoles: (id: string, roleIds: string[]) => request<Detail>('PUT', `${base(id)}/me/roles`, { roleIds }),
-  /** 4.3 onboarding (board 28; setup is on a computer) */
+  /** 4.3 onboarding (setup is on a computer) */
   answerOnboarding: (id: string, answers: Record<string, string[]>, done: boolean) => request<Detail>('POST', `${base(id)}/onboarding/answers`, { answers, done }),
   showNebula: (id: string, nebulaId: string, shown: boolean) => request<Detail>('PUT', `${base(id)}/me/nebulas/${nebulaId}`, { shown }),
   memberCard: (id: string, userId: string) => request<MemberCardInfo>('GET', `${base(id)}/members/${userId}/card`),
@@ -96,13 +96,13 @@ export const cx = {
   leave: (id: string) => request<null>('POST', `${base(id)}/leave`),
   readAll: (id: string) => request<null>('POST', `${base(id)}/read`),
   notify: (id: string, level: NotifyLevel) => request<null>('PUT', `${base(id)}/notify`, { level }),
-  /** 4.2 (board 29): the rest of the notification window (mute: null unmutes) */
+  /** The rest of the notification window (mute: null unmutes) */
   notifySettings: (id: string, body: { level?: NotifyLevel; mute?: MuteDuration | null; ignoreEveryone?: boolean; ignoreRoles?: boolean; followAlerts?: boolean }) =>
     request<null>('PUT', `${base(id)}/notify`, body),
   nebulaNotify: (id: string, nebulaId: string, level: NotifyLevel | null) => request<null>('PUT', `${base(id)}/nebulas/${nebulaId}/notify`, { level }),
   addCategory: (id: string, name: string) => request<Detail>('POST', `${base(id)}/categories`, { name }),
   renameCategory: (id: string, categoryId: string, name: string) => request<Detail>('PATCH', `${base(id)}/categories/${categoryId}`, { name }),
-  /** 0.8.0: who can see a category (and everything inside it) */
+  /** Who can see a category (and everything inside it) */
   categoryVisibility: (id: string, categoryId: string, visibility: NebulaVisibility, roleIds: string[]) =>
     request<Detail>('PATCH', `${base(id)}/categories/${categoryId}`, { visibility, roleIds }),
   removeCategory: (id: string, categoryId: string) => request<Detail>('DELETE', `${base(id)}/categories/${categoryId}`),
@@ -143,9 +143,9 @@ export const cx = {
 
   // ---- My games ----
   myGames: () => request<{ visibility: MyGamesVisibility; games: MyGame[] }>('GET', '/games/me'),
-  /** 0.9.1: "Find a game" (IGDB through Glofly; available false = not set up on this server) */
+  /** "Find a game" (IGDB through Glofly; available false = not set up on this server) */
   searchGames: (q: string) => request<{ games: import('@glofly/shared').GameSearchResult[]; available: boolean }>('GET', `/games/search?q=${encodeURIComponent(q)}`),
-  /** Communities round: the card under a cfx.re/join link */
+  /** The card under a cfx.re/join link */
   cfxCard: (code: string) => request<CfxServerCard>('GET', `/games/cfx/${encodeURIComponent(code)}`),
   setGamesVisibility: (visibility: MyGamesVisibility) => request<{ visibility: MyGamesVisibility }>('PUT', '/games/me/settings', { visibility }),
   setGame: (key: string, changes: { favorite?: boolean; hidden?: boolean }) => request<{ games: MyGame[] }>('PUT', `/games/me/${encodeKey(key)}`, changes),

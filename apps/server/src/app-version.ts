@@ -17,7 +17,7 @@ export function appVersionFrom(header: unknown): string | null {
   return typeof header === "string" && /^\d{1,3}\.\d{1,3}\.\d{1,4}$/.test(header) ? header : null;
 }
 
-// "web" (Oct 2026) is Glofly in a browser at chat.glofly.app. It numbers its versions like the
+// "web" is Glofly in a browser at chat.glofly.app. It numbers its versions like the
 // desktop app (it's built from the same screens) but has its own minimum, and it never counts as a
 // phone ("Active on mobile", push rules for phones that left Glofly).
 export type AppPlatform = "desktop" | "android" | "ios" | "web";
@@ -39,7 +39,7 @@ export const DOWNLOAD_URL = "https://glofly.app/download";
 /** Where each app gets its update ("Please update Glofly" → Download). */
 export const DOWNLOAD_URLS: Record<AppPlatform, string> = {
   desktop: DOWNLOAD_URL,
-  // Nov 9, 2026: the download page until Glofly is on Google Play (then set ANDROID_DOWNLOAD_URL
+  // The download page until Glofly is on Google Play (then set ANDROID_DOWNLOAD_URL
   // to the Play link in deploy/.env).
   android: process.env.ANDROID_DOWNLOAD_URL?.trim() || "https://glofly.app/android",
   ios: "https://apps.apple.com/us/app/glofly/id6822127148",

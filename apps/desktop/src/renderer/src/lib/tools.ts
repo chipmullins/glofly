@@ -6,7 +6,7 @@ import type {
   TwoStepStatus
 } from '../../../preload/api-types'
 
-// 0.7.3: typed calls for two-step settings, quiet hours, pins, mark unread and send later
+// Typed calls for two-step settings, quiet hours, pins, mark unread and send later
 // (all through window.glofly.tools, which only lets these routes through).
 
 const req = <T>(
@@ -58,7 +58,7 @@ export const markUnread = (
 ): Promise<ApiResult<{ lastReadAt: string }>> =>
   req<{ lastReadAt: string }>('POST', `/conversations/${conversationId}/unread`, { messageId })
 
-/** 0.12.0: Clear chat (just for you). Nothing is deleted; Undo works for a few minutes. */
+/** Clear chat (just for you). Nothing is deleted; Undo works for a few minutes. */
 export const clearChat = {
   clear: (conversationId: string) =>
     req<{ clearedAt: string; previous: string | null }>('POST', `/conversations/${conversationId}/clear`),

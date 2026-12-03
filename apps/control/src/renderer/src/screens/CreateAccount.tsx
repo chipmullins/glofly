@@ -24,7 +24,7 @@ export function CreateAccount({
   const [username, setUsername] = useState('')
   const [displayName, setDisplayName] = useState('')
   const [addFriend, setAddFriend] = useState(true)
-  // 0.4.0: a family account (restricted): for a child, with a parent's OK.
+  // A family account (restricted): for a child, with a parent's OK.
   const [restricted, setRestricted] = useState(false)
   const [note, setNote] = useState('')
   const [errors, setErrors] = useState<Record<string, string>>({})

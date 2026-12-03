@@ -13,7 +13,7 @@ import { emitToUser } from "../realtime";
 import type { PendingLogin } from "./twoStep";
 import { finishSignIn } from "./finish";
 
-// QR code sign-in (0.7.3).
+// QR code sign-in.
 //
 // 1. The computer's sign-in screen asks for a code: POST /auth/qr → { id, secret }. The QR code
 //    holds `${server}/qr/<id>`. Only the computer knows `secret`.
@@ -109,7 +109,7 @@ qrAuthRouter.post("/", requireCurrentApp, startLimiter, async (req, res) => {
   res.json(body);
 });
 
-// POST /auth/qr/:id/poll  { secret } → QrLoginState, or (approved) the same answer as signing in.
+// POST /auth/qr/:id/poll  { secret } → QrLoginState, or the same answer as signing in.
 qrAuthRouter.post("/:id/poll", requireCurrentApp, pollLimiter, async (req, res) => {
   const web = webCheck(req, res);
   if (web === false) return;

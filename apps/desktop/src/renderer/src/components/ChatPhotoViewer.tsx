@@ -18,7 +18,7 @@ import Avatar from './Avatar'
 import { ChevronIcon, CloseIcon, DownloadIcon } from './icons'
 import './ChatPhotoViewer.css'
 
-// The photo viewer (0.7.5, PhotoViewer.dc.html, approved): who sent it and when, "3 of 12"
+// The photo viewer (PhotoViewer.dc.html): who sent it and when, "3 of 12"
 // through every photo in the loaded part of the chat, Show in chat, Save, zoom (wheel, − + Fit,
 // double-click), drag to move, ← → and a strip of thumbnails. Esc closes. Opens with the
 // approved spring (240 ms), closes in 160 ms; Reduce Motion fades only.

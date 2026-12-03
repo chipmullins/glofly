@@ -43,7 +43,7 @@ type Item =
   | { type: 'label'; key: string; label: string }
   | { type: 'chat'; key: string; chat: ConversationSummary }
   | { type: 'result'; key: string; result: ChatResult }
-  // 0.7.5: the search also finds constellations, their nebulas and settings (like Ctrl+K on desktop)
+  // The search also finds constellations, their nebulas and settings (like Ctrl+K on desktop)
   | { type: 'cx'; key: string; card: ConstellationCard; nebula: Nebula | null }
   | { type: 'setting'; key: string; place: PhoneSettingsPlace }
 
@@ -51,7 +51,7 @@ export function SearchPill({ value, onChange, placeholder, focusOnKey }: { value
   const { c } = useTheme()
   const user = useSession((s) => s.user)
   const myStatus = useStore((s) => s.myStatus)
-  // 0.8.0: ⌘K / ⌘F on a keyboard puts the cursor here (lib/keys.ts requestSearchFocus).
+  // ⌘K / ⌘F on a keyboard puts the cursor here (lib/keys.ts requestSearchFocus).
   const input = useRef<TextInput>(null)
   const focusAt = useSearchFocus((s) => s.at)
   useEffect(() => {
@@ -170,7 +170,7 @@ export default function Chats() {
   const pinned = useMemo(() => (query.trim() || filter === 'nebulas' ? [] : chatSections(all.filter((x) => keepFor(filter, x))).pinned), [all, query, filter])
   const newsCount = useCx((s) => s.news.length)
 
-  // 0.7.5: which chat just glows (one at a time), and whether the list is being scrolled.
+  // Which chat just glows (one at a time), and whether the list is being scrolled.
   const reduceMotion = useReduceMotionOn()
   const scrolling = useRef(false)
   const scrollIdle = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -233,7 +233,7 @@ export default function Chats() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top }}>
-      {/* 0.12.1: one row (search with the Glofly firefly and you inside, then new chat), then the filter chips */}
+      {/* One row (search with the Glofly firefly and you inside, then new chat), then the filter chips */}
       <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: query ? 12 : 8, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <View style={{ flex: 1, minWidth: 0 }}>
           <SearchPill value={query} onChange={setQuery} placeholder="Find a friend or chat" focusOnKey />
@@ -303,7 +303,7 @@ export default function Chats() {
             <View>
               {/* The faces row (Hang?, live, free to hang, birthdays) scrolls with the chats so rows never slide under it. */}
               {filter === 'all' ? <SocialStrip /> : null}
-              {/* 0.7.1: nebulas with news for you; a tap flies straight in */}
+              {/* Nebulas with news for you; a tap flies straight in */}
               {filter === 'all' || filter === 'unread' || filter === 'nebulas' ? <ChatsNews limit={filter === 'nebulas' ? 50 : 5} /> : null}
               {pinned.length ? (
                 <View>
@@ -348,7 +348,7 @@ function keepFor(filter: ChatFilter, chat: ConversationSummary): boolean {
 
 const unreadChats = (all: ConversationSummary[]) => all.filter((x) => x.unreadCount > 0).length
 
-/** 0.12.1: narrow the list. The picked chip uses the dock's deep accent (ui/Dock.tsx). */
+/** Narrow the list. The picked chip uses the dock's deep accent (ui/Dock.tsx). */
 function FilterChips({ value, onChange, unread, nebulas }: { value: ChatFilter; onChange: (f: ChatFilter) => void; unread: number; nebulas: boolean }) {
   const k = useChipColors()
   const chips: { key: ChatFilter; label: string }[] = [

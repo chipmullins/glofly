@@ -3,7 +3,7 @@ import { api, PLATFORM_LABEL, type AccountSupport } from '../lib/api'
 import { Chip } from '../components/common'
 import { ago, plural } from '../lib/format'
 
-// Accounts → Support (Oct 28, 2026): everything needed to help someone with "it doesn't work" in
+// Accounts → Support: everything needed to help someone with "it doesn't work" in
 // one place: their devices and whether each can get pushes and ring for calls, their recent calls,
 // and the error reports their apps sent. Loaded only when opened.
 

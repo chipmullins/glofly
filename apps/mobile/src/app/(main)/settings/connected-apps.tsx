@@ -8,9 +8,9 @@ import { Button, Notice, Text } from '@/ui/kit'
 import { Screen } from '@/ui/Screen'
 import { SettingsRow } from '@/ui/SettingsRow'
 
-// Communities round (Nov 2026): Settings → Apps & game servers (approved canvas board 12).
+// Settings → Apps & game servers.
 // Sites and apps you signed in to with Glofly; Disconnect signs them out at once. Linked game
-// servers (board 13): Enter a code (settings/link-code), tap one to unlink.
+// servers: Enter a code (settings/link-code), tap one to unlink.
 
 const what = (a: ConnectedApp): string => {
   const parts = ['name, photo']

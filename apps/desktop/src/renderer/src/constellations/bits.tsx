@@ -253,7 +253,7 @@ export function MicIconLine({
   )
 }
 
-/** 0.12.0 board 1: the "Manage" / "Options" button's sliders. */
+/** 0.12.0: the "Manage" / "Options" button's sliders. */
 export function SlidersIcon({ size = 15 }: { size?: number }): React.JSX.Element {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
@@ -265,7 +265,7 @@ export function SlidersIcon({ size = 15 }: { size?: number }): React.JSX.Element
   )
 }
 
-/** 0.12.0 board 1: the "You" button's mark (your own settings). */
+/** 0.12.0: the "You" button's mark (your own settings). */
 export function YouIcon({ size = 15 }: { size?: number }): React.JSX.Element {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -288,7 +288,7 @@ export function GearIcon({ size = 18 }: { size?: number }): React.JSX.Element {
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      {/* 0.7.2: a real cog (toothed wheel, hole in the middle), the same one as the main app's
+      {/* A real cog (toothed wheel, hole in the middle), the same one as the main app's
           Settings and the phones' banner; the old rays read as a sun. */}
       <circle cx="12" cy="12" r="3" />
       <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
@@ -363,7 +363,7 @@ export function CxToast({ text }: { text: string | null }): React.JSX.Element | 
 }
 
 /**
- * Nov 6, 2026: a constellation's own star pattern on its dashboard card (replaces the colored
+ * A constellation's own star pattern on its dashboard card (replaces the colored
  * banner). Same pattern on every app (shared `starChartFor`); with the living sky, a nebula with
  * news glows and a busy one is a bigger star.
  */

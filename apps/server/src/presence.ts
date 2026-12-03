@@ -20,7 +20,7 @@ export type Presence = {
   activity: Activity | null;
   /**
    * "Active on mobile": they're only on a phone right now, or closed Glofly on their phone a few
-   * minutes ago (0.3.0; older apps ignore it).
+   * minutes ago (older apps ignore it).
    */
   mobile: boolean;
 };
@@ -153,7 +153,7 @@ export async function setDeviceActivity(
   return true;
 }
 
-/** 0.11.4: whether someone's game comes only from Steam (no Glofly computer is sharing one). */
+/** Whether someone's game comes only from Steam (no Glofly computer is sharing one). */
 export async function activityFromSteamOnly(userId: string): Promise<boolean> {
   const devices = await redis.sMembers(activityDevicesKey(userId));
   return devices.length > 0 && devices.every((d) => d === "steam") // connections/steam.ts STEAM_DEVICE;
@@ -216,7 +216,7 @@ type PresenceRow = {
 };
 
 /**
- * 0.8.0: a custom status as others may see it right now: null once its "Clear after" time has
+ * A custom status as others may see it right now: null once its "Clear after" time has
  * passed, even before the once-a-minute sweep (statusSweep.ts) has cleared it.
  */
 export function liveStatusText(text: string | null, expiresAt: Date | null, now = Date.now()): string | null {

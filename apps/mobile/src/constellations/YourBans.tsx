@@ -8,7 +8,7 @@ import { askText } from './ask'
 import { haptic } from './motion'
 import { Caps, N, NightButton } from './ui'
 
-// Communities round 2 (board 1c, middle): bans you have, with an Appeal when it's open.
+// Bans you have, with an Appeal when it's open.
 
 export function YourBans() {
   const [bans, setBans] = useState<MyBan[]>([])

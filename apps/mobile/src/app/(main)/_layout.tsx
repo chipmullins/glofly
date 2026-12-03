@@ -33,12 +33,12 @@ import { CampfireLitBanner } from '@/campfire/LitBanner'
 
 export default function MainLayout() {
   const { c } = useTheme()
-  // iPad (0.4.0): two panes on a wide screen (see lib/layout.ts). The Stack keeps the same place
+  // iPad: two panes on a wide screen (see lib/layout.ts). The Stack keeps the same place
   // in the tree either way, so turning the iPad or resizing it in Split View never loses where
   // you were. A call takes the whole screen.
   const wide = useWide()
   const path = usePathname()
-  // Glofly 2.0: the night side (Constellations) takes the whole screen, on iPad too.
+  // The night side (Constellations) takes the whole screen, on iPad too.
   const night = path === '/constellations' || path.startsWith('/constellations/')
   // Campfire (the tabletop) takes the whole screen too, like a call.
   const table = path.startsWith('/campfire/')
@@ -75,7 +75,7 @@ export default function MainLayout() {
               <Stack.Screen name="live/[id]" options={{ animation: 'fade', contentStyle: { backgroundColor: '#120D0B' } }} />
               <Stack.Screen name="campfire/[id]" options={{ animation: 'fade', contentStyle: { backgroundColor: '#140F0D' } }} />
               <Stack.Screen name="year" options={{ animation: 'fade', contentStyle: { backgroundColor: '#1A1030' } }} />
-              {/* Glofly 2.0: over Glofly home (which stays drawn underneath for the trip back). */}
+              {/* Over Glofly home (which stays drawn underneath for the trip back). */}
               <Stack.Screen name="constellations" options={{ presentation: 'transparentModal', animation: 'none', gestureEnabled: false, contentStyle: { backgroundColor: 'transparent' } }} />
             </Stack>
           </View>
@@ -87,12 +87,12 @@ export default function MainLayout() {
       <FriendAlert />
       <InvitePopup />
       <CampfireLitBanner />
-      {/* 0.7.5: a brand-new account's three welcome steps, over everything but calls */}
+      {/* A brand-new account's three welcome steps, over everything but calls */}
       <WelcomeFlowHost />
-      {/* 0.11.3: what's new after an update */}
+      {/* what's new after an update */}
       <WhatsNewHost />
       <TeamNotice />
-      {/* 0.8.0: keyboard shortcuts (iPad, tablets) and the shortcut sheet */}
+      {/* Keyboard shortcuts (iPad, tablets) and the shortcut sheet */}
       <KeyShortcuts />
       {/* Last, so the floating call window covers everything. */}
       <CallPip />

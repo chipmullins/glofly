@@ -21,7 +21,7 @@ export default function CampfireLayer({
   dock
 }: {
   me: SignedInUser
-  /** 0.11.2: the Glofly dock (DMs and groups), so people can still chat at the table */
+  /** The Glofly dock (DMs and groups), so people can still chat at the table */
   dock?: React.ReactNode
 }): React.JSX.Element | null {
   const open = useCampfireOpen()
@@ -54,8 +54,8 @@ export default function CampfireLayer({
           placeName={open.placeName}
           setup={fresh === campaignId}
           onLeave={() => {
-            // 0.11.2: the setup steps are for a campaign just made, once. Coming back to the
-            // table later (from the call, the banner or the Start board) never starts them again.
+            // The setup steps are for a campaign just made, once. Coming back to the
+            // table later (from the call) never starts them again.
             setFresh(null)
             if (open.campaignId) closeCampfire()
             else setCampaignId(null)
@@ -326,11 +326,11 @@ function BookIcon(): React.JSX.Element {
   )
 }
 
-/** "Campfire is lit · Join" (Start board): a table was lit in a call I'm in. */
+/** "Campfire is lit · Join": a table was lit in a call I'm in. */
 export function LitBanner({ meId }: { meId?: string }): React.JSX.Element | null {
   const lit = useLitTables()
   const open = useCampfireOpen()
-  // 0.11.2: never to whoever lit it (the game master knows; the call bar's Campfire button takes
+  // Never to whoever lit it (the game master knows; the call bar's Campfire button takes
   // them back).
   const shown = lit.filter((l) => open?.campaignId !== l.campaignId && (!meId || l.by !== meId))
   if (!shown.length || open) return null

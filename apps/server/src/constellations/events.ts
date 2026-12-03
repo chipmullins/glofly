@@ -38,7 +38,7 @@ export async function visibleEvents(rows: EventRow[], userId: string): Promise<E
   return rows.filter((r) => ok.has(r.nebulaId));
 }
 
-// Events with RSVP (0.8.0, approved Oct 20 board 13). An event's card is a message in a text
+// Events with RSVP. An event's card is a message in a text
 // nebula (plain text there for apps that don't know events); the event and who's going live in
 // their own tables. Going and Maybe get a reminder 15 minutes before (live + phones), and when it
 // starts everyone is told (the voice nebula shows EVENT; people going get "Join").
@@ -47,7 +47,7 @@ export type EventRow = typeof constellationEvents.$inferSelect;
 
 const FACES = 6;
 
-/** 0.8.0: the voice nebulas (ids) among these that this person can see. */
+/** The voice nebulas (ids) among these that this person can see. */
 async function seenVoice(rows: Pick<EventRow, "voiceNebulaId">[], userId: string): Promise<Set<string>> {
   const ids = [...new Set(rows.map((r) => r.voiceNebulaId).filter((x): x is string => !!x))];
   if (!ids.length) return new Set();
@@ -142,7 +142,7 @@ export async function cardText(r: Pick<EventRow, "title" | "startsAt" | "timeZon
   let voiceName: string | null = null;
   if (r.voiceNebulaId) {
     const [n] = await db.select({ name: nebulas.name, conversationId: nebulas.conversationId }).from(nebulas).where(eq(nebulas.id, r.voiceNebulaId));
-    // 0.8.0: only named when everyone who sees the card can see the voice nebula too.
+    // Only named when everyone who sees the card can see the voice nebula too.
     if (n) {
       const voiceViewers = new Set(await viewersOf(n.conversationId));
       voiceName = (await eventViewerIds(r)).every((id) => voiceViewers.has(id)) ? n.name : null;

@@ -20,7 +20,7 @@ const googleServices = process.env.GOOGLE_SERVICES_JSON ?? (existsSync(join(__di
 const googleServiceInfo =
   process.env.GOOGLE_SERVICE_INFO_PLIST ?? (existsSync(join(__dirname, 'GoogleService-Info.plist')) ? './GoogleService-Info.plist' : undefined)
 
-// Over-the-air updates (expo-updates, Oct 13): JavaScript-only changes reach installed phones
+// Over-the-air updates (expo-updates): JavaScript-only changes reach installed phones
 // without a new build (`npm run update:preview` / `update:production` in apps/mobile, see
 // scripts/update.mjs). A build only takes updates with its own RUNTIME_VERSION. **Bump it whenever
 // native code changes** (modules/glofly-native, a native package added or updated, plugins, or
@@ -94,7 +94,7 @@ const config: ExpoConfig = {
   },
   ios: {
     bundleIdentifier: 'com.glofly.app',
-    // 0.4.0: the iPad version. Two panes on wide screens (src/lib/layout.ts), the phone layout when
+    // The iPad version. Two panes on wide screens (src/lib/layout.ts), the phone layout when
     // the window is narrow (Split View, Stage Manager).
     supportsTablet: true,
     icon: './assets/icon-ios.png',
@@ -147,7 +147,7 @@ const config: ExpoConfig = {
           usesCleartextTraffic: isDev,
         },
         // Firebase's iPhone pods (push notifications) need static frameworks.
-        // 0.8.3: the UIKit scene life cycle, which the iOS 27 SDK (Xcode 27, eas.json's image) requires.
+        // The UIKit scene life cycle, which the iOS 27 SDK (Xcode 27, eas.json's image) requires.
         // Building with that SDK is what lets Glofly fill iPhone Duo's inner screen instead of
         // running letterboxed at an iPhone's size.
         ios: { useFrameworks: 'static', enableSceneSupport: true },
@@ -164,7 +164,7 @@ const config: ExpoConfig = {
         cameraPermission: 'Glofly uses the camera for video calls and the photos and videos you take.',
       },
     ],
-    // Videos in chats (0.5.0). No options on purpose (0.8.0): `false` for these made the plugin
+    // Videos in chats. No options on purpose: `false` for these made the plugin
     // remove iOS's "audio" background mode (calls going on with the screen locked) and Android's
     // supportsPictureInPicture (the floating call window) that the settings above add.
     'expo-video',
@@ -183,7 +183,7 @@ const config: ExpoConfig = {
   experiments: { typedRoutes: false },
   extra: {
     variant,
-    // The Expo project (@chipmullins/glofly), from `eas init` (Oct 12).
+    // The Expo project (@chipmullins/glofly), from `eas init`.
     eas: { projectId: EXPO_PROJECT_ID },
   },
 }

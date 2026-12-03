@@ -41,7 +41,7 @@ export const settingsOf = (raw: unknown): CampaignSettings => {
     showMonsterHp: s.showMonsterHp === "exact" || s.showMonsterHp === "none" ? s.showMonsterHp : "bloodied",
     diceVisibility: s.diceVisibility === "gm" ? "gm" : "all",
     placeHidden: s.placeHidden === true,
-    // Round A: only present once set, so campaigns made before it read as they always did.
+    // Only present once set, so campaigns made before it read as they always did.
     ...(s.rules === "2014" || s.rules === "2024" ? { rules: s.rules } : {}),
     ...(s.moveOnTurn === true ? { moveOnTurn: true } : {}),
     ...(s.leveling === "xp" ? { leveling: "xp" as const } : {}),
@@ -123,7 +123,7 @@ export async function tableFor(campaignOrId: string | CampaignRow, userId: strin
   } else if (campaign.conversationId) {
     if (!(await inChat(campaign.conversationId, userId))) return null;
   } else return null;
-  // Round B: the game master removed them from this table.
+  // The game master removed them from this table.
   if (member?.removedAt && !gm) return null;
   if (!readOnly && (await deletionPending(userId))) readOnly = LEAVING;
   return { campaign, userId, role: gm ? "gm" : "player", gm, readOnly, admin };

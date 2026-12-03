@@ -1,4 +1,4 @@
-// 0.5.0: the sound that goes with a shared screen, captured in a process of its own (Electron's
+// The sound that goes with a shared screen, captured in a process of its own (Electron's
 // utilityProcess) so the native capture code can never take the Glofly window down with it.
 //
 // Two ways to listen, picked by the main process when it starts this:
@@ -110,7 +110,7 @@ function startWindows(start: WorkerStart): void {
   // identify): everything except Glofly's process tree (the main process is its root).
   let scope: 'app' | 'computer' | 'everything' = appPid && !own.has(appPid) ? 'app' : 'computer'
   const out = batcher(48_000 * 2 * 2 * 0.02)
-  // Oct 30, 2026: the format is only announced once the capture has really started (it used to go
+  // The format is only announced once the capture has really started (it used to go
   // first, so a capture that failed to start still looked started: a silent track). If Windows
   // refuses the per-app capture, fall back to the whole computer's sound (Glofly's included; the
   // window says so) rather than none.

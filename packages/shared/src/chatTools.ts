@@ -1,4 +1,4 @@
-// 0.7.3: pinned messages, mark as unread, send later and quiet hours.
+// Pinned messages, mark as unread, send later and quiet hours.
 
 import type { Message } from './types'
 

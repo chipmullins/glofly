@@ -4,7 +4,7 @@ import { db } from "../db";
 import { serverSettings } from "../db/schema";
 import type { PushData, PushResult } from "./fcm";
 
-// Web push (Oct 2026): notifications for Glofly in a browser while every Glofly tab is closed.
+// Web push: notifications for Glofly in a browser while every Glofly tab is closed.
 //
 // A browser that allows notifications registers its push subscription with PUT /devices/push
 // (platform "web"), like a phone, and the server sends it the same data the phones get. The

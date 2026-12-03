@@ -13,7 +13,7 @@ export type Live = {
   viewers: string[];
   /** When the broadcaster was last seen in the room */
   seenAt: number;
-  /** 0.9.3: friends were told (Go live → "Tell my friends") */
+  /** Friends were told (Go live → "Tell my friends") */
   notify?: boolean;
 };
 

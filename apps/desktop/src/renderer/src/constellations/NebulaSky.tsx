@@ -10,7 +10,7 @@ import {
 } from './skyLayout'
 import './Feel.css'
 
-// 0.7.5 living sky (canvas board 4, approved): a constellation's nebulas as stars on its banner.
+// 0.7.5 living sky: a constellation's nebulas as stars on its banner.
 // News makes a star brighten (with a little burst when it arrives), people chatting make it pulse
 // slowly, and someone joining a voice nebula sends a shooting star to it. Calm by design: one
 // shooting star at a time, at most one every 30 seconds per constellation, never while you're

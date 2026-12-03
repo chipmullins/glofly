@@ -1120,7 +1120,7 @@ a.link-card-body:hover .link-card-title {
   }
 }
 
-/* ---------- GIFs / My stickers tabs, and the sticker tray (0.5.0) ---------- */
+/* ---------- GIFs / My stickers tabs, and the sticker tray ---------- */
 .gif-tabs {
   display: flex;
   gap: 4px;
@@ -1258,7 +1258,7 @@ a.link-card-body:hover .link-card-title {
   color: var(--glo-faint);
 }
 
-/* Communities round 2: a constellation's stickers under yours. */
+/* A constellation's stickers under yours. */
 .sticker-cx {
   margin-top: 12px;
 }

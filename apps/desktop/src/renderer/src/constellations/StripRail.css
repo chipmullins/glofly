@@ -1,4 +1,4 @@
-/* 0.12.0 (sidebar canvas boards 2 and 2b): folders, dragging and the swirl on the rail. */
+/* folders, dragging and the swirl on the rail. */
 
 .cx-strip-item.cx-rail-dragging {
   opacity: 0.4;
@@ -331,7 +331,7 @@
     animation: glo-fade-in 200ms ease-out;
   }
 }
-/* 0.12.2: the swirl is drawn over the window (no clipping by the rail's list) */
+/* The swirl is drawn over the window (no clipping by the rail's list) */
 .cx-swirl--fixed {
   position: fixed;
   z-index: 70;

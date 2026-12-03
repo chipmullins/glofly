@@ -1,5 +1,5 @@
 import { inQuiet } from './quiet'
-// Glofly's sounds (Chip's sound files, in assets/sounds/).
+// Glofly's sounds (in assets/sounds/).
 //
 // Which sound plays for what is set in Settings → Notifications & sounds and saved on this
 // computer. Everywhere in the app that should make a sound calls playSound().
@@ -156,14 +156,14 @@ export const SOUND_FILES: Record<
   dewdrop: { label: 'Dewdrop', url: dewdropFile },
   starfall: { label: 'Starfall', url: starfallFile },
   pebble: { label: 'Pebble', url: pebbleFile },
-  // 0.2.2, from the "no answer" round: offered for any short sound.
+  // From the "no answer" round: offered for any short sound.
   pluck: { label: 'Pluck', url: pluckFile },
   fade: { label: 'Fade', url: fadeFile },
-  // Oct 17 (0.7.0): a quick upward whoosh into a chime.
+  // A quick upward whoosh into a chime.
   comet: { label: 'Comet', url: cometFile },
-  // 0.7.0: the new default message sound (a gentle low whoosh into a mellow bell).
+  // The new default message sound (a gentle low whoosh into a mellow bell).
   lowComet: { label: 'Low comet', url: lowCometFile },
-  // Oct 17 (0.7.0): the night-sky set. Hollow wood and Night breeze are the friend online and
+  // The night-sky set. Hollow wood and Night breeze are the friend online and
   // friend request defaults, Lantern the constellation message default.
   twinStars: { label: 'Twin stars', url: twinStarsFile },
   constellation: { label: 'Constellation', url: constellationFile },
@@ -206,7 +206,7 @@ export const SOUND_FILES: Record<
   steelDrums: { label: 'Steel drums', url: ringInSteelFile, ring: 'in', loop: 2.8 },
   vibesRing: { label: 'Vibes', url: ringInVibesFile, ring: 'in', loop: 2.8 },
   digitalBells: { label: 'Digital bells', url: ringInFmbellsFile, ring: 'in', loop: 2.8 },
-  // Oct 29, 2026 (tools/sounds/defaults2026.py): Chip's picks, now the call sounds and the only
+  // The picked call sounds, now and the only
   // choices in those rows. The older call sounds above stay in the app, just not offered there.
   whistleUp: { label: 'Whistle up', url: whistleUpFile },
   whistleDown: { label: 'Whistle down', url: whistleDownFile },
@@ -214,7 +214,7 @@ export const SOUND_FILES: Record<
   bubbleOut: { label: 'Bubble', url: bubbleOutFile },
   doowop: { label: 'Doo-wop', url: ringInDoowopFile, ring: 'in', loop: 2.4 },
   humHum: { label: 'Hum hum', url: ringOutHumFile, ring: 'out', loop: 2.0 },
-  // Oct 30, 2026: Chip's picks from the soft round. The only choices in the message, login, log
+  // The picks from the soft round. The only choices in the message, login, log
   // out and message sent rows; the older sounds stay in the app for constellation / friend rows.
   mmHm: { label: 'Mm-hm', url: msgMmhmFile },
   nudge: { label: 'Nudge', url: msgNudgeFile },
@@ -227,7 +227,7 @@ export const SOUND_FILES: Record<
   mmHmQ: { label: 'Mm-hm?', url: msgMmhmQFile },
   starNudge: { label: 'Star nudge', url: msgStarNudgeFile },
   ripple: { label: 'Ripple', url: msgRippleFile },
-  // Nov 5, 2026: Duskwing is the default, Low glow the other sung one, Glo-bot the talking chord.
+  // Duskwing is the default, Low glow the other sung one, Glo-bot the talking chord.
   // Glo-fly hummed (Oct 30 default) and Dawn hum stay here but aren't offered.
   duskwing: { label: 'Duskwing', url: loginDuskwingFile },
   lowGlow: { label: 'Low glow', url: loginLowGlowFile },
@@ -249,8 +249,8 @@ export const SOUND_FILES: Record<
 }
 
 /**
- * The rows that offer a fixed set (and None): the call rows (Oct 29, 2026) and the message, login,
- * log out and message sent rows (Oct 30). Kept in step with the settings check (main app-settings.ts
+ * The rows that offer a fixed set (and None): the call rows and the message, login,
+ * log out and message sent rows. Kept in step with the settings check (main app-settings.ts
  * and apps/web/src/bridge/settings.ts). Rows not listed offer every older short sound.
  */
 export const ROW_CHOICES = {
@@ -354,7 +354,7 @@ export function playSound(name: SoundName): void {
 }
 
 /**
- * Oct 30, 2026: plays a sound and resolves once it has finished (at once if it doesn't play).
+ * Plays a sound and resolves once it has finished (at once if it doesn't play).
  * Quitting Glofly waits on this so the log-off sound isn't cut off.
  */
 export function playSoundToEnd(name: SoundName): Promise<void> {
@@ -457,7 +457,7 @@ function bufferOf(url: string): Promise<AudioBuffer> {
 
 /**
  * Loops one sound until the returned function is called. Sounds made as a loop cycle repeat
- * exactly at their cycle length (no gap from the file's own padding); Chip's original long
+ * exactly at their cycle length (no gap from the file's own padding); the original long
  * recordings simply start over at the end.
  */
 function loopSound(file: SoundFile, volume: number): () => void {

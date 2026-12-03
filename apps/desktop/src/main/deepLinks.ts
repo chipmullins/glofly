@@ -4,7 +4,7 @@ import { friendLinkCodeFrom } from '@glofly/shared/friendLinks'
 import { showWindow } from './app-settings'
 import type { DeepLink } from '../preload/api-types'
 
-// 0.8.0: glofly:// links. "Open in Glofly" on a friend's invite page (glofly.app/i/<code>) opens
+// glofly:// links. "Open in Glofly" on a friend's invite page (glofly.app/i/<code>) opens
 // glofly://i/<code>; a constellation invite page (glofly.app/c/<code>) opens glofly://c/<code>.
 // Windows hands the link to a new Glofly as a command-line argument, which the
 // one-Glofly-at-a-time lock passes to the running copy (second-instance); macOS sends `open-url`.

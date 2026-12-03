@@ -1521,7 +1521,7 @@
   color: var(--glo-muted);
 }
 
-/* Add people (0.5.2): sections, search and the "group is full" note */
+/* Add people: sections, search and the "group is full" note */
 .add-to-call-section {
   margin: 10px 10px 4px;
   font-size: 12px;
@@ -1543,7 +1543,7 @@
   color: var(--glo-muted);
 }
 
-/* On your own in a group call (0.5.2): the last minute's countdown, with Stay */
+/* On your own in a group call: the last minute's countdown, with Stay */
 .call-solo {
   align-items: center;
 }
@@ -1884,7 +1884,7 @@
   text-decoration: underline;
   cursor: pointer;
 }
-/* ---------- Call view controls (0.2.1): pin someone or the screen, full screen one tile ---------- */
+/* ---------- Call view controls: pin someone or the screen, full screen one tile ---------- */
 
 /* Hover buttons in a tile's top-right corner (and the shared screen's) */
 .call-tile-actions {

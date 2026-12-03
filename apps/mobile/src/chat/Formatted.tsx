@@ -12,7 +12,7 @@ import {
 } from '@glofly/shared'
 import { Text } from '@/ui/kit'
 
-// A message's text with its formatting on phones (0.9.3, same rules as desktop: shared format.ts).
+// A message's text with its formatting on phones (same rules as desktop: shared format.ts).
 // `renderPlain` draws each plain piece (mentions, emoji) so mentions still work inside bold or
 // quotes. Code blocks are a dark panel with editor colors in both themes; spoilers hide until tapped.
 

@@ -1,4 +1,4 @@
-// 0.9.3 Settings → Connections (approved boards 6, 8): link Steam, Twitch and Kick.
+// 0.9.3 Settings → Connections (8): link Steam, Twitch and Kick.
 //
 //   GET    /connections                     what's linked, and which sites this server has set up
 //   POST   /connections/:provider/start     → { url } to open in the browser (sign in there)

@@ -9,7 +9,7 @@ import { users } from "../db/schema";
 import { noteGiphyCall } from "./gifMeter";
 import { redis } from "../redis";
 
-// GIFs (0.5.0) from GIPHY. Google shut down Tenor's API for other apps in 2026, so GIPHY it is.
+// GIFs from GIPHY. Google shut down Tenor's API for other apps in 2026, so GIPHY it is.
 //
 // The GIPHY key stays here on the server (GIPHY_API_KEY in deploy/.env): the apps ask Glofly
 // for trending / search results, and Glofly asks GIPHY. A GIF message keeps only GIPHY's id; the

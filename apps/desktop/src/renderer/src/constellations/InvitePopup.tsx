@@ -6,7 +6,7 @@ import { notify, shouldNotify } from '../lib/notify'
 import { ConstellationIcon } from './bits'
 import { GalaxyIcon } from './sky'
 
-// 0.7.1: someone invites you to a constellation: it pops up straight away, on Glofly home and on
+// Someone invites you to a constellation: it pops up straight away, on Glofly home and on
 // the night side alike (bottom right, in the night style), with Join and Decline. It also stays
 // on your Constellations dashboard under Invites until you answer.
 
@@ -25,7 +25,7 @@ export default function InvitePopup({
       window.glofly.onEvent((event) => {
         if (event.type !== 'constellation:invited') return
         playSound('friendRequest')
-        // 0.9.3: a Windows notification too while Glofly isn't in front (Open brings it up).
+        // A Windows notification too while Glofly isn't in front (Open brings it up).
         if (shouldNotify()) {
           const inv = event.invite
           const first = inv.by.displayName.trim().split(/\s+/)[0] || inv.by.username

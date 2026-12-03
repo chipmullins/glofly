@@ -31,9 +31,9 @@ export type AttachmentInfo = {
   height: number | null;
   /** Voice messages only */
   voice: VoiceInfo | null;
-  /** Videos only (0.5.0): length and size (the type stays on the server) */
+  /** Videos only: length and size (the type stays on the server) */
   video: Omit<VideoInfo, "mime"> | null;
-  /** A sticker (0.5.0): shown without a bubble */
+  /** A sticker: shown without a bubble */
   sticker?: boolean;
 };
 
@@ -55,7 +55,7 @@ export function voiceFormat(data: Buffer): "webm" | "ogg" | "m4a" | null {
 export function keysFor(a: { id: string; conversationId: string; kind: AttachmentKind }): string[] {
   const dir = `attachments/${a.conversationId}/${a.id}`;
   // voice.m4a: a voice message turned into AAC for iPhones (only exists once one asked for it).
-  // poster.webp: a video's picture (0.5.0).
+  // poster.webp: a video's picture.
   return a.kind === "image"
     ? [`${dir}/preview.webp`, `${dir}/full.webp`]
     : [`${dir}/file.bin`, `${dir}/voice.m4a`, `${dir}/poster.webp`];

@@ -61,7 +61,7 @@ function WelcomeFlow() {
   const [email, setEmail] = useState('')
   const [inviting, setInviting] = useState(false)
   const [inviteNote, setInviteNote] = useState<Note>(null)
-  // 0.8.0: "Share your invite link"; email one step away
+  // "Share your invite link"; email one step away
   const [emailOpen, setEmailOpen] = useState(false)
   useEffect(() => {
     if (step === 3) void loadFriendLink()
@@ -72,7 +72,7 @@ function WelcomeFlow() {
   }
 
   const done = () => void finishWelcome(user.id)
-  // 0.12.0: the last step shows the new layout and the chat style, then "Start chatting".
+  // The last step shows the new layout and the chat style, then "Start chatting".
 
   async function photo() {
     const pick = await chooseFrom(
@@ -448,7 +448,7 @@ function WelcomeFlow() {
                 <Text display size={28} style={{ textAlign: 'center' }}>
                   You’re all set. Glow on!
                 </Text>
-                {/* 0.12.0: find your way around (the new layout) */}
+                {/* Find your way around (the new layout) */}
                 <View style={{ gap: 12, alignSelf: 'stretch', paddingHorizontal: 8 }} accessibilityLabel="Find your way around">
                   {[
                     'Chats show everyone on the left with their picture and name. Prefer cards? Settings → Appearance → Chat style → Moments.',

@@ -5,7 +5,7 @@ import { clockTime } from '../lib/time'
 import EmojiText from './EmojiText'
 import './CxEventLine.css'
 
-// 0.7.5 Constellations polish, "Little celebrations" (the approved Celebrations board): the line
+// "Little celebrations": the line
 // a constellation posts when someone joins ("Priya joined Firefly Guild. Say hi!", with a Say hi
 // button that waves 👋 at them) and its member milestones / birthdays (a card with a firefly
 // burst, Replay to see it again).

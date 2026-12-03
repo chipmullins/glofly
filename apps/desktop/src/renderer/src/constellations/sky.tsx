@@ -13,7 +13,7 @@ export function Firefly({
   className
 }: {
   width: number
-  /** Wing beat in ms (the mockup's --flap) */
+  /** Wing beat in ms */
   flap?: number
   className?: string
 }): React.JSX.Element {
@@ -187,7 +187,7 @@ export function WanderingFireflies({
 }): React.JSX.Element {
   const els = useRef<(HTMLDivElement | null)[]>([])
   const orbiters = useMemo<Orbiter[]>(() => {
-    // The transition's sky (seed 7) draws its stars and swarm first, like the approved canvas.
+    // The transition's sky (seed 7) draws its stars and swarm first, like.
     const rnd = seed === 7 ? afterSwarm() : seeded(seed)
     return spots.map((o, i) => ({
       ...o,

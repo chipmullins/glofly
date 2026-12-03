@@ -24,7 +24,7 @@ import { haptic } from '@/constellations/motion'
 import { runDetail, SettingsScreen, useSettingsDetail } from '@/constellations/settingsKit'
 import { Caps, Chip, ConstellationIcon, N, NightField, Segmented } from '@/constellations/ui'
 
-// Overview (canvas board 7b): icon, name, banner color, who can join, kind and tags, description.
+// Overview: icon, name, banner color, who can join, kind and tags, description.
 
 const WHO: { id: ConstellationVisibility; name: string; flex?: number }[] = [
   { id: 'invite', name: 'Invite only' },

@@ -1,7 +1,7 @@
 import './updater.css'
 import type { LaunchUpdateView } from '../../../preload/launch-update'
 
-// 0.8.6: the launch updater window's page. It has no access to anything: the main process
+// The launch updater window's page. It has no access to anything: the main process
 // (src/main/launchUpdate.ts) calls window.gfUpdate(view) with what to show.
 
 const MB = 1024 * 1024

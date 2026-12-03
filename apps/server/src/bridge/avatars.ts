@@ -8,7 +8,7 @@ import { BOT_TOKEN_VALUE } from "./discordApi";
 // Discord → Glofly: a Discord person's picture is copied once into Glofly's storage and served
 // from GET /bridge/avatars/<discordUserId>/<hash> (so Glofly apps never load anything from Discord).
 //
-// Glofly → Discord (Nov 28): Discord loads a webhook's avatar_url itself, without signing in, so
+// Glofly → Discord: Discord loads a webhook's avatar_url itself, without signing in, so
 // the usual /avatars/<user>/<version> (signed-in only) never worked: Glofly people showed with
 // Discord's default picture. The bridge now hands Discord a signed address instead,
 // /bridge/glofly-avatars/<user>/<version>/<sig>.png. Only the server can make one (the signature
@@ -32,7 +32,7 @@ export async function saveDiscordAvatar(uid: string, hash: string): Promise<bool
     if (data.length > 2 * 1024 * 1024) return false;
     const webp = await sharp(data, { limitInputPixels: 4_000_000 }).resize(128, 128, { fit: "cover" }).webp({ quality: 82 }).toBuffer();
     await storage.put(key, webp, "image/webp");
-    // Only a memory of what's already saved: start over past 5,000 (robustness round, Nov 14).
+    // Only a memory of what's already saved: start over past 5,000 (robustness round).
     if (savedAvatars.size >= 5000) savedAvatars.clear();
     savedAvatars.add(key);
     return true;

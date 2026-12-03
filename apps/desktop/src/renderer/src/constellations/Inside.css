@@ -1071,13 +1071,13 @@
   opacity: 0.7;
 }
 
-/* Right-click a nebula → Pin to Glofly dock (board 14). */
+/* Right-click a nebula → Pin to Glofly dock. */
 .cx-menu-item--pin {
   color: #ffb347;
   font-weight: 700;
 }
 
-/* 0.7.1: the settings gear beside the constellation's name (people who can change settings) */
+/* The settings gear beside the constellation's name (people who can change settings) */
 .cx-side-banner-row h1 {
   flex: 1;
 }
@@ -1085,7 +1085,7 @@
   flex: none;
 }
 
-/* Communities round (Nov 2026): buttons under a bot's message (approved canvas board 4). */
+/* Buttons under a bot's message. */
 .cx-bot-buttons {
   display: flex;
   flex-wrap: wrap;
@@ -1151,7 +1151,7 @@
   color: var(--glo-muted);
   font-weight: 600;
 }
-/* Communities round: a bridge reads this nebula (messages:read) */
+/* A bridge reads this nebula (messages:read) */
 .cx-shared-note {
   display: flex;
   align-items: center;
@@ -1165,7 +1165,7 @@
   flex: none;
 }
 
-/* ---------- 0.12.0 board 1: "You" and "Manage"/"Options" (labeled, so it's clear which is which) */
+/* ---------- 0.12.0: "You" and "Manage"/"Options" (labeled, so it's clear which is which) */
 .cx-home-glofly {
   width: 32px;
   height: auto;
@@ -1217,7 +1217,7 @@
   background: rgba(255, 255, 255, 0.1);
 }
 
-/* ---------- 0.12.0 board 3: the quiet banner (every look) */
+/* ---------- 0.12.0: the quiet banner (every look) */
 .cx-side-banner.cx-side-banner--quiet {
   height: auto;
   margin: 10px 8px 4px;

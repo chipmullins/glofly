@@ -1,4 +1,4 @@
-// 0.5.0: the sound that goes with a shared screen or window (Broadcast now, and sharing in a call).
+// The sound that goes with a shared screen or window (Broadcast now, and sharing in a call).
 //
 // What this computer can do (screenSoundSupport):
 //   'app'    Windows 10 2004+ and macOS 14.2+: only the shared app's sound (a window), or the
@@ -141,7 +141,7 @@ export function startScreenSound(
           })
         } else if (m?.type === 'error') {
           console.warn('[screen sound]', m.message)
-          // Oct 30, 2026: these used to vanish; Control → Errors shows them now.
+          // These used to vanish; Control → Errors shows them now.
           reportProblem(`Screen sound: ${m.message}`, 'screen sound')
           answer({ ok: false })
         } else if (m?.type === 'note') {

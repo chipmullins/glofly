@@ -217,7 +217,7 @@ import type {
 } from '../preload/api-types'
 import { request as apiRequest } from './api'
 
-// 0.11.4: your phone can change "Show what I'm playing" on this computer (Windows: game detection).
+// Your phone can change "Show what I'm playing" on this computer (Windows: game detection).
 if (process.platform === 'win32') onRemoteActivity(applyRemoteActivity)
 
 // Colors for the minimize / maximize / close buttons, matching each screen and theme.
@@ -233,7 +233,7 @@ const titleBarFor = (screen: WindowTheme): (typeof TITLE_BAR)[keyof typeof TITLE
 
 /** Which screen each window is showing, so its window buttons can follow theme changes. */
 const screenOf = new Map<number, WindowTheme>()
-/** The exact colors under each window's buttons, as the page last reported them (2.0). */
+/** The exact colors under each window's buttons, as the page last reported them. */
 const titleBarColorOf = new Map<number, { color: string; symbolColor: string; height: number }>()
 const titleBarOf = (
   window: BrowserWindow
@@ -250,12 +250,12 @@ if (isSecondWindow) app.setPath('userData', `${app.getPath('userData')}-second`)
 // Only one Glofly at a time (per sign-in folder). Opening it again, say while it's in the
 // tray, brings the existing window forward instead.
 // A Jump List task (Windows) arrives this way too: see shortcuts.ts.
-// 0.8.0: a glofly:// link (a friend's invite link) arrives the same way on Windows (deepLinks.ts).
+// A glofly:// link (a friend's invite link) arrives the same way on Windows (deepLinks.ts).
 if (!app.requestSingleInstanceLock()) app.quit()
 else
   app.on('second-instance', (_event, argv) => {
     if (!handleDeepLinkArgv(argv)) handleSecondInstance(argv)
-    // 0.8.6: while the updater window is up, it comes forward (a link or Jump List task waits
+    // While the updater window is up, it comes forward (a link or Jump List task waits
     // for Glofly's window, which picks it up when it opens).
     focusLaunchWindow()
   })
@@ -269,7 +269,7 @@ protocol.registerSchemesAsPrivileged([
   // corsEnabled: the window can draw a profile photo onto a canvas (notification pictures).
   {
     scheme: MEDIA_SCHEME,
-    // stream: videos (0.5.0) play while they load, and can be skipped through (Range requests).
+    // stream: videos play while they load, and can be skipped through (Range requests).
     privileges: {
       standard: true,
       secure: true,
@@ -309,7 +309,7 @@ function createWindow(): void {
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       sandbox: true,
-      // 0.9.3: only for Watch Together's player page with Twitch and Kick (main/watchView.ts).
+      // Only for Watch Together's player page with Twitch and Kick (main/watchView.ts).
       webviewTag: true,
       // The accent is known before the page draws, so it never flashes the wrong color.
       additionalArguments: appearanceArgs()
@@ -357,7 +357,7 @@ function createWindow(): void {
     if (details.url.startsWith('https://') || details.url === 'mailto:support@glofly.app') {
       shell.openExternal(details.url)
     }
-    // Communities round: a cfx.re/join card's Join opens FiveM / RedM into that server (only
+    // A cfx.re/join card's Join opens FiveM / RedM into that server (only
     // their own connect links, nothing else in those schemes).
     if (/^(fivem|redm):\/\/connect\/cfx\.re\/join\/[a-z0-9]{4,12}$/.test(details.url)) {
       void shell.openExternal(details.url)
@@ -574,7 +574,7 @@ function registerIpcHandlers(): void {
       ? inviteByEmail(email)
       : invalid
   )
-  // 0.8.0: shareable friend invite links.
+  // Shareable friend invite links.
   const isLinkCode = (code: unknown): code is string =>
     typeof code === 'string' && FRIEND_LINK_PATTERN.test(code)
   ipcMain.handle('friends:my-link', (event) => (fromApp(event) ? myFriendLink() : invalid))
@@ -706,7 +706,7 @@ function registerIpcHandlers(): void {
     return (
       keys.length > 0 &&
       keys.every((k) => PROFILE_KEYS.includes(k)) &&
-      // 0.9.1: pronouns, board, privacy, header position (the server checks the details).
+      // pronouns, board, privacy, header position (the server checks the details).
       (c.pronouns === undefined ||
         c.pronouns === null ||
         (typeof c.pronouns === 'string' && c.pronouns.length <= 80)) &&
@@ -824,7 +824,7 @@ function registerIpcHandlers(): void {
       return apiRequest(method, path as string, body ?? undefined)
     }
   )
-  // Campfire (Nov 2026): one gateway for the tabletop's routes (/campfire/…), its uploads (checked
+  // Campfire: one gateway for the tabletop's routes (/campfire/…), its uploads (checked
   // by kind, type and size here; the server checks the bytes again) and token drags (live).
   ipcMain.handle('campfire:request', (event, method: unknown, path: unknown, body: unknown) => {
     if (!fromApp(event) || !isCampfirePath(method, path, body)) return invalid
@@ -850,7 +850,7 @@ function registerIpcHandlers(): void {
       return
     sendCampfireMove(tokenId, Math.round(x), Math.round(y))
   })
-  // Communities round: Settings → Connected apps and Developer (Sign in with Glofly).
+  // Settings → Connected apps and Developer (Sign in with Glofly).
   ipcMain.handle('apps:request', (event, method: unknown, path: unknown, body: unknown) => {
     if (!fromApp(event) || !isAppsRequest(method, path, body)) return invalid
     return apiRequest(method as 'GET', path as string, body ?? undefined)
@@ -858,7 +858,7 @@ function registerIpcHandlers(): void {
   ipcMain.handle(
     'constellations:set-icon',
     (event, id: unknown, data: unknown, type: unknown, which: unknown = 'icon') => {
-      // 0.7.5: the same for the banner photo (which: 'banner').
+      // The same for the banner photo (which: 'banner').
       if (
         !fromApp(event) ||
         !isUserId(id) ||
@@ -877,7 +877,7 @@ function registerIpcHandlers(): void {
       })
     }
   )
-  // Communities round 2: a constellation's new emoji or sticker (the server cleans the picture).
+  // A constellation's new emoji or sticker (the server cleans the picture).
   ipcMain.handle(
     'constellations:add-emoji',
     (event, id: unknown, data: unknown, type: unknown, options: unknown) => {
@@ -971,13 +971,13 @@ function registerIpcHandlers(): void {
         ? sendMessage(id, body, replyTo ?? undefined, attachmentIds ?? undefined, {
             lantern: (options as { lantern?: unknown } | null)?.lantern === true,
             clientId: clientIdOf((options as { clientId?: unknown } | null)?.clientId),
-            // Communities round 2: custom emoji ids (plain ids, at most 30)
+            // Custom emoji ids (plain ids, at most 30)
             ...(Array.isArray((options as { emojis?: unknown } | null)?.emojis) &&
             (options as { emojis: unknown[] }).emojis.length <= 30 &&
             (options as { emojis: unknown[] }).emojis.every(isUserId)
               ? { emojis: (options as { emojis: string[] }).emojis }
               : {}),
-            // Communities round: a reply in a thread (maybe also shown in the nebula)
+            // A reply in a thread (maybe also shown in the nebula)
             ...(isUserId((options as { threadId?: unknown } | null)?.threadId)
               ? {
                   threadId: (options as { threadId: string }).threadId,
@@ -1082,7 +1082,7 @@ function registerIpcHandlers(): void {
       }
       if (data.byteLength === 0)
         return { ok: false, error: 'invalid', message: 'That file is empty.' }
-      // Videos (0.5.0) may be bigger; the server checks they really are videos.
+      // Videos may be bigger; the server checks they really are videos.
       if (data.byteLength > (looksLikeVideo(name) ? VIDEO_MAX_BYTES : FILE_MAX_BYTES)) {
         return {
           ok: false,
@@ -1134,7 +1134,7 @@ function registerIpcHandlers(): void {
       isUserId(messageId) &&
       typeof emoji === 'string' &&
       emoji.length > 0 &&
-      // Communities round 2: ":name:" or ":name:#<emoji id>" (a custom emoji)
+      // ":name:" or ":name:#<emoji id>" (a custom emoji)
       emoji.length <= 72 &&
       typeof on === 'boolean'
         ? reactToMessage(id, messageId, emoji, on)
@@ -1143,7 +1143,7 @@ function registerIpcHandlers(): void {
   ipcMain.handle('conversations:read', (event, id: unknown) =>
     fromApp(event) && isUserId(id) ? markRead(id) : invalid
   )
-  // 0.9.3: forwarding (the server checks every place; this only checks the shape).
+  // Forwarding (the server checks every place; this only checks the shape).
   ipcMain.handle('conversations:forward', (event, id: unknown, to: unknown, note: unknown) =>
     fromApp(event) &&
     isUserId(id) &&
@@ -1226,7 +1226,7 @@ function registerIpcHandlers(): void {
   ipcMain.handle('calls:add', (event, id: unknown, userIds: unknown) =>
     fromApp(event) && isUserId(id) && isPeople(userIds) ? addToCall(id, userIds) : invalid
   )
-  // Watch Together (0.5.0). Only well-formed values reach the server.
+  // Watch Together. Only well-formed values reach the server.
   const isWatchControl = (v: unknown): v is 'everyone' | 'starter' =>
     v === 'everyone' || v === 'starter'
   const isLink = (v: unknown): v is string =>
@@ -1287,7 +1287,7 @@ function registerIpcHandlers(): void {
   ipcMain.on('app:open-privacy-settings', (event, pane: unknown) => {
     if (isAppUrl(event.senderFrame?.url ?? '') && isPrivacyPane(pane)) openMacPrivacySettings(pane)
   })
-  // 0.5.0: the sound that goes with a shared screen or window (screenSound/index.ts).
+  // The sound that goes with a shared screen or window (screenSound/index.ts).
   ipcMain.handle('screen-sound:support', (event) =>
     fromApp(event) ? screenSoundSupport() : 'none'
   )
@@ -1327,7 +1327,7 @@ function registerIpcHandlers(): void {
       if (!overlayNotification(notification)) showNotification(notification, icon)
     }
   })
-  // Oct 30, 2026: Settings' "Send a test" and the first sign-in on a Mac (see notifications.ts).
+  // Settings' "Send a test" and the first sign-in on a Mac (see notifications.ts).
   ipcMain.handle('notifications:test', (event, welcome: unknown) =>
     fromApp(event) ? showTestNotification(icon, welcome === true) : false
   )
@@ -1372,7 +1372,7 @@ function registerIpcHandlers(): void {
   ipcMain.handle('updates:status', (event) => (fromApp(event) ? updateReady() : null))
   ipcMain.handle('updates:check-now', (event) => (fromApp(event) ? checkNow() : 'unavailable'))
   ipcMain.handle('app:update-required', (event) => (fromApp(event) ? getUpdateRequired() : null))
-  // "Glofly is paused" (0.4.0): is it, and "Try again" (asks the server now).
+  // "Glofly is paused": is it, and "Try again" (asks the server now).
   ipcMain.handle('app:paused', (event) => (fromApp(event) ? getPaused() : null))
   ipcMain.handle('app:check-paused', (event) => (fromApp(event) ? checkPausedNow() : null))
   ipcMain.handle('reports:send', (event, report: unknown) =>
@@ -1449,7 +1449,7 @@ function registerIpcHandlers(): void {
       return { state: 'expired' }
     return thenGoLive(qrPoll(id, secret))
   })
-  // 0.7.3: two-step settings, quiet hours, pins, mark unread, send later.
+  // two-step settings, quiet hours, pins, mark unread, send later.
   // Jump List / Dock menu: the action waiting for the window (see shortcuts.ts).
   ipcMain.handle('shortcuts:take', (event) =>
     isAppUrl(event.senderFrame?.url ?? '') ? takePendingShortcut() : null
@@ -1512,10 +1512,10 @@ app.whenReady().then(() => {
   loadAppSettings()
   configurePauseChecks(API_URL)
   registerIpcHandlers()
-  // 0.9.3: presses on Glofly's Windows notifications (also from Action Center after a restart).
+  // Presses on Glofly's Windows notifications (also from Action Center after a restart).
   listenToNotificationPresses()
   startIdleWatch()
-  // 0.8.6: the updater window checks for a new version first (and installs it) before Glofly
+  // The updater window checks for a new version first (and installs it) before Glofly
   // opens. When nothing's new, or it can't check, it hands over to openGlofly.
   void updateOnLaunch(openGlofly)
 })

@@ -76,10 +76,10 @@ const statusSchema = z.object({
     .transform((t) => (t === "" ? null : t))
     .nullable()
     .optional(),
-  // 0.8.0: when the custom status clears itself; the end time is worked out here, never trusted
+  // When the custom status clears itself; the end time is worked out here, never trusted
   // from the app. Older apps don't send it: their text stays until changed (as before).
   statusClearAfter: z.enum(STATUS_CLEAR_AFTER).optional(),
-  // 0.8.0: the app's IANA time zone, for "Today" and "This week" (Glofly's own zone if missing).
+  // The app's IANA time zone, for "Today" and "This week" (Glofly's own zone if missing).
   timeZone: z.string().max(64).refine(isTimeZone, "That isn't a time zone.").optional(),
 });
 
@@ -102,14 +102,14 @@ async function myStatus(userId: string) {
   return {
     status: row.status,
     statusText: expired ? null : row.statusText,
-    // 0.8.0: only ever sent to you (friends just see the text).
+    // Only ever sent to you (friends just see the text).
     statusTextEndsAt: !expired && row.statusText ? (row.statusTextExpiresAt?.toISOString() ?? null) : null,
     activity,
     activityFromSteam: activity ? await activityFromSteamOnly(userId) : false,
   };
 }
 
-// PUT /users/me/activity-sharing  { share?: boolean, hide?: string }  (0.11.4)
+// PUT /users/me/activity-sharing  { share?: boolean, hide?: string }
 // From a phone: turn "Show what I'm playing" on or off, or stop showing one game, on your open
 // Glofly computers (the setting lives on each computer). 409 when none can take it.
 const sharingSchema = z
@@ -185,7 +185,7 @@ const settingsSchema = z
     showTyping: z.boolean(),
     friendRequests: z.enum(["everyone", "nobody"]),
     onlineAlerts: z.boolean(),
-    // Oct 30, 2026: All friends / Selected friends / None (newer apps; older ones send onlineAlerts).
+    // All friends / Selected friends / None (newer apps; older ones send onlineAlerts).
     onlineAlertsMode: z.enum(["all", "selected", "none"]),
     showGlows: z.boolean(),
   })
@@ -233,7 +233,7 @@ usersRouter.patch("/me/settings", searchLimiter, async (req, res) => {
 
   // Friends see the change right away.
   if (before.showLastSeen !== after.showLastSeen) await announcePresence(myId, emitToUser, true);
-  // 0.8.3: glows appear or disappear on your other devices at once.
+  // Glows appear or disappear on your other devices at once.
   if (before.showGlows !== after.showGlows) emitToUser(myId, "social:changed", {});
   if (before.readReceipts !== after.readReceipts) {
     for (const id of [myId, ...(await chatPartnersOf(myId))]) emitToUser(id, "conversations:changed", {});
@@ -381,7 +381,7 @@ friendsRouter.post("/requests", requestLimiter, async (req, res) => {
     res.status(403).json(MANAGED_BY_FAMILY);
     return;
   }
-  // 0.8.2: Lockdown (Glofly Control) holds back accounts under a day old.
+  // Lockdown (Glofly Control) holds back accounts under a day old.
   if (await lockedDown(myId)) {
     res.status(403).json(LOCKDOWN_MESSAGE);
     return;
@@ -522,7 +522,7 @@ friendsRouter.delete("/:userId", async (req, res) => {
   res.status(204).end();
 });
 
-// POST /friends/invite  { email } — "Invite your friends" (0.3.0): emails them a link to join.
+// POST /friends/invite  { email } — "Invite your friends": emails them a link to join.
 // Always says "Invite sent" for an address that already has an account (see friends/invites.ts).
 const inviteLimiter = perUser("friends:invite", 24 * 60 * 60 * 1000, FRIEND_INVITES_PER_DAY * 2, "You've sent a lot of invites today. Try again tomorrow.");
 friendsRouter.post("/invite", inviteLimiter, async (req, res) => {
@@ -550,7 +550,7 @@ friendsRouter.post("/invite", inviteLimiter, async (req, res) => {
   res.status(status).json({ error: result.reason, message });
 });
 
-// PUT /friends/:userId/online-alert  { on } — "Notify me when they come online" (0.3.0).
+// PUT /friends/:userId/online-alert  { on } — "Notify me when they come online".
 friendsRouter.put("/:userId/online-alert", searchLimiter, async (req, res) => {
   const them = userIdParam.safeParse(req.params.userId);
   const body = z.object({ on: z.boolean() }).safeParse(req.body);
@@ -569,7 +569,7 @@ friendsRouter.put("/:userId/online-alert", searchLimiter, async (req, res) => {
     return;
   }
   await setOnlineAlert(myId, them.data, body.data.on);
-  // Oct 30, 2026: ringing the bell while "Friends coming online" is None switches it to Selected
+  // Ringing the bell while "Friends coming online" is None switches it to Selected
   // friends, so the bell always does what it shows.
   let mode: "all" | "selected" | "none" | undefined;
   if (body.data.on) {

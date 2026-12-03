@@ -1,4 +1,4 @@
-/* Campfire (Nov 2026): the tabletop's own full layer, always in the dark call colors of the
+/* Campfire: the tabletop's own full layer, always in the dark call colors of the
    approved boards (docs/design/campfire: Main, Player, Start, Builder, Round), Outfit + DM Sans.
    Its colors are tokens here so High contrast (Settings → Appearance) can raise them. */
 
@@ -654,7 +654,7 @@
   /* The window's title bar area (Windows/Mac): buttons stay clickable. */
   -webkit-app-region: no-drag;
 }
-/* 0.11.2: Windows draws minimize / maximize / close over the top-right corner; Leave table stays
+/* Windows draws minimize / maximize / close over the top-right corner; Leave table stays
    clear of them, and the empty part of the bar drags the window like every other top bar. */
 .has-titlebar .cf-head {
   padding-right: 162px;
@@ -1185,7 +1185,7 @@
 .cf-table--player .cf-left {
   background: var(--cf-panel);
 }
-/* Side panel tabs: pills like the approved boards; they wrap (game masters have eight). */
+/* Side panel tabs: pills like; they wrap (game masters have eight). */
 .cf-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -1952,7 +1952,7 @@ button.cf-stat:hover {
   padding-top: 12px;
   border-top: 1px solid var(--cf-line);
 }
-/* 0.11.2: first in the panel (no sheet above it), it starts at the top with no divider. */
+/* First in the panel (no sheet above it), it starts at the top with no divider. */
 .cf-new-char:first-child {
   margin-top: 0;
   padding-top: 0;
@@ -2354,7 +2354,7 @@ input.cf-ml-name {
   background: var(--cf-surface);
 }
 
-/* 0.11.2: the GM's "Hidden" menu at the table */
+/* The GM's "Hidden" menu at the table */
 .cf-hidden-menu {
   position: relative;
 }
@@ -2410,7 +2410,7 @@ input.cf-ml-name {
   margin: 10px 0 0;
 }
 
-/* 0.11.2: the die tumbles in as a roll card pops up (everyone sees sheet rolls land). */
+/* The die tumbles in as a roll card pops up (everyone sees sheet rolls land). */
 .cf-rollcard .cf-die {
   animation: cf-die-tumble 620ms cubic-bezier(0.2, 0.8, 0.25, 1.15);
 }
@@ -2447,13 +2447,13 @@ input.cf-ml-name {
   }
 }
 
-/* 0.11.2: Roll history → Show older rolls */
+/* Roll history → Show older rolls */
 .cf-rolls-more {
   width: 100%;
   margin-top: 8px;
 }
 
-/* 0.11.3: tokens glide into place (the snap after a drop, and other people's moves arriving a few
+/* Tokens glide into place (the snap after a drop, and other people's moves arriving a few
    times a second); the token being dragged follows the pointer exactly. */
 .cf-token {
   transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.3, 1);
@@ -2467,7 +2467,7 @@ input.cf-ml-name {
   }
 }
 
-/* 0.11.3: aiming an attack: reach and range around the attacker, out-of-range tokens dimmed */
+/* Aiming an attack: reach and range around the attacker, out-of-range tokens dimmed */
 .cf-map--aim .cf-map-svg,
 .cf-map--aim .cf-token {
   cursor: crosshair !important;

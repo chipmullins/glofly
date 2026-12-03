@@ -32,7 +32,7 @@ type ReportDialogProps = {
   message: { id: string; conversationId: string; preview: string } | null
   /** Already blocked: no "Also block" box */
   canBlock: boolean
-  /** Communities round 2: a nebula message (its constellation's moderators see it too) */
+  /** A nebula message (its constellation's moderators see it too) */
   toModerators?: boolean
   onClose: () => void
   onSessionExpired: () => void

@@ -1,4 +1,4 @@
-/* Settings → Profile (0.9.1) */
+/* Settings → Profile */
 .ps {
   display: flex;
   gap: 26px;
@@ -325,7 +325,7 @@
 .ps-add {
   width: 420px;
   max-width: calc(100vw - 40px);
-  /* 0.9.1: one size for every step (picking a kind, finding games, results coming and going) */
+  /* One size for every step (picking a kind, finding games, results coming and going) */
   height: min(560px, calc(100vh - 80px));
   box-sizing: border-box;
   padding: 20px;
@@ -452,7 +452,7 @@
   flex: none;
 }
 
-/* 0.9.1: photo and status moved here from Edit profile */
+/* Photo and status moved here from Edit profile */
 .ps-photo-row {
   display: flex;
   align-items: center;

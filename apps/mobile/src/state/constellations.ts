@@ -31,15 +31,15 @@ type State = {
   viewing: string | null
   /** A short message at the bottom of the night side ("You left Night Owls.") */
   toast: string | null
-  /** 0.7.1: nebulas with news for you, for the Chats list */
+  /** Nebulas with news for you, for the Chats list */
   news: NebulaNews[]
-  /** 0.7.1: invites that just arrived (the pop-up), oldest first */
+  /** Invites that just arrived (the pop-up), oldest first */
   invitePopups: InvitePopup[]
-  /** Communities round 2: bumped when Night watch changes (constellation id → count) */
+  /** Bumped when Night watch changes (constellation id → count) */
   watchTick: Record<string, number>
-  /** Communities round 2: bumped when my bans or appeals change */
+  /** Bumped when my bans or appeals change */
   bansTick: number
-  /** 0.12.0: my folders (same on every device) */
+  /** My folders (same on every device) */
   folders: ConstellationFolder[]
 }
 
@@ -131,7 +131,7 @@ export function setPins(pins: PinnedNebula[]) {
 }
 
 let newsTimer: ReturnType<typeof setTimeout> | null = null
-/** 0.7.1: the Chats list's nebulas with news (soon: bursts of activity ask once). */
+/** The Chats list's nebulas with news (soon: bursts of activity ask once). */
 export function refreshNews(soon = false) {
   if (!cxAvailable()) return
   if (newsTimer) return
@@ -289,7 +289,7 @@ function onEvent(e: ServerEvent) {
       if (e.reason === 'banned') set({ bansTick: get().bansTick + 1 })
       return
     }
-    // Communities round 2: a stage started, changed or ended.
+    // A stage started, changed or ended.
     case 'stage:updated': {
       const d = get().details[e.constellationId]
       if (d) {
@@ -298,7 +298,7 @@ function onEvent(e: ServerEvent) {
       }
       return
     }
-    // Communities round 2: Night watch
+    // Night watch
     case 'nightwatch:changed':
     case 'constellation:raid':
       set({ watchTick: { ...get().watchTick, [e.constellationId]: (get().watchTick[e.constellationId] ?? 0) + 1 } })
@@ -308,7 +308,7 @@ function onEvent(e: ServerEvent) {
       set({ bansTick: get().bansTick + 1 })
       refreshCardsSoon()
       return
-    // Communities round 2: a constellation's emoji or stickers changed (the picker reloads).
+    // A constellation's emoji or stickers changed (the picker reloads).
     case 'emoji:changed':
       void import('@/chat/customEmoji').then((m) => m.loadEmojiSets())
       return
@@ -339,7 +339,7 @@ export function startConstellations() {
   })
 }
 
-/** 0.12.0: saves my folders (shows at once; the server cleans them up). */
+/** Saves my folders (shows at once; the server cleans them up). */
 export async function saveFolders(folders: ConstellationFolder[]): Promise<void> {
   set({ folders })
   const r = await cx.saveFolders(folders)

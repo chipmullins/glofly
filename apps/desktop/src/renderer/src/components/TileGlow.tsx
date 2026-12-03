@@ -4,7 +4,7 @@ import { avatarUrl } from '../lib/media'
 import { colorsFor } from '../lib/avatarColors'
 import './TileGlow.css'
 
-// Cameras off, still full of life (0.7.5, CallScreen.dc.html, approved): the tile fills with a
+// Cameras off, still full of life (CallScreen.dc.html): the tile fills with a
 // soft, blurred glow of the person's photo, or of their colors when they have none, with a dark
 // vignette so the round photo and the name stay readable. It's still (only the talking ring
 // pulses), and it sits on its own layer so that pulse never re-blurs it.

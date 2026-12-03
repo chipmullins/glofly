@@ -46,7 +46,7 @@ export function Avatar({ user, size = 40, status, ring, mobile }: { user: Person
   )
 }
 
-/** 0.7.5: when a status changes (not when it first shows), the new dot pops in gently. */
+/** When a status changes (not when it first shows), the new dot pops in gently. */
 function useStatusPop(key: string): Animated.Value {
   const scale = useRef(new Animated.Value(1)).current
   const shown = useRef<string | null>(null)
@@ -67,7 +67,7 @@ export function StatusDot({ status, size = 12, ring, style, mobile }: { status: 
   const pop = useStatusPop(`${status}${mobile ? '-m' : ''}`)
   const color = status === 'online' ? c.online : status === 'away' ? c.away : status === 'dnd' ? c.dnd : c.faint
   if (mobile && status !== 'offline') {
-    // "Active on mobile": a small phone in the status color (0.3.0).
+    // "Active on mobile": a small phone in the status color.
     const w = Math.round(size * 0.78)
     const h = Math.round(size * 1.18)
     return (

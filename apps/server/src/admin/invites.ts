@@ -31,7 +31,7 @@ export function inviteStatus(invite: Invite): InviteStatus {
   return invite.expiresAt.getTime() > Date.now() ? "pending" : "expired";
 }
 
-/** Who's sending: the admin's display name goes in the email ("Chip invited you"). */
+/** Who's sending: the admin's display name goes in the email. */
 export async function inviterName(userId: string | null): Promise<string> {
   if (!userId) return "Glofly";
   const [row] = await db.select({ name: users.displayName }).from(users).where(eq(users.id, userId));
@@ -67,7 +67,7 @@ export async function createInvite(input: {
   displayName: string;
   addFriend: boolean;
   invitedBy: string;
-  /** 0.4.0: a restricted (family-managed) account, set up with a parent's consent. */
+  /** A restricted (family-managed) account, set up with a parent's consent. */
   restricted?: boolean;
 }): Promise<CreateResult> {
   const fields: Record<string, string> = {};

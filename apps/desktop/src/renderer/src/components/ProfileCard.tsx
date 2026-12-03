@@ -46,7 +46,7 @@ export function ProfileHero({
   flies: Fly[]
   sparks: Spark[]
   label?: string
-  /** 0.9.1: their header image (and how far down it shows, 0–100) instead of the night sky */
+  /** Their header image (and how far down it shows, 0–100) instead of the night sky */
   photo?: { url: string; focus: number } | null
   closeLabel: string
   onClose: () => void
@@ -113,13 +113,13 @@ type ProfileCardProps = {
   onOnlineAlert?: (on: boolean) => void
   onClose: () => void
   onSessionExpired: () => void
-  /** 2.0: it's your own card (My games can be edited) */
+  /** it's your own card (My games can be edited) */
   isMe?: boolean
-  /** 0.9.1: open someone from Mutual friends */
+  /** Open someone from Mutual friends */
   onViewPerson?: (person: PublicUser) => void
-  /** 0.9.1: open a constellation from the board or Mutual constellations */
+  /** Open a constellation from the board or Mutual constellations */
   onOpenConstellation?: (id: string) => void
-  /** 0.9.1: your own card: Settings → Profile */
+  /** Your own card: Settings → Profile */
   onEditProfile?: () => void
   /**
    * 0.9.1 "View my profile": your own card as a friend or anyone else sees it (the server works
@@ -215,7 +215,7 @@ export default function ProfileCard({
   const game = playing(presence)
   // 2.0 My games: the pop-out beside the card.
   const [gamesOpen, setGamesOpen] = useState(false)
-  // 0.9.1: it slides out from behind the card (and back) instead of popping in and shoving it over.
+  // It slides out from behind the card (and back) instead of popping in and shoving it over.
   const games = usePresence(gamesOpen)
 
   // 0.9.1 tabs: only the ones with something you may see.
@@ -243,7 +243,7 @@ export default function ProfileCard({
 
   return (
     <div className="dialog-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      {/* The card and (2.0) My games side by side. My games used to sit inside the card, whose
+      {/* The card and My games side by side. My games used to sit inside the card, whose
           scrolling cut off anything beside it, so it never showed. */}
       <div className="profile-wrap" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
         <div
@@ -358,7 +358,7 @@ export default function ProfileCard({
                 </button>
               )}
 
-              {/* 0.9.3: their Steam page (they chose to show it) */}
+              {/* Their Steam page (they chose to show it) */}
               {!preview &&
                 shown.steamUrl &&
                 /^https:\/\/steamcommunity\.com\//.test(shown.steamUrl) && (
@@ -395,7 +395,7 @@ export default function ProfileCard({
                   {shown.realName && <> · their name is {shown.realName}</>}
                 </span>
               </div>
-              {/* 0.9.3 (board 9): live on Twitch or Kick */}
+              {/* Live on Twitch or Kick */}
               {stream && !preview && (
                 <div className="profile-live">
                   <span className="profile-live-text">
@@ -542,7 +542,7 @@ export default function ProfileCard({
                       </button>
                     ))}
                   </div>
-                  {/* 0.12.0: the tab's content scrolls here, so a short window never cuts the card off */}
+                  {/* The tab's content scrolls here, so a short window never cuts the card off */}
                   <div className="profile-tab-scroll">
                   <SteadyPanel resetKey={`${person.id}:${preview ? viewAs : ''}`}>
                     <div
@@ -593,7 +593,7 @@ export default function ProfileCard({
 }
 
 /**
- * Your own name for someone (Oct 2026): only you see it, everywhere in Glofly. The server swaps it
+ * Your own name for someone: only you see it, everywhere in Glofly. The server swaps it
  * in for their display name; their own name stays on the card ("their name is …").
  */
 function NicknameRow({
@@ -696,7 +696,7 @@ function NicknameRow({
 }
 
 /**
- * 0.9.1: the tabs' area never shrinks while the card is open (it keeps the tallest tab's height so
+ * The tabs' area never shrinks while the card is open (it keeps the tallest tab's height so
  * far), so switching between Board, Mutual friends and Activity doesn't make the card jump. It can
  * still grow, gently, when a longer tab is opened.
  */

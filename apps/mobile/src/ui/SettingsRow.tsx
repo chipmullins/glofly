@@ -26,7 +26,7 @@ export function SettingsRow({
   danger?: boolean
   disabled?: boolean
   right?: ReactNode
-  /** One choice of several (Oct 30, 2026): a check when picked, no chevron. */
+  /** One choice of several: a check when picked, no chevron. */
   selected?: boolean
 }) {
   const { c } = useTheme()

@@ -1,4 +1,4 @@
-// Campfire Round B (Nov 2026): movement (speed, Dash, difficult terrain, undo, height), the game
+// Campfire Round B: movement (speed, Dash, difficult terrain, undo, height), the game
 // master's screen (encounter difficulty, legendary actions, timed conditions) and the sound board.
 // Pure helpers: the server enforces movement with the same math the apps show.
 

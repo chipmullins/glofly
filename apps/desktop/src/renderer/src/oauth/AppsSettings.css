@@ -1,4 +1,4 @@
-/* Settings → Connected apps and Developer (communities round, Nov 2026). Shares Integrations.css. */
+/* Settings → Connected apps and Developer. Shares Integrations.css. */
 .as-icon {
   width: 44px;
   height: 44px;
@@ -39,7 +39,7 @@
   margin-top: 10px;
 }
 
-/* Linked game servers (boards 7 and 8) */
+/* Linked game servers */
 .gl-badge {
   flex: none;
   display: inline-flex;

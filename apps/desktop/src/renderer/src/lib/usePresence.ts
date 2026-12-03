@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 /**
- * 0.9.1 polish: keeps something on screen for its closing animation after `open` turns false.
+ * Keeps something on screen for its closing animation after `open` turns false.
  * `shown`: render it; `leaving`: it's on its way out (give it the closing class, e.g. .glo-side-out).
  */
 export function usePresence(open: boolean, ms = 200): { shown: boolean; leaving: boolean } {

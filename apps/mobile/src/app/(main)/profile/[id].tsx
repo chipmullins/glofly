@@ -30,7 +30,7 @@ import { ActivityFeed, BoardTiles, MutualsList, ProfileHeaderImage } from '@/pro
 
 export default function ProfileCard() {
   const { id, invite, watch } = useLocalSearchParams<{ id: string; invite?: string; watch?: string }>()
-  // 0.7.1: a constellation invite's notification (glofly://profile/<inviter>?invite=<id>, so every
+  // A constellation invite's notification (glofly://profile/<inviter>?invite=<id>, so every
   // phone build can open it) goes to your Constellations dashboard, where the invite waits.
   useEffect(() => {
     if (!invite || !/^[0-9a-f-]{36}$/i.test(invite) || !cxAvailable()) return
@@ -38,7 +38,7 @@ export default function ProfileCard() {
     else router.replace('/chats')
     setTimeout(() => flyIn(null), 80)
   }, [invite])
-  // Communities round 2: a Night watch alert (raid, appeal) opens that constellation's Night watch.
+  // A Night watch alert (raid, appeal) opens that constellation's Night watch.
   useEffect(() => {
     if (!watch || !/^[0-9a-f-]{36}$/i.test(watch) || !cxAvailable()) return
     if (router.canGoBack()) router.back()
@@ -56,7 +56,7 @@ export default function ProfileCard() {
   const live = useStore((s) => s.presence[id])
   const friends = useStore((s) => s.friends)
   const isFriend = friends.friends.some((f) => f.id === id)
-  // Oct 30, 2026: with "Friends coming online" set to All friends, every friend is covered: no bell.
+  // With "Friends coming online" set to All friends, every friend is covered: no bell.
   const [alertsMode, setAlertsMode] = useState<string | undefined>(undefined)
   useEffect(() => {
     void api.getPrivacy().then((r) => r.ok && setAlertsMode(r.data.onlineAlertsMode))
@@ -68,7 +68,7 @@ export default function ProfileCard() {
 
   const [nickEdit, setNickEdit] = useState<string | null>(null) // the nickname being typed, or null
   const [nickBusy, setNickBusy] = useState(false)
-  // 0.9.1: your own card is a preview of what others see (a friend, or anyone else).
+  // Your own card is a preview of what others see (a friend, or anyone else).
   const [viewAs, setViewAs] = useState<'friend' | 'everyone'>('friend')
   // 0.9.3 smooth preview switch: the buttons change at once; the card fades out, swaps to the other
   // preview in one go (both are fetched up front, so nothing pops in a piece at a time) and fades
@@ -306,7 +306,7 @@ export default function ProfileCard() {
                 {action('video', 'Video', () => void startCallWith(id, true))}
               </View>
             ) : null}
-            {/* 0.9.3 (board 9): live on Twitch or Kick */}
+            {/* Live on Twitch or Kick */}
             {stream && !isMe ? (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 16, backgroundColor: c.surface }}>
                 <View style={{ flex: 1, minWidth: 0 }}>
@@ -320,11 +320,11 @@ export default function ProfileCard() {
                 {/^https:\/\/(www\.twitch\.tv|kick\.com)\//.test(stream.url) ? <Button compact label="Watch" onPress={() => void Linking.openURL(stream.url)} /> : null}
               </View>
             ) : null}
-            {/* 0.9.3: their Steam page (they chose to show it) */}
+            {/* Their Steam page (they chose to show it) */}
             {profile.steamUrl && /^https:\/\/steamcommunity\.com\//.test(profile.steamUrl) ? (
               <Button compact kind="secondary" label="Steam profile" onPress={() => void Linking.openURL(profile.steamUrl!)} />
             ) : null}
-            {/* Glofly 2.0: My games (hidden when they keep it private or haven't played anything). */}
+            {/* My games (hidden when they keep it private or haven't played anything). */}
             {(isMe || isFriend) && !blocked && profile.gamesShown !== false ? <GamesCard userId={id} isMe={isMe} onOpen={close} /> : null}
             {!isMe && isFriend && onlineAlert !== undefined ? (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 16, backgroundColor: c.surface }}>
@@ -379,7 +379,7 @@ export default function ProfileCard() {
                     </Pressable>
                   ))}
                 </View>
-                {/* 0.9.1: keeps the tallest tab's height so far, so the sheet doesn't jump between tabs */}
+                {/* Keeps the tallest tab's height so far, so the sheet doesn't jump between tabs */}
                 <View style={{ minHeight: tabsMin || undefined }} onLayout={(e) => {
                   const h = Math.ceil(e.nativeEvent.layout.height)
                   if (h > tabsMin) setTabsMin(h)

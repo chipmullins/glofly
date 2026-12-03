@@ -10,7 +10,7 @@ import { useReduceMotion } from './motion'
 import { lastCxPlace, loadCxPlace } from './nav'
 import { Face, N } from './ui'
 
-// 0.7.5 Constellations polish, "feel" (approved canvas boards 5, 7, 8 and 11), the phone pieces:
+// "feel" (7, 8 and 11), the phone pieces:
 // the "New since you left" line and pill, the 📌 pins chip, voice counts / stacked faces /
 // talking glow, and loading your last constellation ahead of time.
 

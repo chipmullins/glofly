@@ -33,8 +33,8 @@ import { emitToUser } from "../realtime";
 import { CutoutError, makeSticker } from "../stickers/cutout";
 import { access, canPost, cantPostMessage, messageIn, postSpecial } from "../messages/routes";
 
-// Communities round 2 (Nov 11, 2026): custom emoji + stickers per constellation, free (approved
-// boards 2a–2c). A message keeps `:name:` in its text (what older apps show) plus `emojis`, the
+// Custom emoji + stickers per constellation, free (approved
+// ). A message keeps `:name:` in its text (what older apps show) plus `emojis`, the
 // pictures those names mean. Anyone signed in can load a picture by its id (it's in a message they
 // can see); only members may use them, and outside the constellation only when "outside" is on.
 //
@@ -267,7 +267,7 @@ emojiRouter.post("/emoji/:id/send", sendLimiter, async (req, res) => {
   const chunks: Buffer[] = [];
   for await (const c of file.stream) chunks.push(c as Buffer);
   const reply = parsed.data.replyToId ? await messageIn(parsed.data.conversationId, parsed.data.replyToId) : null;
-  // Communities round 2: a busy nebula's limits count stickers, polls and games too.
+  // A busy nebula's limits count stickers, polls and games too.
   if (chat.kind === "nebula") {
     const busy = await nebulaBusy(chat.conversationId);
     if (busy) {
@@ -285,7 +285,7 @@ emojiRouter.post("/emoji/:id/send", sendLimiter, async (req, res) => {
   res.status(201).json({ message });
 });
 
-// ───────────── Managing them (board 2a) ─────────────
+// ───────────── Managing them ─────────────
 
 async function standingFor(req: Request, res: Response, manage = false): Promise<Standing | null> {
   const id = idParam.safeParse(req.params.id);

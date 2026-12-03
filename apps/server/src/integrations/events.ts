@@ -6,7 +6,7 @@ import { constellationWebhooks, users } from "../db/schema";
 import { safePost } from "../messages/links";
 import { logIntegration } from "./keys";
 
-// Communities round (Nov 2026): outgoing webhooks (see webhooks.ts for the whole story). Kept apart
+// Outgoing webhooks (see webhooks.ts for the whole story). Kept apart
 // from webhooks.ts (which imports the message routes) so constellations/members.ts and the role
 // routes can call fireConstellationEvent without an import cycle.
 

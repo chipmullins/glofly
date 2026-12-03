@@ -45,7 +45,7 @@ export async function finishSignIn(res: Response, userId: string, login: Pending
     username: user.username,
     displayName: user.displayName,
     avatarVersion: user.avatarVersion,
-    // 0.4.0: a family-managed account (the apps hide Add friend). Older apps ignore it.
+    // A family-managed account (the apps hide Add friend). Older apps ignore it.
     ...(user.restricted ? { restricted: true } : {}),
   }, status);
   inBackground(noteSignIn(userId, login.deviceName, login.platform));

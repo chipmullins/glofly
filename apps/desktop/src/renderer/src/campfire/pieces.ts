@@ -1,4 +1,4 @@
-// 0.11.2: working with built-map pieces in the map builder: selecting several, moving any piece
+// Working with built-map pieces in the map builder: selecting several, moving any piece
 // (floors, walls and terrain too), resizing with handles, copy / paste, and hiding pieces from
 // players. Pure helpers; Builder.tsx holds the state.
 

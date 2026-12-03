@@ -3,7 +3,7 @@ import type { FriendStream, ServerEvent } from '@glofly/shared'
 import { request } from '@/api/http'
 import { onLive } from '@/api/realtime'
 
-// 0.9.3: friends live on Twitch or Kick right now (the LIVE labels), and whose live alerts I
+// Friends live on Twitch or Kick right now (the LIVE labels), and whose live alerts I
 // muted. Kept up to date from friend:live; read again whenever the connection comes back.
 
 type FriendsLive = { live: Record<string, FriendStream>; muted: string[] }

@@ -3,7 +3,7 @@ import type { Poll } from "@glofly/shared";
 import { db } from "../db";
 import { pollVotes, type PollInfo } from "../db/schema";
 
-// Polls (0.5.0): the votes behind them, and how a poll looks to the apps.
+// Polls: the votes behind them, and how a poll looks to the apps.
 
 export const POLL_OPTIONS_MAX = 6;
 export const POLL_TEXT_MAX = 120;

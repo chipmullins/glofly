@@ -4,7 +4,7 @@ productName: Glofly
 copyright: Copyright © 2026 Glofly
 directories:
   buildResources: build
-# 0.8.0: glofly:// links ("Open in Glofly" on a friend's invite page) open Glofly
+# glofly:// links ("Open in Glofly" on a friend's invite page) open Glofly
 # (src/main/deepLinks.ts). On the Mac this is what puts the scheme in Info.plist; Windows also
 # registers it when Glofly starts (app.setAsDefaultProtocolClient).
 protocols:
@@ -100,7 +100,7 @@ mac:
   extendInfo:
     NSCameraUsageDescription: Glofly uses your camera for video calls.
     NSMicrophoneUsageDescription: Glofly uses your microphone for voice and video calls.
-    # macOS 14.2+: sending a game's or the computer's sound with a shared screen (0.5.0).
+    # macOS 14.2+: sending a game's or the computer's sound with a shared screen.
     NSAudioCaptureUsageDescription: Glofly sends the sound of what you share with your screen.
 dmg:
   artifactName: Glofly-${version}-mac.${ext}

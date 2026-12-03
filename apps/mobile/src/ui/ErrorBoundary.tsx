@@ -3,7 +3,7 @@ import { View } from 'react-native'
 import { reportError } from '@/lib/errorReports'
 import { Button, Text } from './kit'
 
-// 0.7.3: a screen that crashes shows this instead of a blank app, and the error is reported.
+// A screen that crashes shows this instead of a blank app, and the error is reported.
 
 export class ErrorBoundary extends Component<{ children: ReactNode; bg: string }, { failed: boolean }> {
   state = { failed: false }
@@ -15,7 +15,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode; bg: string }
     reportError(
       {
         message: e?.message ?? String(error),
-        // Oct 31, 2026: which components first. A long JS stack used to fill the report's space
+        // Which components first. A long JS stack used to fill the report's space
         // and the component stack (the part that names the screen) was cut off.
         stack: `${(info?.componentStack ?? '').trim()}\n---\n${(e?.stack ?? '').split('\n').slice(0, 12).join('\n')}`,
       },

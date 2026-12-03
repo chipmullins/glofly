@@ -3,7 +3,7 @@ import { ROLE_COLORS, type NebulaVisibility } from '@glofly/shared/constellation
 import type { ConstellationDetail, ConstellationRole } from '../../../preload/api-types'
 import './RoleVisibility.css'
 
-// 0.8.0 role-only nebulas (approved RoleNebulas board): "Who can see this nebula" in the edit
+// 0.8.0 role-only nebulas: "Who can see this nebula" in the edit
 // nebula form and on a category. Everyone, or only these roles (chips + "+ Add role"). The Owner
 // and anyone who can manage nebulas always see it; the server enforces all of it.
 

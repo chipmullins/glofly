@@ -79,7 +79,7 @@
 .chat-header-button:hover:not(:disabled) {
   background: var(--glo-hover);
 }
-/* Groups (0.5.2): "Choose who to ring", a slim button beside the call buttons. */
+/* Groups: "Choose who to ring", a slim button beside the call buttons. */
 .chat-header-button--narrow {
   width: 26px;
   margin-left: -4px;
@@ -173,7 +173,7 @@
 .message--grouped {
   padding: 1px 12px 1px 66px; /* lines up with the text above it */
 }
-/* 0.7.5: a grouped message's time, in the margin where the avatar would be, on hover */
+/* A grouped message's time, in the margin where the avatar would be, on hover */
 .message-gutter-time {
   position: absolute;
   left: 4px;
@@ -502,7 +502,7 @@
   font-size: 12px;
   color: var(--glo-danger);
 }
-/* 0.7.5: the server is taking a moment */
+/* The server is taking a moment */
 .message-sending {
   font-size: 12px;
   color: var(--glo-muted);
@@ -604,7 +604,7 @@
   color: inherit;
   cursor: pointer;
 }
-/* 0.12.0: "Chat cleared for you · Undo" (neutral, not an error) */
+/* "Chat cleared for you · Undo" (neutral, not an error) */
 .chat-notice--plain {
   background: var(--glo-hover);
   color: var(--glo-ink);
@@ -857,7 +857,7 @@
   background: rgba(var(--glo-accent-rgb), 0.22);
   color: var(--glo-ink);
 }
-/* 4.2 (board 24): @everyone / @here and @Role pills (not buttons; roles in their color) */
+/* @everyone / @here and @Role pills (not buttons; roles in their color) */
 .mention--group,
 .mention--role {
   cursor: default;
@@ -928,7 +928,7 @@
   color: var(--glo-muted);
   font-size: 13px;
 }
-/* 4.2: @everyone, @here and roles in the @ menu (board 24) */
+/* @everyone, @here and roles in the @ menu */
 .mention-option--group {
   padding-top: 8px;
   padding-bottom: 8px;
@@ -949,7 +949,7 @@
   top: 44px;
   width: 250px;
 }
-/* 0.7.4: ⋯ More in the chat header (Profile, Pinned messages, Pin chat, Mute) */
+/* ⋯ More in the chat header (Profile, Pinned messages, Pin chat, Mute) */
 .chat-more-menu {
   right: 0;
   top: 52px;
@@ -978,7 +978,7 @@
   color: var(--glo-muted);
 }
 
-/* ---------- Voice messages (0.2.1): the mic button and the recording strip ---------- */
+/* ---------- Voice messages: the mic button and the recording strip ---------- */
 .mic-button {
   width: 44px;
   height: 44px;
@@ -1100,7 +1100,7 @@
   }
 }
 
-/* 0.5.0: "4-day glow" by a friend's name in the chat header */
+/* "4-day glow" by a friend's name in the chat header */
 .chat-glow {
   display: inline-flex;
   align-items: center;

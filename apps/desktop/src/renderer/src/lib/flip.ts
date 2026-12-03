@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react'
 
-// Tiles that slide into place when people join or leave a call (0.7.5, CallScreen.dc.html):
+// Tiles that slide into place when people join or leave a call (CallScreen.dc.html):
 // "FLIP" (first, last, invert, play). Every element inside the container with a data-flip id is
 // measured after each render; when the set of ids changes, the ones that moved glide from their
 // old box to the new one and new ones grow in. People leaving just go (the rest close the gap).

@@ -39,7 +39,7 @@ import { BoardGrid, GameArt } from './ProfileBoard'
 import { CloseIcon } from './icons'
 import './ProfileSettings.css'
 
-// Settings → Profile (0.9.1, canvas "Glofly profiles" boards Edit and AddTile): header image,
+// Settings → Profile: header image,
 // display name, pronouns, About me, your board (up to 6 tiles, drag to reorder), who sees what,
 // and a live preview. Nothing is saved until Save.
 
@@ -79,10 +79,10 @@ export default function ProfileSettings({
   onSessionExpired,
   onDirtyChange
 }: {
-  /** 0.9.1: Settings asks before leaving with unsaved changes */
+  /** Settings asks before leaving with unsaved changes */
   onDirtyChange?: (dirty: boolean) => void
   user: SignedInUser
-  /** 0.9.1: Edit profile lives here now (photo and status too) */
+  /** Edit profile lives here now (photo and status too) */
   status?: MyStatus
   onSaved?: (changes: { displayName: string; avatarVersion: string | null }) => void
   onStatusChange?: (status: MyStatus) => void
@@ -770,7 +770,7 @@ function GamesEditor({
   }, [])
   const q = query.trim().toLowerCase()
   const matches = played.filter((g) => !q || g.name.toLowerCase().includes(q)).slice(0, 6)
-  // 0.9.1: IGDB results through Glofly, a moment after typing stops.
+  // IGDB results through Glofly, a moment after typing stops.
   const [found, setFound] = useState<GameSearchResult[]>([])
   const [credit, setCredit] = useState(false)
   const [searching, setSearching] = useState(false)

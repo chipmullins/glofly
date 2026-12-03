@@ -15,12 +15,12 @@ import { NebulaList, NebulaMini } from './HomeDock'
 import type { CxPlace } from './phase'
 import './SidebarBubbles.css'
 
-// 0.12.1 (canvas "Glofly sidebar constellation bubbles", option A): every constellation you're in
+// Every constellation you're in
 // as a little bubble under the sidebar's Constellations heading. A click opens its side menu
 // (the dock's nebula list, beside the sidebar); a text nebula there opens its chat beside the list
 // (in its place in a narrow window), so you can reply without leaving home. Closing the chat goes
 // back to the list. A bubble hops when its constellation gets news.
-// Constellations pinned to the sidebar (0.9.3, up to 5) come first, then a thin divider; right-click
+// Constellations pinned to the sidebar (up to 5) come first, then a thin divider; right-click
 // a bubble to pin it to the front, move it, mark it read or mute it.
 
 /** chat: the nebula whose chat is open beside the list (or in its place, in a narrow window) */
@@ -41,7 +41,7 @@ export default function SidebarBubbles({
 }: {
   me: SignedInUser
   cards: ConstellationCard[]
-  /** 0.12.4: the rail's folders, shown here as folder bubbles that open in place */
+  /** The rail's folders, shown here as folder bubbles that open in place */
   folders?: ConstellationFolder[]
   pins: PinnedNebula[]
   onPins: (pins: PinnedNebula[]) => void
@@ -84,7 +84,7 @@ export default function SidebarBubbles({
       if (open?.id === c.id) continue
       if ((next.get(c.id) ?? 0) > (before.get(c.id) ?? 0)) {
         queueHop(`cx:${c.id}`)
-        // A closed folder holding it hops instead (0.12.4)
+        // A closed folder holding it hops instead
         const f = folders.find((x) => x.ids.includes(c.id))
         if (f) queueHop(`cxf:${f.id}`)
       }

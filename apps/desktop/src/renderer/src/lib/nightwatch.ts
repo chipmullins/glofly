@@ -14,7 +14,7 @@ import type {
   TimeoutLength
 } from '@glofly/shared'
 
-// Communities round 2: Night watch (approved canvas "Glofly communities round 2", boards 1a–1d).
+// Night watch.
 // Requests go through the constellations gateway (only /constellations/…).
 
 const call = <T>(

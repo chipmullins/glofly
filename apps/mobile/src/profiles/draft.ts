@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import type { BoardTile } from '@glofly/shared'
 
-// 0.9.1: the board being edited in Edit profile, shared with the "Add to your board" screen.
+// The board being edited in Edit profile, shared with the "Add to your board" screen.
 // Nothing is saved until Edit profile's Save.
 export const useBoardDraft = create<{ board: BoardTile[] }>(() => ({ board: [] }))
 

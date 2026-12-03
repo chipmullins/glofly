@@ -16,7 +16,7 @@ import Animated, {
 import { colorsFor, type PublicUser } from '@glofly/shared'
 import { avatarSource } from '@/ui/Avatar'
 
-// Cameras off, still full of life (0.7.5, CallScreen.dc.html, approved): each tile fills with a
+// Cameras off, still full of life (CallScreen.dc.html): each tile fills with a
 // soft, blurred glow of the person's photo (or their colors when they have none) under a dark
 // vignette; the round photo gets a soft white ring; talking pulses gently. Tiles grow in and
 // slide when people join or leave. JS only (expo-image's blur, Reanimated), so it ships as an

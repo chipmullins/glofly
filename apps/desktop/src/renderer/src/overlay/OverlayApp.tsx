@@ -19,8 +19,7 @@ import { chatTitle } from '../lib/groups'
 import './Overlay.css'
 
 // 0.7.0 Game overlay (Windows): this page is the overlay window (src/main/overlay.ts), the same
-// app page as Glofly's main window opened with #overlay. Drawn from the approved "Glofly Game
-// Overlay" canvas: while closed, a voice widget, pop-ups and a pinned chat over the game (the
+// app page as Glofly's main window opened with #overlay. While closed, a voice widget, pop-ups and a pinned chat over the game (the
 // window takes no clicks then); open (Shift + `), the game dims behind voice, a chat and your
 // chats. The call itself runs in the main window: its buttons are sent there as commands.
 

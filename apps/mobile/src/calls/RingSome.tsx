@@ -9,7 +9,7 @@ import { useTheme } from '@/ui/theme'
 import { startCallIn } from './controller'
 
 /**
- * Groups (0.5.2): start a call that rings only some of the group. Everyone starts picked (like a
+ * Groups: start a call that rings only some of the group. Everyone starts picked (like a
  * normal call); whoever isn't picked sees the call in the chat and can join, without ringing.
  * Opened by long-pressing a group's call buttons, or "Choose who to ring" in the chat's menu.
  */

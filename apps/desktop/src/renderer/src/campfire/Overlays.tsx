@@ -104,8 +104,8 @@ export function ApprovalBox(): React.JSX.Element | null {
 }
 
 /**
- * The newest roll, big over the map for a few seconds (Player board's "Natural 20!"): my own rolls,
- * anyone's natural 20, and (0.11.2) anyone's roll from a character sheet (an attack, a save, a hit
+ * The newest roll, big over the map for a few seconds: my own rolls,
+ * anyone's natural 20, and anyone's roll from a character sheet (an attack, a save, a hit
  * die…) so the whole table sees it land. Only rolls this person may see ever arrive here.
  */
 export function RollCardOverlay(): React.JSX.Element | null {
@@ -155,7 +155,7 @@ const BAR_NAMES = ['Hit points', 'Bar 2', 'Bar 3']
 const BAR_COLORS = ['#e0193a', '#4f8cff', '#f0b429']
 
 /**
- * 0.11.3: the
+ * the
  * creature's attacks on its card; pick one, then click who it attacks.
  */
 function TokenAttacks({ token }: { token: Token }): React.JSX.Element | null {
@@ -238,7 +238,7 @@ export function TokenCard({
   onClose
 }: {
   token: Token
-  /** 0.11.2: target it from its card (game masters' double-click opens the card instead) */
+  /** Target it from its card (game masters' double-click opens the card instead) */
   targeted?: boolean
   onTarget?: () => void
   onClose: () => void
@@ -296,7 +296,7 @@ export function TokenCard({
         </button>
       </div>
       {isGm && token.layer !== 'map' && (
-        // 0.11.3: one press, right on the card.
+        // One press, right on the card.
         <button
           type="button"
           className={token.layer === 'gm' ? 'cf-vis cf-vis--hidden' : 'cf-vis'}

@@ -1,5 +1,5 @@
-// Text formatting in messages (0.9.3, approved canvas "Glofly: forwarding, formatting, live
-// alerts, Steam", board 3).
+// Text formatting in messages (0.9.3 "Glofly: forwarding, formatting, live
+// alerts, Steam").
 //
 // Messages stay plain text with markers, so older apps (and anything that copies the text) still
 // read fine:
@@ -373,7 +373,7 @@ export function applyFormat(
 }
 
 // ---------------------------------------------------------------------------------------
-// Code colors ("like a code editor"; Nov 8)
+// Code colors ("like a code editor")
 
 export type CodeTokenKind = 'plain' | 'kw' | 'str' | 'num' | 'com' | 'lit' | 'key' | 'fn' | 'tag' | 'punc'
 export type CodeToken = { k: CodeTokenKind; text: string }

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { isMediaRead } from "../src/mediaReads";
 
-// Oct 27, 2026: with a minimum desktop version set in Control, every photo and file the desktop app
+// With a minimum desktop version set in Control, every photo and file the desktop app
 // and chat.glofly.app load by address was refused (they can't send X-Glofly-Version). These are
 // exactly the addresses desktop main/media.ts, renderer lib/media.ts and the downloads use.
 const c = "b57ddf0b-0156-4c76-8c08-c05b68070892";

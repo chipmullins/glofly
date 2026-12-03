@@ -252,7 +252,7 @@ accountRouter.get("/sessions", async (_req, res) => {
       persistent: sessions.persistent,
       createdAt: sessions.createdAt,
       lastUsedAt: sessions.lastUsedAt,
-      // 0.7.3: which app and version (older apps ignore these)
+      // Which app and version (older apps ignore these)
       platform: sessions.platform,
       appVersion: sessions.appVersion,
     })

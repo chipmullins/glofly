@@ -1,6 +1,6 @@
 """Glofly sung sounds preview (Oct 28, 2026, round 3): little synthetic voices singing short words
 ("hel-lo", "bye-bye", "yoo-hoo"...), in several voices (normal, cute, deep, choir, robot, whisper),
-about ten per event. Builds on round 2 (signature2026.py), whose "Bye-Bye" Chip loved.
+about ten per event. Builds on round 2 (signature2026.py), whose "Bye-Bye" I loved.
 
 Run:  python sung2026.py <out-folder>   (numpy + scipy; ffmpeg on PATH)
 Writes <out>/<event>-<id>.mp3 and <out>/manifest.json.

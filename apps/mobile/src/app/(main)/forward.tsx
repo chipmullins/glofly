@@ -11,7 +11,7 @@ import { Text, webNoOutline } from '@/ui/kit'
 import { Screen } from '@/ui/Screen'
 import { font, useTheme } from '@/ui/theme'
 
-// 0.9.3 Forward a message (approved board 1, as a phone screen): the message, a search, recent
+// 0.9.3 Forward a message (as a phone screen): the message, a search, recent
 // chats, groups and nebulas with checkboxes (up to 5), an optional note, then Forward.
 
 const MAX = 5

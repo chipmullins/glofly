@@ -4,7 +4,7 @@ import { nebulas } from "../db/schema";
 import { toolLog, welcomeNewMember, who } from "./tools";
 import { registerToolHooks } from "../toolHooks";
 
-// Communities round (Nov 2026): where the rest of the server tells Glofly tools what happened.
+// Where the rest of the server tells Glofly tools what happened.
 // Registered from index.ts into the leaf module toolHooks.ts (callers use toolHook(...)), so no
 // import cycle can form between the tools and the code they watch.
 

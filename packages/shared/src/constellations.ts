@@ -18,12 +18,12 @@ export const ROLE_NAME_MAX = 24
 /** People in one constellation (communities round 2: 25,000, was 250) */
 export const CONSTELLATION_MEMBERS_MAX = 25_000
 /**
- * Communities round 2: above this many members a constellation is "big": its detail lists only staff
+ * Above this many members a constellation is "big": its detail lists only staff
  * and people online (members load page by page, search finds anyone), and presence changes only go
  * to people looking at the member list.
  */
 export const BIG_CONSTELLATION_MEMBERS = 1000
-/** Communities round 2: one page of the member list */
+/** One page of the member list */
 export const MEMBERS_PAGE = 100
 /** Nebulas (text + voice) in one constellation */
 export const NEBULAS_MAX = 50
@@ -249,15 +249,15 @@ export const PERMISSIONS: readonly { id: ConstellationPermission; name: string; 
   { id: 'approveRequests', name: 'Approve join requests', what: 'When people ask to join from the directory' },
   { id: 'manageRoles', name: 'Manage roles below this one', what: null },
   { id: 'manageConstellation', name: 'Edit constellation settings', what: 'Name, icon, color, description, who can join' },
-  // 0.8.0: everyone can by default (approved board 13: "anyone allowed to post can make an event").
+  // Everyone can by default.
   { id: 'events', name: 'Create events', what: 'Plan events with RSVP in nebulas they can post in' },
-  // Communities round 4.2 (approved board 24): off for Members by default. Without it, @everyone
+  // Communities round 4.2: off for Members by default. Without it, @everyone
   // is plain text (the server checks every mention).
   { id: 'mentionEveryone', name: 'Mention @everyone, @here and all roles', what: 'Without it, @everyone is plain text' },
-  // Communities round 2 (Nov 2026): Admins get both; Moderators get Manage stages.
+  // Admins get both; Moderators get Manage stages.
   { id: 'manageEmoji', name: 'Manage emoji & stickers', what: 'Add, rename and remove the constellation’s own' },
   { id: 'manageStages', name: 'Manage stages', what: 'Start and end stages, invite people up to speak, move speakers to the audience' },
-  // Campfire (Nov 2026): create tabletop campaigns and be a game master in any of them. Owner and
+  // Campfire: create tabletop campaigns and be a game master in any of them. Owner and
   // Admins have it (Admin gets every permission); apps that don't know Campfire leave it as it was.
   { id: 'runGames', name: 'Run Campfire games', what: 'Create tabletop campaigns and be a game master in any' },
 ]
@@ -300,13 +300,13 @@ export const TIMEOUT_LENGTHS: readonly { id: TimeoutLength; name: string; ms: nu
 
 export type ConstellationTemplate = 'friends' | 'gaming' | 'study' | 'blank'
 
-/** 0.8.0: a role a template starts with. Members pick these themselves (labels, never permissions). */
+/** A role a template starts with. Members pick these themselves (labels, never permissions). */
 export type TemplateRole = { name: string; color: RoleColor; selfAssign: boolean }
 /** A template's nebula. `roles`: only people with one of these (template role names) see it. */
 export type TemplateNebula = { name: string; kind: NebulaKind; topic?: string; roles?: string[] }
 
 /**
- * What a new constellation starts with. 0.8.0 (approved Templates board): besides nebulas, the
+ * What a new constellation starts with. 0.8.0: besides nebulas, the
  * starter roles members can pick, house rules, the welcome text (the about new members see, also
  * the description), and an accent. Older apps send only the id and get all of it.
  */
@@ -414,7 +414,7 @@ export const CONSTELLATION_TEMPLATES: readonly {
   },
 ]
 
-// ───────────── Role-only nebulas (0.8.0) ─────────────
+// ───────────── Role-only nebulas ─────────────
 
 /**
  * Who can see a nebula or a category: everyone in the constellation, or only people with one of
@@ -450,8 +450,8 @@ export const isTalkKind = (kind: NebulaKind): boolean => kind === 'voice' || kin
 // ───────────── What the API sends ─────────────
 
 /**
- * Communities round: 'forum' (posts with titles and tags). Older apps are sent forums as read-only text.
- * Communities round 2: 'stage' and 'announcement' (stages.ts); older apps get them as read-only text.
+ * 'forum' (posts with titles and tags). Older apps are sent forums as read-only text.
+ * 'stage' and 'announcement' (stages.ts); older apps get them as read-only text.
  */
 export type NebulaKind = 'text' | 'voice' | 'forum' | 'stage' | 'announcement'
 
@@ -468,12 +468,12 @@ export type VoiceNebulaState = {
   sharing: string[]
   /** People a moderator muted (they can't unmute until they rejoin or are unmuted) */
   muted: string[]
-  /** Nov 28: who's in the paired Discord voice channel (only when it's paired and someone's there) */
+  /** who's in the paired Discord voice channel (only when it's paired and someone's there) */
   discord?: import('./discord').DiscordVoicePresence | null
 }
 
 /**
- * 0.7.5: a watch-only pass to peek at a screen share in a voice nebula before joining (the LIVE
+ * A watch-only pass to peek at a screen share in a voice nebula before joining (the LIVE
  * preview). It can't send anything, the person stays hidden, and it's ended after a short while.
  */
 export type VoicePreviewPass = {
@@ -517,13 +517,13 @@ export type ConstellationCard = {
   bannerVersion?: string | null
   /** Where you dragged it on the dashboard and the icon strip (lower first; null = never moved) */
   position: number | null
-  /** 0.9.3: pinned to your desktop sidebar (its place among your pins; null/missing = not pinned) */
+  /** Pinned to your desktop sidebar (its place among your pins; null/missing = not pinned) */
   sidebarPin?: number | null
-  /** 0.9.3: you muted it (the sidebar pin fades and shows no badge) */
+  /** You muted it (the sidebar pin fades and shows no badge) */
   muted?: boolean
 }
 
-/** 0.9.3: how many constellations the desktop sidebar holds. */
+/** How many constellations the desktop sidebar holds. */
 export const SIDEBAR_PINS_MAX = 5
 
 export type ConstellationInvite = {
@@ -566,7 +566,7 @@ export type ConstellationRole = {
   position: number
   permissions: ConstellationPermission[]
   memberCount: number
-  /** 0.7.5: members can pick this role themselves (welcome screen, "Your roles") */
+  /** Members can pick this role themselves (welcome screen, "Your roles") */
   selfAssign?: boolean
   /** Communities round 4.2: anyone can @mention it (missing = no) */
   mentionable?: boolean
@@ -598,26 +598,26 @@ export type Nebula = {
   notify: NotifyLevel | null
   /** Muted for a while (ISO; @mentions still get through), or null. Missing from older servers. */
   mutedUntil?: string | null
-  /** 0.7.5: when you last read it (ISO): the "New since you left" line. Missing from older servers. */
+  /** When you last read it (ISO): the "New since you left" line. Missing from older servers. */
   lastReadAt?: string | null
-  /** 0.7.5: how many people posted in it in the last few minutes (the sky's "chatting" pulse) */
+  /** How many people posted in it in the last few minutes (the sky's "chatting" pulse) */
   chatting?: number
   /** 0.8.0 role-only: sent only to people who can manage nebulas (missing = everyone) */
   visibility?: NebulaVisibility
   roleIds?: string[]
-  /** Communities round: integrations (bridges) that read its messages, by name. Members see a notice. */
+  /** Integrations (bridges) that read its messages, by name. Members see a notice. */
   sharedWith?: string[]
   /** Communities round 4.3: only people who picked it see it (managers see the flag) */
   optional?: boolean
-  /** Communities round: threads (text nebulas) and forum settings */
+  /** Threads (text nebulas) and forum settings */
   threadsStaffOnly?: boolean
   threadCloseDays?: number
   forum?: import('./threads').ForumSettings
   /** Your followed threads here that are still open (the sidebar list under the nebula) */
   threads?: import('./threads').ThreadSummary[]
-  /** Communities round 2: an announcement nebula's follower count (constellations, not people) */
+  /** An announcement nebula's follower count (constellations, not people) */
   followers?: number
-  /** Communities round 2: a stage's speaker limit (stage nebulas) */
+  /** A stage's speaker limit (stage nebulas) */
   stageSpeakerLimit?: number
 }
 
@@ -632,7 +632,7 @@ export type NebulaStar = {
   voice: number
 }
 
-/** 0.7.5: who counts as "chatting now": this many people … */
+/** Who counts as "chatting now": this many people … */
 export const CHATTING_PEOPLE = 2
 /** … posting within this long */
 export const CHATTING_WINDOW_MS = 3 * 60_000
@@ -640,7 +640,7 @@ export const CHATTING_WINDOW_MS = 3 * 60_000
 export type NotifyLevel = 'all' | 'mentions' | 'none'
 
 /**
- * Communities round 4.2 (approved board 23): your notification window for a constellation, on
+ * Communities round 4.2: your notification window for a constellation, on
  * top of "Notify me about" (`me.notify`) and each nebula's own choice.
  */
 export type ConstellationNotifySettings = {
@@ -665,9 +665,9 @@ export type ConstellationMember = {
   status: 'online' | 'away' | 'dnd' | 'offline'
   /** "Playing …" or a custom status, for the member list */
   activity: string | null
-  /** 0.7.5: the game they're playing and since when (ISO), for "Rocket League · 42 min" */
+  /** The game they're playing and since when (ISO), for "Rocket League · 42 min" */
   playing?: { name: string; since: string } | null
-  /** 0.7.5: when they were last here (offline members only, when they share it) */
+  /** When they were last here (offline members only, when they share it) */
   lastSeenAt?: string | null
 }
 
@@ -688,11 +688,11 @@ export type ConstellationDetail = {
   roles: ConstellationRole[]
   members: ConstellationMember[]
   voice: VoiceNebulaState[]
-  /** Communities round 2: live stages (missing from older servers) */
+  /** Live stages (missing from older servers) */
   stages?: import('./stages').StageState[]
-  /** Communities round 2: everyone in it (members may be only staff + online in big ones) */
+  /** Everyone in it (members may be only staff + online in big ones) */
   memberCount?: number
-  /** Communities round 2: true when `members` isn't everyone (big constellations): load the rest page by page */
+  /** True when `members` isn't everyone (big constellations): load the rest page by page */
   membersPartial?: boolean
   /** What you can do here */
   me: {
@@ -706,14 +706,14 @@ export type ConstellationDetail = {
     notifications?: ConstellationNotifySettings
     /** Communities round 4.3: my answers (when the constellation has onboarding) */
     onboarding?: MyOnboarding
-    /** 0.9.3: pinned to my desktop sidebar */
+    /** Pinned to my desktop sidebar */
     sidebarPinned?: boolean
-    /** Communities round 2: why I can't chat yet (the verification level), null = I can */
+    /** Why I can't chat yet (the verification level), null = I can */
     verification?: string | null
-    /** Communities round 2: I joined during a raid; my messages wait for a moderator */
+    /** I joined during a raid; my messages wait for a moderator */
     raidHold?: boolean
   }
-  /** Communities round 2: Night watch for moderators (null for everyone else) */
+  /** Night watch for moderators (null for everyone else) */
   watch?: { open: number; pausedUntil: string | null } | null
   /** Communities round 4.3: the questions (null/missing = none) */
   onboarding?: OnboardingSettings | null
@@ -724,23 +724,23 @@ export type ConstellationDetail = {
   /** 0.7.5 identity: accent color and banner photo (missing from older servers) */
   accent?: ConstellationAccent | null
   bannerVersion?: string | null
-  /** 0.7.5: the house rules (empty = none) */
+  /** The house rules (empty = none) */
   rules?: string[]
-  /** 0.7.5: what new members see and what gets posted */
+  /** What new members see and what gets posted */
   welcome?: WelcomeSettings
-  /** 0.7.5: you saw the welcome (null = show it now) and agreed to the rules */
+  /** You saw the welcome (null = show it now) and agreed to the rules */
   welcomedAt?: string | null
-  /** 0.9.3: members may forward its messages to other chats (owners can turn it off) */
+  /** Members may forward its messages to other chats (owners can turn it off) */
   forwarding?: boolean
   rulesAgreedAt?: string | null
   /**
-   * 0.8.0: for each role you can pick yourself, the role-only nebulas picking it would show you
+   * For each role you can pick yourself, the role-only nebulas picking it would show you
    * ("You'll see: #valorant"). Only roles that unlock something are listed.
    */
   unlocks?: Record<string, string[]>
 }
 
-/** 0.7.5: a constellation's welcome settings (Settings → Overview → Welcome). */
+/** A constellation's welcome settings (Settings → Overview → Welcome). */
 export type WelcomeSettings = {
   /** Show new members the welcome screen (about, rules, pick your roles) */
   screen: boolean
@@ -802,7 +802,7 @@ export const isConstellationAccent = (x: unknown): x is ConstellationAccent =>
 export const accentOf = (x: { accent?: ConstellationAccent | null }): (typeof ACCENT_THEME)[ConstellationAccent] =>
   ACCENT_THEME[x.accent && isConstellationAccent(x.accent) ? x.accent : 'gold']
 
-/** 0.7.5: what an invite link shows (the card in chats, the join screen). */
+/** What an invite link shows (the card in chats, the join screen). */
 export type InvitePreview = {
   constellation: DirectoryEntry
   /** Who made the link (null if they left Glofly) */
@@ -811,7 +811,7 @@ export type InvitePreview = {
   expiresAt?: string | null
 }
 
-/** 0.7.5: the member card's extras (GET /constellations/:id/members/:uid/card). */
+/** The member card's extras (GET /constellations/:id/members/:uid/card). */
 export type MemberCardInfo = {
   /** Friends you both have (up to 3 shown), and how many in all */
   mutualFriends: PublicUser[]
@@ -908,7 +908,7 @@ export function cleanNebulaName(raw: string, kind: NebulaKind): string | null {
   return t
 }
 
-// ───────────── My games (2.0) ─────────────
+// ───────────── My games ─────────────
 
 /** Who can see someone's My games. */
 export type MyGamesVisibility = 'everyone' | 'friends' | 'only_me'
@@ -931,9 +931,9 @@ export type MyGame = {
   favorite: boolean
   /** Hidden from everyone else (only in your own list) */
   hidden: boolean
-  /** 0.9.1: box art's image id (IGDB), from GET /games/cover/:id; missing = letter tile */
+  /** Box art's image id (IGDB), from GET /games/cover/:id; missing = letter tile */
   cover?: string
-  /** 0.9.3: Steam counted (some or all) of this game's time (Steam linked, "Show in My games" on) */
+  /** Steam counted (some or all) of this game's time (Steam linked, "Show in My games" on) */
   steam?: boolean
 }
 
@@ -977,19 +977,19 @@ export const CONSTELLATION_EVENT_NAMES = [
   // 0.8.0 community tools: an event changed / is about to start / started, and the Inbox changed
   'constellation:event',
   'inbox:changed',
-  // Communities round: threads + forum posts
+  // Threads + forum posts
   'thread:message',
   'thread:updated',
   'thread:deleted',
   // 0.9.3 Connections: Steam/Twitch/Kick linked or changed; a friend live on Twitch or Kick
   'connections:changed',
   'friend:live',
-  // Communities round 2: Night watch
+  // Night watch
   'nightwatch:changed',
   'constellation:raid',
   'constellation:appeal',
   'emoji:changed',
-  // Communities round 2: stages
+  // stages
   'stage:updated',
   'stage:invited',
   'stage:moved',
@@ -1173,7 +1173,7 @@ export function cleanConstellationEvent(name: string, payload: unknown): ServerE
       }
     }
     case 'constellation:invited': {
-      // 0.7.1: someone just invited you (the pop-up). Only the bits the pop-up shows.
+      // Someone just invited you (the pop-up). Only the bits the pop-up shows.
       const inv = (p.invite ?? {}) as Record<string, unknown>
       const c = (inv.constellation ?? {}) as Record<string, unknown>
       const by = (inv.by ?? {}) as Record<string, unknown>
@@ -1197,7 +1197,7 @@ export function cleanConstellationEvent(name: string, payload: unknown): ServerE
       }
     }
     case 'constellation:event': {
-      // 0.8.0: an event was made, changed or cancelled ("changed"), starts in 15 minutes
+      // An event was made, changed or cancelled ("changed"), starts in 15 minutes
       // ("reminder", to people going or maybe) or just started ("started").
       if (!str(p.constellationId) || !str(p.eventId)) return null
       const phase = p.phase === 'reminder' || p.phase === 'started' ? p.phase : 'changed'
@@ -1240,7 +1240,7 @@ export function cleanConstellationEvent(name: string, payload: unknown): ServerE
   }
 }
 
-/** The pop-up for a new constellation invite (0.7.1). */
+/** The pop-up for a new constellation invite. */
 export type InvitePopup = {
   id: string
   constellationId: string
@@ -1251,7 +1251,7 @@ export type InvitePopup = {
   by: PublicUser
 }
 
-// ---- The nebula dock on Glofly home (2.0) ----
+// ---- The nebula dock on Glofly home ----
 
 /** A nebula pinned to the dock on Glofly home ("Pin to Glofly dock"). */
 export type PinnedNebula = {
@@ -1285,7 +1285,7 @@ export type NebulaMention = {
 }
 
 /**
- * 0.7.1: a nebula with news for you (unread messages it would notify you about, or @mentions),
+ * A nebula with news for you (unread messages it would notify you about, or @mentions),
  * for the phone's Chats list: a tap flies straight into it.
  */
 export type NebulaNews = {
@@ -1298,7 +1298,7 @@ export type NebulaNews = {
 /** How many nebulas one person can pin to the home dock. */
 export const PINNED_NEBULAS_MAX = 8
 
-// ───────────── Nov 6, 2026: the dashboard card's star pattern ─────────────
+// ───────────── The dashboard card's star pattern ─────────────
 
 /** One constellation's own little star pattern (coordinates 0–1), for its dashboard card. */
 export type StarChart = {
@@ -1342,7 +1342,7 @@ export function starChartFor(id: string, sky?: NebulaStar[] | null): StarChart {
   return { stars, links }
 }
 
-// ───────────── Onboarding (Communities round 4.3, approved boards 25–28) ─────────────
+// ───────────── Onboarding (Communities round 4.3) ─────────────
 
 /**
  * Questions new members answer right after the welcome screen. Each answer can give roles
@@ -1395,7 +1395,7 @@ export function onboardingQuestionLine(q: Pick<OnboardingQuestion, 'multi' | 're
   return [q.multi ? 'Pick any' : 'Pick one', `${n} ${n === 1 ? 'answer' : 'answers'}`, ...(q.required ? ['required'] : [])].join(' · ')
 }
 
-// ───────────── 0.12.0: folders on the constellations rail (sidebar canvas boards 2, 2b) ─────────────
+// ───────────── 0.12.0: folders on the constellations rail (2b) ─────────────
 
 /** Folder colors (the folder's tint and its strip). */
 export const FOLDER_COLORS = ['#2e9e5b', '#3b6fd9', '#b57cff', '#e2650f', '#d33a2c', '#c9a227'] as const

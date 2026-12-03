@@ -10,7 +10,7 @@ import {
   type WatchTogetherDetail
 } from './liveAlertBits'
 
-// 0.9.3 a constellation's Live alert in a nebula (approved board 5): the site, the stream's
+// 0.9.3 a constellation's Live alert in a nebula: the site, the stream's
 // picture with LIVE, its title, the game and viewers, "Watch together in <voice nebula>" and
 // "Open on Twitch". The picture is the server's copy (the message's link preview); apps never
 // load anything from Twitch, Kick or YouTube themselves.

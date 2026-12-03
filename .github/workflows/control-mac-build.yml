@@ -1,6 +1,6 @@
 name: Control Mac build
 
-# Glofly Control for Chip's Mac (Oct 31, 2026). Started by hand: GitHub → Actions →
+# Glofly Control for the admin's Mac. Started by hand: GitHub → Actions →
 # "Control Mac build" → Run workflow (or push the ci/control-mac branch, see below). The signed, notarized Glofly-Control-<version>-mac.dmg is
 # under the run's "Artifacts" (GitHub zips it; unzip, open the .dmg, drag Glofly Control to
 # Applications). It is never uploaded anywhere else.

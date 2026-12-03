@@ -22,7 +22,7 @@ import { campaignRules, loadHomebrew, searchItems } from './rulesApi'
 import type { SheetEditor } from './sheetCore'
 import './roundA.css'
 
-// Round A: the sheet's Inventory tab (approved board "Inventory"): equip toggles that change AC
+// The sheet's Inventory tab: equip toggles that change AC
 // (armor + Dexterity, shields and magic bonuses; attuned items only once attuned), weapons from
 // the rules that add their attack to Actions, coins, attunement (3 at most) and carrying weight.
 // Older sheets' items (just name, how many, notes) keep working: everything new is optional.

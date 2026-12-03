@@ -68,7 +68,7 @@ export function useFriendsLive(): Map<string, FriendStream> {
 }
 export const friendLive = (userId: string): FriendStream | null => live.get(userId) ?? null
 
-// Friends whose live alerts I muted ("Mute Chip's live alerts").
+// Friends whose live alerts I muted.
 let muted = new Set<string>()
 export const liveAlertsMuted = (userId: string): boolean => muted.has(userId)
 export async function setLiveAlertsMuted(userId: string, on: boolean): Promise<string | null> {

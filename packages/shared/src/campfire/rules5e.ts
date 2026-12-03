@@ -533,7 +533,7 @@ export function normalizeSheet(raw: unknown): Sheet5e {
   }
 }
 
-/** The optional fields (Nov 10, 2026): only present when set, so older sheets stay as they were. */
+/** The optional fields: only present when set, so older sheets stay as they were. */
 function optionalExtras(s: Record<string, unknown>): Partial<Sheet5e> {
   const out: Partial<Sheet5e> = {}
   if (typeof s.xp === 'number' && Number.isFinite(s.xp)) out.xp = int(s.xp, 0, 1_000_000, 0)
@@ -563,7 +563,7 @@ function optionalExtras(s: Record<string, unknown>): Partial<Sheet5e> {
 }
 
 const ITEM_KINDS = ['armor', 'shield', 'weapon', 'gear', 'magic', 'ammo'] as const
-/** An item's optional fields (Round A), only when set. */
+/** An item's optional fields, only when set. */
 function itemExtras(o: Record<string, unknown>): Partial<SheetItem> {
   const out: Partial<SheetItem> = {}
   if (typeof o.weight === 'number' && Number.isFinite(o.weight)) out.weight = num(o.weight, 0, 10_000, 0)
@@ -583,7 +583,7 @@ function itemExtras(o: Record<string, unknown>): Partial<SheetItem> {
 }
 
 /**
- * The armor class from what's equipped (Round A): the best equipped armor (or 10 + Dexterity
+ * The armor class from what's equipped: the best equipped armor (or 10 + Dexterity
  * without any), plus shields and magic bonuses of equipped (and, when needed, attuned) items.
  * Null when nothing equipped says anything about AC, so the sheet keeps its own number.
  */

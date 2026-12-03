@@ -20,7 +20,7 @@ import { access, hydrate, markUnreadFrom, messageFields, postScheduledText, type
 import { nebulaOfChat } from "../constellations/chats";
 import { can, standingOf } from "../constellations/perms";
 
-// 0.7.3: pinned messages, mark as unread, and send later.
+// Pinned messages, mark as unread, and send later.
 //
 //   GET    /conversations/:id/pins                       PinnedMessage[]
 //   POST   /conversations/:id/messages/:mid/pin          · DELETE (unpin)
@@ -147,7 +147,7 @@ chatToolsRouter.post("/:id/unread", changeLimiter, async (req, res) => {
 });
 
 // ---------------------------------------------------------------------------------------------
-// Clear chat (0.12.0): the chat starts empty for me on all my devices. Nothing is deleted and the
+// Clear chat: the chat starts empty for me on all my devices. Nothing is deleted and the
 // other people see every message. Clearing also marks it read. Live event to my own devices
 // (newer apps): "conversation:cleared" { conversationId, clearedAt }; older apps get the usual
 // "conversations:changed" and the server already filters their history.

@@ -1,6 +1,6 @@
 import type { JSX } from 'react'
 
-// Icons drawn as thin strokes (from the Control mockup), and the Glofly firefly logo.
+// Icons drawn as thin strokes, and the Glofly firefly logo.
 
 type IconProps = { d: string; size?: number; strokeWidth?: number }
 

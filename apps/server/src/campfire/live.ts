@@ -15,7 +15,7 @@ import { emitToCampfire } from "../realtime";
 export const knowsCampfire = (req: Request): boolean =>
   new RegExp(`(^|[\\s,])${CAMPFIRE_FEATURE}($|[\\s,])`).test(String(req.headers["x-glofly-features"] ?? ""));
 
-/** 0.11.2: apps that know hidden map pieces and layers (older ones save maps without them). */
+/** Apps that know hidden map pieces and layers (older ones save maps without them). */
 export const knowsHiding = (req: Request): boolean =>
   new RegExp(`(^|[\\s,])${CAMPFIRE_HIDE_FEATURE}($|[\\s,])`).test(String(req.headers["x-glofly-features"] ?? ""));
 

@@ -5,7 +5,7 @@ import '../screens/LoginScreen.css'
 import './Safety.css'
 
 /**
- * "Glofly is paused" (0.4.0): Glofly Control paused everyone (Server → Pause Glofly). Covers
+ * "Glofly is paused": Glofly Control paused everyone (Server → Pause Glofly). Covers
  * the whole window. The main process asks the server every 30 seconds; once Glofly is back the
  * window reloads by itself. Nothing is lost and nobody is signed out.
  */

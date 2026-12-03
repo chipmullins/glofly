@@ -53,7 +53,7 @@ export default function MyGamesPanel({
   name: string
   isMe: boolean
   onClose: () => void
-  /** 0.9.1: on its way out (closing animation) */
+  /** On its way out (closing animation) */
   leaving?: boolean
 }): React.JSX.Element {
   const [games, setGames] = useState<MyGame[] | null>(null)
@@ -107,7 +107,7 @@ export default function MyGamesPanel({
     <li key={g.key} className={g.hidden ? 'mg-game mg-game--hidden' : 'mg-game'}>
       <span className="mg-tile-wrap">
         <GameTile name={g.name} cover={g.cover} />
-        {/* 0.9.3: Steam counted this game's time (board 7) */}
+        {/* Steam counted this game's time */}
         {g.steam && (
           <span className="mg-steam" title="Playtime from Steam">
             STEAM

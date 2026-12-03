@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { OverlayInfo, OverlaySettings as Settings } from '../../../preload/api-types'
 import { Segmented, Toggle } from './SettingsDialog'
 
-// Settings → Game overlay (0.7.0, Windows): Glofly on top of the game you're playing (voice,
+// Settings → Game overlay (Windows): Glofly on top of the game you're playing (voice,
 // pop-ups, a pinned chat; Shift + ` opens it). Saved on this computer (src/main/overlay.ts).
 
 const VOICE: { value: Settings['voice']; label: string }[] = [

@@ -4,7 +4,7 @@ import { ActionDialog, type ActionSpec } from '../components/ActionDialog'
 import { Chip } from '../components/common'
 import { shortDate } from '../lib/format'
 
-// Communities round (Nov 2026): Sign in with Glofly apps. Since 0.9.0 this is the only place apps are
+// Sign in with Glofly apps. Since 0.9.0 this is the only place apps are
 // made: Sign in with Glofly is only for Glofly's own apps (Gloslate, Tablespin). Edit, new secret,
 // switch off (nobody can sign in; tokens stop at once), delete. Not "Made by Glofly" = can't sign in.
 

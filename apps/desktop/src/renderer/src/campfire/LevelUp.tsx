@@ -22,7 +22,7 @@ import { campaignRules, searchSpells, sheetSpellFrom, spellDetails, useBuilder }
 import './sheet.css'
 import './roundA.css'
 
-// Round A: leveling up (approved board "LevelUp"): hit points (the average, or a d10 rolled on
+// Leveling up: hit points (the average, or a d10 rolled on
 // the server), an Ability Score Improvement or a feat when the class gets one, the subclass at
 // its level, new spells; the rest (hit dice, slots, features, numbers) is done by the shared
 // levelUpSheet. The game master sees it in the table's history (the HP roll is a table roll).

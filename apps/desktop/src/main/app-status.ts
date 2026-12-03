@@ -49,7 +49,7 @@ export function noteUpdateRequired(body: unknown): UpdateRequired {
   return required
 }
 
-// ───────────── "Glofly is paused" (0.4.0) ─────────────
+// ───────────── "Glofly is paused" ─────────────
 // Glofly Control → Server → Pause Glofly: the server answers 503 "paused" to everything and
 // closes live connections (telling the app first). The window shows "Glofly is paused" and this
 // asks the server's /status every 30 seconds; once it's back, the window reloads (signing back

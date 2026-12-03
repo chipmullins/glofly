@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { ApiResult, ConstellationDetail } from '@glofly/shared'
 import { Sheet } from './IntegrationsPage'
 
-// Communities round (Nov 2026): Integrations → Glofly tools (approved canvas boards 1 and 15).
+// Integrations → Glofly tools.
 // Built in and free: tickets, welcome messages, button roles, logging, giveaways. The server checks
 // every setting again (this constellation's nebulas and roles only; button roles only roles
 // members may pick themselves).

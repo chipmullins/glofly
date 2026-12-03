@@ -96,7 +96,7 @@ export function useUploads(conversationId: string): Uploads {
 
 /** The + button: Photos, Camera or File. */
 /**
- * The + menu: photos and videos, the camera, files, and (0.5.0) anything else the chat adds
+ * The + menu: photos and videos, the camera, files, and anything else the chat adds
  * (GIF, poll, game, lantern). Returns the key of an extra item that was picked, for the chat to do.
  */
 export async function attachMenu(uploads: Uploads, extras: SheetItem[] = []): Promise<string | null> {

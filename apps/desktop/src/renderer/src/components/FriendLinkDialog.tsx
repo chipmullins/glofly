@@ -4,7 +4,7 @@ import Avatar from './Avatar'
 import './dialogs.css'
 import './InviteLink.css'
 
-// 0.8.0: Glofly opened from a friend's invite link while signed in (glofly://i/<code> on the
+// Glofly opened from a friend's invite link while signed in (glofly://i/<code> on the
 // desktop, chat.glofly.app/?friend=<code> in a browser): "Add Chip as a friend?". Nothing happens
 // until you say yes. Already friends, your own link, a dead link: it says so.
 

@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import type { OnlineAlertsMode, PrivacySettings } from '@glofly/shared'
 
-// Oct 30, 2026: "Friends coming online" is All friends / Selected friends / None. Settings and the
+// "Friends coming online" is All friends / Selected friends / None. Settings and the
 // bell on a profile both need it: the bell hides with All (every friend is covered) and turns the
 // setting to Selected friends when rung while it's None (the server does the same).
 

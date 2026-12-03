@@ -1,7 +1,7 @@
 import { latestWhatsNew, whatsNewFor, type WhatsNewEntry } from '@glofly/shared/whatsNew'
 import { isWeb } from './platform'
 
-// 0.11.3: "What's new" after an update (components/WhatsNew.tsx; the notes are in shared
+// "What's new" after an update (components/WhatsNew.tsx; the notes are in shared
 // whatsNew.ts). This device remembers the newest notes it has shown.
 
 const KEY = 'glofly.whatsNew.seen'

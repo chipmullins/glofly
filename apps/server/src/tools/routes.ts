@@ -10,7 +10,7 @@ import { can, frozen, FROZEN_MESSAGE, standingOf, type Standing } from "../const
 import { logIntegration } from "../integrations/keys";
 import { postAsTool, startGiveaway, TOOL_NAMES, toolBot, type ToolName } from "./tools";
 
-// Communities round (Nov 2026): Integrations → Glofly tools (approved canvas board 15). Owner or
+// Integrations → Glofly tools. Owner or
 // "Edit constellation settings" only; everything is checked against this constellation.
 //
 //   GET  /constellations/:id/tools                       switches, settings, recent giveaways

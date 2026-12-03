@@ -188,10 +188,10 @@ function SettingsMenu({
   onLogout: () => void
   onOpenSettings: () => void
   onEditProfile: () => void
-  /** 0.9.1: your card as others see it */
+  /** Your card as others see it */
   onViewProfile: () => void
   onYearInGlow: () => void
-  /** 2.0: your games and who sees them */
+  /** Your games and who sees them */
   onMyGames: () => void
 }): React.JSX.Element {
   const [open, setOpen] = useState(false)
@@ -311,7 +311,7 @@ function FriendRow({
   const close = useCallback(() => setOpen(false), [])
   const wrapRef = useClickOutside(open, close)
   const game = playing(person.presence)
-  // 0.9.3: live on Twitch or Kick (board 9: the red LIVE pill and the stream's title)
+  // Live on Twitch or Kick
   const stream = useFriendsLive().get(person.id) ?? null
   const mutedLive = liveAlertsMuted(person.id)
 
@@ -423,7 +423,7 @@ function FriendRow({
               <VideoIcon size={18} />
               Video call
             </button>
-            {/* 0.9.3: only for friends who linked a stream (or were muted before) */}
+            {/* Only for friends who linked a stream (or were muted before) */}
             {(stream || mutedLive) && (
               <button
                 type="button"
@@ -537,7 +537,7 @@ export default function MainScreen({
   onAccountDeleted,
   onUserChange
 }: MainScreenProps): React.JSX.Element {
-  // Oct 30, 2026: "Friends coming online" (All / Selected / None) decides whether profiles show the bell.
+  // "Friends coming online" (All / Selected / None) decides whether profiles show the bell.
   const onlineAlertsMode = useOnlineAlertsMode()
   useEffect(() => loadOnlineAlertsMode(), [])
   const [filter, setFilter] = useState<FriendFilter>('all')
@@ -548,7 +548,7 @@ export default function MainScreen({
   const [reporting, setReporting] = useState<{
     person: PublicUser
     message: { id: string; conversationId: string; preview: string } | null
-    /** Communities round 2: a nebula message also goes to its constellation's moderators */
+    /** A nebula message also goes to its constellation's moderators */
     nebula?: boolean
   } | null>(null)
   /** Messages from the Glofly team waiting for "I understand", and the banner */
@@ -567,18 +567,18 @@ export default function MainScreen({
   const [search, setSearch] = useState('')
   /** Add friend dialog: open at the search, or (0.7.4 welcome card) at "Invite your friends" */
   const [adding, setAdding] = useState<false | 'search' | 'invite'>(false)
-  /** 0.7.5: "Find @name" from an empty friends search starts the Add friend search with it */
+  /** "Find @name" from an empty friends search starts the Add friend search with it */
   const [addQuery, setAddQuery] = useState('')
-  /** 0.7.5: the welcome flow, once, for an account made on this device (lib/welcome.ts) */
+  /** The welcome flow, once, for an account made on this device (lib/welcome.ts) */
   const [welcoming, setWelcoming] = useState(() => welcomeFlowPending(user.id))
-  // 0.11.3: "What's new" once after an update (a brand-new account gets the welcome flow instead).
+  // "What's new" once after an update (a brand-new account gets the welcome flow instead).
   const [whatsNew, setWhatsNew] = useState(() =>
     welcomeFlowPending(user.id) ? [] : pendingWhatsNew()
   )
   useEffect(() => {
     if (welcomeFlowPending(user.id)) markWhatsNewSeen()
   }, [user.id])
-  // Communities round: Sign in with Glofly (chat.glofly.app/oauth/authorize).
+  // Sign in with Glofly (chat.glofly.app/oauth/authorize).
   const [oauthQuery, setOauthQuery] = useState(() => pendingOAuth())
   const endWelcome = useCallback(() => {
     finishWelcomeFlow(user.id)
@@ -594,7 +594,7 @@ export default function MainScreen({
   // window is never that narrow): one pane at a time, the list or what's open, like the phone
   // app. True while the list is showing. MainScreen.css does the rest.
   const [narrowList, setNarrowList] = useState(true)
-  // 0.12.0 board 4: a nebula opened from the main sidebar (shown in the main app's light look)
+  // A nebula opened from the main sidebar (shown in the main app's light look)
   const [openNebula, setOpenNebula] = useState<NebulaRowInfo | null>(null)
   const openFromList = useCallback((id: string | null) => {
     setOpenChatId(id)
@@ -611,7 +611,7 @@ export default function MainScreen({
     }
   }
   const [connected, setConnected] = useState(true)
-  // 0.7.5: "Reconnecting…" only once it's been down for a couple of seconds (a blip stays quiet).
+  // "Reconnecting…" only once it's been down for a couple of seconds (a blip stays quiet).
   const [showReconnecting, setShowReconnecting] = useState(false)
   useEffect(() => {
     if (connected) return
@@ -622,7 +622,7 @@ export default function MainScreen({
   useEffect(() => () => clearOutbox(), [])
   const [presence, setPresence] = useState<Record<string, Presence>>({})
   const [myStatus, setMyStatus] = useState<MyStatus>({ status: 'online', statusText: null })
-  // 0.11.4: your own game, as friends see it (or "Only you" with sharing off)
+  // Your own game, as friends see it (or "Only you" with sharing off)
   const myGame = useMyGame(myStatus)
   const [statusOpen, setStatusOpen] = useState(false)
   /** Settings, and the page it opens on (false = closed). */
@@ -644,7 +644,7 @@ export default function MainScreen({
     (chatId: string) => setMessageSearch((s) => ({ chatId, query: s?.query ?? '' })),
     []
   )
-  // 0.9.1: "View my profile" (your card as others see it); editing is Settings → Profile.
+  // "View my profile" (your card as others see it); editing is Settings → Profile.
   const [viewingMe, setViewingMe] = useState(false)
   const [viewing, setViewing] = useState<PublicUser | null>(null)
   const [groupPicker, setGroupPicker] = useState<GroupPicker>(null)
@@ -664,15 +664,15 @@ export default function MainScreen({
   const [watchingId, setWatchingId] = useState<string | null>(null)
   const [hangPing, setHangPing] = useState<PublicUser | null>(null)
   const [yearOpen, setYearOpen] = useState(false)
-  // Glofly 2.0: Constellations (the night side) and My games.
-  // 0.4.0: a restricted (family-managed) account: Glofly Control can turn it on or off any time
+  // Constellations (the night side) and My games.
+  // A restricted (family-managed) account: Glofly Control can turn it on or off any time
   // (account:changed), so it's asked again then.
   const [restricted, setRestricted] = useState(user.restricted === true)
   const cxCards = useConstellationCards(!restricted)
   const cxQuickAllowed = cxCards.cards.length > 0
   const cx = useConstellationsPhase(cxQuickAllowed)
   const cxNavRef = useRef<HTMLButtonElement>(null)
-  // 0.7.1: the window's fade-in plays once. It used to come back each time the night side
+  // The window's fade-in plays once. It used to come back each time the night side
   // finished flying home (the class swapped back to it), which flickered the whole screen.
   const [cxUsed, setCxUsed] = useState(false)
   if (cx.phase !== 'home' && !cxUsed) setCxUsed(true)
@@ -681,7 +681,7 @@ export default function MainScreen({
   const cxEnterRef = useRef((place: { constellationId: string; nebulaId: string }) =>
     cx.enter(cxNavRef.current, place)
   )
-  // The nebula dock on Glofly home (2.0): it opens a nebula's notification right here.
+  // The nebula dock on Glofly home: it opens a nebula's notification right here.
   const homeDock = useRef<HomeDockHandle>(null)
   useEffect(() => {
     cxEnterRef.current = (place) => {
@@ -884,7 +884,7 @@ export default function MainScreen({
   }, [])
 
   // The number on the taskbar icon / Dock: how many chats have something unread, like the
-  // sidebar shows them (0.7.4; it used to add up messages). A muted chat only counts when it
+  // sidebar shows them (it used to add up messages). A muted chat only counts when it
   // has an unread @mention of you.
   const unreadTotal = conversations.filter(
     (c) => c.unreadCount > 0 && (!isMuted(c) || (c.mentionCount ?? 0) > 0)
@@ -898,7 +898,7 @@ export default function MainScreen({
     return window.glofly.onEvent((event) => {
       switch (event.type) {
         case 'message:new': {
-          // 2.0: nebula messages belong to Constellations (its own alerts below), not your chats.
+          // Nebula messages belong to Constellations (its own alerts below), not your chats.
           if (event.nebula) break
           liveChanges.current++
           const m = event.message
@@ -981,7 +981,7 @@ export default function MainScreen({
         case 'conversations:changed':
           void refreshConversations()
           break
-        // 0.7.3: marked unread (here or on another device): its count comes back.
+        // Marked unread (here or on another device): its count comes back.
         case 'conversation:unread':
         case 'conversation:cleared':
           void refreshConversations()
@@ -1059,7 +1059,7 @@ export default function MainScreen({
           break
         }
         case 'friend:linked': {
-          // 0.8.0: someone added you with your invite link.
+          // Someone added you with your invite link.
           const who = event.user
           playSound('friendRequest')
           setToast(`${who.displayName} added you with your invite link. You're friends now!`)
@@ -1145,7 +1145,7 @@ export default function MainScreen({
           break
         }
         case 'notification:action': {
-          // 0.9.3: a button on a Glofly Windows notification (calls are handled by the call code).
+          // A button on a Glofly Windows notification (calls are handled by the call code).
           if (event.key.startsWith('golive:') && event.action === 'watch') {
             setWatchingId(event.key.slice(7))
             break
@@ -1156,7 +1156,7 @@ export default function MainScreen({
             if (event.action === 'accept') {
               void window.glofly.friends.accept(person.id).then(() => refresh())
             } else if (event.action === 'decline-request') {
-              // Nov 8: declining asks first.
+              // Declining asks first.
               setOpenChatId(null)
               setPage('friends')
               setFilter('pending')
@@ -1166,7 +1166,7 @@ export default function MainScreen({
           break
         }
         case 'notification:click':
-          // 2.0: a nebula's notification opens Constellations right at that nebula.
+          // A nebula's notification opens Constellations right at that nebula.
           if (event.conversationId && nebulaChats.current.has(event.conversationId)) {
             cxEnterRef.current(nebulaChats.current.get(event.conversationId)!)
             break
@@ -1175,7 +1175,7 @@ export default function MainScreen({
           if (event.conversationId) setOpenChatId(event.conversationId)
           else if (event.key?.startsWith('golive:')) setWatchingId(event.key.slice(7))
           else if (event.key && !event.key.startsWith('request:')) {
-            // 0.9.3: invites, events, "is online", went live: bringing Glofly up is enough.
+            // invites, events, "is online", went live: bringing Glofly up is enough.
           } else {
             setOpenChatId(null)
             setPage('friends')
@@ -1186,7 +1186,7 @@ export default function MainScreen({
     })
   }, [user.id, refresh, refreshConversations, refreshNotices, onSessionExpired, notifyMessage])
 
-  // Oct 30, 2026: the first time a Mac signs in, one notification on purpose, so macOS asks
+  // The first time a Mac signs in, one notification on purpose, so macOS asks
   // "Allow notifications from Glofly?" now (it only asks at the first notification, and until
   // it's allowed there are no pop-ups and no unread badge on the Dock icon).
   useEffect(() => {
@@ -1207,8 +1207,8 @@ export default function MainScreen({
     return () => clearTimeout(t)
   }, [])
 
-  // 0.9.3: a friend went live with Go live (and told friends): the same Windows notification as a
-  // Twitch or Kick stream (approved canvas), with Watch. The first list after starting only counts
+  // A friend went live with Go live (and told friends): the same Windows notification as a
+  // Twitch or Kick stream, with Watch. The first list after starting only counts
   // as "already live", never as news.
   const seenBroadcasts = useRef<Set<string> | null>(null)
   useEffect(() => {
@@ -1244,7 +1244,7 @@ export default function MainScreen({
     }
   }, [social.broadcasts, user.id, friendsById])
 
-  // Oct 30, 2026: while you're live, "Mom started watching" when someone drops in.
+  // While you're live, "Mom started watching" when someone drops in.
   const liveViewerCount =
     myLive.status === 'live'
       ? (social.broadcasts.find((b) => b.userId === user.id)?.viewers ?? 0)
@@ -1308,7 +1308,7 @@ export default function MainScreen({
     setOpenChatId(conversation.id)
   }
 
-  // 0.7.5: Ctrl+K (⌘K on a Mac) opens the quick switcher from anywhere (in a browser too: the
+  // Ctrl+K (⌘K on a Mac) opens the quick switcher from anywhere (in a browser too: the
   // page takes the key before the browser's own search), and Ctrl+/ the shortcut sheet.
   const [quickOpen, setQuickOpen] = useState(false)
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
@@ -1363,7 +1363,7 @@ export default function MainScreen({
   }
 
   const canHopNow = useCallback(() => !isDnd() && !inQuiet(), [])
-  // 0.12.1 polish: the picked tab is a pill in the theme's accent that slides between tabs.
+  // The picked tab is a pill in the theme's accent that slides between tabs.
   const tabsRef = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
     const nav = tabsRef.current
@@ -1384,7 +1384,7 @@ export default function MainScreen({
     return () => ro.disconnect()
   })
 
-  // 0.12.1: a nebula dragged out of the home dock and dropped on this sidebar gets pinned (the
+  // A nebula dragged out of the home dock and dropped on this sidebar gets pinned (the
   // same pins as the dock's "Pin to dock", shown in the sidebar's Pinned section).
   const [nebulaDrag, setNebulaDrag] = useState(false)
   useEffect(() => {
@@ -1568,7 +1568,7 @@ export default function MainScreen({
     cx.leave()
     then?.()
   }
-  // 0.7.5 Constellations polish: an invite card's Join / Open shows that constellation, the
+  // An invite card's Join / Open shows that constellation, the
   // member card's Call calls them, and Glofly in a browser opened from an invite page's "use it
   // in your browser" (?join=<code>) shows that invite.
   const cxEventsRef = useRef<{
@@ -1578,7 +1578,7 @@ export default function MainScreen({
   useEffect(() => {
     cxEventsRef.current = {
       cxOpen: (id, code) => {
-        // Communities round 2: "Open Night Raiders" on a followed announcement. Not a member yet:
+        // "Open Night Raiders" on a followed announcement. Not a member yet:
         // its invite (public constellations), or nothing.
         if (code && !cxCards.cards.some((c) => c.id === id)) {
           setJoinCode(code)
@@ -1608,7 +1608,7 @@ export default function MainScreen({
       window.removeEventListener('glofly:call-person', call)
     }
   }, [])
-  // 0.8.0: opened from a friend's invite link (glofly://i/<code>, chat.glofly.app/?friend=<code>):
+  // Opened from a friend's invite link (glofly://i/<code>, chat.glofly.app/?friend=<code>):
   // "Add Chip as a friend?". A glofly://c/<code> link shows that constellation invite.
   const [friendLinkCode, setFriendLinkCode] = useState<string | null>(null)
   const onDeepLink = useCallback(() => {
@@ -1671,7 +1671,7 @@ export default function MainScreen({
     ? conversations.find((c) => c.id === groupPicker.groupId && c.kind === 'group')
     : undefined
 
-  // 0.7.4: Jump List (Windows) / Dock menu (Mac) actions. Glofly may have been started by one,
+  // Jump List (Windows) / Dock menu (Mac) actions. Glofly may have been started by one,
   // so take() once now and again on each `shortcut` event (null: already handled).
   const doShortcut = useRef<(action: ShortcutAction) => void>(() => {})
   // Kept current after each render (its handlers read the latest state).
@@ -1757,7 +1757,7 @@ export default function MainScreen({
   const incomingCount = lists?.incoming.length ?? 0
   const isFriendId = (id: string): boolean => (lists?.friends ?? []).some((f) => f.id === id)
 
-  /** The bell on a friend's profile: "Notify me when they come online" (0.3.0). */
+  /** The bell on a friend's profile: "Notify me when they come online". */
   async function toggleOnlineAlert(id: string, on: boolean): Promise<void> {
     const flip = (value: boolean): void =>
       setLists((l) =>
@@ -1770,7 +1770,7 @@ export default function MainScreen({
       )
     flip(on) // right away
     const result = await window.glofly.friends.setOnlineAlert(id, on)
-    // Oct 30, 2026: ringing the bell while "Friends coming online" was None makes it Selected friends.
+    // Ringing the bell while "Friends coming online" was None makes it Selected friends.
     if (result.ok && result.data.mode) setOnlineAlertsMode(result.data.mode)
     if (!result.ok) {
       flip(!on)
@@ -1789,7 +1789,7 @@ export default function MainScreen({
   const blocked = (lists?.blocked ?? []).filter((p) => matches(p, search))
   // A restricted (family-managed) account doesn't add or remove friends: their family does.
   const openAdd = restricted ? undefined : (): void => setAdding('search')
-  // 0.8.0: the empty Friends screen's "Copy your invite link".
+  // The empty Friends screen's "Copy your invite link".
   const [linkCopied, setLinkCopied] = useState(false)
   async function copyMyLink(): Promise<void> {
     await loadFriendLink(user.id)
@@ -1825,7 +1825,7 @@ export default function MainScreen({
         />
       ))
 
-    // 0.7.5: a search that finds no friend offers to look the name up on Glofly.
+    // A search that finds no friend offers to look the name up on Glofly.
     const noMatch = (): React.ReactNode => {
       const name = search.trim().replace(/^@/, '')
       return (
@@ -1886,7 +1886,7 @@ export default function MainScreen({
     }
 
     if (filter === 'all') {
-      // 0.7.5: no friends yet: a firefly waiting for a friend, with Add a friend and invite.
+      // No friends yet: a firefly waiting for a friend, with Add a friend and invite.
       if (lists.friends.length === 0) {
         return restricted ? (
           <EmptyScene
@@ -2029,7 +2029,7 @@ export default function MainScreen({
       conversations={conversations}
       friends={lists?.friends ?? NO_FRIENDS}
       onCallMoved={(from, toId, to) => {
-        // Add people (0.5.2): the call is in a new group now. Showing the old chat? Show the group.
+        // Add people: the call is in a new group now. Showing the old chat? Show the group.
         if (to)
           setConversations((list) => (list.some((c) => c.id === to.id) ? list : [to, ...list]))
         setOpenChatId((open) => (open === from ? toId : open))
@@ -2161,7 +2161,7 @@ export default function MainScreen({
             )}
           </div>
 
-          {/* 0.12.0 board 4: Friends, Groups and Constellations as a row of tabs */}
+          {/* 0.12.0: Friends, Groups and Constellations as a row of tabs */}
           <nav className="sidebar-nav sidebar-tabs" aria-label="Main" ref={tabsRef}>
             <span className="sidebar-tabs-pill" aria-hidden="true" />
             <button
@@ -2201,7 +2201,7 @@ export default function MainScreen({
                 className="nav-item cx-nav"
                 aria-label={cxNew ? 'Constellations, new activity' : 'Constellations'}
                 onClick={() =>
-                  // 0.7.1: in a constellation already: a quick hop back to the one you had
+                  // In a constellation already: a quick hop back to the one you had
                   // open last. Not in any yet: the full swipe to the dashboard.
                   cx.enter(
                     cxNavRef.current,
@@ -2335,7 +2335,7 @@ export default function MainScreen({
               <span className="badge">{unreadTotal > 99 ? '99+' : unreadTotal}</span>
             )}
           </button>
-          {/* 0.7.4: one bar at a time, most important first (MainScreen.css .top-banners). */}
+          {/* One bar at a time, most important first (MainScreen.css .top-banners). */}
           <div className="top-banners">
             <AnnouncementBar announcement={announcement} />
             <UpdateBar />
@@ -2513,7 +2513,7 @@ export default function MainScreen({
         </main>
       </div>
 
-      {/* The floating call video, over Glofly home and (Oct 17) over Constellations too: it sits
+      {/* The floating call video, over Glofly home and over Constellations too: it sits
           outside the home layer, which slides away when the night side opens. */}
       <CallFloat
         openChatId={cxOpen ? null : openChatId}
@@ -2562,7 +2562,7 @@ export default function MainScreen({
         onAppSettings={() => setSettingsOpen('general')}
         onSessionExpired={onSessionExpired}
       />
-      {/* Campfire (Nov 2026): the tabletop's own layer (above the night side), and its
+      {/* Campfire: the tabletop's own layer (above the night side), and its
           "Campfire is lit · Join" banner when a game master lights it in a call I'm in. */}
       <CampfireLayer
         me={user}
@@ -2613,7 +2613,7 @@ export default function MainScreen({
           />
         ))}
 
-      {/* 0.8.0: "Game Night starts in 15 min" / "is starting · Join Campfire" */}
+      {/* "Game Night starts in 15 min" / "is starting · Join Campfire" */}
       {!restricted && (
         <EventToasts meId={user.id} onOpen={(place) => cx.enter(cxNavRef.current, place)} />
       )}
@@ -2660,7 +2660,7 @@ export default function MainScreen({
             </div>
           </div>
         )}
-        {/* Communities round: a Sign in with Glofly request waiting in this tab (browser only). */}
+        {/* A Sign in with Glofly request waiting in this tab (browser only). */}
         {oauthQuery && (
           <OAuthConsent me={user} query={oauthQuery} onClose={() => setOauthQuery(null)} />
         )}
@@ -2950,7 +2950,7 @@ export default function MainScreen({
             }}
           />
         )}
-        {/* 0.9.3: a friend went live on Twitch or Kick (board 9) */}
+        {/* A friend went live on Twitch or Kick */}
         <FriendLiveAlerts friends={lists?.friends ?? []} />
         {toast && (
           <div className="call-toast" role="status">
@@ -2965,7 +2965,7 @@ export default function MainScreen({
   )
 }
 
-/** 0.8.0: a restricted (family) account opened an invite link: their family adds friends. */
+/** A restricted (family) account opened an invite link: their family adds friends. */
 function FriendLinkDialogRestricted({ onClose }: { onClose: () => void }): React.JSX.Element {
   useEffect(() => {
     const key = (e: KeyboardEvent): void => {

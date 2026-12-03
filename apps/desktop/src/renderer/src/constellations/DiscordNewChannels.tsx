@@ -4,7 +4,7 @@ import type { ConstellationDetail } from '../../../preload/api-types'
 import { can } from '../lib/constellations'
 import './Community.css'
 
-// 0.12.0 (Chip, Nov 28): with "Bridge new Discord channels automatically" on, a channel made in
+// With "Bridge new Discord channels automatically" on, a channel made in
 // Discord later is bridged with the nebula that has its name. When none does, the people who can
 // manage the bridge see this card in that constellation (bottom right, the night style like
 // EventToasts): make a nebula and bridge, bridge it by hand on the Discord bridge page, or not now.

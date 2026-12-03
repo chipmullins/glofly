@@ -4,7 +4,7 @@ import Avatar from '../components/Avatar'
 import { community, useInboxCounts } from '../lib/community'
 import './Community.css'
 
-// The Inbox (0.8.0, approved Oct 20 board 15): @mentions, replies to you, events you're going to
+// The Inbox: @mentions, replies to you, events you're going to
 // and join requests you can let in, across every constellation. It sits above your
 // constellations on the night side and replaces Mentions in the Glofly home dock.
 

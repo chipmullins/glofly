@@ -16,7 +16,7 @@ export function askText(title: string, placeholder = '', initial = '', allowEmpt
   return new Promise((resolve) => useAsk.setState({ ask: { title, placeholder, initial, allowEmpty, resolve } }))
 }
 
-/** Communities round: asks for the person's password again (hidden as it's typed). */
+/** Asks for the person's password again (hidden as it's typed). */
 export function askPassword(title = 'Your Glofly password, to confirm'): Promise<string | null> {
   return new Promise((resolve) => useAsk.setState({ ask: { title, placeholder: 'Password', initial: '', allowEmpty: false, secure: true, resolve } }))
 }

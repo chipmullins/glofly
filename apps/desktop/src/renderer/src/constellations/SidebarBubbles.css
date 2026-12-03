@@ -1,4 +1,4 @@
-/* 0.12.1: constellation bubbles under the sidebar's Constellations heading, and their side menu
+/* Constellation bubbles under the sidebar's Constellations heading, and their side menu
    (canvas "Glofly sidebar constellation bubbles", option A). Motion: the menu grows from its
    arrow with the app's open spring; swapping list ↔ chat slides; closing fades fast. */
 
@@ -237,7 +237,7 @@
   background: var(--glo-line);
 }
 
-/* 0.12.4: the rail's folders in the row. Closed: a tinted tile with up to four little icons.
+/* The rail's folders in the row. Closed: a tinted tile with up to four little icons.
    Open: a tinted group holding its bubbles, with a back arrow to close it. */
 .sb-folder {
   position: relative;

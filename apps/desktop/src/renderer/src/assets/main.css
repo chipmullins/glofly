@@ -57,7 +57,7 @@
 
   --glo-shadow-rgb: 36, 23, 15;
 
-  /* Depth (0.7.5): menus and cards. Light keeps its lines; dark adds a faint light edge. */
+  /* Depth: menus and cards. Light keeps its lines; dark adds a faint light edge. */
   --glo-menu-bg: var(--glo-surface);
   --glo-edge: var(--glo-line);
   --glo-lift-edge: transparent; /* dialogs and floating cards: only dark mode draws an edge */
@@ -228,7 +228,7 @@
   --glo-link-hover: #e2c9ff;
 }
 
-/* Glofly Blossom accent (pink, 0.5.0) */
+/* Glofly Blossom accent (pink) */
 :root[data-accent='blossom'] {
   --glo-accent: #d63384;
   --glo-accent-deep: #b9286f;
@@ -252,7 +252,7 @@
   --glo-link-hover: #ffc4dd;
 }
 
-/* Glofly Graphite accent (no color, 0.5.0) */
+/* Glofly Graphite accent (no color) */
 :root[data-accent='graphite'] {
   --glo-accent: #3d3530;
   --glo-accent-deep: #2a2420;
@@ -395,7 +395,7 @@ img.emoji {
   }
 }
 
-/* 0.7.2: window drag areas (Windows title bar and Mac). A drag area swallows every click inside it
+/* Window drag areas (Windows title bar and Mac). A drag area swallows every click inside it
    unless the element says no-drag, so the photo at the top of a chat (and the group's member count,
    the nebula header's buttons on a Mac, …) did nothing in the desktop app while working in the
    browser. One rule for every top bar: anything you can click or type in is never part of the drag
@@ -428,7 +428,7 @@ img.emoji {
   -webkit-app-region: no-drag;
 }
 
-/* 0.7.3: the "Something went wrong" screen (components/ErrorBoundary.tsx) */
+/* The "Something went wrong" screen (components/ErrorBoundary.tsx) */
 .app-broken {
   position: fixed;
   inset: 0;
@@ -520,14 +520,14 @@ img.emoji {
     transform: translateY(24px) scale(0.96);
   }
 }
-/* 0.9.1 polish: a settings page (or similar content) easing in when you switch to it. */
+/* A settings page (or similar content) easing in when you switch to it. */
 @keyframes glo-page-in {
   from {
     opacity: 0;
     transform: translateY(6px);
   }
 }
-/* 0.9.1 polish: panels beside the main view (My games, a trail, members). In: they slide out from
+/* Panels beside the main view (My games, a trail, members). In: they slide out from
    behind their edge while the rest of the layout moves over smoothly (their negative margin shrinks
    to 0, so the space they take grows instead of appearing at once). Out: the same, backwards
    (.glo-side-out, kept on screen for the length of it by usePresence). --glo-side-w = the panel's
@@ -581,7 +581,7 @@ img.emoji {
   }
 }
 
-/* 0.9.3 Hop (lib/hop.ts, the "Glofly Dock Hop" canvas): a face hops when that person messages you.
+/* 0.9.3 Hop (lib/hop.ts): a face hops when that person messages you.
    Full (pinned chats, the dock): up 22 px, land with a squash, a small 8 px hop, settle (~0.9 s).
    Soft (other chats): one 6 px hop after the row glides to the top. Reduce Motion: a glow instead. */
 @keyframes gloHop {

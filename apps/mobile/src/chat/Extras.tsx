@@ -204,7 +204,7 @@ function StickerTray({ onPick }: { onPick: (sticker: Sticker) => void }) {
           </Pressable>
         ))}
       </View>
-      {/* Communities round 2: each constellation's stickers (inside-only ones only there). */}
+      {/* Each constellation's stickers (inside-only ones only there). */}
       {cxSets.map((set) => (
         <View key={set.constellation.id} style={{ gap: 8, marginTop: 14 }}>
           <Text size={12} weight="bold" tone="muted" style={{ letterSpacing: 0.6 }}>

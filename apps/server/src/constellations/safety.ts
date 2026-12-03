@@ -9,7 +9,7 @@ import { db } from "../db";
 import { constellationMemberRoles, constellationMembers, constellationRoles, constellations, users } from "../db/schema";
 import { redis } from "../redis";
 
-// Communities round 2, Night watch → Safety (approved board 1d): verification levels, raid
+// Night watch → Safety: verification levels, raid
 // protection and the settings behind the mention cap. A leaf module (no perms/routes imports) so
 // perms.ts can ask it whether someone may post.
 

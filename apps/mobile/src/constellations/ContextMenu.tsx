@@ -9,7 +9,7 @@ import { ThemeOverride } from '@/ui/theme'
 import { useReduceMotion } from './motion'
 import { N } from './ui'
 
-// Press and hold on the night side (canvas boards 4b and 6): everything else dims, the thing you
+// Press and hold on the night side: everything else dims, the thing you
 // held lifts a little where it was, and its menu opens right under it (or above it, near the
 // bottom). Used for nebulas and for messages.
 

@@ -1,4 +1,4 @@
-// Constellations community tools (0.8.0, approved Oct 20 boards 9, 13, 14, 15): search across a
+// Constellations community tools (13, 14, 15): search across a
 // constellation, events with RSVP, AutoMod lite and the Inbox. The rules the server enforces and
 // every app shows the same way.
 

@@ -8,7 +8,7 @@ import { keepConnected, onLive } from '@/api/realtime'
 import { setupWebRTC, startCallAudio, startWatchAudio, stopCallAudio, stopWatchAudio } from '@/calls/media'
 import { useCall } from '@/calls/controller'
 
-// Communities round 2 (board 3c): being on a stage on a phone (JS only: LiveKit is already in the
+// Being on a stage on a phone (JS only: LiveKit is already in the
 // app). Listening uses the media audio session (speaker / headphones, the microphone is never
 // touched); coming up as a speaker switches to the call session and asks for the microphone only
 // when you unmute. One stage at a time; the app says "still here" every 30 s.

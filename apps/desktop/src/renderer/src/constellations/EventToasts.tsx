@@ -4,7 +4,7 @@ import { notify, shouldNotify } from '../lib/notify'
 import { playSound } from '../lib/sounds'
 import './Community.css'
 
-// 0.8.0 events (approved Oct 20 board 13): "Game Night starts in 15 min" for people going or
+// 0.8.0 events: "Game Night starts in 15 min" for people going or
 // maybe, then "Game Night is starting · Join Campfire". On Glofly home and the night side alike
 // (bottom right, the night style), with a system notification when Glofly isn't in front.
 
@@ -55,7 +55,7 @@ export default function EventToasts({
   onOpen: (place: { constellationId: string; nebulaId: string | null }) => void
 }): React.JSX.Element | null {
   const [queue, setQueue] = useState<Toast[]>([])
-  // 0.9.3: "Join" on the Windows notification goes straight into the voice nebula.
+  // "Join" on the Windows notification goes straight into the voice nebula.
   useEffect(
     () =>
       window.glofly.onEvent((event) => {

@@ -1,4 +1,4 @@
-# Campfire's built-in sound board (Round B, Nov 2026): nine short table sounds made from scratch
+# Campfire's built-in sound board: nine short table sounds made from scratch
 # here (no samples, so Glofly owns them). Writes campfire-<id>.wav into the folder given; convert
 # for the apps with tools/sounds/campfire.sh (Opus .ogg for desktop/web, .m4a-free .wav-free .mp3
 # for phones is not needed: Expo plays .ogg on Android and the web; iOS gets .m4a).

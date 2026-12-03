@@ -14,7 +14,7 @@ import { emitToUser } from "../realtime";
 import { access, canPost, cantPostMessage, hydrate, messageFields } from "../messages/routes";
 import { follow, forumSettingsOf, summaries, type ThreadRow } from "./core";
 
-// Communities round (Nov 2026): threads + forum posts (approved canvas boards 16–22).
+// Threads + forum posts.
 //
 //   GET    /constellations/:id/nebulas/:nid/threads?q=&tag=&sort=&offset=   a forum's posts, or a
 //                                                    text nebula's threads (open ones unless closed=1)
@@ -215,7 +215,7 @@ threadsRouter.get("/:id/threads/:tid", async (req, res) => {
   if (!s) return;
   const row = await threadHere(req, res, s);
   if (!row) return;
-  // 0.9.1: the message a trail was started from, however old (apps used to look for it only in the
+  // The message a trail was started from, however old (apps used to look for it only in the
   // nebula's newest page, so older parents went missing).
   let parent = null;
   if (row.t.parentMessageId) {

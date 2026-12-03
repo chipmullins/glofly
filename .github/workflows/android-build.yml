@@ -1,8 +1,8 @@
 # Android build: compiles the Glofly phone app (apps/mobile) into an installable APK.
 #
 # Two jobs in one:
-#   - a check that the native Android code still compiles (Claude's sandbox can't build Android,
-#     so this is where Kotlin and Gradle mistakes show up)
+#   - a check that the native Android code still compiles (catches Kotlin and Gradle
+#     mistakes before they reach a phone build)
 #   - a test APK anyone can install: Actions → Android build → the run → Artifacts →
 #     "Glofly-android-<run>" (GitHub zips it; unzip → Glofly.apk). On the phone: allow
 #     "Install unknown apps" for the browser or Files app once, then open the APK.
@@ -20,7 +20,7 @@
 name: Android build
 
 on:
-  # Manual only (Oct 20, 2026): Android builds are made with Expo (EAS) now, from apps/mobile:
+  # Manual only: Android builds are made with Expo (EAS) now, from apps/mobile:
   #   npx eas build -p android --profile preview      (a test APK)
   #   npx eas build -p android --profile production   (the Play Store build)
   # This workflow kept running out of memory on GitHub's machines. It can still be started by

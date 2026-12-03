@@ -10,7 +10,7 @@ import { rateLimit } from "../rateLimit";
 import { standingOf } from "./perms";
 import { memberEntries } from "./views";
 
-// Communities round 2 (board 4a): the member list page by page, for big constellations (their
+// The member list page by page, for big constellations (their
 // detail only lists staff and people online). Sorted by name; `q` searches names and usernames.
 //
 //   GET /constellations/:id/members?q=&after=&limit=   → { members, next, total }

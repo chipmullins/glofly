@@ -1,5 +1,5 @@
 // Keyboard shortcuts: one list for the desktop / browser sheet (Ctrl+/ or ⌘/) and the tablet one
-// (iPad with a keyboard, Android tablets and Chromebooks; 0.8.0). Each line says where it really
+// (iPad with a keyboard, Android tablets and Chromebooks). Each line says where it really
 // exists, so a sheet only lists shortcuts its app has.
 
 export type ShortcutApp = 'desktop' | 'tablet'

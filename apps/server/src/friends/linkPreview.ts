@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
 
-// 0.8.0: the picture a pasted invite link shows (Open Graph, 1200×630): the inviter's photo, or
+// The picture a pasted invite link shows (Open Graph, 1200×630): the inviter's photo, or
 // their initials, glowing on Glofly's night sky (InvitePage.dc.html, "PASTED INTO A TEXT").
 // Only the photo or initials: no name text, so nothing here depends on fonts but the initials,
 // which use Outfit Bold from fonts/ (bundled; the server's Docker image has no fonts of its own).

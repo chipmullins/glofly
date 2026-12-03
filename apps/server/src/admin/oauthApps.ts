@@ -7,7 +7,7 @@ import { appFields, hashSecret, newClientId, newClientSecret, redirectProblem } 
 import { logAction, noteSchema } from "./audit";
 import { admin, invalid, ip } from "./routes";
 
-// Communities round (Nov 2026): Glofly Control → Sign in with Glofly apps. Since 0.9.0 this is the only
+// Glofly Control → Sign in with Glofly apps. Since 0.9.0 this is the only
 // place apps are made: Sign in with Glofly is only for Glofly's own apps (Gloslate, Tablespin). The team
 // can also edit them, give a new client secret, switch one off (nobody can sign in; its tokens stop
 // working) or delete it. An app not marked "Made by Glofly" can't sign anyone in.

@@ -18,7 +18,7 @@ import EmojiText from './EmojiText'
 import { GameIcon } from './icons'
 import './ProfileBoard.css'
 
-// Profiles 2.0 (0.9.1, canvas "Glofly profiles" boards Main and Tabs): the board's tiles, the
+// The board's tiles, the
 // Mutual friends / Mutual constellations / Activity tabs. Used by the profile card and the live
 // preview in Settings → Profile.
 

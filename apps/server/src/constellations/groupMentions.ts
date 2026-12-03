@@ -6,7 +6,7 @@ import { connectedUserIds } from "../realtime";
 import { nebulaOfChat } from "./chats";
 import { can, standingOf } from "./perms";
 
-// Communities round 4.2 (approved board 24): @everyone, @here and @Role in nebulas.
+// Communities round 4.2: @everyone, @here and @Role in nebulas.
 //
 // The server decides what a message really mentions: "@everyone" / "@here" and any role only
 // count for people with "Mention @everyone, @here and all roles" (the Owner always); without it,
@@ -14,7 +14,7 @@ import { can, standingOf } from "./perms";
 // notifies nobody. Whoever it reaches is worked out once, when it's sent, and kept on the message
 // (`group_mentions`, never sent to apps): only people who can see the nebula (its conversation's
 // members), @here only those online right now (not invisible), roles only their holders, and
-// never anyone who chose "Ignore @everyone and @here" / "Ignore role mentions" (board 23).
+// never anyone who chose "Ignore @everyone and @here" / "Ignore role mentions".
 
 export type GroupMentions = { mentionEveryone: "everyone" | "here" | null; mentionRoles: string[]; groupMentions: string[] };
 export const NO_GROUP_MENTIONS: GroupMentions = { mentionEveryone: null, mentionRoles: [], groupMentions: [] };

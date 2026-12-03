@@ -83,7 +83,7 @@ export default function WelcomeFlow({
   const [inviting, setInviting] = useState(false)
   const [inviteNote, setInviteNote] = useState<Note>(null)
   const [qrOpen, setQrOpen] = useState(false)
-  // 0.8.0: "Copy your invite link" (the link is made when step 3 shows)
+  // "Copy your invite link" (the link is made when step 3 shows)
   const myLink = useFriendLink(user.id, step === 3)
   const [linkCopied, setLinkCopied] = useState(false)
   async function copyLink(): Promise<void> {
@@ -105,7 +105,7 @@ export default function WelcomeFlow({
     headingRef.current?.focus()
   }, [step])
 
-  // 0.12.0: the last step shows where things are now (the new sidebar), then "Start chatting".
+  // The last step shows where things are now (the new sidebar), then "Start chatting".
 
   // Esc works like "Skip for now" (never while the photo is being positioned).
   const doneRef = useRef(onDone)
@@ -435,7 +435,7 @@ export default function WelcomeFlow({
             <h2 id="wf-title" ref={headingRef} tabIndex={-1}>
               You’re all set. Glow on!
             </h2>
-            {/* 0.12.0 (sidebar canvas): find your way around the new layout */}
+            {/* Find your way around the new layout */}
             <ul className="wf-tour" aria-label="Find your way around">
               <li>
                 <b>Friends, Groups, Constellations</b> are the tabs at the top of your sidebar.

@@ -16,7 +16,7 @@ import { removeFromChatCall } from "../calls/service";
 import { emitToUser } from "../realtime";
 import { can, type Standing } from "./perms";
 
-// 0.8.0 role-only nebulas (approved RoleNebulas board). A nebula (or a whole category) can be
+// 0.8.0 role-only nebulas. A nebula (or a whole category) can be
 // "Only these roles": people without one of its roles don't know it's there. Roles members pick
 // themselves count (they unlock nebulas) but still never give permissions. The Owner and anyone
 // whose roles can manage nebulas always see everything. A nebula inside a role-only category needs
@@ -80,7 +80,7 @@ async function rulesOf(constellationId: string, x: Exec = db) {
     // Communities round 4.3: with onboarding on, optional nebulas only for people who picked them.
     onboardingOn: !!c?.onboarding?.enabled,
     shownBy: new Map(members.map((m) => [m.userId, new Set(m.shownNebulas)])),
-    // Communities round: the Glofly tools' member posts wherever a tool is set up.
+    // The Glofly tools' member posts wherever a tool is set up.
     seesAll: (userId: string) =>
       userId === c?.ownerId || (!!c?.toolBotId && userId === c.toolBotId) || everyoneManages || [...(heldBy.get(userId) ?? [])].some((id) => managerRoles.has(id)),
   };
@@ -101,7 +101,7 @@ function visibleBy(rules: Rules, userId: string): Set<string> {
     const category = n.categoryId ? rules.categories.get(n.categoryId) : null;
     // Communities round 4.3: an optional nebula (for everyone) waits until they pick it.
     if (rules.onboardingOn && n.optional && !all && n.visibility !== "roles" && category?.visibility !== "roles" && !rules.shownBy.get(userId)?.has(n.id)) continue;
-    // Communities round: a ticket's opener sees it whatever their roles.
+    // A ticket's opener sees it whatever their roles.
     if (canSeeNebula(all, held, gateOf(n), category) || n.userIds.includes(userId)) out.add(n.conversationId);
   }
   return out;

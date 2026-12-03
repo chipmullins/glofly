@@ -64,7 +64,7 @@ export function tokenColors(t: Token, characters: CharacterView[], own = false):
   const pc = !!t.characterId && characters.some((c) => c.id === t.characterId && c.kind === 'pc')
   const party = pc || t.controlledBy.length > 0
   if (!party) return { ring: '#EF5A4A', fill: '#7A2A22', party: false }
-  // Yours is green (like the Phone board's Lyra); everyone else's color comes from the token.
+  // Yours is green; everyone else's color comes from the token.
   if (own) return { ring: PARTY[0][0], fill: PARTY[0][1], party: true }
   let h = 0
   for (const ch of t.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0
@@ -72,7 +72,7 @@ export function tokenColors(t: Token, characters: CharacterView[], own = false):
   return { ring, fill, party: true }
 }
 
-/** "+7", "−1" (a real minus sign, like the boards). */
+/** "+7", "−1" (a real minus sign). */
 export const signed = (n: number): string => (n >= 0 ? `+${n}` : `−${-n}`)
 
 /** The center of a token in map pixels. */

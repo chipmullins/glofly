@@ -30,7 +30,7 @@ import { askText } from './ask'
 import { haptic } from './motion'
 import { BannerStars, Caps, Chip, ConstellationIcon, Face, Glyph, MemberLine, N, NightButton, NightField, Radio, Segmented } from './ui'
 
-// Board 3: Create / Join / Ask to join, as bottom sheets over the night.
+// Create / Join / Ask to join, as bottom sheets over the night.
 
 const WHO: { id: ConstellationVisibility; name: string; what: string }[] = [
   { id: 'invite', name: 'Invite only', what: 'People join with your invite' },
@@ -322,7 +322,7 @@ export function JoinButton({ entry, onPress, compact }: { entry: DirectoryEntry;
 }
 
 
-// 0.8.0 templates (approved Templates board): "Start empty" first (dashed +), a small "Choose a
+// 0.8.0 templates: "Start empty" first (dashed +), a small "Choose a
 // premade template" divider, then the three templates; below, what you'll get. The Create button
 // takes the template's accent.
 

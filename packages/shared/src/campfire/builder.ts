@@ -129,7 +129,7 @@ export function withTwoHanded(attacks: readonly SheetAttack[]): (SheetAttack & {
 }
 
 /**
- * 0.11.3: a weapon's attacks, a versatile one gets a
+ * A weapon's attacks, a versatile one gets a
  * second, two-handed attack (its versatile damage) right after the one-handed one.
  */
 export function attacksFromItem(item: RulesItem, scores: Record<Ability, number>, id: string, proficient = true): SheetAttack[] {
@@ -235,7 +235,7 @@ export function buildSheet(data: BuilderRules, c: BuildChoices, feats: BuilderFe
   sheet.ac = armorClassFromItems(sheet) ?? 10 + abilityMod(scores.dex)
   const armor = sheet.inventory.find((i) => i.equipped && i.armor)
   if (armor) sheet.acNote = armor.name
-  // Class gold (0.11.3) can carry silver and copper left from the starting-gear shop.
+  // Class gold can carry silver and copper left from the starting-gear shop.
   const left = Math.max(0, Math.round((c.gold ?? 0) * 100))
   sheet.coins = { cp: left % 10, sp: Math.floor((left % 100) / 10), ep: 0, gp: (bg?.gold ?? 0) + Math.floor(left / 100), pp: 0 }
   sheet.build = {
@@ -365,7 +365,7 @@ export const asiFeats = (data: BuilderRules): BuilderFeat[] =>
   data.feats.filter((f) => f.type !== 'origin' && f.type !== 'epic-boon' && f.type !== 'fighting-style' && f.id !== 'ability-score-improvement')
 
 /**
- * 0.11.3: a new character wears only their best armor and one shield (bought two armors in the
+ * A new character wears only their best armor and one shield (bought two armors in the
  * shop: the other one goes in the pack).
  */
 export function wearBestArmor(inventory: SheetItem[], dexMod: number): void {

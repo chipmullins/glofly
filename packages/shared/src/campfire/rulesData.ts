@@ -1,4 +1,4 @@
-// Campfire Round A (Nov 2026): the two 5e rule sets a campaign can use, and the shape of the
+// Campfire Round A: the two 5e rule sets a campaign can use, and the shape of the
 // character-builder data the server sends (species, classes, backgrounds, feats, equipment), built
 // from the SRDs by tools/campfire-srd/build.mjs. Both SRDs are CC BY 4.0: show `creditFor(rules)`.
 
@@ -165,7 +165,7 @@ export function preparedCount(kind: 'level' | 'half', classLevel: number, mod: n
   return Math.max(1, (kind === 'half' ? Math.floor(classLevel / 2) : classLevel) + mod)
 }
 
-// ───────────── Inventory (Round A) ─────────────
+// ───────────── Inventory ─────────────
 
 export type Coins = { cp: number; sp: number; ep: number; gp: number; pp: number }
 export const NO_COINS: Coins = { cp: 0, sp: 0, ep: 0, gp: 0, pp: 0 }

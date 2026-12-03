@@ -124,15 +124,15 @@ type ChatViewProps = {
   onMute: (duration: MuteDuration | null) => void
   /** Report someone else's message */
   onReport?: (message: Message) => void
-  /** 2.0: this chat is a constellation's nebula (its own header, role badges, moderators) */
+  /** This chat is a constellation's nebula (its own header, role badges, moderators) */
   nebula?: NebulaMode
-  /** 0.7.3: after "Mark unread", leave the chat (so it isn't read again straight away) */
+  /** After "Mark unread", leave the chat (so it isn't read again straight away) */
   onLeave?: () => void
-  /** Communities round: show one thread / forum post of this nebula instead of its timeline */
+  /** Show one thread / forum post of this nebula instead of its timeline */
   threadMode?: ThreadMode
 }
 
-/** Communities round: a thread or forum post shown with this chat screen (canvas boards 16, 18). */
+/** A thread or forum post shown with this chat screen (18). */
 export type ThreadMode = {
   threadId: string
   constellationId: string
@@ -149,11 +149,11 @@ export type ThreadMode = {
   onSummary?: (t: ThreadSummary, fromMe: boolean) => void
 }
 
-/** How a nebula's chat differs from a group chat (2.0, Constellation.dc.html). */
+/** How a nebula's chat differs from a group chat (Constellation.dc.html). */
 export type NebulaMode = {
-  /** Communities round 2: its constellation (inside-only custom emoji work here) */
+  /** Its constellation (inside-only custom emoji work here) */
   constellationId?: string
-  /** Communities round 2: the header's icon instead of the star (announcement and stage nebulas) */
+  /** The header's icon instead of the star (announcement and stage nebulas) */
   icon?: React.ReactNode
   name: string
   topic: string | null
@@ -171,29 +171,29 @@ export type NebulaMode = {
   headerExtra?: React.ReactNode
   /** Voice nebulas with people in them: a message naming one gets its Join card */
   voiceCards: { name: string; line: string; onJoin: (() => void) | null }[]
-  /** 0.7.5: a line to draw before this message (the "New since you left" line), or null */
+  /** A line to draw before this message (the "New since you left" line), or null */
   lineBefore?: (m: Message, previous: Message | undefined) => React.ReactNode
-  /** 0.7.5: the constellation's icon (on its milestone cards) */
+  /** The constellation's icon (on its milestone cards) */
   constellationIcon?: React.ReactNode
-  /** 0.8.0: the header's search button searches the whole constellation (Ctrl+F: this nebula) */
+  /** The header's search button searches the whole constellation (Ctrl+F: this nebula) */
   onSearchAll?: () => void
   /** 0.8.0 events: a card under a message (an event's), and the text shown in its place */
   cardFor?: (m: Message) => React.ReactNode
   bodyFor?: (m: Message) => string | null
-  /** Communities round (Nov 2026): the constellation's slash commands (bots') for the / menu */
+  /** The constellation's slash commands (bots') for the / menu */
   commands?: ConstellationCommand[]
   /** Runs "/name text": posts my message and tells the bot. Resolves with a problem, or null. */
   runCommand?: (input: string) => Promise<string | null>
-  /** Communities round: start a thread from a message / open one from its chip */
+  /** Start a thread from a message / open one from its chip */
   onStartThread?: (m: Message) => void
   onOpenThread?: (t: ThreadSummary) => void
-  /** Communities round: integrations (bridges) reading this nebula; members always see a notice */
+  /** Integrations (bridges) reading this nebula; members always see a notice */
   sharedWith?: string[]
-  /** 4.2 (approved board 24): @everyone, @here and @Role here */
+  /** @everyone, @here and @Role here */
   mentions?: NebulaMentions
 }
 
-/** 4.2: what a nebula's @ menu and its messages need to know about group mentions. */
+/** What a nebula's @ menu and its messages need to know about group mentions. */
 export type NebulaMentions = {
   roles: NebulaMentionRole[]
   /** My roles (to highlight messages that mention one of them) */
@@ -409,7 +409,7 @@ export default function ChatView({
   threadMode
 }: ChatViewProps): React.JSX.Element {
   const threadId = threadMode?.threadId
-  // Communities round: a thread's messages wait in the outbox under their own key.
+  // A thread's messages wait in the outbox under their own key.
   const outboxKey = threadId ? outbox.threadKey(conversation.id, threadId) : conversation.id
   const [alsoInNebula, setAlsoInNebula] = useState(false)
   const threadExtras = threadId ? { sendTo: conversation.id, threadId, alsoInNebula } : {}
@@ -431,22 +431,22 @@ export default function ChatView({
       : groupCallOn
         ? `Join the ${kind.toLowerCase()} call`
         : `${kind} call`
-  /** Groups (0.5.2): picking who a new call rings */
+  /** Groups: picking who a new call rings */
   const [ringSome, setRingSome] = useState(false)
   const partnerPresence = partner ? presence[partner.id] : undefined
   const title = chatTitle(conversation)
   // 0.7.5 instant fly-in: messages fetched ahead (a nebula you're flying into) show at once
   const [prefetched] = useState(() => (threadMode ? null : prefetchedMessages(conversation.id)))
   const [messages, setMessages] = useState<Message[]>(() => prefetched?.messages ?? [])
-  // 0.7.5: messages on their way live in the outbox, so they keep going when you switch chats.
+  // Messages on their way live in the outbox, so they keep going when you switch chats.
   const pending = outbox.useOutbox(outboxKey)
   const [hasMore, setHasMore] = useState(() => prefetched?.hasMore ?? false)
   const [loading, setLoading] = useState(() => !prefetched)
   const [loadingOlder, setLoadingOlder] = useState(false)
   const [draft, setDraft] = useState('')
-  // 0.9.3: the formatting bar shows while text in the box is selected.
+  // The formatting bar shows while text in the box is selected.
   const [fmtSel, setFmtSel] = useState<{ start: number; end: number } | null>(null)
-  // Communities round: the / menu (a nebula's bot commands) while the box holds just "/word".
+  // The / menu (a nebula's bot commands) while the box holds just "/word".
   const [commandIndex, setCommandIndex] = useState(0)
   const [commandsClosedFor, setCommandsClosedFor] = useState<string | null>(null)
   const commandMatches = useMemo(() => {
@@ -461,7 +461,7 @@ export default function ChatView({
     inputRef.current?.focus()
   }
   const [notice, setNotice] = useState<string | null>(null)
-  // 0.9.3: the message being forwarded (the Forward dialog is open).
+  // The message being forwarded (the Forward dialog is open).
   const [forwarding, setForwarding] = useState<Message | null>(null)
   const [forwardNote, setForwardNote] = useState<string | null>(null)
   useEffect(() => {
@@ -497,7 +497,7 @@ export default function ChatView({
   )
   /** The header's mute menu */
   const [muteOpen, setMuteOpen] = useState(false)
-  /** 0.7.4: the ⋯ More menu in the header */
+  /** The ⋯ More menu in the header */
   const [moreOpen, setMoreOpen] = useState(false)
   const muteRef = useRef<HTMLDivElement>(null)
   /** The 😊 button, while the emoji picker it opened is showing */
@@ -506,7 +506,7 @@ export default function ChatView({
   const cursorAfterInsert = useRef<number | null>(null)
   const dragDepth = useRef(0)
   const fileInputRef = useRef<HTMLInputElement>(null)
-  // 0.5.0: the + menu, GIFs, polls, games and lantern messages.
+  // The + menu, GIFs, polls, games and lantern messages.
   const [plusAnchor, setPlusAnchor] = useState<HTMLElement | null>(null)
   const [gameAnchor, setGameAnchor] = useState<HTMLElement | null>(null)
   const [gifAnchor, setGifAnchor] = useState<HTMLElement | null>(null)
@@ -659,7 +659,7 @@ export default function ChatView({
   // Live updates: new messages, edits/deletes/reactions, and typing.
   useEffect(() => {
     return window.glofly.onEvent((event) => {
-      // Communities round: a thread shows its own replies; the nebula keeps its chips current.
+      // A thread shows its own replies; the nebula keeps its chips current.
       if (event.type === 'thread:message' && threadId && event.thread.id === threadId) {
         const m = event.message
         setMessages((list) => (list.some((x) => x.id === m.id) ? list : [...list, m]))
@@ -667,7 +667,7 @@ export default function ChatView({
         if (m.senderId !== me.id && stickToBottom.current) void markRead()
         return
       }
-      // 0.9.1: the open trail renamed, closed or reopened by someone else.
+      // The open trail renamed, closed or reopened by someone else.
       if (event.type === 'thread:updated' && threadId && event.thread.id === threadId) {
         threadCallbacks.current?.onSummary?.(event.thread, false)
         return
@@ -993,7 +993,7 @@ export default function ChatView({
   function send(): void {
     const body = draft.trim()
     if (!canSend || !conversation.canMessage) return
-    // Communities round: a bot's slash command (only when it's one of this constellation's).
+    // A bot's slash command (only when it's one of this constellation's).
     const command = nebula?.runCommand && !readyFiles.length ? parseSlashCommand(body) : null
     if (command && nebula?.commands?.some((c) => c.name === command.name) && nebula.runCommand) {
       stickToBottom.current = true
@@ -1012,7 +1012,7 @@ export default function ChatView({
       return
     }
     stickToBottom.current = true
-    // Communities round 2: which custom emoji its :names: mean.
+    // Which custom emoji its :names: mean.
     const emojis = emojiIdsFor(body, nebula?.constellationId ?? threadMode?.constellationId ?? null)
     outbox.enqueue(outboxKey, {
       body,
@@ -1055,7 +1055,7 @@ export default function ChatView({
     inputRef.current?.focus()
   }
 
-  /** Communities round 2: one of a constellation's stickers. */
+  /** One of a constellation's stickers. */
   async function sendCxSticker(stickerId: string): Promise<void> {
     setGifAnchor(null)
     const replyTo = replyingTo
@@ -1152,7 +1152,7 @@ export default function ChatView({
         setUploads((list) => [...list, fail('This file is empty.')])
         continue
       }
-      // Videos (0.5.0) can be bigger and play right in the chat.
+      // Videos can be bigger and play right in the chat.
       const video = file.type.startsWith('video/') || looksLikeVideo(upload.name)
       if (file.size > (video ? VIDEO_MAX_BYTES : FILE_MAX_BYTES)) {
         setUploads((list) => [
@@ -1260,7 +1260,7 @@ export default function ChatView({
     else handleFailure(result.error, result.message)
   }
 
-  /** 0.7.5: Say hi on a constellation's join line: a 👋 on the line and a 👋 in the chat. */
+  /** Say hi on a constellation's join line: a 👋 on the line and a 👋 in the chat. */
   async function waveAt(m: Message): Promise<void> {
     if (!conversation.canMessage) return
     const result = await window.glofly.conversations.react(conversation.id, m.id, '👋', true)
@@ -1323,7 +1323,7 @@ export default function ChatView({
     const nextFrame = (): Promise<void> =>
       new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())))
     void (async () => {
-      // 0.7.3: up to ~3,000 back (pins can be old). Pages only load here; drawing waits.
+      // Up to ~3,000 back (pins can be old). Pages only load here; drawing waits.
       for (let page = 0; page < 120; page++) {
         if (attempt !== revealing.current) return // another jump started
         // Loaded but outside the drawn window: draw back to it first.
@@ -1387,7 +1387,7 @@ export default function ChatView({
     if (added > 0 && added < 25 && !stickToBottom.current) setWindowSize((w) => w + added)
   }, [messages.length, pending.length])
 
-  // 0.7.3: this chat's pins and my messages waiting to be sent, kept up to date live.
+  // This chat's pins and my messages waiting to be sent, kept up to date live.
   const loadPins = useCallback(() => {
     void pinsApi.list(conversation.id).then((r) => {
       if (!r.ok) return
@@ -1404,7 +1404,7 @@ export default function ChatView({
     loadLater()
     return window.glofly.onEvent((event) => {
       if (event.type === 'pins:changed' && event.conversationId === conversation.id) loadPins()
-      // 0.12.0: cleared (or undone) here or on another of my devices: load it again.
+      // Cleared (or undone) here or on another of my devices: load it again.
       if (event.type === 'conversation:cleared' && event.conversationId === conversation.id)
         startOver(event.clearedAt)
       if (event.type === 'scheduled:changed' && event.conversationId === conversation.id)
@@ -1517,7 +1517,7 @@ export default function ChatView({
   }
 
   function onKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>): void {
-    // 0.9.3: Ctrl+B bold, Ctrl+I italic, Ctrl+Shift+X strike (⌘ on a Mac).
+    // Ctrl+B bold, Ctrl+I italic, Ctrl+Shift+X strike (⌘ on a Mac).
     if ((e.ctrlKey || e.metaKey) && !e.altKey) {
       const k = e.key.toLowerCase()
       const action: FormatAction | null =
@@ -1534,7 +1534,7 @@ export default function ChatView({
         return
       }
     }
-    // Communities round: the / menu (arrows move, Enter or Tab picks, Escape closes).
+    // The / menu (arrows move, Enter or Tab picks, Escape closes).
     if (commandMatches.length > 0) {
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault()
@@ -1666,7 +1666,7 @@ export default function ChatView({
 
   /** Puts an emoji where the cursor was (replacing any selected text). */
   function insertEmoji(picked: string, keepOpen: boolean): void {
-    // Communities round 2: a custom emoji goes in as ":name:".
+    // A custom emoji goes in as ":name:".
     const emoji = typedFor(picked)
     const input = inputRef.current
     const start = input?.selectionStart ?? draft.length
@@ -1805,7 +1805,7 @@ export default function ChatView({
             <span>{dayLabel(m.createdAt)}</span>
           </div>
         )
-        // Calls get a line with an arrow, like the design ("Chip started a video call").
+        // Calls get a line with an arrow, like the design.
         if (m.event?.type === 'call') {
           const missed =
             m.senderId !== me.id && (m.event.status === 'missed' || m.event.status === 'declined')
@@ -1829,7 +1829,7 @@ export default function ChatView({
             </div>
           )
         }
-        // Watch Together started in the call (0.5.0): a line with the Watch icon.
+        // Watch Together started in the call: a line with the Watch icon.
         if (m.event?.type === 'watch') {
           return (
             <div key={item.key}>
@@ -1869,7 +1869,7 @@ export default function ChatView({
             </div>
           )
         }
-        // Group events ("Chip added Maya") are a quiet line, not a message.
+        // Group events are a quiet line, not a message.
         if (m.event) {
           return (
             <div key={item.key}>
@@ -1944,17 +1944,17 @@ export default function ChatView({
                   : (chip ??
                     nebula?.cardFor?.(m) ??
                     (nebula ? voiceCardFor(nebula, m.body) : null) ??
-                    // 0.7.5: a constellation invite link becomes a card (any chat).
+                    // A constellation invite link becomes a card (any chat).
                     (inviteCodeIn(m.body) ? (
                       <InviteCard code={inviteCodeIn(m.body)!} onProblem={setNotice} />
                     ) : cfxJoinCodeIn(m.body) ? (
-                      // Communities round: a FiveM / RedM server link (any chat)
+                      // A FiveM / RedM server link (any chat)
                       <CfxCard code={cfxJoinCodeIn(m.body)!} />
                     ) : null))
               }
               avatar={
                 m.bridged ? (
-                  // Communities round 2 (board 5b): a Discord person, with their Discord picture
+                  // A Discord person, with their Discord picture
                   <span className="avatar message-bridged-face" aria-hidden="true">
                     {m.bridged.avatar ? (
                       <img className="avatar-photo" src={bridgeAvatarUrl(m.bridged.avatar)} alt="" />
@@ -2053,7 +2053,7 @@ export default function ChatView({
     ]
   )
 
-  // 0.7.4: the pinned messages panel opens under the pins button, or under ⋯ More when the chat
+  // The pinned messages panel opens under the pins button, or under ⋯ More when the chat
   // has no pins yet.
   const pinsPanel = (
     <PinsPanel
@@ -2096,7 +2096,7 @@ export default function ChatView({
                 <EmojiText text={nebula.topic} />
               </div>
             )}
-            {/* 0.7.5: "📌 3" next to the topic opens the pins right there */}
+            {/* "📌 3" next to the topic opens the pins right there */}
             {pinList.length > 0 && (
               <span className="cx-pins-anchor">
                 <NebulaPinsChip
@@ -2140,7 +2140,7 @@ export default function ChatView({
               <SearchIcon size={19} />
             </button>
 
-            {/* 0.7.3: pinned messages (0.7.5: with pins, the chip by the topic opens them) */}
+            {/* Pinned messages (0.7.5: with pins, the chip by the topic opens them) */}
             {pinList.length === 0 && (
               <span className="pins-wrap">
                 <button
@@ -2278,7 +2278,7 @@ export default function ChatView({
               )}
             </div>
             <div className="chat-header-actions">
-              {/* 0.7.4 (Oct 20): Call, Video and Search stay as buttons; Profile, Pinned
+              {/* Call, Video and Search stay as buttons; Profile, Pinned
                 messages, Pin chat and Mute moved into ⋯ More. Pins and Muted still show as their
                 own button while they apply, so they stay one click away. */}
               <button
@@ -2301,7 +2301,7 @@ export default function ChatView({
               >
                 <VideoIcon size={21} />
               </button>
-              {/* Groups (0.5.2): ring only some of the group. */}
+              {/* Groups: ring only some of the group. */}
               {isGroup && !groupCallOn && conversation.memberCount > 2 && (
                 <button
                   type="button"
@@ -2467,7 +2467,7 @@ export default function ChatView({
                       {muted ? <BellIcon size={18} /> : <BellOffIcon size={18} />}
                       {muted ? 'Unmute' : `Mute ${isGroup ? 'group' : 'chat'}…`}
                     </button>
-                    {/* 0.12.0: set apart at the end, "Just for you" under it (sidebar canvas board 8) */}
+                    {/* Set apart at the end, "Just for you" under it */}
                     <div className="menu-divider" role="separator" />
                     <button
                       type="button"
@@ -2577,7 +2577,7 @@ export default function ChatView({
         >
           {loading && messages.length === 0 && <MessagesSkeleton />}
           {loadingOlder && <p className="chat-loading">Loading earlier messages…</p>}
-          {/* Communities round: a thread starts with the message it came from */}
+          {/* A thread starts with the message it came from */}
           {threadMode && !hasMore && threadMode.parent && (
             <div className="thread-parent">
               <span className="thread-parent-label">
@@ -2621,8 +2621,8 @@ export default function ChatView({
               </p>
             </div>
           )}
-          {/* 0.7.5: a brand-new chat says hi with a wave instead of an empty page */}
-          {/* 0.12.0: a chat I cleared starts over with a quiet "fresh start" */}
+          {/* A brand-new chat says hi with a wave instead of an empty page */}
+          {/* A chat I cleared starts over with a quiet "fresh start" */}
           {!loading && !hasMore && !nebula && clearedAt && messages.length === 0 && pending.length === 0 && (
             <EmptyScene
               kind="hello"
@@ -2691,7 +2691,7 @@ export default function ChatView({
                 <EmojiText text={title} />
               </h2>
               {clearedAt ? (
-                // 0.12.0: not the real beginning; it's where I cleared it.
+                // Not the real beginning; it's where I cleared it.
                 <p>
                   You cleared this {isGroup ? 'group' : 'chat'} on{' '}
                   {new Date(clearedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}.
@@ -3356,7 +3356,7 @@ export default function ChatView({
   )
 }
 
-/** Communities round: the chip under a message a thread was started from (canvas board 16). */
+/** The chip under a message a thread was started from. */
 function ThreadChip({
   thread,
   personOf,

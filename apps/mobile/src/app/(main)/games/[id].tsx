@@ -18,7 +18,7 @@ import { IgdbCredit } from '@/profiles/Board'
 import { GameTile, hoursShort, lastPlayed, sortGames, usePlayingNow } from '@/constellations/games'
 import { haptic } from '@/constellations/motion'
 
-// My games (canvas board 10). Someone else's: totals, favorites (with a bar), then most played.
+// My games. Someone else's: totals, favorites (with a bar), then most played.
 // Yours ("me"): who can see it, star games, swipe one to hide or remove it, and the hidden ones.
 
 export default function GamesScreen() {

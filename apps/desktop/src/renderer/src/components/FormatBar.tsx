@@ -2,7 +2,7 @@ import type { FormatAction } from '@glofly/shared/format'
 import { shortcutLabel } from '../lib/platform'
 
 /**
- * The formatting bar above the message box while text is selected (0.9.3, approved board 3).
+ * The formatting bar above the message box while text is selected.
  * Buttons keep the box focused (mousedown is stopped) so the selection survives the click.
  */
 export default function FormatBar({

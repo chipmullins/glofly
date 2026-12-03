@@ -7,7 +7,7 @@ import { DEFAULT_PAUSE_MESSAGE, getPause, PAUSE_MESSAGE_MAX, setPause } from "./
 import { admin, invalid, ip } from "./routes";
 import { getLockdown, notePause, noteStopping } from "./ops";
 
-// Control → Server (0.4.0): "Pause Glofly" (the kill switch, see admin/pause.ts) and
+// Control → Server: "Pause Glofly" (the kill switch, see admin/pause.ts) and
 // "Restart server".
 
 export const serverRouter = Router();

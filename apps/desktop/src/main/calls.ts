@@ -36,7 +36,7 @@ export function checkedJoin<T extends { url: string; token: string }>(
     : { ok: false, error: 'server_error', message: "Calls aren't set up correctly on the server." }
 }
 
-/** `ring` (groups, 0.5.2): only these people are rung; the rest of the group can join. */
+/** `ring` (groups): only these people are rung; the rest of the group can join. */
 export async function startCall(
   conversationId: string,
   video: boolean,
@@ -83,7 +83,7 @@ export function leaveCall(callId: string): Promise<ApiResult<null>> {
 }
 
 // ---------------------------------------------------------------------------------------
-// Watch Together (0.5.0): a YouTube video everyone in the call watches together. The window
+// Watch Together: a YouTube video everyone in the call watches together. The window
 // shows it through the server's player page (/watch/player) and asks the server for every
 // play, pause and skip, so everyone stays in step.
 

@@ -136,7 +136,7 @@ export function builtForPlayer(raw: BuiltMap, fog: FogState, step = 35, budget =
   }
 }
 
-/** 0.11.2: is this piece hidden from players (by itself, or by being on a hidden layer)? */
+/** Is this piece hidden from players (by itself, or by being on a hidden layer)? */
 export function pieceHidden(piece: PieceShown, layers: readonly MapLayer[] | undefined): boolean {
   if (piece.hidden) return true
   if (!piece.layer || !layers?.length) return false
@@ -144,7 +144,7 @@ export function pieceHidden(piece: PieceShown, layers: readonly MapLayer[] | und
 }
 
 /**
- * 0.11.2: the built map without anything the game master hid (pieces, or pieces on hidden layers),
+ * The built map without anything the game master hid (pieces, or pieces on hidden layers),
  * without the layer list and without the hidden/layer marks. What a player may know of it, before fog.
  */
 export function shownToPlayers(built: BuiltMap): BuiltMap {
@@ -166,7 +166,7 @@ export function shownToPlayers(built: BuiltMap): BuiltMap {
 }
 
 /**
- * 0.11.2: an app from before hidden pieces and layers saves a map without them. Keep what the game
+ * An app from before hidden pieces and layers saves a map without them. Keep what the game
  * master had: each piece (by id) keeps its hidden mark and layer, and the layer list stays.
  */
 export function carryHidden(before: BuiltMap, after: BuiltMap): BuiltMap {
@@ -249,7 +249,7 @@ export function normalizeGrid(raw: unknown): GridSettings {
 export function normalizeBuilt(raw: unknown): BuiltMap {
   const o = obj(raw)
   let room: number = CAMPFIRE_LIMITS.builtPieces
-  // 0.11.2: named map layers (at most 20) and each piece's hidden mark and layer
+  // Named map layers (at most 20) and each piece's hidden mark and layer
   const layers: MapLayer[] = []
   if (Array.isArray(o.layers))
     for (const v of o.layers.map(obj)) {
@@ -302,7 +302,7 @@ export function normalizeBuilt(raw: unknown): BuiltMap {
       const text = typeof v.text === 'string' ? v.text.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').slice(0, CAMPFIRE_LIMITS.noteText) : ''
       return x === null || y === null || !text.trim() ? null : { id: id(v.id) ?? `n${i}`, x, y, text, ...shown(v) }
     }),
-    // Round B: painted terrain (only sent when there is some, so older apps' maps don't change)
+    // Painted terrain (only sent when there is some, so older apps' maps don't change)
     ...(Array.isArray(o.terrain) && o.terrain.length
       ? {
           terrain: take(o.terrain, (v, i) => {

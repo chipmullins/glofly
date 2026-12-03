@@ -120,7 +120,7 @@ export const VOICE_MIN_MS = 200
 export const VOICE_MAX_MS = 5 * 60 * 1000
 export const VOICE_MAX_BYTES = 6 * 1024 * 1024
 export const VOICE_PEAKS_MAX = 64
-/** Videos (0.5.0): sent from phones and computers, played right in the chat */
+/** Videos: sent from phones and computers, played right in the chat */
 export const VIDEO_MAX_BYTES = 64 * 1024 * 1024
 export const VIDEO_MAX_MS = 3 * 60 * 1000
 
@@ -130,7 +130,7 @@ export const VIDEO_MAX_MS = 3 * 60 * 1000
 /** How long a call rings (matches the ringtone). */
 export const RING_MS = 23_000
 
-/** Group calls: one person on their own this long, and the call ends (0.5.2; was 5 minutes). */
+/** Group calls: one person on their own this long, and the call ends (was 5 minutes). */
 export const CALL_SOLO_MS = 7 * 60 * 1000
 
 /** How long before that the person left is told (with a Stay button). */

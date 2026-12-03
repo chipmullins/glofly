@@ -4,7 +4,7 @@ import { bigScreenNow } from './layout'
 
 // On phones the app stays upright everywhere except the call screen, which can turn sideways for
 // a wide video picture (and turning the phone sideways also makes your camera send a wide picture).
-// iPads (0.4.0) turn any way, everywhere: two panes side by side suit landscape best. 0.8.3: so does
+// iPads turn any way, everywhere: two panes side by side suit landscape best. 0.8.3: so does
 // any big screen, like iPhone Duo opened up; closed, it's a regular iPhone again (followed live).
 
 let mode: 'upright' | 'call' = 'upright'

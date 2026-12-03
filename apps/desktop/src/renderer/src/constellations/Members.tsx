@@ -14,7 +14,7 @@ import { api, topRole } from '../lib/constellations'
 import { SpeakerIcon } from './bits'
 import './Members.css'
 
-// 0.7.5 Constellations polish, "Members list with life" (the approved Members board): members
+// "Members list with life": members
 // grouped by role in role colors, what people play and for how long, Offline folded away with
 // "Last here 2 h ago", and the member card (roles, playing now, mutual friends, member since,
 // Message / Call / ⋯).
@@ -171,7 +171,7 @@ export function MembersPanel({
     if (m.user.id === c.ownerId || topRole(c, m.user.id).kind !== 'member') return 'Online'
     return null
   }
-  // Communities round 2 (board 4a): big constellations list staff + people online; search and
+  // Big constellations list staff + people online; search and
   // "Everyone A–Z" load the rest from the server, a page at a time.
   const big = useBigMembers(c)
   const renderRows = (list: ConstellationMember[]): React.ReactNode => (

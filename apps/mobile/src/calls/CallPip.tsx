@@ -11,7 +11,7 @@ import { Text } from '@/ui/kit'
 import { useCall, type Tile } from './controller'
 import { CallVideo } from './media'
 
-// Picture-in-picture during calls (Oct 13).
+// Picture-in-picture during calls.
 //
 // Android: while a call is going, leaving Glofly (Home, Recents, swiping away) shrinks the whole
 // app into a small floating window (modules/glofly-native/android/.../Pip.kt). This draws what

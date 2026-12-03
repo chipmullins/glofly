@@ -26,7 +26,7 @@ export default function NebulaScreen() {
   useEffect(() => {
     if (!c) void loadDetail(cid)
   }, [cid, c])
-  // 0.7.1: the Constellations tab brings you back to this nebula
+  // The Constellations tab brings you back to this nebula
   useEffect(() => {
     rememberCxPlace(cid, nid)
   }, [cid, nid])
@@ -68,7 +68,7 @@ export default function NebulaScreen() {
       </View>
     )
   }
-  // Communities round 2: a stage (its chat with ?chat=1); announcement nebulas are chats.
+  // A stage (its chat with ?chat=1); announcement nebulas are chats.
   if (n.kind === 'stage' && chat !== '1') return <StageLobby c={c} n={n} />
   return n.kind === 'voice' ? <VoiceLobby c={c} n={n} /> : n.kind === 'forum' ? <ForumList c={c} n={n} /> : <NebulaChat c={c} n={n} />
 }

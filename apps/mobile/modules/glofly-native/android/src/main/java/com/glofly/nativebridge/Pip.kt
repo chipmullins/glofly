@@ -11,7 +11,7 @@ import androidx.core.util.Consumer
 import java.lang.ref.WeakReference
 
 /**
- * Picture-in-picture during calls (Oct 13): leaving Glofly mid-call shrinks it into a small
+ * Picture-in-picture during calls: leaving Glofly mid-call shrinks it into a small
  * floating window instead of hiding it. The JavaScript side turns it on while a call is going
  * (setPipCall) and shows a call-only view while in the window (src/calls/CallPip.tsx).
  *

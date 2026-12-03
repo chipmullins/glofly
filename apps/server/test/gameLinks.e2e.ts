@@ -1,4 +1,4 @@
-// Communities round (Nov 2026): Linked game servers (link codes), against a real server with
+// Linked game servers (link codes), against a real server with
 // real Postgres and Redis. Not part of `npm test` (it needs a running server):
 //
 //   npm run dev -w apps/server            (in one terminal; a dev database, never production)

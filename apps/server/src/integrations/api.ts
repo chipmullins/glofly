@@ -28,7 +28,7 @@ import { clientIp } from "./ip";
 import { lookupBody, lookupPlayer } from "./gameLinks";
 import { listMessages } from "./readers";
 
-// Communities round (Nov 2026): the bot API, for game servers and bots with a constellation API key
+// The bot API, for game servers and bots with a constellation API key
 // (Integrations). Versioned under /api/v1 so Glofly's own app changes never break a server's script.
 // Behind the Pause gate like everything else (index.ts mounts it after refuseWhilePaused).
 //

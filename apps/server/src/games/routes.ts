@@ -29,7 +29,7 @@ import { coverImage, coversFor, igdbConfigured, isCoverId, searchGames } from ".
 export const myGamesRouter = Router();
 myGamesRouter.use(requireAuth);
 
-// Communities round: the card under a cfx.re/join link (games/cfx.ts; lookup off until allowed).
+// The card under a cfx.re/join link (games/cfx.ts; lookup off until allowed).
 myGamesRouter.get(
   "/cfx/:code",
   rateLimit("games:cfx", {
@@ -45,7 +45,7 @@ myGamesRouter.get(
 
 const me = (res: Response) => res.locals.user as { id: string };
 
-// 0.9.1: "Find a game" for the profile board (IGDB through Glofly; games/igdb.ts).
+// "Find a game" for the profile board (IGDB through Glofly; games/igdb.ts).
 const searchLimiter = rateLimit("games:search", {
   windowMs: 60 * 1000,
   limit: 40,
@@ -120,7 +120,7 @@ export async function sweepPlaytime(): Promise<void> {
 }
 
 async function gamesOf(userId: string, includeHidden: boolean): Promise<MyGame[]> {
-  // 0.9.3: with Steam linked and "Show in My games" on, Steam's playtime counts (the larger of
+  // With Steam linked and "Show in My games" on, Steam's playtime counts (the larger of
   // Steam's and Glofly's, so nothing is counted twice); off, only Glofly's own minutes show.
   const useSteam = await steamInMyGames(userId);
   const total = useSteam ? sql<number>`greatest(${userGames.seconds}, ${userGames.steamSeconds})` : sql<number>`${userGames.seconds}`;
@@ -236,7 +236,7 @@ myGamesRouter.get("/user/:userId", async (req, res) => {
     res.json({ visibility: await visibilityOf(myId), games: await gamesOf(myId, false), shared: true });
     return;
   }
-  // 0.7.3: a family-managed (restricted) account's games are only ever shown to its friends,
+  // A family-managed (restricted) account's games are only ever shown to its friends,
   // whatever its setting says.
   const visibility = (await isRestricted(id.data)) ? (await visibilityOf(id.data)) === "only_me" ? "only_me" : "friends" : await visibilityOf(id.data);
   const shared =

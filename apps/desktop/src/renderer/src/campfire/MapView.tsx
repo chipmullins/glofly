@@ -50,7 +50,7 @@ type Props = {
   onSelect: (id: string | null) => void
   targetId: string | null
   onTarget: (id: string | null) => void
-  /** 0.11.2: a double-click on a token you can manage opens its card (others: targets it) */
+  /** A double-click on a token you can manage opens its card (others: targets it) */
   canOpen?: (t: Token) => boolean
   onOpen?: (id: string) => void
   activeTokenId: string | null
@@ -70,18 +70,18 @@ type Props = {
   children?: React.ReactNode
   /** Gets "the middle of what's showing" (new tokens go there) */
   centerRef?: React.MutableRefObject<(() => Point) | null>
-  /** Round B: the token taking its turn, how far it may still go (ft) and what Dash would add */
+  /** The token taking its turn, how far it may still go (ft) and what Dash would add */
   movement?: { tokenId: string; left: number; dashExtra: number } | null
-  /** Round B: tokens whose player is talking right now */
+  /** Tokens whose player is talking right now */
   speaking?: ReadonlySet<string>
-  /** Round B: a creature's reach in feet, shown while hovering it (null: don't show) */
+  /** A creature's reach in feet, shown while hovering it (null: don't show) */
   reachOf?: (t: Token) => number | null
-  /** 0.11.3: an attack waiting for its target: its reach/range around the attacker, others dimmed */
+  /** An attack waiting for its target: its reach/range around the attacker, others dimmed */
   aim?: { attackerId: string; reach: AttackReach; name: string } | null
-  /** Round B (game masters): tokens picked together (Shift-click or Shift-drag a box) */
+  /** Tokens picked together (Shift-click or Shift-drag a box) */
   multi?: ReadonlySet<string>
   onMulti?: (ids: string[]) => void
-  /** Round B: the game master moved everyone's view here */
+  /** The game master moved everyone's view here */
   focus?: { x: number; y: number; key: number } | null
 }
 
@@ -478,7 +478,7 @@ function MapView(p: Props): React.JSX.Element {
   const lastSent = useRef(0)
   const longPress = useRef<number | null>(null)
   const asPlayer = !isGm || !!p.asPlayer
-  // 0.11.2: "See as a player" leaves out what the game master hid (players never receive it).
+  // "See as a player" leaves out what the game master hid (players never receive it).
   const playerBuilt = useMemo(() => shownToPlayers(scene.built), [scene.built])
   const theme = THEMES[scene.theme] ?? THEMES.stone
 
@@ -490,7 +490,7 @@ function MapView(p: Props): React.JSX.Element {
       .sort((a, b) => order[a.layer] - order[b.layer] || a.z - b.z)
   }, [p.tokens, p.asPlayer])
 
-  // ───── Hit animations (Round board) ─────
+  // ───── Hit animations ─────
   useEffect(() => {
     const calm = reducedMotion()
     for (const fx of p.hits) {
@@ -640,7 +640,7 @@ function MapView(p: Props): React.JSX.Element {
       clearLongPress()
       return
     }
-    // Round B: game masters pick several tokens with Shift (click to add or drop one, drag a box).
+    // Game masters pick several tokens with Shift (click to add or drop one, drag a box).
     if (e.button === 0 && e.shiftKey && p.tool === 'select' && isGm && p.onMulti) {
       const at0 = worldOf(e)
       const tk0 = tokenAt(e.target)
@@ -717,7 +717,7 @@ function MapView(p: Props): React.JSX.Element {
     setPan({ x: e.clientX, y: e.clientY })
   }
 
-  // 0.11.2: drags and panning draw at most once a frame. A gaming mouse sends hundreds of moves a
+  // Drags and panning draw at most once a frame. A gaming mouse sends hundreds of moves a
   // second; redrawing the whole map for each made dragging lag, and the drop landed late.
   const frame = useRef<number | null>(null)
   const nextDrag = useRef<{ x: number; y: number } | null>(null)
@@ -731,7 +731,7 @@ function MapView(p: Props): React.JSX.Element {
       panBy(ax, ay)
     }
     const nd = nextDrag.current
-    // 0.11.3: the dragged token itself is
+    // The dragged token itself is
     // moved straight in the page every frame (placeLive); the map redraws (path, distance) only
     // about 12 times a second, so a big map never holds the token back.
     if (nd && (!dragStateAt.current || ts - dragStateAt.current > 80)) {
@@ -899,7 +899,7 @@ function MapView(p: Props): React.JSX.Element {
     }
   }
 
-  // 0.11.2: the mouse button is already up but the release never arrived (the window lost focus,
+  // The mouse button is already up but the release never arrived (the window lost focus,
   // another window opened…): let go now instead of carrying the token around.
   const onMove = (e: React.PointerEvent<SVGSVGElement>): void => {
     if (
@@ -953,7 +953,7 @@ function MapView(p: Props): React.JSX.Element {
     }
   }
 
-  // Round B: while dragging, Space (or W) adds a turn to the path at the square under the token.
+  // While dragging, Space (or W) adds a turn to the path at the square under the token.
   useEffect(() => {
     if (!drag || !drag.moved) return
     const onKey = (e: KeyboardEvent): void => {
@@ -1504,7 +1504,7 @@ function Ruler({
   )
 }
 
-/** An arrow flying, or a spell's flame falling, then gone (Round board: .32 s, linear). */
+/** An arrow flying, or a spell's flame falling, then gone (linear). */
 function Projectile({ shot }: { shot: Shot }): React.JSX.Element {
   const ref = useRef<SVGGElement>(null)
   const dx = shot.to[0] - shot.from[0]

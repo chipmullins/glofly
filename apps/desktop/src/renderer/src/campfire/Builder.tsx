@@ -37,7 +37,7 @@ import { hexPattern, MATERIALS, OBJECTS, Pinch, snapCorner, THEMES, usePanZoom }
 import { Icon } from './icons'
 import { usePlaceHidden } from './place'
 
-// The map builder (Builder board, GMs only): rooms (drag corner to corner, or Shift for a free
+// The map builder (GMs only): rooms (drag corner to corner, or Shift for a free
 // shape) with floor materials, walls with doors, objects dragged from the palette, GM notes,
 // layers, undo/redo, grid settings, preview as a player, scenes, start fogged, a map picture.
 
@@ -94,11 +94,11 @@ export default function Builder({
     notes: true,
     tokens: true
   })
-  // 0.11.2: several pieces can be selected (Shift-click, or Shift-drag a box)
+  // Several pieces can be selected (Shift-click, or Shift-drag a box)
   const [sels, setSels] = useState<PieceRef[]>([])
   const sel: Sel = sels.length === 1 ? sels[0] : null
   const setSel = (s: Sel): void => setSels(s ? [s] : [])
-  // 0.11.2: the map layer new pieces go on ('' = the base map)
+  // The map layer new pieces go on ('' = the base map)
   const [drawLayer, setDrawLayer] = useState('')
   const [preview, setPreview] = useState(false)
   const [startFogged, setStartFogged] = useState(false)
@@ -171,7 +171,7 @@ export default function Builder({
     change(mapPieces(draft.built, sels, () => null))
     setSels([])
   }
-  // 0.11.2: copy, cut, paste and duplicate (Ctrl+C / X / V / D)
+  // copy, cut, paste and duplicate (Ctrl+C / X / V / D)
   const copySel = (): void => {
     if (!draft || !sels.length) return
     const n = copyPieces(draft.built, sels)
@@ -184,7 +184,7 @@ export default function Builder({
     change(r.built)
     setSels(r.added)
   }
-  // 0.11.2: hide from players / show to players (H)
+  // Hide from players / show to players (H)
   const setHidden = (hide: boolean): void => {
     if (!draft || !sels.length) return
     change(
@@ -1057,14 +1057,14 @@ function BuilderMap({
   const [drawing, setDrawing] = useState<{ a: Point; b: Point } | null>(null)
   const [poly, setPoly] = useState<Point[] | null>(null)
   const [hover, setHover] = useState<Point | null>(null)
-  // 0.11.2: any selected pieces move together (floors, walls and terrain too)
+  // Any selected pieces move together (floors, walls and terrain too)
   const [moving, setMoving] = useState<{
     refs: PieceRef[]
     from: Point
     moved: boolean
     start: BuiltMap
   } | null>(null)
-  // 0.11.2: a corner handle being dragged
+  // A corner handle being dragged
   const [sizing, setSizing] = useState<{
     ref: PieceRef
     handle: Handle
@@ -1117,7 +1117,7 @@ function BuilderMap({
     }
     if (e.button !== 0) return
     const raw = toWorld(e.clientX, e.clientY)
-    // 0.11.2: Shift or Alt places freely (off the grid)
+    // Shift or Alt places freely (off the grid)
     const free = e.altKey || e.shiftKey
     const at = snapCorner(raw[0], raw[1], g, free)
     const piece = pieceAt(e.target)
@@ -1197,7 +1197,7 @@ function BuilderMap({
   }
 
   const move = (e: React.PointerEvent<SVGSVGElement>): void => {
-    // 0.11.2: the button is up but the release never arrived: let go instead of staying held.
+    // The button is up but the release never arrived: let go instead of staying held.
     if (
       e.pointerType !== 'touch' &&
       e.buttons === 0 &&
@@ -1700,7 +1700,7 @@ function SelectionBox({
   )
 }
 
-/** 0.11.2: hide from players, the layer, copy and duplicate (one piece or several). */
+/** Hide from players, the layer, copy and duplicate (one piece or several). */
 function PieceActions({
   hidden,
   layer,
@@ -1757,7 +1757,7 @@ function PieceActions({
 }
 
 /**
- * 0.11.2: map layers. Build a part of the map on its own layer ("Upstairs", "Secret vault"), hide
+ * Map layers. Build a part of the map on its own layer ("Upstairs", "Secret vault"), hide
  * the layer from players, and show it when they find it. New pieces go on the layer you draw on.
  */
 function MapLayers({

@@ -1652,7 +1652,7 @@ table.table {
   white-space: nowrap;
 }
 
-/* ───────────── Server (0.4.0): Pause Glofly, Restart server ───────────── */
+/* ───────────── Server: Pause Glofly, Restart server ───────────── */
 
 .server-cards {
   display: grid;
@@ -1878,7 +1878,7 @@ table.table {
   font-size: 13px;
 }
 
-/* ───────────── Errors (0.7.3) ───────────── */
+/* ───────────── Errors ───────────── */
 
 .errors-divider {
   width: 1px;

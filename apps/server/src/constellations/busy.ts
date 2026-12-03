@@ -1,7 +1,7 @@
 import { redis } from "../redis";
 import { nebulaOfChat } from "./chats";
 
-// Communities round 2 (big constellations): rate limits per nebula and per constellation, on top of
+// Rate limits per nebula and per constellation, on top of
 // each person's own (messages:send). A raid of many accounts, or one runaway bot integration, can't
 // flood a nebula or the whole constellation. Refusals are counted per constellation per day for
 // Glofly Control → Insights → Big constellations.

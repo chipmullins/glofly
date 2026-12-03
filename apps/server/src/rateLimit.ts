@@ -1,7 +1,7 @@
 import { MemoryStore, rateLimit as expressRateLimit, type ClientRateLimitInfo, type Options, type RateLimitRequestHandler, type Store } from "express-rate-limit";
 import { redis } from "./redis";
 
-// 0.8.0: every rate limit counts in Redis, so a restart (or a new release) no longer hands
+// Every rate limit counts in Redis, so a restart (or a new release) no longer hands
 // everyone a fresh allowance. Each limiter has its own name; its counters are the Redis keys
 // `rl:<name>:<who>` (who = the person's id, or the address for limits before sign-in), each one
 // a plain counter that expires at the end of its window (the same fixed windows as before).

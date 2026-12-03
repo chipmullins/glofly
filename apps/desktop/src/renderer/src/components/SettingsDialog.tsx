@@ -74,9 +74,9 @@ type SettingsDialogProps = {
    * "quiet-hours") or a section's heading as shown ("Privacy"; the Ctrl+K quick switcher).
    */
   scrollTo?: string
-  /** 0.9.1: Settings → Profile changed your name or photo */
+  /** Settings → Profile changed your name or photo */
   onUserChange?: (changes: { displayName: string; avatarVersion: string | null }) => void
-  /** 0.9.1: Settings → Profile edits your status too (it was Edit profile's) */
+  /** Settings → Profile edits your status too (it was Edit profile's) */
   status?: MyStatus
   onStatusChange?: (status: MyStatus) => void
 }
@@ -103,7 +103,7 @@ const PRIVACY: Row[] = [
 ]
 
 /**
- * Oct 30, 2026 (desktop app): "Not seeing notifications?" A test, and the computer's own
+ * "Not seeing notifications?" A test, and the computer's own
  * settings for Glofly (macOS only shows them, and the Dock's unread badge, once they're allowed).
  */
 function NotificationCheckRow(): React.JSX.Element | null {
@@ -178,7 +178,7 @@ function BirthdayRow(): React.JSX.Element {
   )
 }
 
-/** 0.7.3: Settings → Privacy → Send error reports (kept on this device). */
+/** Settings → Privacy → Send error reports (kept on this device). */
 function ErrorReportsRow(): React.JSX.Element {
   const [on, setOn] = useState(errorReportsOn)
   return (
@@ -202,7 +202,7 @@ function ErrorReportsRow(): React.JSX.Element {
   )
 }
 
-/** 0.9.3: Settings → Appearance → Contrast (lib/appearance.ts; kept on this device). */
+/** Settings → Appearance → Contrast (lib/appearance.ts; kept on this device). */
 function ContrastRow(): React.JSX.Element {
   const [choice, setChoice] = useState<ContrastChoice>(contrastChoice)
   return (
@@ -231,7 +231,7 @@ function ContrastRow(): React.JSX.Element {
   )
 }
 
-/** 0.12.0: Settings → Appearance → Constellations look (lib/appearance.ts; kept on this device). */
+/** Settings → Appearance → Constellations look (lib/appearance.ts; kept on this device). */
 function ConstellationsLookRow(): React.JSX.Element {
   const [look, setLook] = useState<ConstellationsLook>(constellationsLook)
   return (
@@ -264,7 +264,7 @@ function ConstellationsLookRow(): React.JSX.Element {
   )
 }
 
-/** 0.9.3: Settings → Appearance → Hop (lib/hop.ts; kept on this device). */
+/** Settings → Appearance → Hop (lib/hop.ts; kept on this device). */
 function HopRow(): React.JSX.Element {
   const [on, setOn] = useState(hopsOn)
   return (
@@ -379,7 +379,7 @@ type SoundKey =
 // Sound rows from the design (plus login, log out and the call moments). Short-sound rows pick
 // from every short sound, the ringing rows from the long ones.
 type SoundGroup = 'messages' | 'friends' | 'calls' | 'you'
-// Oct 30, 2026: the sound rows in small groups under Settings → General → Sounds.
+// The sound rows in small groups under Settings → General → Sounds.
 const SOUND_GROUPS: { key: SoundGroup; label: string }[] = [
   { key: 'messages', label: 'Messages' },
   { key: 'friends', label: 'Friends' },
@@ -528,7 +528,7 @@ function SoundRow({
   onChange: (value: AlertSound | CallSound) => void
   onPlay: () => void
 }): React.JSX.Element {
-  // Oct 29–30, 2026: most rows offer only Chip's picks (and None).
+  // Most rows offer only the picked sounds (and None).
   const callRow = (ROW_CHOICES as Record<string, readonly (AlertSound | CallSound)[]>)[row.key]
   const choices = callRow ?? ALERT_CHOICES
   const id = `settings-sound-${row.key}`
@@ -790,7 +790,7 @@ export default function SettingsDialog({
   /** Which sound row's preview is playing */
   const [playing, setPlaying] = useState<SoundKey | null>(null)
   const contentRef = useRef<HTMLDivElement>(null)
-  // 0.9.1: leaving Settings → Profile with unsaved changes asks first.
+  // Leaving Settings → Profile with unsaved changes asks first.
   const profileDirty = useRef(false)
   const [leaving, setLeaving] = useState<null | (() => void)>(null)
   const leavingRef = useRef(false)
@@ -964,7 +964,7 @@ export default function SettingsDialog({
               <VoiceIcon active={page === 'voice'} />
               Voice &amp; video
             </button>
-            {/* 0.7.0: the game overlay is part of the Windows app */}
+            {/* The game overlay is part of the Windows app */}
             {window.glofly.overlay && window.glofly.platform === 'win32' && (
               <button
                 type="button"
@@ -993,7 +993,7 @@ export default function SettingsDialog({
               <AccountIcon active={page === 'account'} />
               Account
             </button>
-            {/* 0.9.3: Steam, Twitch and Kick */}
+            {/* Steam, Twitch and Kick */}
             <button
               type="button"
               className={page === 'connections' ? 'settings-nav-item settings-nav-item--active' : 'settings-nav-item'}
@@ -1003,7 +1003,7 @@ export default function SettingsDialog({
               <ConnectionsIcon active={page === 'connections'} />
               Connections
             </button>
-            {/* Communities round (Nov 2026): Sign in with Glofly */}
+            {/* Sign in with Glofly */}
             <button
               type="button"
               className={page === 'apps' ? 'settings-nav-item settings-nav-item--active' : 'settings-nav-item'}
@@ -1145,7 +1145,7 @@ export default function SettingsDialog({
                   </div>
                 </section>
 
-                {/* Oct 30, 2026: notifications and sounds come right after Appearance (the settings
+                {/* Notifications and sounds come right after Appearance (the settings
                     people change most), as two sections; sounds in groups. */}
                 <section className="settings-section">
                   <h2>Notifications</h2>
@@ -1393,7 +1393,7 @@ export default function SettingsDialog({
                 <section className="settings-section">
                   <h2>Friends</h2>
                   <div className="settings-card">
-                    {/* 0.8.0: your invite link (restricted accounts don't get one) */}
+                    {/* Your invite link (restricted accounts don't get one) */}
                     {!user.restricted && <InviteLinkRow userId={user.id} />}
                     <div className="settings-row">
                       <div className="settings-row-text">

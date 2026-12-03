@@ -8,12 +8,12 @@ import { haptic, reduceMotion } from './motion'
 import { quickHop } from './nav'
 
 // The starry swipe into Constellations and the firefly swarm home, at the approved desktop timings
-// sized for a phone (board 1 / 1b of the "Glofly 2.0 Mobile" canvas):
+// sized for a phone:
 //
 //   In:   a circle of night grows from the tab (950 ms) while Chats slides left and fades (800 ms);
 //         112 stars warp in (each from 220 pt right, stretched ×10, settling in 1100 ms, delays
 //         0–380 ms); the content rises 18 pt and fades in from 1050 ms (650 ms).
-//   Home: (0.12.3, like the desktop) the night closes back into a circle at the button you tapped
+//   Home: (like the desktop) the night closes back into a circle at the button you tapped
 //         (460 ms on a quick hop; from 250 ms over 800 ms with the swarm on a first trip) while
 //         Chats settles in underneath (a small scale-up and fade, no slide, no blur).
 //   Haptics: a light tap on press, a soft thud as the dashboard lands. Reduce Motion: instant.
@@ -22,9 +22,9 @@ export type NightPhase = 'home' | 'in' | 'night' | 'out'
 
 type NightState = {
   phase: NightPhase
-  /** 0.12.3: where the night closes into on the way home (the button you tapped) */
+  /** Where the night closes into on the way home (the button you tapped) */
   closeAt?: { x: number; y: number } | null
-  /** 0.7.1: this trip is a quick hop (no warp, no swarm) */
+  /** This trip is a quick hop (no warp, no swarm) */
   quick?: boolean
   /** Where the circle grows from (the tab), in window points */
   origin: { x: number; y: number }
@@ -49,9 +49,9 @@ const swarmClock = makeMutable(0)
 const nightReady = makeMutable(1)
 /** The window's width (the slides are 30% of it) */
 const screenW = makeMutable(390)
-/** 0.12.3: the night closing back into its circle on the way home: 0 = open, 1 = closed */
+/** The night closing back into its circle on the way home: 0 = open, 1 = closed */
 const nightClose = makeMutable(0)
-/** 0.12.3: Glofly home settles in (a small scale and fade, no slide) instead of sliding back */
+/** Glofly home settles in (a small scale and fade, no slide) instead of sliding back */
 const homeSettle = makeMutable(0)
 
 const EASE_AWAY = Easing.bezier(0.5, 0, 0.75, 0)
@@ -82,7 +82,7 @@ const go = (target: Href | Href[]) => {
  * `target` (a constellation, then a nebula). Already up there: just go to the target.
  */
 export function flyIn(origin: { x: number; y: number } | null, target?: Href | Href[], opts: { quick?: boolean } = {}) {
-  // 0.7.1: quick whenever you're in a constellation already; the full swipe until you are.
+  // Quick whenever you're in a constellation already; the full swipe until you are.
   opts = { quick: opts.quick ?? quickHop() }
   const { phase } = useNight.getState()
   if (phase === 'night' || phase === 'in') {
@@ -110,7 +110,7 @@ export function flyIn(origin: { x: number; y: number } | null, target?: Href | H
   warpClock.value = 0
   contentIn.value = 0
   if (opts.quick) {
-    // 0.7.1: the quick hop (you're in a constellation already): the same circle and slide in
+    // The quick hop (you're in a constellation already): the same circle and slide in
     // about a third of the time, the stars already settled.
     warpClock.value = 1500
     homeAway.value = withTiming(1, { duration: 320, easing: EASE_AWAY })
@@ -156,7 +156,7 @@ export function flyHome(then?: () => void, opts: { quick?: boolean; from?: { x: 
     if (then) setTimeout(then, 60)
     return
   }
-  // 0.12.3: the night closes into a circle at the button you tapped (else where it opened from)
+  // The night closes into a circle at the button you tapped (else where it opened from)
   // while Glofly settles in underneath; mirrors the way in, like the desktop.
   homeSettle.value = 1
   nightClose.value = 0
@@ -211,7 +211,7 @@ export function useHomeAwayStyle() {
   return useAnimatedStyle(() => {
     const a = homeAway.value
     if (a <= 0) return { opacity: 1, transform: [] }
-    // On the way home (0.12.3): settle in from a little smaller and dimmer, no slide.
+    // On the way home: settle in from a little smaller and dimmer, no slide.
     if (homeSettle.value > 0) return { opacity: 1 - 0.45 * a, transform: [{ scale: 1 - 0.03 * a }] }
     return { opacity: 1 - a, transform: [{ translateX: -0.3 * screenW.value * a }, { scale: 1 - 0.06 * a }] }
   })
@@ -232,7 +232,7 @@ export function useContentInStyle() {
 }
 
 /**
- * 0.12.3: the night side, clipped to a circle that closes into the button you tapped on the way
+ * The night side, clipped to a circle that closes into the button you tapped on the way
  * home. Open (nightClose 0) it's simply full screen; the inner view stays put so nothing inside moves.
  */
 export function NightClip({ children }: { children: React.ReactNode }) {

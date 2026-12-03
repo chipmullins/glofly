@@ -87,7 +87,7 @@ export function FireflyMark({ size = 22 }: { size?: number }) {
 }
 
 /** The Home tab's firefly (32 × 28). */
-/** 0.12.0 (Chip): Home is the little orange Glofly, like the app's logo (tab bar, iPad strip). */
+/** Home is the little orange Glofly, like the app's logo (tab bar, iPad strip). */
 export function HomeGlyph({ width = 28, height = 21 }: { width?: number; height?: number }) {
   return <Image source={require('../../assets/firefly.png')} style={{ width, height }} contentFit="contain" accessibilityIgnoresInvertColors />
 }
@@ -229,7 +229,7 @@ export function BannerStars({ id, color, width }: { id: string; color: Constella
   )
 }
 
-/** A face on the night side: the photo, or initials (you are always Glow Orange, like the canvas). */
+/** A face on the night side: the photo, or initials (you are always Glow Orange). */
 export function Face({ user, size, me, ring, style }: { user: Pick<PublicUser, 'id' | 'displayName' | 'avatarVersion'>; size: number; me?: boolean; ring?: string; style?: StyleProp<ViewStyle> }) {
   if (user.avatarVersion || !me) {
     return (
@@ -654,7 +654,7 @@ export function MemberLine({ members, online, extra, size = 13 }: { members: num
 
 
 /**
- * Nov 6, 2026: a constellation's own star pattern on its dashboard card (replaces the colored
+ * A constellation's own star pattern on its dashboard card (replaces the colored
  * banner). Same pattern as desktop and web (shared `starChartFor`): a nebula with news glows, a
  * busy one is a bigger star.
  */

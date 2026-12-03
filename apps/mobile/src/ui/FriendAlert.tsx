@@ -16,7 +16,7 @@ import { startCallIn } from '@/calls/controller'
 import { Text } from './kit'
 import { useTheme } from './theme'
 
-// The banner at the top of the app (0.3.0) for "Maya is online" (the bell on a friend's profile)
+// The banner at the top of the app for "Maya is online" (the bell on a friend's profile)
 // and "Maya joined Glofly from your invite". Phones that aren't open get a push notification
 // instead (the server decides). Tapping it opens their profile.
 
@@ -27,7 +27,7 @@ const SHOW_MS = 4500
 
 function show(user: PublicUser, text: string, hang = false) {
   if (!isAppActive()) return
-  // 0.7.3: quiet hours: no banners or sounds
+  // Quiet hours: no banners or sounds
   if (isQuietNow()) return
   // The server already skips Do not disturb for "is online"; keep the app quiet too.
   const dnd = useStore.getState().myStatus?.status === 'dnd' || isQuietNow()
@@ -40,7 +40,7 @@ function show(user: PublicUser, text: string, hang = false) {
 onLive((event, payload) => {
   if (event === 'friend:online') show(payload as PublicUser, 'is online')
   else if (event === 'friend:joined') show(payload as PublicUser, "joined Glofly from your invite. You're friends now!")
-  // 0.8.0: someone added you with your invite link.
+  // Someone added you with your invite link.
   else if (event === 'friend:linked') show(payload as PublicUser, "added you with your invite link. You're friends now!")
   else if (event === 'hang:ping') {
     // 0.5.0 "Want to hang?": a friend is free for a call, with a Call button.

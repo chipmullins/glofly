@@ -92,7 +92,7 @@
   flex-wrap: wrap;
   gap: 6px;
 }
-/* Oct 30, 2026: who's watching, by name */
+/* who's watching, by name */
 .live-viewers-list {
   list-style: none;
   margin: 0;

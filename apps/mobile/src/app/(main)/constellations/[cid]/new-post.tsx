@@ -4,7 +4,7 @@ import { useCx } from '@/state/constellations'
 import { NewPostScreen } from '@/constellations/Threads'
 import { N } from '@/constellations/ui'
 
-// Communities round (Nov 2026): a new forum post on a phone.
+// A new forum post on a phone.
 export default function NewPostRoute() {
   const { cid, nid } = useLocalSearchParams<{ cid: string; nid: string }>()
   const c = useCx((s) => s.details[cid]) ?? null

@@ -1,4 +1,4 @@
-// Control's "Twilight" look (the approved "Glofly Control Mobile" canvas). Light only.
+// Control's "Twilight" look. Light only.
 
 export const c = {
   // violet (headers, sign-in, tab bar)

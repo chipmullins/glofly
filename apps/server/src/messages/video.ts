@@ -6,7 +6,7 @@ import sharp from "sharp";
 import { VIDEO_MAX_MS } from "@glofly/shared";
 import type { VideoInfo } from "../db/schema";
 
-// Videos in chats (0.5.0). A video is stored exactly as sent (like any file, so older apps offer
+// Videos in chats. A video is stored exactly as sent (like any file, so older apps offer
 // it as a download), plus a poster picture for the chat. The server looks at it with ffprobe and
 // takes the poster with ffmpeg, both reading a private temporary copy (never the network:
 // -protocol_whitelist file), one or two at a time, with a time limit.
@@ -60,7 +60,7 @@ type Probe = { streams?: { codec_type?: string; width?: number; height?: number;
  * Looks at a video: its length and size (as it shows, so a phone video filmed upright is tall),
  * and a poster picture (WebP). Null if it isn't a video ffmpeg can read, or is too long.
  *
- * 0.7.3: also `clean`, the same video without its hidden details. Phones write where a video was
+ * Also `clean`, the same video without its hidden details. Phones write where a video was
  * filmed (GPS) and on what device into the file; those are dropped (the picture and sound are
  * copied untouched, so it's quick, and the "filmed upright" turn is kept). Photos already lose
  * theirs by being re-saved (attachments.ts).

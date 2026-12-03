@@ -65,15 +65,15 @@ export function Sidebar({
   expiresAt: string
   /** Reports waiting for review (a count next to Reports) */
   openReports: number
-  /** 0.7.3: open errors seen in the last 24 hours (a count next to Errors) */
+  /** Open errors seen in the last 24 hours (a count next to Errors) */
   newErrors?: number
   /** Glofly is paused (Server → Pause Glofly): a red "Paused" next to Server */
   paused: boolean
-  /** 0.8.2: Lockdown is on (a red "Lockdown" next to Server) */
+  /** Lockdown is on (a red "Lockdown" next to Server) */
   lockdown?: boolean
-  /** 0.8.2: replies waiting in the Inbox */
+  /** Replies waiting in the Inbox */
   inboxUnread?: number
-  /** 0.8.2: opens the command bar (Ctrl+K) */
+  /** Opens the command bar (Ctrl+K) */
   onSearch: () => void
   onSignOut: () => void
 }): JSX.Element {

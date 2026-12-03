@@ -34,7 +34,7 @@ export async function callToken(
   callId: string,
   user: { id: string; displayName: string },
   maxParticipants: number,
-  // 2.0: false while a moderator has muted them in a voice nebula (no microphone allowed).
+  // False while a moderator has muted them in a voice nebula (no microphone allowed).
   microphone = true,
 ): Promise<string> {
   const token = new AccessToken(apiKey, apiSecret, {
@@ -202,7 +202,7 @@ export async function previewToken(room: string, identity: string, name: string)
 
 
 /**
- * Communities round 2: a pass for a stage's room. Speakers (identity = their user id) may send their
+ * A pass for a stage's room. Speakers (identity = their user id) may send their
  * microphone, camera and screen; listeners only receive: their pass can't send anything, they're
  * hidden from the room, and their identity is `listen:<userId>:<random>` (never their user id), so a
  * listener never shows up as a speaker. The room fits STAGE_LISTENERS_MAX listeners + speakers.

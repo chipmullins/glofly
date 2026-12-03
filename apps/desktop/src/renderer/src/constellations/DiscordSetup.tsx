@@ -10,7 +10,7 @@ import type { ApiResult, ConstellationDetail } from '../../../preload/api-types'
 import { can } from '../lib/constellations'
 import { SpeakerGlyph } from './DiscordBridgePage'
 
-// Nov 28 (approved canvas "Glofly Discord bridge setup", board 1): right after the Glofly Bridge bot
+// Right after the Glofly Bridge bot
 // joins a Discord server (and from "Set up channels"), pair Discord channels with nebulas. Same-name
 // ones come pre-picked ("Matched"); any row can make a new nebula ("+ New nebula #name", an ordinary
 // nebula in the category named like the Discord one). Then "Tell members".

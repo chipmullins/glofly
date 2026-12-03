@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { latestWhatsNew, whatsNewFor, type WhatsNewEntry } from '@glofly/shared'
 import { prefs } from './storage'
 
-// 0.11.3: "What's new" after an update, like the desktop app (ui/WhatsNew.tsx; the notes are in
+// "What's new" after an update, like the desktop app (ui/WhatsNew.tsx; the notes are in
 // shared whatsNew.ts). Phones get JS updates without a new store version, so this goes by the
 // notes' own Glofly version, not the app's. A brand-new account gets the welcome flow instead.
 

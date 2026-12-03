@@ -9,7 +9,7 @@ import { onReceive, receiveMessage } from '@/state/sync'
 import { tap } from '@/lib/haptics'
 
 // Sending: the message shows straight away, and is swapped for the server's copy when it lands.
-// 0.7.5: it only dims, with a quiet "Sending…", if the server takes more than 1.5 s. If it fails
+// It only dims, with a quiet "Sending…", if the server takes more than 1.5 s. If it fails
 // it stays, with "Not sent · Retry · Delete". Every message carries a clientId that its retries
 // reuse, so the server hands back the first copy instead of making a second one. Failures from
 // the connection being down are retried once by themselves when Glofly reconnects.
@@ -19,17 +19,17 @@ type Outgoing = {
   body: string
   replyToId?: string
   attachmentIds?: string[]
-  /** 0.5.0: a lantern message */
+  /** A lantern message */
   lantern?: boolean
   status: 'sending' | 'failed'
   error?: string
-  /** 0.7.5: the same on every retry (the server's duplicate guard) */
+  /** The same on every retry (the server's duplicate guard) */
   clientId: string
   /** Still waiting after 1.5 s: "Sending…" */
   slow?: boolean
   /** Failed because the connection was down: retried once on reconnect */
   offline?: boolean
-  /** Communities round 2: the custom emoji the text uses */
+  /** The custom emoji the text uses */
   emojis?: string[]
 }
 
@@ -86,10 +86,10 @@ export function sendText(conversationId: string, body: string, reply: Message | 
     lantern,
   }
   if (!chatMessages(conversationId).loaded) setChatMessages(conversationId, { loaded: true })
-  // 0.7.5: a light tap as it goes (follows the phone's own vibration setting).
+  // A light tap as it goes (follows the phone's own vibration setting).
   tap.light()
   putMessage(local)
-  // Communities round 2: which custom emoji its :names: mean (this constellation's first).
+  // Which custom emoji its :names: mean (this constellation's first).
   const emojis = emojiIdsFor(body, useCx.getState().chats[conversationId]?.constellationId ?? null)
   const item: Outgoing = { conversationId, body, replyToId: reply?.id, attachmentIds: attachments.map((a) => a.id), lantern, status: 'sending', clientId: newClientId(), ...(emojis.length ? { emojis } : {}) }
   setItem(localId, item)

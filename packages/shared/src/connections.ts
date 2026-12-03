@@ -1,5 +1,5 @@
-// 0.9.3 Settings → Connections (approved canvas "Glofly: forwarding, formatting, live alerts,
-// Steam", boards 6–10): Steam for My games, Twitch and Kick to tell friends when you go live.
+// 0.9.3 Settings → Connections ( "Glofly: forwarding, formatting, live alerts,
+// Steam"): Steam for My games, Twitch and Kick to tell friends when you go live.
 
 export type ConnectionProvider = 'steam' | 'twitch' | 'kick'
 export const CONNECTION_PROVIDERS: readonly ConnectionProvider[] = ['steam', 'twitch', 'kick']
@@ -108,7 +108,7 @@ export function streamUrl(site: StreamSite, login: string): string | null {
 /** "Twitch" / "Kick" in sentences. */
 export const siteName = (site: StreamSite): string => (site === 'twitch' ? 'Twitch' : 'Kick')
 
-// ───────────── Constellation Live alerts (0.9.3, approved boards 4–5) ─────────────
+// ───────────── Constellation Live alerts ─────────────
 
 export type AlertSite = 'twitch' | 'kick' | 'youtube'
 export const ALERT_SITES: readonly AlertSite[] = ['twitch', 'kick', 'youtube']

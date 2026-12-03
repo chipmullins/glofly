@@ -22,7 +22,7 @@ export default function GroupAvatar({
   me: PublicUser
   size?: number
   ring?: string
-  /** The group, for its photo (0.2.1) */
+  /** The group, for its photo */
   group?: { id: string; photoVersion?: string | null }
 }): React.JSX.Element {
   const [failed, setFailed] = useState<string | null>(null)

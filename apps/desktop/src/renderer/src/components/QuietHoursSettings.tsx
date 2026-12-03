@@ -5,7 +5,7 @@ import { quietHours as api } from '../lib/tools'
 import { setQuietHours } from '../lib/quiet'
 import { Toggle } from './SettingsDialog'
 
-// Settings → Notifications & sounds → Quiet hours (0.7.3): like Do Not Disturb, on a timer.
+// Settings → Notifications & sounds → Quiet hours: like Do Not Disturb, on a timer.
 // On every device signed in (the server keeps phones quiet too).
 
 const zone = (): string => {

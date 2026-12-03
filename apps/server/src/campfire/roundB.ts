@@ -29,7 +29,7 @@ import { bad, cleanText, firstIssue, idParam, limiter, notFound, tableOr } from 
 import { broadcast, charactersInfo, emitCombat, emitToken, forgetAudience, membersOf, tokensWithScenes } from "./state";
 import { builtForPlayers, controls, fogOf, shownName, tokenVisible, type SceneRow, type TokenRow } from "./view";
 
-// Campfire Round B (Nov 2026): movement on your turn (speed, Dash, difficult terrain, undo), the
+// Campfire Round B: movement on your turn (speed, Dash, difficult terrain, undo), the
 // game master's table controls (pause, spotlight, move everyone's view, remove someone), voice
 // (whisper notices) and the sound board. Movement uses the shared `pathCost`, like every app.
 //

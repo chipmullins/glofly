@@ -10,7 +10,7 @@ import { appVersionFrom, platformFrom, sessionFor } from "./auth/sessions";
 import { logAction } from "./admin/audit";
 import type { AdminLocals } from "./admin/auth";
 
-// Error reports (0.7.3): the apps send what went wrong (never message text or passwords: the
+// Error reports: the apps send what went wrong (never message text or passwords: the
 // apps and this file both scrub it), grouped into one row per problem and app version, shown in
 // Glofly Control → Errors. The server's own unexpected errors land here too (app "server").
 

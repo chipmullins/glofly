@@ -6,7 +6,7 @@ import { friendIdsOf, type Status } from "../presence";
 import { blockedEitherWay } from "./rules";
 import { inBackground, notifyFriendOnline } from "../push/notify";
 
-// "Notify me when they come online" (0.3.0). Off for everyone until you turn it on for a person
+// "Notify me when they come online". Off for everyone until you turn it on for a person
 // (the bell on their profile). Oct 30, 2026: "Friends coming online" is All friends / Selected friends
 // (the bell; the default) / None (users.online_alerts_mode). When they go from offline to online (or away / busy), you get:
 // - on an open app: the "friend:online" live event (desktop toast + sound, phone in-app banner),

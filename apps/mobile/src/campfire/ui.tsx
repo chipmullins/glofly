@@ -10,7 +10,7 @@ import { useFire, useStill } from './lib'
 
 // Campfire's small pieces, styled from the boards (dark call colors, Outfit + DM Sans).
 
-/** The hexagon die face from the roll cards (Start / Player boards). */
+/** The hexagon die face from the roll cards. */
 export function DieFace({ value, size = 44, dim }: { value: string | number; size?: number; dim?: boolean }) {
   const fire = useFire()
   const s = size
@@ -94,7 +94,7 @@ export function MapButton({ icon, label, onPress, badge, lit }: { icon: IconName
   )
 }
 
-/** Who made a roll ("Lyra", "Chip", "The game master"). */
+/** Who made a roll ("Lyra", "The game master"). */
 export function rollerName(t: TableState, roll: Roll, meId: string): string {
   const ch = roll.characterId ? t.characters.find((c) => c.id === roll.characterId) : undefined
   if (ch) return ch.name
@@ -103,7 +103,7 @@ export function rollerName(t: TableState, roll: Roll, meId: string): string {
   return m?.user?.displayName.split(' ')[0] ?? 'Someone'
 }
 
-/** The newest roll, over the map for a few seconds (Player board's status card). */
+/** The newest roll, over the map for a few seconds. */
 export function RollToast({ campaignId, table, meId }: { campaignId: string; table: TableState; meId: string }) {
   const fire = useFire()
   const still = useStill()

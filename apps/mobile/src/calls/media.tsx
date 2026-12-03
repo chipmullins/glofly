@@ -46,7 +46,7 @@ export async function startCallAudio(video: boolean): Promise<void> {
   if (Platform.OS === 'ios') {
     if (prepTimer) clearTimeout(prepTimer)
     prepTimer = null
-    // Oct 29: no longer "mixWithOthers". A call is the main audio (like FaceTime: other apps'
+    // No longer "mixWithOthers". A call is the main audio (like FaceTime: other apps'
     // sound pauses), and a mixable session is one iOS can decline to switch on for a CallKit call
     // while another app holds the audio (TikTok): silent both ways.
     callVideo = video
@@ -85,7 +85,7 @@ function callPolicy(video: boolean, mix: boolean) {
 let callVideo = false
 let watchMixing = false
 
-// ---- Watch Together on iPhone (Oct 31) ----
+// ---- Watch Together on iPhone ----
 // Report: Mac ↔ iPhone video call with Watch Together on: neither could hear the other (even with
 // the video paused) until Watch Together stopped. The shared video plays in a web view, and WebKit
 // switches on an audio session of its own for it (playback). Since Oct 29 the call's session is no
@@ -368,7 +368,7 @@ export function CallVideo({ track, style, mirror, contain, zOrder, pip, shape }:
   const trackRef = useMemo(() => ({ publication: { track, trackSid: track.sid } }) as unknown as VideoTrackProps['trackRef'], [track])
   const w = shape?.[0] ?? 9
   const h = shape?.[1] ?? 16
-  // 0.8.3: every video uses the same view, and on iPhone always the picture-in-picture kind, with
+  // Every video uses the same view, and on iPhone always the picture-in-picture kind, with
   // PiP just switched on or off. Before, a tile switched between two different views when it
   // gained or lost PiP (which follows whoever is talking), so the video went black for a moment
   // each time the speaker changed in a group call: the flicker.

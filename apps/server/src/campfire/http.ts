@@ -78,7 +78,7 @@ export async function tableOr(res: Response, campaignId: unknown, opts: { write?
     bad(res, "Only the game master can do that.", 403);
     return null;
   }
-  // Round B: while the game master has paused the table, players can't move, roll or act.
+  // While the game master has paused the table, players can't move, roll or act.
   if (opts.play && !t.gm && liveOf(t.campaign).paused) {
     bad(res, "The game master paused the table. It'll pick up again soon.", 423, "paused");
     return null;
@@ -117,7 +117,7 @@ export async function recordRoll(
       select id from campfire_rolls where campaign_id = ${campaign.id} order by created_at desc offset ${CAMPFIRE_LIMITS.rollsKept})`);
   const roll = rollOut(row);
   await broadcast(campaign, "campfire:roll", (v) => (rollVisible(row, v) ? { roll } : null));
-  // Round A: the session's counts (rolls, natural 20s and 1s on d20s) for the recap draft.
+  // The session's counts (rolls, natural 20s and 1s on d20s) for the recap draft.
   const r = input.result;
   noteSessionLater(campaign, (s) => ({ ...s, rolls: s.rolls + 1, crits: s.crits + (r.natural === 20 ? 1 : 0), fumbles: s.fumbles + (r.natural === 1 ? 1 : 0) }));
   return roll;

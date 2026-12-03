@@ -21,8 +21,7 @@ import '../constellations/Integrations.css'
 import '../oauth/AppsSettings.css'
 import './Connections.css'
 
-// 0.9.3 Settings → Connections (approved canvas "Glofly: forwarding, formatting, live alerts,
-// Steam", boards 6 and 8). Linking happens on Steam's, Twitch's and Kick's own sign-in pages in
+// Settings → Connections. Linking happens on Steam's, Twitch's and Kick's own sign-in pages in
 // the browser; the server tells this page when it's done (connections:changed).
 
 const day = (iso: string): string =>

@@ -12,7 +12,7 @@ import { Face, N, NightButton } from '@/constellations/ui'
 import { haptic } from '@/constellations/motion'
 import { metaOf, titleOf } from '@/constellations/nightwatch'
 
-// Communities round 2 (approved board 1e, middle): one report, held message or appeal, with
+// One report, held message or appeal, with
 // one-tap actions. Ban opens the same reason + appeals choices as desktop.
 
 export default function WatchItemScreen() {

@@ -173,7 +173,7 @@ final class GloflyCallKit: NSObject, CXProviderDelegate, PKPushRegistryDelegate 
     info.answered = true
     calls[id] = info
     timers.removeValue(forKey: id)?.cancel()
-    // Oct 29: give the session a call's shape BEFORE fulfilling (Apple's documented order). iOS
+    // Give the session a call's shape BEFORE fulfilling (Apple's documented order). iOS
     // switches a CallKit call's audio on with whatever category the app has at this moment; it was
     // whatever was left over (often a previous call's mixable play-and-record, or playback after a
     // voice message), and with another app holding the audio (TikTok) iOS sometimes never switched

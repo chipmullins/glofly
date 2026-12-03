@@ -15,7 +15,7 @@ import { can } from '../lib/constellations'
 import './Integrations.css'
 import './LiveAlerts.css'
 
-// 0.9.3 Constellation settings → Live alerts (approved board 4): post in a nebula when a Twitch or
+// 0.9.3 Constellation settings → Live alerts: post in a nebula when a Twitch or
 // Kick channel goes live or a YouTube channel posts. No bot needed. The server checks everything
 // again (this constellation's nebulas and roles; only pings you're allowed to make).
 

@@ -18,7 +18,7 @@ import { sendStream, storage } from "../storage";
 import { memberIdsOf } from "./activity";
 import { entriesFor, publicUsers, welcomeOf } from "./views";
 
-// 0.7.5 Constellations polish, "community and identity": the join line ("Priya joined. Say hi!")
+// "community and identity": the join line ("Priya joined. Say hi!")
 // and member milestones / birthdays posted in the first text nebula, the member card's mutual
 // friends, banner photos, and the public invite page (glofly.app/c/<code>).
 
@@ -40,7 +40,7 @@ export async function welcomeNebula(constellationId: string): Promise<{ id: stri
         eq(nebulas.constellationId, constellationId),
         eq(nebulas.kind, "text"),
         eq(nebulas.readOnly, false),
-        // 0.8.0: one everyone can see (not role-only, nor in a role-only category)
+        // One everyone can see (not role-only, nor in a role-only category)
         ne(nebulas.visibility, "roles"),
         sql`coalesce(${constellationCategories.visibility}, 'everyone') <> 'roles'`,
       ),

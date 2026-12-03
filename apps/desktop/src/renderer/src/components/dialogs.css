@@ -24,7 +24,7 @@
     dialogPop var(--glo-open) var(--glo-ease-open),
     dialogFade 180ms ease;
 }
-/* 0.12.0: short windows (800×600 and the like) keep a small gap above and below every dialog. */
+/* Short windows (800×600 and the like) keep a small gap above and below every dialog. */
 @media (max-height: 720px) {
   .dialog-backdrop {
     --dialog-edge: 16px;
@@ -486,7 +486,7 @@
   padding-top: 16px;
 }
 
-/* Group settings → Group photo (0.2.1) */
+/* Group settings → Group photo */
 .group-photo-row {
   display: flex;
   align-items: center;
@@ -516,7 +516,7 @@
   justify-content: flex-end;
 }
 
-/* ---------- Invite your friends (Add friend, 0.3.0) ---------- */
+/* ---------- Invite your friends (Add friend) ---------- */
 
 .invite-friends {
   display: flex;
@@ -574,7 +574,7 @@
   color: var(--glo-good);
 }
 
-/* 0.12.0: a smaller second line in an "Are you sure?" box (Clear chat) */
+/* A smaller second line in an "Are you sure?" box (Clear chat) */
 .confirm-note {
   margin: -4px 0 0;
   font-size: 12.5px;

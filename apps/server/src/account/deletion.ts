@@ -29,7 +29,7 @@ import {
 
 export const DELETION_GRACE_DAYS = 30;
 
-// Nov 5, 2026: emails at each step (Apple asks that people hear when a deletion is done): when
+// Emails at each step (Apple asks that people hear when a deletion is done): when
 // it's set, if it's restored, and when the account is removed for good.
 async function personOf(userId: string) {
   const [u] = await db
@@ -133,7 +133,7 @@ export async function purgeDeletedAccounts(onlyUserId?: string): Promise<void> {
   for (const user of due) {
     const friends = await friendIdsOf(user.id);
     const partners = await chatPartnersOf(user.id);
-    // 2.0: constellations they own pass to someone else (or go, if nobody else is in them).
+    // Constellations they own pass to someone else (or go, if nobody else is in them).
     await constellationsOnAccountRemoval(user.id);
     // Campfire: their uploads go with them.
     const campfireKeys = await campfireFilesOfLeaver(user.id);

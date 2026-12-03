@@ -1,6 +1,6 @@
 import type { GridSettings, SheetAttack, Token } from './types'
 
-// 0.11.3: an attack picked on a sheet, a stat block or a token card
+// An attack picked on a sheet, a stat block or a token card
 // waits ("armed") for a click or tap on its target; the table checks the distance before rolling.
 // Shared since 0.11.4 so phones use the same range rules as the desktop app.
 

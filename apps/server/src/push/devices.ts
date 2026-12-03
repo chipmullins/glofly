@@ -44,11 +44,11 @@ const registration = z.object({
     .regex(/^(sandbox:)?[0-9a-f]{32,200}$/i)
     .nullable()
     .optional(),
-  // The sounds picked on this phone (Oct 13; iPhone notifications name them). Left out = unchanged
+  // The sounds picked on this phone (iPhone notifications name them). Left out = unchanged
   // (older apps). A name this server doesn't know is stored as the default (null).
   messageSound: z.string().max(40).optional(),
   ringtone: z.string().max(40).optional(),
-  // 0.7.0: what the app can show beyond plain chats ("constellations": nebula notifications).
+  // What the app can show beyond plain chats ("constellations": nebula notifications).
   // Left out = unchanged (older apps keep none). Unknown names are dropped.
   features: z.array(z.string().max(40)).max(20).optional(),
 });
@@ -100,7 +100,7 @@ devicesRouter.put("/push", limiter, async (req, res) => {
         .where(and(eq(pushDevices.voipToken, voip.voipToken), ne(pushDevices.sessionId, sessionId)));
     }
   });
-  // Oct 28, 2026 (Control → Errors): two sign-ins on the same phone registering at the same moment
+  // Two sign-ins on the same phone registering at the same moment
   // (signing out and back in quickly) can both miss the other's not-yet-saved row, and the second
   // then breaks "one row per phone token" (23505). Trying once more sees the first one and replaces
   // it, as intended. And a sign-in that ended while its registration was on the way (signed out

@@ -261,7 +261,7 @@ contentRouter.post(
 /** May a player have this file? (GMs may have any of the campaign's.) */
 async function playerMayHave(t: Table, f: FileRow): Promise<boolean> {
   if (f.uploadedBy === t.userId) return true;
-  // Round A: the campaign's banner, and pictures of journal entries players can see.
+  // The campaign's banner, and pictures of journal entries players can see.
   if (t.campaign.bannerFileId === f.id) return true;
   if ((await db.select({ id: campfireJournal.id }).from(campfireJournal).where(and(eq(campfireJournal.campaignId, t.campaign.id), eq(campfireJournal.pictureFileId, f.id), eq(campfireJournal.hidden, false)))).length) return true;
   const active = t.campaign.activeSceneId;
@@ -555,7 +555,7 @@ contentRouter.get("/srd/builder", srdLimiter, (req, res) => {
   res.json(builderData(rulesParam(req)));
 });
 
-// 0.11.3: every item that isn't magic (starting gear and its shop), cached by the builders.
+// Every item that isn't magic (starting gear and its shop), cached by the builders.
 contentRouter.get("/srd/items/mundane", srdLimiter, (req, res) => {
   res.setHeader("Cache-Control", "private, max-age=3600");
   res.json({ items: searchItems(rulesParam(req), "", null, 10_000).filter((i) => i.kind !== "magic"), credit: creditFor(rulesParam(req)) });

@@ -28,7 +28,7 @@ import { useFire } from '@/campfire/lib'
 import { campfireApi } from '@/campfire/api'
 import { builderFor, roundA } from '@/campfire/roundA'
 
-// The campaign hub on a phone (approved board "HubPhone"): the next session and "are you
+// The campaign hub on a phone: the next session and "are you
 // coming?", leveling up when the party levels, the last recap, quests, the party's loot and the
 // journal. Read-only besides RSVPs and your own level up: running the campaign is on a computer.
 

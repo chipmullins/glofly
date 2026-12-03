@@ -33,7 +33,7 @@ type Row = { kind: 'friend' | 'incoming' | 'outgoing' | 'blocked'; entry: Friend
 type Side = 'friends' | 'groups' | 'constellations'
 
 /**
- * 0.12.1: the Friends tab holds Friends, Groups (no longer a tab of its own) and Constellations
+ * The Friends tab holds Friends, Groups (no longer a tab of its own) and Constellations
  * (nebulas with news, with a quick reply). The Constellations tab in the dock still opens the
  * whole night side.
  */
@@ -99,7 +99,7 @@ export const useFriendsSide = create<{ side: Side }>(() => ({ side: 'friends' })
 
 function FriendsList() {
   const { c } = useTheme()
-  // 0.8.3: a narrow list (iPhone Duo's left pane, small iPhones) drops the Message button so names
+  // A narrow list (iPhone Duo's left pane, small iPhones) drops the Message button so names
   // have room; tapping a friend's row opens the chat anyway.
   const { width } = useWindowDimensions()
   const wide = useWide()
@@ -211,7 +211,7 @@ function FriendsList() {
             <Skeleton kind="friends" />
           ) : (
           query.trim() ? (
-            // 0.7.5: a search that finds no friend offers to look the name up on Glofly.
+            // A search that finds no friend offers to look the name up on Glofly.
             <EmptyScene kind="search" small title={`No friend called “${query.trim()}”`} text={restricted ? 'Check the spelling. Your family adds new friends for you.' : 'Check the spelling, or look them up by their username to send a friend request.'}>
               {!restricted && /^@?[a-z0-9._-]{2,}$/i.test(query.trim()) ? (
                 <Button compact label={`Find @${query.trim().replace(/^@/, '')}`} onPress={() => router.push({ pathname: '/add-friend', params: { q: query.trim().replace(/^@/, '') } })} />
@@ -266,7 +266,7 @@ function FriendsList() {
                   <Text size={16} weight="bold" numberOfLines={1} style={{ flexShrink: 1 }}>
                     {f.displayName}
                   </Text>
-                  {/* 0.9.3: live on Twitch or Kick */}
+                  {/* Live on Twitch or Kick */}
                   {stream ? <LivePill /> : null}
                 </View>
                 <Text size={13} tone="muted" numberOfLines={1}>

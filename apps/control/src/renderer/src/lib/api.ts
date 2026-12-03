@@ -1,7 +1,7 @@
 import type { CallResult, Failure } from '../../../preload/types'
 
 // Typed calls to the server's /admin routes (through the main process).
-// 0.8.2: Control for iPhone (apps/control-mobile) uses this same file; it supplies its own
+// Control for iPhone (apps/control-mobile) uses this same file; it supplies its own
 // `window.control.call` (signed requests from the approved phone).
 
 export type { Failure }
@@ -26,7 +26,7 @@ const q = (params: Record<string, string | undefined>): string => {
 
 // ───────────── Shapes ─────────────
 
-/** 0.7.3: an error report from the apps (one row per problem and app version) */
+/** An error report from the apps (one row per problem and app version) */
 export type ErrorApp = 'desktop' | 'web' | 'android' | 'ios' | 'server' | 'control'
 export type ErrorRow = {
   id: string
@@ -44,7 +44,7 @@ export type ErrorRow = {
   resolvedAt: string | null
 }
 
-/** 2.0: Constellations, as Control sees them */
+/** Constellations, as Control sees them */
 export type ConstellationStatus = 'all' | 'live' | 'taken_down' | 'frozen' | 'reports' | 'growing'
 export type ConstellationOwner = { id: string; username: string; displayName: string }
 export type ConstellationRow = {
@@ -65,7 +65,7 @@ export type ConstellationRow = {
   frozenAt?: string | null
   invitesOffAt?: string | null
 }
-/** 0.8.2: across Glofly */
+/** Across Glofly */
 export type ConstellationTotals = { constellations: number; nebulas: number; voiceLive: number }
 export type ConstellationInfo = {
   id: string
@@ -162,7 +162,7 @@ export type Dashboard = {
     status: AccountStatus | 'invited' | 'invite_expired'
   }[]
   recentActions: AuditEntry[]
-  /** 0.8.2: what's happening now (missing from older servers) */
+  /** what's happening now (missing from older servers) */
   now?: HappeningNow
 }
 
@@ -238,7 +238,7 @@ export type ApprovedPhone = {
   lastIp: string | null
   alerts: boolean
   thisDevice: boolean
-  /** Oct 28, 2026: Face ID signs this phone in until then (null: password and code next time) */
+  /** Face ID signs this phone in until then (null: password and code next time) */
   faceIdUntil?: string | null
 }
 
@@ -284,9 +284,9 @@ export type AccountRow = {
   lastSeenAt: string | null
   online: boolean
   isAdmin: boolean
-  /** 0.4.0: a restricted (family-managed) account (missing from older servers) */
+  /** A restricted (family-managed) account (missing from older servers) */
   restricted?: boolean
-  /** 0.9.1: a bot (API key, webhook or Glofly tool member); only listed under the Bots filter */
+  /** A bot (API key, webhook or Glofly tool member); only listed under the Bots filter */
   bot?: boolean
   status: AccountStatus
 }
@@ -299,7 +299,7 @@ export type InviteRow = {
   createdAt: string
   sentAt: string
   expiresAt: string
-  /** 0.4.0: starts out restricted (a family account) */
+  /** Starts out restricted (a family account) */
   restricted?: boolean
   status: InviteStatus
 }
@@ -460,7 +460,7 @@ export type AppVersionInfo = {
 
 type Done = { ok: true; message?: string }
 
-/** Control → Server (0.4.0). */
+/** Control → Server. */
 export type PauseState = { paused: boolean; message: string; since: string | null }
 export type ServerInfo = {
   pause: PauseState
@@ -483,7 +483,7 @@ export type FamilyFriend = {
   since: string | null
 }
 
-// ───────────── Usage & costs (Oct 27, 2026) ─────────────
+// ───────────── Usage & costs ─────────────
 
 export type UsageMeasured = {
   participantMinutes: number
@@ -500,9 +500,9 @@ export type UsageReport = {
   countingSince: string | null
   soFar: { lines: UsageCostLine[]; total: number }
   endOfMonth: { lines: UsageCostLine[]; total: number }
-  /** Oct 28, 2026: the monthly budget the cost alerts watch (null: none) */
+  /** The monthly budget the cost alerts watch (null: none) */
   budget?: number | null
-  /** Oct 28, 2026: GIF searches against GIPHY's hourly limit (null: Redis didn't answer) */
+  /** GIF searches against GIPHY's hourly limit (null: Redis didn't answer) */
   gifs?: GifMeter | null
 }
 export type GifMeter = {
@@ -513,7 +513,7 @@ export type GifMeter = {
   refusedToday: number
 }
 
-// ───────────── Insights, what's live, deletions, Support (Oct 28, 2026) ─────────────
+// ───────────── Insights, what's live, deletions, Support ─────────────
 
 export type CallInsights = {
   days: number
@@ -573,7 +573,7 @@ export type FunnelInsights = {
   joinedConstellation: number
   medianMinutesToFirstMessage: number | null
 }
-/** Communities round 2: Insights → Big constellations (GET /admin/insights/big). */
+/** Insights → Big constellations (GET /admin/insights/big). */
 export type BigConstellations = {
   threshold: number
   bigCount: number
@@ -686,7 +686,7 @@ export type AccountSupport = {
 
 // ───────────── Calls ─────────────
 
-/** Communities round (Nov 2026): a Sign in with Glofly app (Control → Sign-in apps). */
+/** A Sign in with Glofly app (Control → Sign-in apps). */
 export type NewOAuthApp = {
   name: string
   website: string | null

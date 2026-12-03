@@ -21,7 +21,7 @@ export default function Login() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const passwordRef = useRef<TextInput>(null)
-  // 0.7.3: the account uses two-step sign-in: the code step
+  // The account uses two-step sign-in: the code step
   const [ask, setAsk] = useState<TwoStepAsk | null>(null)
 
   async function submit(restore = false) {

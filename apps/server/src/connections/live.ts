@@ -1,4 +1,4 @@
-// 0.9.3: who's live on Twitch or Kick. Glofly listens to a channel (Twitch EventSub, Kick
+// who's live on Twitch or Kick. Glofly listens to a channel (Twitch EventSub, Kick
 // webhooks) while someone needs it: a linked account that tells friends, or a constellation's
 // Live alerts. When it goes live: friends get "Maya went live on Kick" (in the apps, a phone push,
 // the Windows notification), and constellations post their alert.

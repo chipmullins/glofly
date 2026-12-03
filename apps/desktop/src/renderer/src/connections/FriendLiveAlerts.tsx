@@ -17,7 +17,7 @@ import { playSound } from '../lib/sounds'
 import { headerUrl } from '../lib/media'
 import './Connections.css'
 
-// 0.9.3 (approved board 9): "Chip went live on Kick". A friend who linked Twitch or Kick and
+// "Chip went live on Kick". A friend who linked Twitch or Kick and
 // tells friends: a card here (Watch together, Open on Kick), a Windows notification with the same
 // buttons, and the LIVE badges everywhere (lib/connections.ts keeps who's live).
 //

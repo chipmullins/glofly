@@ -5,7 +5,7 @@ import { MATERIALS, OBJECTS } from './geometry'
 import { Icon } from './icons'
 import { describe, listOf, mapPieces, omit, PIECE_KINDS, type PieceRef } from './pieces'
 
-// 0.11.2 (game masters, at the table): what the map builder hid from players, and one click to
+// What the map builder hid from players, and one click to
 // show it when the party gets there: a whole layer, one piece, or everything. Players never
 // receive hidden pieces (the server leaves them out), so showing one sends it to them.
 
@@ -22,7 +22,7 @@ export default function HiddenMenu({
 }: {
   built: BuiltMap
   onSave: (built: BuiltMap) => void
-  /** 0.11.3: tokens on this scene (hidden ones are listed; "Hide" for the selected one) */
+  /** Tokens on this scene (hidden ones are listed; "Hide" for the selected one) */
   tokens?: Token[]
   onShowTokens?: (ids: string[]) => void
   onHideToken?: (id: string) => void
@@ -60,7 +60,7 @@ export default function HiddenMenu({
     (n, k) => n + listOf(built, k).filter((p) => pieceHidden(p, layers)).length,
     0
   )
-  // 0.11.3: creatures on the GM layer.
+  // Creatures on the GM layer.
   const hiddenTokens = tokens.filter((x) => x.layer === 'gm')
   const shownTokens = tokens.filter((x) => x.layer === 'tokens' && !isParty?.(x))
   const count = total + hiddenTokens.length

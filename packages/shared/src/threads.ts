@@ -1,5 +1,5 @@
-// Communities round (Nov 2026): threads off a message in a text nebula, and forum nebulas whose
-// posts are threads with a title and tags (approved canvas boards 16–22).
+// Threads off a message in a text nebula, and forum nebulas whose
+// posts are threads with a title and tags.
 
 export const THREAD_TITLE_MAX = 100
 export const FORUM_TAGS_MAX = 20

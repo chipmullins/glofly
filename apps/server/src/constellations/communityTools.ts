@@ -30,7 +30,7 @@ import { cardText, eventChanged, eventsOf, eventViews, refreshCard, visibleEvent
 import { seesNebulaChat, visibleChats } from "./access";
 import { inboxFor, markInboxAllRead, markInboxRead } from "./inbox";
 
-// Constellations community tools (0.8.0, approved Oct 20 boards 9, 13, 14, 15). Mounted at
+// Constellations community tools (13, 14, 15). Mounted at
 // /constellations (communityToolsRouter) before the main constellations router (so /constellations/inbox isn't taken
 // for a constellation id). Restricted (family) accounts can't use any of it.
 //
@@ -272,7 +272,7 @@ async function eventIn(s: Standing, eid: unknown) {
     .select()
     .from(constellationEvents)
     .where(and(eq(constellationEvents.id, id.data), eq(constellationEvents.constellationId, s.constellationId)));
-  // 0.8.0: an event in a role-only nebula I can't see isn't there for me.
+  // An event in a role-only nebula I can't see isn't there for me.
   if (!row || !(await visibleEvents([row], s.userId)).length) return null;
   return row;
 }
@@ -478,7 +478,7 @@ communityToolsRouter.put("/:id/events/:eid/rsvp", rsvpLimiter, async (req, res) 
 /** The AutoMod page: settings, the nebulas for slow mode, and what it did lately. */
 async function automodPage(s: Standing) {
   const row = await automodRow(s.constellationId);
-  // 0.8.0: nothing from role-only nebulas this moderator can't see (names, previews).
+  // Nothing from role-only nebulas this moderator can't see (names, previews).
   const allNebulas = await nebulasOf(s.constellationId);
   const seen = await visibleChats(s.userId, allNebulas.map((n) => n.conversationId));
   const hidden = new Set(allNebulas.filter((n) => !seen.has(n.conversationId)).map((n) => n.id));

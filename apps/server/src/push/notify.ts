@@ -47,7 +47,7 @@ type NewMessage = {
   createdAt: Date | string;
   event: unknown;
   mentions?: string[];
-  /** 4.2 (nebulas, server only): reached by @everyone, @here or a role */
+  /** Reached by @everyone, @here or a role */
   groupMentions?: string[];
   attachments: Pick<Attachment, "kind" | "name" | "voice">[];
 };
@@ -58,7 +58,7 @@ export async function notifyMessage(
   chat: { kind: "dm" | "group" | "nebula"; memberIds: string[]; name: string | null; photoVersion?: string | null },
 ): Promise<void> {
   if (!pushConfigured || message.event) return;
-  // Nebulas (0.7.0): only phones whose app can open them, by each person's nebula settings.
+  // Nebulas: only phones whose app can open them, by each person's nebula settings.
   if (chat.kind === "nebula") return notifyNebula(message, chat.memberIds);
   const recipients = chat.memberIds.filter((id) => id !== message.senderId);
   if (!recipients.length) return;
@@ -201,7 +201,7 @@ export function inBackground(task: Promise<unknown>): void {
   task.catch((err) => console.error("Push failed", err));
 }
 
-/** "Maya is online" (0.3.0), to the phones of someone who asked for it that aren't open right now. */
+/** "Maya is online", to the phones of someone who asked for it that aren't open right now. */
 export async function notifyFriendOnline(
   toUserId: string,
   who: { id: string; displayName: string; avatarVersion: string | null },
@@ -240,7 +240,7 @@ export async function notifyFriendOnline(
   );
 }
 
-/** "Maya joined Glofly from your invite" (0.3.0): you're friends now. */
+/** "Maya joined Glofly from your invite": you're friends now. */
 export async function notifyFriendJoined(
   toUserId: string,
   who: { id: string; displayName: string; avatarVersion: string | null },
@@ -326,7 +326,7 @@ export async function notifyFriendNews(
 }
 
 /**
- * A nebula message (0.7.0): a notification on phones whose Glofly can open nebulas (they register
+ * A nebula message: a notification on phones whose Glofly can open nebulas (they register
  * with the "constellations" feature; older apps get nothing, like before). Who gets one follows
  * the same rules as the desktop's ding (constellations/activity.ts alertFor): the nebula's
  * "Notify me about" setting (or the constellation's default), timed mutes (@mentions still come
@@ -387,7 +387,7 @@ async function notifyNebula(message: NewMessage, memberIds: string[]): Promise<v
     const senderName = nicks?.get(sender.id) ?? sender.displayName;
     const shown = d.preview ? text : "New message";
     // Android draws it as a conversation titled "#nebula · Constellation"; iPhone shows
-    // "Name · #nebula" over "Constellation: text" (like the approved lock-screen mockup).
+    // "Name · #nebula" over "Constellation: text".
     out.push({
       device: d,
       data: {
@@ -414,7 +414,7 @@ async function notifyNebula(message: NewMessage, memberIds: string[]): Promise<v
 }
 
 /**
- * 0.7.1: someone invited you to a constellation. To phones whose Glofly knows Constellations
+ * Someone invited you to a constellation. To phones whose Glofly knows Constellations
  * ("constellations" feature), not the phone in use, not on Do not disturb. Sent as the friend
  * alert type every phone build already shows; the link it opens (glofly://profile/<inviter>
  * ?invite=<constellation>) takes the 0.7.1 app straight to your Constellations dashboard.
@@ -462,7 +462,7 @@ export async function notifyConstellationInvite(
 }
 
 /**
- * 0.8.0: an event starts in 15 minutes (people going or maybe). To phones whose Glofly knows
+ * An event starts in 15 minutes (people going or maybe). To phones whose Glofly knows
  * Constellations, as a nebula message notification from the event's card (so every such phone
  * build shows it and a tap opens that nebula at the card). Not the phone in use, not on Do not
  * disturb or quiet hours.
@@ -528,7 +528,7 @@ export async function notifyEventReminder(
 }
 
 /**
- * Communities round 2 (Night watch): an alert to a constellation's moderators (a raid, an appeal).
+ * An alert to a constellation's moderators (a raid, an appeal).
  * Sent like a constellation invite (type friend_joined) so every phone build shows it; newer
  * builds open Night watch from `?watch=<constellation>`, older ones the Owner's profile. Phones
  * whose Glofly knows Constellations only; not the phone in use, not on Do not disturb.
@@ -575,7 +575,7 @@ export async function notifyModerators(
 }
 
 /**
- * Campfire (Round A): a game session starts soon (the day before, then 30 minutes ahead). Sent as
+ * Campfire: a game session starts soon (the day before, then 30 minutes ahead). Sent as
  * a message notification from the campaign's chat (the group, or the voice nebula on phones that
  * know Constellations), so every phone build shows it and a tap opens that chat. Not the phone in
  * use, not on Do not disturb or quiet hours.

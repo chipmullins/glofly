@@ -17,7 +17,7 @@ import { mentionGroupsOf, roleLook } from './roles'
 import { can } from './roles'
 import { N, NightButton, NightHeader } from './ui'
 
-// Communities round (Nov 2026): threads and forum posts on phones (approved canvas boards 20–22).
+// Threads and forum posts on phones.
 // JS only. A thread (or post) is its own screen; replies load and send through the thread routes,
 // and live replies come in as thread:message.
 
@@ -52,7 +52,7 @@ const ago = (iso: string) => {
   return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
 }
 
-// ───────────── A thread or a forum post (boards 20, 22) ─────────────
+// ───────────── A thread or a forum post (22) ─────────────
 
 export function ThreadScreen({ c, n, threadId }: { c: ConstellationDetail; n: Nebula; threadId: string }) {
   const meId = useSession((s) => s.user?.id ?? '')
@@ -64,7 +64,7 @@ export function ThreadScreen({ c, n, threadId }: { c: ConstellationDetail; n: Ne
   const [parent, setParent] = useState<Message | null>(null)
   const [list, setList] = useState<Message[]>([])
   const [loaded, setLoaded] = useState(false)
-  // 0.9.1: older pages load as you scroll up (a long signal used to lose its opening post).
+  // Older pages load as you scroll up (a long signal used to lose its opening post).
   const [hasMore, setHasMore] = useState(false)
   const loadingOlder = useRef(false)
   const [reply, setReply] = useState<Message | null>(null)
@@ -109,7 +109,7 @@ export function ThreadScreen({ c, n, threadId }: { c: ConstellationDetail; n: Ne
   useEffect(
     () =>
       onLive((event, payload) => {
-        // 0.9.1: edits, deletes and reactions show at once.
+        // edits, deletes and reactions show at once.
         if (event === 'message:updated') {
           const m = (payload as { message: Message }).message
           if (m.conversationId === n.conversationId) {
@@ -134,7 +134,7 @@ export function ThreadScreen({ c, n, threadId }: { c: ConstellationDetail; n: Ne
     [c.id, threadId, meId, forum, n.conversationId],
   )
 
-  // 4.2 (board 30): @everyone / @here / @Role
+  // @everyone / @here / @Role
   const groups = useMemo(() => mentionGroupsOf(c, meId), [c, meId])
   const rows: NebulaRowInfo[] = useMemo(() => {
     const out: NebulaRowInfo[] = []
@@ -360,7 +360,7 @@ export function ThreadScreen({ c, n, threadId }: { c: ConstellationDetail; n: Ne
   )
 }
 
-// ───────────── A forum nebula (board 21) ─────────────
+// ───────────── A forum nebula ─────────────
 
 export function ForumList({ c, n }: { c: ConstellationDetail; n: Nebula }) {
   const people = useStore((s) => s.people)

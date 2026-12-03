@@ -113,7 +113,7 @@
   object-fit: cover;
   user-select: none;
 }
-/* 0.11.2: a photo is placed against the nearest positioned box. A face circle that forgot
+/* A photo is placed against the nearest positioned box. A face circle that forgot
    `position: relative` let it fill the whole window (Campfire's top bar, Nov 11). Any element
    that holds an AvatarFace contains it now, wherever it's used (zero specificity: a box that sets
    its own position keeps it). */
@@ -128,7 +128,7 @@
 /* Status dots, from the design. --ring is the color behind the avatar. */
 .status-dot {
   --ring: var(--glo-surface);
-  /* 0.7.5: a status change fades from one to the next */
+  /* A status change fades from one to the next */
   transition:
     background-color 0.4s ease,
     box-shadow 0.4s ease;
@@ -545,7 +545,7 @@
   text-align: center;
   animation: connectionBannerIn 0.24s ease both;
 }
-/* 0.7.5: a calm strip with a slow breathing dot */
+/* A calm strip with a slow breathing dot */
 .connection-banner-dot {
   width: 7px;
   height: 7px;
@@ -1111,7 +1111,7 @@
   background: var(--glo-panel);
   color: var(--glo-icon);
 }
-/* A group photo (0.2.1), round like a profile photo, with a three-people badge bottom-right */
+/* A group photo, round like a profile photo, with a three-people badge bottom-right */
 .group-photo {
   position: relative;
   flex: none;
@@ -1404,7 +1404,7 @@
   margin-left: 0;
 }
 
-/* ---------- Close chat (0.2.1): an X on hover, over the row's badges ---------- */
+/* ---------- Close chat: an X on hover, over the row's badges ---------- */
 .dm-row-wrap {
   position: relative;
   display: flex;
@@ -1413,7 +1413,7 @@
 .dm-row-wrap > .dm-row {
   width: 100%;
 }
-/* 0.7.5: a chat bumped to the top glows softly once (lib/listGlide.ts) */
+/* A chat bumped to the top glows softly once (lib/listGlide.ts) */
 .dm-row-wrap--glow > .dm-row {
   animation: dmRowGlow 1.6s ease-out;
 }
@@ -1471,7 +1471,7 @@
   visibility: hidden;
 }
 
-/* "Active on mobile": a small phone in the status color, ringed like the dot (0.3.0). */
+/* "Active on mobile": a small phone in the status color, ringed like the dot. */
 .status-phone {
   --ring: var(--glo-surface);
   position: absolute;
@@ -1499,7 +1499,7 @@
   background: var(--glo-danger);
 }
 
-/* 0.4.0: a restricted (family-managed) account, where Add friend would be. */
+/* A restricted (family-managed) account, where Add friend would be. */
 .family-managed {
   margin-left: auto;
   padding: 8px 14px;
@@ -1516,7 +1516,7 @@
   display: none;
 }
 
-/* Glofly 2.0: the dialogs sit beside the main screen (not in it), so they still show over the
+/* The dialogs sit beside the main screen (not in it), so they still show over the
    Constellations night sky while the main screen is hidden. */
 .main-dialogs {
   display: contents;
@@ -1547,7 +1547,7 @@
   display: none !important;
 }
 
-/* ---------- 0.12.0 (sidebar canvas board 4) ---------- */
+/* ---------- 0.12.0 ---------- */
 /* Friends / Groups / Constellations: a row of tabs */
 .sidebar-nav.sidebar-tabs {
   flex-direction: row;
@@ -1557,7 +1557,7 @@
   background: var(--glo-hover);
 }
 .sidebar-tabs .nav-item {
-  /* 0.12.1: sized by their words (then the spare room shared), so "Constellations" never touches its edges */
+  /* Sized by their words (then the spare room shared), so "Constellations" never touches its edges */
   flex: 1 1 auto;
   min-width: 0;
   height: 36px;
@@ -1578,7 +1578,7 @@
   z-index: 1;
   transition: color 200ms ease;
 }
-/* 0.12.1: the picked tab is the theme's accent; the pill slides between tabs */
+/* The picked tab is the theme's accent; the pill slides between tabs */
 .sidebar-tabs .nav-item--active,
 .sidebar-tabs .nav-item--active:hover {
   background: transparent;
@@ -1795,7 +1795,7 @@
 }
 .sidebar-tabs .nav-item.cx-nav,
 :root[data-theme='dark'] .sidebar-tabs .nav-item.cx-nav {
-  /* 0.12.1: Constellations is a tab like the others (no colour of its own) */
+  /* Constellations is a tab like the others (no colour of its own) */
   background: transparent;
   color: var(--glo-ink);
   box-shadow: none;
@@ -1830,7 +1830,7 @@
   background: var(--glo-hover);
 }
 
-/* 0.12.1: a nebula dragged from the home dock can be dropped here to pin it */
+/* A nebula dragged from the home dock can be dropped here to pin it */
 .sidebar--pin-drop {
   position: relative;
   outline: 2px dashed var(--glo-accent);

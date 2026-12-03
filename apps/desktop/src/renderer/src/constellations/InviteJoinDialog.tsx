@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import InviteCard from './InviteCard'
 
-// 0.7.5: Glofly in a browser opened from an invite page's "use it in your browser"
+// Glofly in a browser opened from an invite page's "use it in your browser"
 // (chat.glofly.app/?join=<code>): the invite card in a small dialog, so joining is still your
 // choice (nothing joins by itself).
 

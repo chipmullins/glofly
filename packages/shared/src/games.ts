@@ -1,4 +1,4 @@
-// Mini games in chats (0.5.0): tic-tac-toe, word guess and trivia. A game is a message whose
+// Mini games in chats: tic-tac-toe, word guess and trivia. A game is a message whose
 // state changes with each move; the server checks every move with these same rules and keeps
 // the secrets (the word, trivia answers) until they're out. Older apps see the body text.
 
@@ -292,7 +292,7 @@ export const TRIVIA: readonly TriviaQuestion[] = [
   { category: 'Words', q: 'Which of these is a palindrome?', choices: ['Level', 'Glow', 'Light', 'Spark'], answer: 0 }
 ]
 
-// ───────────── Cfx.re (FiveM / RedM) join links (Communities round) ─────────────
+// ───────────── Cfx.re (FiveM / RedM) join links ─────────────
 
 /** "cfx.re/join/abc123" in a message: the server's join code (lowercase), or null. */
 export function cfxJoinCodeIn(text: string): string | null {

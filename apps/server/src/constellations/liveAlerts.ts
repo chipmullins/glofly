@@ -1,5 +1,5 @@
-// 0.9.3 Constellation settings → Live alerts (approved canvas "Glofly: forwarding, formatting,
-// live alerts, Steam", boards 4–5). No bot needed: Glofly posts in a nebula when a Twitch or Kick
+// 0.9.3 Constellation settings → Live alerts ( "Glofly: forwarding, formatting,
+// live alerts, Steam"). No bot needed: Glofly posts in a nebula when a Twitch or Kick
 // channel goes live, or a YouTube channel posts a video, with a card ("Watch together in <voice
 // nebula>", "Open on Twitch"). Owner or "Edit constellation settings" only.
 //

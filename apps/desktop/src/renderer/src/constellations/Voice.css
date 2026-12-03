@@ -189,7 +189,7 @@
   justify-content: center;
 }
 .cx-voice-big--watch {
-  /* 0.7.2: Watch Together sizes its video from --area-h. The stage measures itself and sets it
+  /* Watch Together sizes its video from --area-h. The stage measures itself and sets it
      (VoiceStage.tsx); this is only the first frame's guess, so the video is never 0 wide. */
   --area-h: calc(100vh - 260px);
   background: #120c0a;

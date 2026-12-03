@@ -27,7 +27,7 @@ import { signed, useCf } from './ctx'
 import { loadBuilder, searchItems, searchSpells, sheetSpellFrom, spellDetails } from './rulesApi'
 import { inventoryFromItem } from '@glofly/shared/campfire/builder'
 
-// Round A, switching over (approved board "SwitchOver"): import a character sheet PDF (read here
+// Switching over: import a character sheet PDF (read here
 // with pdf-lib: the PDF never leaves this computer), or copy a character in from another sheet.
 // Both end on a check step; nothing is saved until "Bring … to the table".
 

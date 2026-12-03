@@ -10,7 +10,7 @@ import {
 import './Formatted.css'
 
 /**
- * A message's text with its formatting (0.9.3): bold, italic, strike, code, code blocks with
+ * A message's text with its formatting: bold, italic, strike, code, code blocks with
  * colors, quotes, spoilers and links. `renderText` draws each plain piece (mentions, emoji), so
  * mentions keep working inside bold or quotes. Inside code nothing is a mention or an emoji.
  */

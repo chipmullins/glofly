@@ -1,5 +1,5 @@
 # Packaging Glofly Control (npm run build:win -w apps/control → dist/Glofly-Control-<version>-setup.exe).
-# Only Chip installs this. It is NOT part of Glofly releases or auto-updates, and never goes
+# Only the admin installs this. It is NOT part of Glofly releases or auto-updates, and never goes
 # to the glofly-updates bucket.
 appId: com.glofly.control # must match setAppUserModelId in src/main/index.ts
 productName: Glofly Control
@@ -42,7 +42,7 @@ nsis:
 npmRebuild: false
 # No auto-updates: rebuild and reinstall when Control changes.
 publish: null
-# Oct 31, 2026: Glofly Control for Chip's Mac (the "Control Mac build" GitHub Action, run by hand).
+# Glofly Control for the admin's Mac (the "Control Mac build" GitHub Action, run by hand).
 # One universal app as a .dmg, signed with Glofly's Developer ID and notarized like the Glofly Mac
 # app (same repository secrets). Never published anywhere: the .dmg is only in the Action's
 # Artifacts (private repository). Like on Windows, closing the window signs out and quits.

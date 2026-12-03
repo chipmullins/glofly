@@ -28,7 +28,7 @@ import {
 import { DashboardSky, FireflyMark } from './sky'
 import './Discover.css'
 
-// The Constellations dashboard (Dashboard.dc.html, approved): the night sky, "Back to Glofly" top
+// The Constellations dashboard (Dashboard.dc.html): the night sky, "Back to Glofly" top
 // left, search, your profile top right; your constellations as cards in 3 columns; invites from
 // friends. Searching also looks in the directory of public constellations.
 
@@ -97,7 +97,7 @@ function Card({
   card: ConstellationCard
   now: number
   onOpen: () => void
-  /** 0.9.3: right-click (Pin to sidebar, Mark as read) */
+  /** right-click (Pin to sidebar, Mark as read) */
   onMenu: (x: number, y: number) => void
   dragging: boolean
   dragProps: React.HTMLAttributes<HTMLButtonElement> & { draggable: boolean }
@@ -121,7 +121,7 @@ function Card({
       aria-label={`${card.name}, ${card.memberCount} members, ${card.onlineCount} online${badge ? `, ${badge}` : ''}`}
       {...dragProps}
     >
-      {/* Nov 6, 2026: no colored banner. The constellation's own star pattern sits behind the top
+      {/* No colored banner. The constellation's own star pattern sits behind the top
           right of the card, and its icon glows in a ring of its color. */}
       <StarChart id={card.id} sky={card.sky} color={t.accent} />
       {badge && (
@@ -308,7 +308,7 @@ export default function Dashboard({
   onAskToJoin: (entry: DirectoryEntry) => void
 }): React.JSX.Element {
   const [query, setQuery] = useState('')
-  // 0.9.3: a card's right-click menu.
+  // A card's right-click menu.
   const [cardMenu, setCardMenu] = useState<{
     card: ConstellationCard
     x: number
@@ -705,7 +705,7 @@ export default function Dashboard({
   )
 }
 
-/** "Adventure to new constellations" (Discover board, approved Oct 17): kinds, popular tags, and a
+/** "Adventure to new constellations" (approved Oct 17): kinds, popular tags, and a
  * few public constellations to try, under your own so a short dashboard never looks empty. */
 function Adventure({
   tags,

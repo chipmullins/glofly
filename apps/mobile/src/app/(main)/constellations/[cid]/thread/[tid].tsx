@@ -6,7 +6,7 @@ import { Spinner, Text } from '@/ui/kit'
 import { ThreadScreen } from '@/constellations/Threads'
 import { N, NightCenter } from '@/constellations/ui'
 
-// Communities round (Nov 2026): a thread or a forum post on a phone (canvas boards 20, 22).
+// A thread or a forum post on a phone (22).
 export default function ThreadRoute() {
   const { cid, tid, nid } = useLocalSearchParams<{ cid: string; tid: string; nid: string }>()
   const c = useCx((s) => s.details[cid]) ?? null
@@ -14,7 +14,7 @@ export default function ThreadRoute() {
   useEffect(() => {
     if (!c) void loadDetail(cid)
   }, [cid, c])
-  // 0.9.1: the nebula is gone or hidden from you: say so instead of spinning forever.
+  // The nebula is gone or hidden from you: say so instead of spinning forever.
   if (c && !n)
     return (
       <View style={{ flex: 1, backgroundColor: N.bg }}>

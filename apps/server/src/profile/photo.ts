@@ -1,6 +1,6 @@
 import sharp from "sharp";
 
-// Square photos: profile photos and group photos (0.2.1).
+// Square photos: profile photos and group photos.
 
 export const PHOTO_UPLOAD_MAX = "8mb";
 export const PHOTO_SIZE = 512; // stored as a 512×512 square
@@ -27,7 +27,7 @@ export const groupPhotoKey = (conversationId: string, version: string) =>
   `group-photos/${conversationId}/${version}.webp`;
 
 /**
- * 0.7.5: a constellation's banner. Like squarePhoto (a real image, turned the right way up, hidden
+ * A constellation's banner. Like squarePhoto (a real image, turned the right way up, hidden
  * photo data dropped by re-saving as WebP), but wide: 1200×400.
  */
 export async function bannerPhoto(input: Buffer): Promise<Buffer | null> {
@@ -42,7 +42,7 @@ export async function bannerPhoto(input: Buffer): Promise<Buffer | null> {
 }
 
 /**
- * 0.9.1: a profile header. Kept taller than it shows (up to 1500×1000) so its owner can drag it
+ * A profile header. Kept taller than it shows (up to 1500×1000) so its owner can drag it
  * up and down (header_focus); turned the right way up and re-saved as WebP like every photo.
  */
 export async function headerPhoto(input: Buffer): Promise<Buffer | null> {

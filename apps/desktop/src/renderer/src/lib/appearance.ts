@@ -23,7 +23,7 @@ export function startAppearance(): void {
   })
 }
 
-// 0.9.3: Contrast (Settings → Appearance), kept on this device. "Match system" follows the
+// Contrast (Settings → Appearance), kept on this device. "Match system" follows the
 // computer's or browser's own high-contrast / "Increase contrast" setting (prefers-contrast: more).
 // High = darker text and stronger lines in light mode, brighter text and lines in dark mode,
 // thicker focus rings (main.css, :root[data-contrast='high']).
@@ -67,7 +67,7 @@ export function startContrast(): void {
   })
 }
 
-// 0.12.0 (sidebar canvas board 3): Settings → Appearance → "Constellations look", kept on this
+// Settings → Appearance → "Constellations look", kept on this
 // device. Ember night is today's look and stays the default; the rail and the constellation
 // sidebar take their colors from --cx-* variables set per look (constellations/Looks.css).
 export type ConstellationsLook = 'ember' | 'nightGlow' | 'galaxy' | 'daylight'

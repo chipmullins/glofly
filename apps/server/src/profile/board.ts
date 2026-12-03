@@ -1,4 +1,4 @@
-// Profiles 2.0 (0.9.1, canvas "Glofly profiles"): pronouns, the board, who sees what, mutual
+// pronouns, the board, who sees what, mutual
 // friends and constellations, and the Activity tab. Routes are in profile/routes.ts.
 //
 // Who sees what (Settings → Profile → Who sees what):
@@ -234,7 +234,7 @@ export async function boardView(
             await db
               .select({
                 key: userGames.gameKey,
-                // 0.9.3: Steam's playtime counts when they show it in My games (the larger of the two).
+                // Steam's playtime counts when they show it in My games (the larger of the two).
                 seconds: (await steamInMyGames(ownerId)) ? sql<number>`greatest(${userGames.seconds}, ${userGames.steamSeconds})` : userGames.seconds,
               })
               .from(userGames)

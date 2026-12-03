@@ -17,7 +17,7 @@ import { HitLayer, useTokenFx } from './HitFx'
 import { centerAt, costOf, mayDrag, setPlan, useFx, useMovePlan, useMovement, useSpeakingTokens, type Movement, type MovePlan } from './roundB'
 import type { CampfireColors } from '@/ui/theme'
 
-// The table's map (Phone board): the scene drawn in SVG (a built map or an uploaded picture, the
+// The table's map: the scene drawn in SVG (a built map or an uploaded picture, the
 // grid, auras, fog), tokens on top, pan and pinch to look around, drag your own token (snaps to
 // the grid on drop), tap someone to target them, long-press to ping a spot.
 //
@@ -58,7 +58,7 @@ export function CampfireMap({
   meId: string
   targetId: string | null
   onTarget: (tokenId: string | null) => void
-  /** 0.11.4: an attack waiting for its target: its reach is drawn around the attacker */
+  /** An attack waiting for its target: its reach is drawn around the attacker */
   aim?: ArmedAttack | null
   /** How much of the map the bottom sheet covers (the view centers above it) */
   bottomInset: number
@@ -540,7 +540,7 @@ const SceneArt = memo(function SceneArt({ scene }: { scene: Scene }) {
   )
 })
 
-// 0.11.2: pieces the game master hid show faded (only game masters ever receive them).
+// Pieces the game master hid show faded (only game masters ever receive them).
 function Built({ built }: { built: BuiltMap }) {
   const fade = (x: PieceShown): number => (pieceHidden(x, built.layers) ? 0.38 : 1)
   return (
@@ -653,7 +653,7 @@ function AuraLayer({ tokens, cell, feet, w, h }: { tokens: Token[]; cell: number
   )
 }
 
-/** 0.11.4: while an attack waits for its target, rings show how far it reaches: melee reach solid,
+/** While an attack waits for its target, rings show how far it reaches: melee reach solid,
  * normal range dashed, long range (disadvantage) faint. A spell with no range written draws none. */
 function AimLayer({ aim, tokens, cell, feet, w, h, fire }: { aim: ArmedAttack; tokens: Token[]; cell: number; feet: number; w: number; h: number; fire: CampfireColors }) {
   const t = tokens.find((x) => x.id === aim.attackerId)

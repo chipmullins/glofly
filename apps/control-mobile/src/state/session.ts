@@ -120,7 +120,7 @@ export async function unlockKey(): Promise<{ ok: true } | { ok: false; message: 
 }
 
 /**
- * Oct 28, 2026: Face ID sign-in. Face ID unlocks the key, the key signs the saved secret, and the
+ * Face ID sign-in. Face ID unlocks the key, the key signs the saved secret, and the
  * server starts a session (14 days after the last password + code sign-in, then those again).
  */
 export async function signInWithFaceId(): Promise<

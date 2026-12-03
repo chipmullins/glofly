@@ -14,7 +14,7 @@ import { SettingsScreen, useSettingsDetail } from '@/constellations/settingsKit'
 import { NightModal } from '@/constellations/sheet'
 import { Caps, Card, N, NightButton, Row, Toggle } from '@/constellations/ui'
 
-// Communities round (Nov 2026): Integrations on phones (approved canvas board 11). Keys here;
+// Integrations on phones. Keys here;
 // webhooks and the Activity log are on a computer (the desktop app or chat.glofly.app).
 
 const used = (iso: string | null): string => {

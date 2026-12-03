@@ -41,10 +41,10 @@ function safely(task: () => Promise<unknown>): void {
 let io: Server | null = null;
 
 const userRoom = (userId: string) => `user:${userId}`;
-// 2.0: devices whose app knows Constellations (they say so when connecting). Constellation events
+// Devices whose app knows Constellations (they say so when connecting). Constellation events
 // and anything about a nebula only ever go here, so older apps never hear of them.
 const modernRoom = (userId: string) => `user2:${userId}`;
-// Campfire (Nov 2026): devices whose app sends the `campfire` feature. Tabletop events only go here.
+// Campfire: devices whose app sends the `campfire` feature. Tabletop events only go here.
 const campfireRoom = (userId: string) => `campfire:${userId}`;
 
 /** Live-connection events other parts of the server listen for (Campfire's token dragging). */
@@ -106,7 +106,7 @@ export function startRealtime(httpServer: HttpServer): void {
       socket.data.sessionId = found.session.id;
       socket.data.appVersion = version;
       socket.data.constellations = knowsConstellations(socket.handshake.auth);
-      // 0.5.2: what this app knows beyond its version ("callMove": a call can move to a new group).
+      // What this app knows beyond its version ("callMove": a call can move to a new group).
       socket.data.features = featuresFrom(socket.handshake.auth?.features);
       next();
     } catch (err) {
@@ -225,9 +225,9 @@ export function startRealtime(httpServer: HttpServer): void {
           if (await canMessage(me.id, other)) emitToUser(other, "typing", { conversationId, userId: me.id });
           return;
         }
-        // Groups and nebulas (2.0, newer apps only): everyone, except across a block. Only people
+        // Groups and nebulas (newer apps only): everyone, except across a block. Only people
         // online right now (a hint nobody can see is wasted), in one send: a 25,000-member nebula
-        // used to get one emit per member per keystroke (robustness round, Nov 14).
+        // used to get one emit per member per keystroke (robustness round).
         const blocked = await blockedWith(me.id);
         const nebula = chat?.kind === "nebula";
         const to = onlineNow(others.map((o) => o.userId)).filter((id) => !blocked.has(id));
@@ -302,7 +302,7 @@ export async function appsKnow(userId: string, feature: string): Promise<"yes" |
   return sockets.some((s) => Array.isArray(s.data.features) && s.data.features.includes(feature)) ? "yes" : "no";
 }
 
-/** 0.7.1: does any app this person has open right now not know this feature (an older version)? */
+/** Does any app this person has open right now not know this feature (an older version)? */
 export async function someAppLacks(userId: string, feature: string): Promise<boolean> {
   if (!io) return false;
   const sockets = await io.in(userRoom(userId)).fetchSockets();
@@ -310,7 +310,7 @@ export async function someAppLacks(userId: string, feature: string): Promise<boo
 }
 
 /**
- * Sends an event to every device the person is signed in on. `modernOnly` (2.0): only to devices
+ * Sends an event to every device the person is signed in on. `modernOnly`: only to devices
  * whose app knows Constellations (everything about constellations and nebulas).
  */
 export function emitToUser(userId: string, event: string, payload: unknown, modernOnly = false): void {
@@ -325,7 +325,7 @@ export function emitToCampfire(userId: string, event: string, payload: unknown):
 }
 
 /**
- * Communities round 2 (big constellations): which of these people have Glofly open on this server
+ * Which of these people have Glofly open on this server
  * right now (a quick look at the live connections' rooms, no round trips). Live events for anyone
  * else would go nowhere.
  */
@@ -338,7 +338,7 @@ export function onlineNow(userIds: Iterable<string>): string[] {
 }
 
 /**
- * Communities round 2 (big constellations): one event to many people. People with nicknames get
+ * One event to many people. People with nicknames get
  * their own copy (names swapped, like emitToUser); everyone else shares one send, so the payload
  * is encoded once instead of once per member.
  */
@@ -353,7 +353,7 @@ export function emitToUsers(userIds: Iterable<string>, event: string, payload: u
   emitToUsersPlain(plain, event, payload, modernOnly);
 }
 
-// Communities round 2: live events sent per minute (Control → Insights → Big constellations).
+// Live events sent per minute (Control → Insights → Big constellations).
 let fanOutMinute = 0;
 let fanOutThisMinute = 0;
 let fanOutLastMinute = 0;
@@ -373,7 +373,7 @@ export function fanOutPerMinute(): { last: number; now: number } {
 }
 
 /**
- * Communities round 2: one event to many people in a single send (big constellations). Only for
+ * One event to many people in a single send (big constellations). Only for
  * payloads with no one's name in them: nicknames aren't filled in per viewer here.
  */
 export function emitToUsersPlain(userIds: string[], event: string, payload: unknown, modernOnly = false): void {
@@ -386,7 +386,7 @@ export function emitToUsersPlain(userIds: string[], event: string, payload: unkn
 }
 
 /**
- * 0.7.1: one event, two versions: devices whose app knows `feature` get `withFeature`, the rest
+ * One event, two versions: devices whose app knows `feature` get `withFeature`, the rest
  * get `without` (e.g. a Vimeo video for new apps, "nothing's on" for apps that only know YouTube).
  */
 export async function emitToUserByFeature(
@@ -405,7 +405,7 @@ export async function emitToUserByFeature(
   }
 }
 
-/** 0.11.4: sends an event only to this person's devices whose app knows `feature`; returns how many. */
+/** Sends an event only to this person's devices whose app knows `feature`; returns how many. */
 export async function emitToFeatureSockets(userId: string, event: string, feature: string, payload: unknown): Promise<number> {
   if (!io) return 0;
   let sent = 0;

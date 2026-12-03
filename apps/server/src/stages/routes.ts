@@ -21,7 +21,7 @@ import { seesNebulaChat } from "../constellations/access";
 import { logModeration } from "../constellations/activity";
 import { announce, endStage, liveStageOf, remember, roomOf, speakersOf, stateOf, type LiveStage, type Person } from "./state";
 
-// Communities round 2 (Nov 2026), board 3a: stage nebulas.
+// Stage nebulas.
 //
 //   GET    /constellations/:id/nebulas/:nid/stage            { stage | null, me }
 //   POST   /constellations/:id/nebulas/:nid/stage            { topic, handsOn?, listenerChat?, speakerLimit? } start it (Manage stages) → StagePass

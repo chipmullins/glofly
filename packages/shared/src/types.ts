@@ -1,6 +1,6 @@
 import type { BoardTile, ProfileExtras, ProfilePrivacy } from './profiles'
 // The shapes Glofly's server sends and accepts, shared by every Glofly app (desktop, mobile)
-// and the server. Moved here from apps/desktop/src/preload/api-types.d.ts (Oct 11, 2026).
+// and the server. Moved here from apps/desktop/src/preload/api-types.d.ts.
 
 import type { WatchReactionEvent, WatchUpdate } from './watch'
 import type { StatusClearAfter } from './statusClear'
@@ -22,7 +22,7 @@ export type SignedInUser = {
   /** Changes with every new profile photo. Null means no photo (initials instead). */
   avatarVersion: string | null
   /**
-   * 0.4.0: a restricted (family-managed) account. Friends are added by the family (in Glofly
+   * A restricted (family-managed) account. Friends are added by the family (in Glofly
    * Control), so the apps hide Add friend and Invite your friends. Missing = not restricted.
    */
   restricted?: boolean
@@ -59,7 +59,7 @@ export type RegisterRequest = {
   acceptTerms: boolean
   /** Needed while sign-ups are invite only. */
   inviteCode?: string
-  /** 0.8.0: signing up from a friend's invite link (glofly.app/i/<code>): friends right away. */
+  /** Signing up from a friend's invite link (glofly.app/i/<code>): friends right away. */
   friendLink?: string
 }
 
@@ -71,7 +71,7 @@ export type RegisterResult =
   | {
       ok: true
       user: SignedInUser
-      /** 0.8.0: signed up from a friend's invite link: who you're friends with now */
+      /** Signed up from a friend's invite link: who you're friends with now */
       linkedFriend?: PublicUser
     }
   | { ok: false; fields: Record<string, string>; message?: string }
@@ -85,13 +85,13 @@ export type PublicUser = {
   /** Changes with every new profile photo. Null means no photo (initials instead). */
   avatarVersion: string | null
   /**
-   * Only when you gave this person a nickname (Oct 2026): their own display name. displayName then
+   * Only when you gave this person a nickname: their own display name. displayName then
    * holds your nickname (the server swaps it in for you alone). Older apps ignore it.
    */
   realName?: string
-  /** Communities round (Nov 2026): a constellation's bot (shown with a BOT tag). Older servers leave it out. */
+  /** A constellation's bot (shown with a BOT tag). Older servers leave it out. */
   bot?: boolean
-  /** Communities round: the Glofly tools' member (shown with a TOOL tag) */
+  /** The Glofly tools' member (shown with a TOOL tag) */
   tool?: boolean
 }
 
@@ -150,22 +150,22 @@ export type MyStatus = {
   status: MyStatusChoice
   statusText: string | null
   /**
-   * 0.8.0: when the custom status clears itself (ISO), null = stays until you change it. Only sent
+   * When the custom status clears itself (ISO), null = stays until you change it. Only sent
    * to you, never to friends; missing on older servers.
    */
   statusTextEndsAt?: string | null
-  /** 0.11.4: your game exactly as friends see it (null: none, or you're invisible); missing on older servers */
+  /** Your game exactly as friends see it (null: none, or you're invisible); missing on older servers */
   activity?: Activity | null
-  /** 0.11.4: that game comes from Steam (linked), not from a Glofly computer */
+  /** That game comes from Steam (linked), not from a Glofly computer */
   activityFromSteam?: boolean
 }
 /** PATCH /users/me/status. Text without `statusClearAfter` = Never (what older apps send). */
 export type MyStatusChanges = {
   status?: MyStatusChoice
   statusText?: string | null
-  /** 0.8.0: '30m' | '1h' | '4h' | 'today' | 'week' | 'never' (StatusClearAfter). */
+  /** '30m' | '1h' | '4h' | 'today' | 'week' | 'never' (StatusClearAfter). */
   statusClearAfter?: StatusClearAfter
-  /** 0.8.0: your IANA time zone, for "Today" and "This week". */
+  /** Your IANA time zone, for "Today" and "This week". */
   timeZone?: string
 }
 
@@ -194,7 +194,7 @@ export type ApiError =
   | 'server_error'
   /** This version of Glofly is too old for the server: the app shows "Please update Glofly" */
   | 'update_required'
-  /** 0.4.0: Glofly is paused (Glofly Control → Server): the app shows "Glofly is paused" */
+  /** Glofly is paused (Glofly Control → Server): the app shows "Glofly is paused" */
   | 'paused'
 export type ApiResult<T> =
   | { ok: true; data: T }
@@ -224,11 +224,11 @@ export type Attachment = {
    * newer ones play them in the chat (variants "poster" and "video").
    */
   video?: VideoInfo | null
-  /** 0.5.0: a sticker (a see-through picture shown without a bubble; older apps show a photo) */
+  /** A sticker (a see-through picture shown without a bubble; older apps show a photo) */
   sticker?: boolean
 }
 
-/** 0.5.0: a sticker you made (kept in your sticker tray). */
+/** A sticker you made (kept in your sticker tray). */
 export type Sticker = { id: string; width: number; height: number; createdAt: string }
 
 export type VoiceInfo = { durationMs: number; peaks: number[] }
@@ -249,7 +249,7 @@ export type Message = {
   conversationId: string
   senderId: string
   /**
-   * 0.7.5: only on the sender's own copy of a message they just sent (the live event and the
+   * Only on the sender's own copy of a message they just sent (the live event and the
    * answer): the clientId their app sent it with, so a copy waiting in its outbox (say, one whose
    * answer got lost) is recognised and replaced. Older apps ignore it.
    */
@@ -286,19 +286,19 @@ export type Message = {
   lantern?: boolean
   /** A lantern that has been read by everyone: when it fades (ISO date) */
   lanternFadeAt?: string | null
-  /** 0.9.3: a forwarded message (older apps just show its text) */
+  /** A forwarded message (older apps just show its text) */
   forwarded?: ForwardedFrom
-  /** Communities round 2: a copy of a followed announcement (older apps show it as a forward) */
+  /** A copy of a followed announcement (older apps show it as a forward) */
   crosspost?: import('./stages').Crosspost
-  /** Communities round 2: copied from Discord by the bridge (show `bridged.name` + "via Discord") */
+  /** Copied from Discord by the bridge (show `bridged.name` + "via Discord") */
   bridged?: import('./discord').BridgedFrom
-  /** Communities round 2: custom emoji its text or reactions use (`:name:`; older apps show the text) */
+  /** Custom emoji its text or reactions use (`:name:`; older apps show the text) */
   emojis?: import('./emoji').EmojiRef[]
-  /** 0.9.3: a constellation's Live alert (older apps show the body, its link and preview) */
+  /** A constellation's Live alert (older apps show the body, its link and preview) */
   liveCard?: import('./connections').LiveCard
-  /** Communities round (Nov 2026): buttons under a bot's message (constellations only) */
+  /** Buttons under a bot's message (constellations only) */
   buttons?: import('./integrations').MessageButton[] | null
-  /** Communities round: a reply in a thread / forum post (missing = the nebula's own timeline) */
+  /** A reply in a thread / forum post (missing = the nebula's own timeline) */
   threadId?: string | null
   /** A thread reply also shown in the nebula ("Also send to #general") */
   alsoInNebula?: boolean
@@ -306,7 +306,7 @@ export type Message = {
   thread?: import('./threads').ThreadSummary | null
 }
 
-/** 0.5.0: the reactions that can fly across a chat as fireflies. */
+/** The reactions that can fly across a chat as fireflies. */
 export type FireflyEmoji = '❤️' | '🔥'
 export const FIREFLY_EMOJI: readonly FireflyEmoji[] = ['❤️', '🔥']
 
@@ -322,10 +322,10 @@ export function cleanFireflies(
   return { conversationId, userId, emoji, id: id.slice(0, 64) }
 }
 
-/** 0.5.0: a GIF from GIPHY (see gifUrl in gifs.ts). */
+/** A GIF from GIPHY (see gifUrl in gifs.ts). */
 export type GifInfo = { id: string; title: string; width: number; height: number }
 
-/** 0.5.0: what a link is. `image`: the server saved its picture (loaded from the server). */
+/** What a link is. `image`: the server saved its picture (loaded from the server). */
 export type LinkPreview = {
   url: string
   title: string
@@ -334,7 +334,7 @@ export type LinkPreview = {
   image: { width: number; height: number } | null
 }
 
-/** 0.5.0: a poll and its votes (who picked each option). */
+/** A poll and its votes (who picked each option). */
 export type Poll = {
   question: string
   options: { text: string; votes: string[] }[]
@@ -344,10 +344,10 @@ export type Poll = {
   closedAt: string | null
 }
 
-/** 0.5.0: a mini game in a chat (see games.ts). */
+/** A mini game in a chat (see games.ts). */
 export type Game = import('./games').GameState
 
-/** Things that happen in a chat, shown as a line ("Chip added Maya", "Chip started a video call"). */
+/** Things that happen in a chat, shown as a line. */
 export type ChatEvent =
   | { type: 'created'; name: string | null }
   | { type: 'renamed'; name: string | null }
@@ -362,12 +362,12 @@ export type ChatEvent =
       /** How long it lasted, once ended */
       durationSec: number | null
     }
-  /** 0.2.1: someone set (or removed) the group photo */
+  /** Someone set (or removed) the group photo */
   | { type: 'photo'; removed: boolean }
-  /** 0.5.0: someone started watching a video together in the call (Watch Together) */
+  /** Someone started watching a video together in the call (Watch Together) */
   | { type: 'watch'; videoId: string; title: string }
   /**
-   * 0.5.2: someone added people to a call (Add people). `names`: their first names then, for
+   * Someone added people to a call (Add people). `names`: their first names then, for
    * older apps' plain text. `movedTo`: in a 1-on-1 chat, the new group the call moved to.
    */
   | { type: 'callAdd'; callId: string; userIds: string[]; names: string[]; movedTo: string | null }
@@ -405,11 +405,11 @@ export type Call = {
   /** Everyone in the chat (you included) and where they stand */
   members: CallMember[]
   /**
-   * 0.5.2, group calls: only one person has been in it for a while, so it ends then (ISO date).
+   * Group calls: only one person has been in it for a while, so it ends then (ISO date).
    * Missing from older servers; null otherwise.
    */
   soloEndsAt?: string | null
-  /** 0.5.2: why it ended, when that's worth saying ("alone": nobody else was in it). */
+  /** Why it ended, when that's worth saying ("alone": nobody else was in it). */
   endReason?: 'alone' | null
 }
 
@@ -447,7 +447,7 @@ type ConversationBase = {
   mentionCount?: number
   /** When you closed it in the sidebar (ISO date), or null. Hidden until a newer message. */
   closedAt?: string | null
-  /** 0.12.0: when you cleared it for you (ISO date), or null. The server leaves out everything before. */
+  /** When you cleared it for you (ISO date), or null. The server leaves out everything before. */
   clearedAt?: string | null
 }
 
@@ -492,9 +492,9 @@ export type PrivacySettings = {
   friendRequests: 'everyone' | 'nobody'
   /** "Friends coming online" master switch (0.3.0 servers; missing = on) */
   onlineAlerts?: boolean
-  /** Oct 30, 2026: who "Friends coming online" covers (missing from older servers: use onlineAlerts) */
+  /** Who "Friends coming online" covers (missing from older servers: use onlineAlerts) */
   onlineAlertsMode?: OnlineAlertsMode
-  /** 0.8.3: show glows by friends' names (off by default; missing from older servers) */
+  /** Show glows by friends' names (off by default; missing from older servers) */
   showGlows?: boolean
 }
 
@@ -507,7 +507,7 @@ export type AccountDetails = {
   emailVerified?: boolean
   /** A new address waiting for its confirm link to be clicked, if any. */
   pendingEmail?: string | null
-  /** 0.4.0: a family-managed account (can't change its email or delete itself). */
+  /** A family-managed account (can't change its email or delete itself). */
   restricted?: boolean
 }
 
@@ -525,7 +525,7 @@ export type SignedInDevice = {
   current: boolean
   /** Glofly is open and connected on that device right now */
   online: boolean
-  /** 0.7.3: which app ("android" / "ios" / "web"; null = desktop), and its version */
+  /** Which app ("android" / "ios" / "web"; null = desktop), and its version */
   platform?: string | null
   appVersion?: string | null
 }
@@ -545,22 +545,22 @@ export type ServerEvent =
       type: 'message:new'
       message: Message
       people?: PublicUser[]
-      /** 2.0: it's in a constellation's nebula (not one of your Glofly chats) */
+      /** it's in a constellation's nebula (not one of your Glofly chats) */
       nebula?: boolean
     }
   | { type: 'message:updated'; message: Message }
-  /** Communities round: a reply in a thread / forum post, with the thread's new counts */
+  /** A reply in a thread / forum post, with the thread's new counts */
   | { type: 'thread:message'; constellationId: string; thread: import('./threads').ThreadSummary; message: Message }
   | { type: 'thread:updated'; constellationId: string; thread: import('./threads').ThreadSummary }
   | { type: 'thread:deleted'; constellationId: string; nebulaId: string; threadId: string; parentMessageId: string | null }
   | { type: 'typing'; conversationId: string; userId: string }
   | { type: 'friends:changed' }
   | ({ type: 'presence'; userId: string } & Presence)
-  /** Someone you asked about came online ("Notify me when they come online", 0.3.0) */
+  /** Someone you asked about came online ("Notify me when they come online") */
   | { type: 'friend:online'; user: PublicUser }
-  /** Someone joined Glofly from your invite and is now your friend (0.3.0) */
+  /** Someone joined Glofly from your invite and is now your friend */
   | { type: 'friend:joined'; user: PublicUser }
-  /** 0.8.0: someone added you with your invite link (signed in), and is now your friend */
+  /** Someone added you with your invite link (signed in), and is now your friend */
   | { type: 'friend:linked'; user: PublicUser }
   | { type: 'conversation:read'; conversationId: string; userId: string; readAt: string }
   | { type: 'conversations:changed' }
@@ -572,17 +572,17 @@ export type ServerEvent =
   | ({ type: 'watch:updated' } & WatchUpdate)
   /** 0.5.0 Watch Together: someone sent a firefly reaction over the video */
   | ({ type: 'watch:reaction' } & WatchReactionEvent)
-  /** 0.5.0: someone sent a swarm of fireflies across a chat (long-press ❤️ or 🔥) */
+  /** Someone sent a swarm of fireflies across a chat (long-press ❤️ or 🔥) */
   | { type: 'chat:fireflies'; conversationId: string; userId: string; emoji: FireflyEmoji; id: string }
-  /** 0.5.0: glows, hangs, birthdays or broadcasts changed: fetch GET /social again */
+  /** glows, hangs, birthdays or broadcasts changed: fetch GET /social again */
   | { type: 'social:changed' }
-  /** 0.5.0: a friend is free to hang (a gentle ping with a Join button) */
+  /** A friend is free to hang (a gentle ping with a Join button) */
   | { type: 'hang:ping'; userId: string; until: string }
   /** This version is too old for the server: show "Please update Glofly". */
   | ({ type: 'app:update-required' } & UpdateRequired)
-  /** 0.4.0: Glofly is paused (Glofly Control → Server → Pause Glofly) */
+  /** Glofly is paused (Glofly Control → Server → Pause Glofly) */
   | ({ type: 'app:paused' } & Paused)
-  /** 0.4.0: the pause is over */
+  /** The pause is over */
   | { type: 'app:resumed' }
   /** A message from the Glofly team (a warning) */
   | { type: 'notice:new'; notice: TeamNotice }
@@ -608,34 +608,34 @@ export type ServerEvent =
       constellationName?: string
       senderName?: string
       preview?: string
-      /** 0.9.3: the sender's photo for the notification (null: initials) */
+      /** The sender's photo for the notification (null: initials) */
       senderAvatarVersion?: string | null
     }
   /** Who's in one of its voice nebulas changed */
   | { type: 'constellation:voice'; constellationId: string; voice: import('./constellations').VoiceNebulaState }
   /** It's gone for me (deleted, I was kicked or banned, or it was taken down) */
   | { type: 'constellation:removed'; constellationId: string; reason: 'kicked' | 'banned' | 'taken_down' | 'deleted'; banReason?: string | null }
-  /** Communities round 2: a constellation's emoji or stickers changed (refresh the picker) */
+  /** A constellation's emoji or stickers changed (refresh the picker) */
   | { type: 'emoji:changed'; constellationId: string }
-  /** Communities round 2: a stage started, changed or ended (stage null) */
+  /** A stage started, changed or ended (stage null) */
   | { type: 'stage:updated'; constellationId: string; nebulaId: string; stage: import('./stages').StageState | null }
-  /** Communities round 2: a manager asked me up to speak (invited false: took it back) */
+  /** A manager asked me up to speak (invited false: took it back) */
   | { type: 'stage:invited'; constellationId: string; nebulaId: string; byName: string; invited: boolean }
-  /** Communities round 2: I was moved to the audience */
+  /** I was moved to the audience */
   | { type: 'stage:moved'; constellationId: string; nebulaId: string }
-  /** Communities round 2: Night watch changed (moderators: refresh the dashboard and badge) */
+  /** Night watch changed (moderators: refresh the dashboard and badge) */
   | { type: 'nightwatch:changed'; constellationId: string }
-  /** Communities round 2: raid protection paused joins (moderators) */
+  /** Raid protection paused joins (moderators) */
   | { type: 'constellation:raid'; constellationId: string; pausedUntil: string; joins: number; newAccounts: number; seconds: number }
-  /** Communities round 2: moderators decided about my ban appeal */
+  /** Moderators decided about my ban appeal */
   | { type: 'constellation:appeal'; constellationId: string; decision: 'accept' | 'deny' }
-  /** 0.7.1: someone invited you to a constellation (a pop-up with Join / Not now) */
+  /** Someone invited you to a constellation (a pop-up with Join / Not now) */
   | { type: 'constellation:invited'; invite: import('./constellations').InvitePopup }
   /** My games changed (on another device) */
   | { type: 'games:changed' }
-  /** 0.9.3: my Settings → Connections changed (linked on the website, synced, live) */
+  /** My Settings → Connections changed (linked on the website, synced, live) */
   | { type: 'connections:changed' }
-  /** 0.9.3: a friend went live on Twitch or Kick (`live` null: stopped). `alert`: tell me (toast, notification) */
+  /** A friend went live on Twitch or Kick (`live` null: stopped). `alert`: tell me (toast, notification) */
   | {
       type: 'friend:live'
       userId: string
@@ -647,7 +647,7 @@ export type ServerEvent =
       /** Their profile header's version (the picture for the notification), if they have one */
       headerVersion?: string | null
     }
-  /** 0.8.0: an event in a constellation changed, starts in 15 minutes, or just started */
+  /** An event in a constellation changed, starts in 15 minutes, or just started */
   | {
       type: 'constellation:event'
       constellationId: string
@@ -662,10 +662,10 @@ export type ServerEvent =
       conversationId?: string | null
       inVoice?: number
     }
-  /** 0.8.0: something in your Inbox changed (a reply, a join request, an event reminder) */
+  /** Something in your Inbox changed (a reply, a join request, an event reminder) */
   | { type: 'inbox:changed' }
 
-/** 0.4.0: Glofly is paused (Glofly Control → Server → Pause Glofly). Nobody can use it until then. */
+/** Glofly is paused (Glofly Control → Server → Pause Glofly). Nobody can use it until then. */
 export type Paused = {
   /** What the admin wrote, e.g. "Glofly is paused for maintenance. Back soon." */
   message: string
@@ -700,7 +700,7 @@ export type UpdateRequired = {
  */
 export type TeamNotice = { id: string; kind: string; body: string; createdAt: string; allowReply?: boolean }
 
-/** 0.8.2: the most a reply to a Glofly Team message can be. */
+/** The most a reply to a Glofly Team message can be. */
 export const TEAM_REPLY_MAX = 1000
 
 /** The banner at the top of everyone's app (Glofly Control → Announcements). */
@@ -732,7 +732,7 @@ export type ReportRequest = {
 // 0.5.0 social types live in social.ts (with their rules); re-exported for the apps' API types.
 export type { Broadcast, BroadcastJoin, Glow, Hanging, SocialToday, YearInGlow } from './social'
 
-/** 0.9.3: where a forwarded message came from (shown as "Forwarded from Maya Reyes · Night Raiders › #raid-notes"). */
+/** Where a forwarded message came from (shown as "Forwarded from Maya Reyes · Night Raiders › #raid-notes"). */
 export type ForwardedFrom = {
   /** Who wrote it (their name when it was forwarded) */
   name: string

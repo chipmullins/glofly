@@ -107,7 +107,7 @@ function cameraOptions(p: CallPrefs): VideoCaptureOptions {
     return {
       ...(p.cameraId ? { deviceId: p.cameraId } : { facingMode: 'user' }),
       // Copied into the browser's camera request as-is: an ideal width, no height or shape. No
-      // longer `resizeMode: 'none'` (Oct 17): the camera's raw frames came out of the Pixel
+      // longer `resizeMode: 'none'`: the camera's raw frames came out of the Pixel
       // Tablet padded and off-center; Chrome's normal path still keeps the camera's own shape.
       resolution: {
         width: { ideal: 1280 },
@@ -673,7 +673,7 @@ export function CallProvider({
     enter(away.call, away.chat, false, 'join')
   }, [enter, setElsewhere])
 
-  // 2.0: drop into a voice nebula. Nobody is rung; the room opens if nobody's in it yet.
+  // Drop into a voice nebula. Nobody is rung; the room opens if nobody's in it yet.
   const joinVoice = useCallback(
     (chat: CallChat & { nebula: { constellationId: string; nebulaId: string } }) => {
       const previous = currentRef.current?.call?.id
@@ -969,7 +969,7 @@ export function CallProvider({
           return
         }
         if (call.status === 'ongoing') stopOutgoing.current()
-        // Add people (0.5.2): the call moved to a new group.
+        // Add people: the call moved to a new group.
         if (call.conversationId !== cur.conversationId) moveCurrent(call, null)
         setCurrent((c) => {
           if (!c) return c
@@ -1012,7 +1012,7 @@ export function CallProvider({
                   ? `${firstName(who)} is calling ${chat.title}`
                   : `${who.displayName} is calling you`,
                 body: `${kind} · Click to answer`,
-                // 0.9.3: Windows' call style: it stays up with Answer / Decline while it rings.
+                // Windows' call style: it stays up with Answer / Decline while it rings.
                 rich: {
                   kind: 'call',
                   callScenario: true,
@@ -1113,7 +1113,7 @@ export function CallProvider({
     })
   }, [onCallUpdate, syncActive])
 
-  // 0.9.3: Answer / Voice only / Decline on the Windows call notification.
+  // Answer / Voice only / Decline on the Windows call notification.
   useEffect(() => {
     return window.glofly.onEvent((event) => {
       if (event.type !== 'notification:action' || !event.key.startsWith('call:')) return
@@ -1145,7 +1145,7 @@ export function CallProvider({
   }, [active, bump])
 
   // Changing devices in Settings → Voice & video during a call switches them right away.
-  // 0.9.1: only what actually changed. Before, any change (a new microphone, push to talk, the
+  // Only what actually changed. Before, any change (a new microphone, push to talk, the
   // mirror) also re-opened the camera that was already running; on Windows a camera can't be
   // opened twice, so the restart failed and the camera stayed off until you rejoined. The
   // microphone was also restarted twice (switch + restart) for one change.

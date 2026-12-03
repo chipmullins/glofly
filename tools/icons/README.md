@@ -3,7 +3,7 @@
 The icon on the installer, Glofly.exe, shortcuts, taskbar, title bar, tray and Windows
 notifications. (The logo *inside* the app, `firefly.png` and the wordmark, is separate.)
 
-Designs come from the "Glofly app icon options" canvas (Oct 9). Chip picked **6 · Twilight**.
+Designs come from the "Glofly app icon options" canvas (Oct 9). I picked **6 · Twilight**.
 
 ```
 node tools/icons/make-icons.mjs      (from the repo root)

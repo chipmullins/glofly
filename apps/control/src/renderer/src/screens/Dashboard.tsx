@@ -26,14 +26,14 @@ export function Dashboard({
   onFind: (q: string) => void
   onOpenAccount: (id: string) => void
   onPage: (page: Page) => void
-  /** 0.8.2: open the page an alert is about */
+  /** Open the page an alert is about */
   onOpenAlert: (alert: ControlAlert) => void
   dataVersion: number
 }): JSX.Element {
   const [data, setData] = useState<DashboardData | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [find, setFind] = useState('')
-  /** 0.7.3: errors reported in the last 24 hours (null: older server, no card) */
+  /** Errors reported in the last 24 hours (null: older server, no card) */
   const [errorsLastDay, setErrorsLastDay] = useState<number | null>(null)
 
   const load = useCallback(() => {
@@ -422,7 +422,7 @@ function DashboardBody({
   )
 }
 
-/** 0.8.2: what's going on right now (older servers don't send `now`: no strip). */
+/** what's going on right now (older servers don't send `now`: no strip). */
 function HappeningNowStrip({
   now,
   onPage
@@ -518,7 +518,7 @@ const money = (n: number): string =>
   })
 
 /**
- * Usage & costs (Oct 27, 2026): this month's calls, data sent, phone users and stored files, and
+ * Usage & costs: this month's calls, data sent, phone users and stored files, and
  * the bill they're likely to add up to (server admin/usage.ts). Loads on its own, refreshes every
  * 5 minutes, and stays hidden on a server that doesn't have it yet.
  */
@@ -712,7 +712,7 @@ const RELEASE_ROWS = [
   ['mac', 'Mac updates']
 ] as const
 
-/** What's live where (Oct 28, 2026): the release on the server, the web, the update feeds, phones. */
+/** What's live where: the release on the server, the web, the update feeds, phones. */
 function LiveCard(): JSX.Element | null {
   const [live, setLive] = useState<LiveWhere | null>(null)
   useEffect(() => {
@@ -808,7 +808,7 @@ function LiveCard(): JSX.Element | null {
   )
 }
 
-/** Accounts waiting to be deleted (Oct 28, 2026). Nothing shows when there are none. */
+/** Accounts waiting to be deleted. Nothing shows when there are none. */
 function DeletionsCard({ onOpen }: { onOpen: (id: string) => void }): JSX.Element {
   const [list, setList] = useState<PendingDeletions | null>(null)
   useEffect(() => {

@@ -5,7 +5,7 @@ import { colorsFor } from '../lib/avatarColors'
 import { cf } from './api'
 import { useCf } from './ctx'
 
-// Roll history rows, the Rolls tab, and the dice tray with its /roll box (Main/Player boards).
+// Roll history rows, the Rolls tab, and the dice tray with its /roll box.
 
 export function RollRow({ roll }: { roll: Roll }): React.JSX.Element {
   const { nameOf, me, t } = useCf()
@@ -46,7 +46,7 @@ export function RollRow({ roll }: { roll: Roll }): React.JSX.Element {
   )
 }
 
-// 0.11.2: the table opens with the newest 100 rolls; older ones load 100 at a time (the server
+// The table opens with the newest 100 rolls; older ones load 100 at a time (the server
 // keeps a campaign's newest 2,000).
 const ROLL_PAGE = 100
 

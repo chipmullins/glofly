@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import { cleanCfxName, type CfxServerCard } from "@glofly/shared";
 import { redis } from "../redis";
 
-// Communities round (FiveM/RedM quick wins): the card under a cfx.re/join/<code> link.
+// The card under a cfx.re/join/<code> link.
 //
 // Looking a server up (name, players, FiveM or RedM) reads Cfx.re's public server list
 // (servers-frontend.fivem.net). That isn't a documented API, so it's OFF until Glofly may use it:

@@ -22,7 +22,7 @@ export function noteActiveDay(userId: string, platform: string | null): void {
 }
 
 /**
- * 0.9.3: "Last seen" also moves when someone does something without Glofly open (a reply from a
+ * "Last seen" also moves when someone does something without Glofly open (a reply from a
  * notification, a message from a Shortcut): before, it only moved when an open app disconnected,
  * so a friend replying from their lock screen still showed "Last seen 17 hours ago". At most one
  * write a minute per person. Shown only while they're offline, and only if they share it.

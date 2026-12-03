@@ -24,7 +24,7 @@ import { Text } from '@/ui/kit'
 import { haptic } from './motion'
 import { Face, N, SpeakerGlyph } from './ui'
 
-// Constellations community tools on phones (0.8.0, approved Oct 20 boards 9, 13, 15): event cards
+// Constellations community tools on phones (13, 15): event cards
 // with RSVP in nebulas, the Inbox (in place of Mentions) and search across a constellation. The
 // same routes as the desktop app's lib/community.ts. AutoMod is managed on a computer.
 
@@ -136,7 +136,7 @@ export function takeJump(nebulaId: string): string | null {
 
 const first = (name: string) => name.trim().split(/\s+/)[0] || name
 
-/** An event's card under its "made an event 📅" message (approved board 13, phone size). */
+/** An event's card under its "made an event 📅" message (phone size). */
 export function EventCard({ event: e, c, onJoinVoice }: { event: ConstellationEvent; c: ConstellationDetail; onJoinVoice: (voiceNebulaId: string) => void }) {
   const [busy, setBusy] = useState(false)
   const [now, setNow] = useState(() => Date.now())

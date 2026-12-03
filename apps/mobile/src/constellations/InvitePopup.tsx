@@ -12,7 +12,7 @@ import { placePaths } from './nav'
 import { haptic } from './motion'
 import { ConstellationIcon, GalaxyIcon, N, NightButton } from './ui'
 
-// 0.7.1: someone invites you to a constellation: it pops up straight away (on Glofly home and on
+// Someone invites you to a constellation: it pops up straight away (on Glofly home and on
 // the night side), with Join and Decline. It also stays on the Constellations dashboard under
 // Invites until you answer. Night style, like the dashboard's invite cards.
 

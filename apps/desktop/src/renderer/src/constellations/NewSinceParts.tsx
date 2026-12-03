@@ -1,7 +1,7 @@
 import { sinceLabel, type NewSince } from './newSince'
 import './Feel.css'
 
-// 0.7.5 "New since you left" (canvas board 7, approved): the glowing line and the pill.
+// 0.7.5 "New since you left": the glowing line and the pill.
 
 export function NewSinceLine({ since }: { since: string }): React.JSX.Element {
   const label = sinceLabel(since)

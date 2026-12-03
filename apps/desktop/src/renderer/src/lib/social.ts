@@ -1,4 +1,4 @@
-// 0.5.0: glows, who's free to hang, birthdays today and who's live, kept fresh for every screen.
+// glows, who's free to hang, birthdays today and who's live, kept fresh for every screen.
 // Fetched from GET /social when the app starts, whenever the server says it changed
 // (social:changed), when the window comes back to the front, and every few minutes (so a new day
 // or a hang running out shows without a message).

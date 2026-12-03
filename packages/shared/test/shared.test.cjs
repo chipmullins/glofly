@@ -538,7 +538,7 @@ test('status clear after (0.8.0)', () => {
   // Sunday evening: "This week" is tonight.
   const sun = new Date('2026-10-25T23:00:00Z') // 6 PM Sunday in Chicago
   assert.equal(s.statusClearEndsAt('week', sun, chi).toISOString(), '2026-10-26T05:00:00.000Z')
-  // Across the clock change (Nov 1, 2026: CDT → CST): Saturday night's week ends at CST midnight.
+  // Across the clock change (2026: CDT → CST): Saturday night's week ends at CST midnight.
   const sat = new Date('2026-10-31T20:00:00Z')
   assert.equal(s.statusClearEndsAt('week', sat, chi).toISOString(), '2026-11-02T06:00:00.000Z')
   assert.equal(s.statusClearEndsAt('today', sat, chi).toISOString(), '2026-11-01T05:00:00.000Z')
@@ -667,7 +667,7 @@ test('group mention suggestions follow the permission', () => {
   assert.ok(!s.mentionsMe({ mentions: [], mentionRoles: ['r1'] }, 'me'))
 })
 
-// Communities round: cfx.re/join links
+// cfx.re/join links
 test('cfx.re join links and server names', () => {
   assert.equal(s.cfxJoinCodeIn('come play https://cfx.re/join/Ab12cd tonight'), 'ab12cd')
   assert.equal(s.cfxJoinCodeIn('cfx.re/join/xyz789.'), 'xyz789')
@@ -677,7 +677,7 @@ test('cfx.re join links and server names', () => {
   assert.equal(s.cfxConnectUrl('abc123', 'redm'), 'redm://connect/cfx.re/join/abc123')
 })
 
-// 0.9.3: text formatting
+// Text formatting
 test('formatting: inline markers, nesting, escapes, links', () => {
   const p = (t) => s.parseInline(t)
   assert.deepStrictEqual(p('**bold**'), [{ t: 'b', c: [{ t: 'text', text: 'bold' }] }])
@@ -1464,7 +1464,7 @@ test('Discord channel ↔ nebula suggestions (Nov 28 bridge setup)', () => {
   assert.equal(s.matchKey('Off Topic'), s.matchKey('off-topic'))
 })
 
-// 0.12.0: folders on the constellations rail
+// Folders on the constellations rail
 test('cleanFolders keeps only my constellations, one folder each, two or more', () => {
   const mine = new Set(['a', 'b', 'c', 'd', 'e'])
   const out = s.cleanFolders(

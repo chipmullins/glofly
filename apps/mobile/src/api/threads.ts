@@ -2,7 +2,7 @@ import type { Message, MessagePage } from '@glofly/shared'
 import type { ThreadSummary } from '@glofly/shared/threads'
 import { request } from '@/api/http'
 
-// Communities round (Nov 2026): threads + forum posts (server threads/routes.ts).
+// Threads + forum posts (server threads/routes.ts).
 
 export type ThreadList = { threads: ThreadSummary[]; hasMore: boolean }
 

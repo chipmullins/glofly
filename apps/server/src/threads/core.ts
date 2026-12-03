@@ -4,7 +4,7 @@ import { isForumTagColor } from "@glofly/shared";
 import { db } from "../db";
 import { constellationMembers, messages, nebulaThreads, nebulas, threadFollows } from "../db/schema";
 
-// Communities round (Nov 2026): threads + forum posts, the shared pieces (no routes here, so the
+// Threads + forum posts, the shared pieces (no routes here, so the
 // message routes can use it without an import cycle).
 
 export type ThreadRow = typeof nebulaThreads.$inferSelect;
@@ -136,7 +136,7 @@ export async function follow(threadId: string, userId: string, following: boolea
 export async function followersOf(threadId: string, alertsOnly = false): Promise<string[]> {
   const rows = await db.select({ userId: threadFollows.userId }).from(threadFollows).where(and(eq(threadFollows.threadId, threadId), eq(threadFollows.following, true)));
   if (!alertsOnly || !rows.length) return rows.map((r) => r.userId);
-  // 4.2 (board 23): "Trails and signals I follow" off in the constellation = no alerts for replies.
+  // "Trails and signals I follow" off in the constellation = no alerts for replies.
   const quiet = await db
     .select({ userId: constellationMembers.userId })
     .from(constellationMembers)
@@ -161,7 +161,7 @@ export async function myOpenThreads(userId: string, nebulaIds: string[]): Promis
 }
 
 /**
- * 0.9.1: a star chart (forum nebula) has no timeline of its own: everything in it is a signal
+ * A star chart (forum nebula) has no timeline of its own: everything in it is a signal
  * (thread). Older apps show it as a text nebula with a box to type in, so plain messages are refused
  * instead of becoming invisible ones that still counted as unread.
  */

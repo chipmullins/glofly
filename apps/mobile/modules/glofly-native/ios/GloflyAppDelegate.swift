@@ -23,7 +23,7 @@ public class GloflyAppDelegate: ExpoAppDelegateSubscriber, MessagingDelegate {
     GloflyNotifications.shared.install()
     // Lock-screen calls: register for VoIP pushes (one may be what just launched the app).
     GloflyCallKit.shared.start()
-    // 0.9.1: keep your camera going when you leave Glofly mid-call (the call shrinks to iOS's
+    // Keep your camera going when you leave Glofly mid-call (the call shrinks to iOS's
     // floating window). Before, iOS paused the camera and the others saw your video freeze.
     Self.allowCameraWhileMultitasking()
     return true

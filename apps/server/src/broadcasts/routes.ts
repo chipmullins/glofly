@@ -13,12 +13,12 @@ import { inBackground, notifyFriendNews } from "../push/notify";
 import { friendIdsOf } from "../social/routes";
 import { live, shown } from "./state";
 
-// Broadcast now (0.5.0): one tap starts a stream of your screen (with its sound) that any of
+// Broadcast now: one tap starts a stream of your screen (with its sound) that any of
 // your friends can drop in and watch, without a call. LiveKit carries it in a room of its own;
 // the broadcaster may send, friends may only watch.
 //
 //   POST   /broadcasts                 { title?, notify? }  go live (a pass to send); notify: false
-//                                      (Oct 30, 2026) skips the pushes to friends (default true)
+// skips the pushes to friends (default true)
 //   DELETE /broadcasts                 stop
 //   GET    /broadcasts/mine            who's watching
 //   POST   /broadcasts/:userId/watch   a friend's pass to watch

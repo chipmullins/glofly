@@ -95,7 +95,7 @@ const rowFields = {
   deletedAt: messages.deletedAt,
 };
 
-/** How a report names the chat; nebulas (2.0) also name their constellation. */
+/** How a report names the chat; nebulas also name their constellation. */
 async function reportChat(chat: { kind: "dm" | "group" | "nebula"; name: string | null }, conversationId: string): Promise<ReportSnapshot["chat"]> {
   if (chat.kind !== "nebula") return { kind: chat.kind, name: chat.name };
   const [n] = await db
@@ -191,7 +191,7 @@ reportsRouter.post("/", reportLimiter, async (req, res) => {
       people: await peopleOf([myId, ...context.map((c) => c.senderId)]),
       chat: chat ? await reportChat(chat, row.conversationId) : null,
     };
-    // Communities round 2: a nebula message also goes to that constellation's moderators
+    // A nebula message also goes to that constellation's moderators
     // (Night watch → Reports), from every app version.
     if (snapshot.chat?.kind === "nebula" && snapshot.chat.constellation) {
       await fileNebulaReport(snapshot.chat.constellation.id, row.conversationId, { id: row.id, senderId: row.senderId, body: row.body }, myId, reason).catch((err) =>
@@ -306,7 +306,7 @@ noticesRouter.post("/:id/seen", async (req, res) => {
   res.status(204).end();
 });
 
-// 0.8.2: POST /notices/:id/reply  { body } — answer a Glofly Team message (Control → Inbox).
+// POST /notices/:id/reply  { body } — answer a Glofly Team message (Control → Inbox).
 // Only for team messages that allow replies; it also counts as seen.
 const replyLimiter = rateLimit("safety:team-reply", {
   windowMs: 60 * 60 * 1000,

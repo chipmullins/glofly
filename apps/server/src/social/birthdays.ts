@@ -7,7 +7,7 @@ import { inBackground, notifyFriendNews } from "../push/notify";
 import { TIME_ZONE, today } from "./glows";
 import { friendIdsOf } from "./routes";
 
-// Birthday glow (0.5.0): people who chose to share their birthday get a 🎂 by their name for
+// Birthday glow: people who chose to share their birthday get a 🎂 by their name for
 // their friends all day, and at 9 in the morning (Glofly's time zone) their friends get a
 // reminder. Only the day is ever shown, never the year.
 

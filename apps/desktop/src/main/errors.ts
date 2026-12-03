@@ -71,7 +71,7 @@ export function watchMainErrors(): void {
 }
 
 /**
- * Oct 28, 2026: crashes that no error handler sees. A window's own process dying (out of memory,
+ * Crashes that no error handler sees. A window's own process dying (out of memory,
  * killed by the system) left a blank window and no report, and so did helper processes (screen
  * sound capture, the GPU). Both are reported now (while reports are on), and a crashed window loads
  * again, at most once a minute so a window that keeps crashing doesn't loop.

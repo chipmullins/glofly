@@ -112,7 +112,7 @@ export const call = {
 }
 
 /**
- * Campfire (the tabletop, Nov 2026): dark call colors from the approved "Glofly Campfire" boards,
+ * Campfire (the tabletop): dark call colors from,
  * the same in every theme. `campfireHigh` is laid over it with higher contrast on.
  */
 export const campfire = {

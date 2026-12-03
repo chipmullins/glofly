@@ -5,7 +5,7 @@ import { emojiUrl } from '../lib/media'
 import './NightWatch.css'
 import './EmojiSettings.css'
 
-// Communities round 2 (approved board 2a): Constellation settings → Emoji & stickers. Free for
+// Constellation settings → Emoji & stickers. Free for
 // every constellation: up to 150 emoji (still or animated) and 60 stickers. Pictures are cleaned
 // on the server (re-saved as WebP, no metadata); stickers can have their background removed.
 

@@ -9,7 +9,7 @@
 	# Glofly Control (the admin app) only answers from the admin's own network.
 	# ADMIN_IPS in deploy/.env: addresses or ranges separated by spaces. Unset: nobody.
 	# (The server checks the same list again.)
-	# 0.8.2: requests from Control for iPhone carry X-Control-Device and are signed with the
+	# Requests from Control for iPhone carry X-Control-Device and are signed with the
 	# approved phone's own key; they're let through from anywhere and the server checks the
 	# signature (apps/server/src/admin/devices.ts). Anything without a good signature is refused there.
 	@control_elsewhere {
@@ -64,7 +64,7 @@
 # Plain files: the page signs in with the Glofly server at {$API_DOMAIN} (a cookie that page's
 # script can never read). The Content-Security-Policy only lets it load its own files and talk to
 # the Glofly server and LiveKit (calls), and show only one framed page: the server's Watch
-# Together player (0.5.0).
+# Together player.
 {$WEB_DOMAIN} {
 	encode zstd gzip
 	header {

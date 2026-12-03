@@ -121,7 +121,7 @@ onLive((event, payload) => {
   if (p.vibrate) vibrate()
 })
 
-// 0.7.0: nebula messages while Glofly is open. Their sound follows your setting for that nebula
+// Nebula messages while Glofly is open. Their sound follows your setting for that nebula
 // (or the constellation's default): all messages, only @mentions, or nothing; a mute still lets
 // @mentions through. Never for the nebula on screen, your own messages, or in Do not disturb.
 onLive((event, payload) => {

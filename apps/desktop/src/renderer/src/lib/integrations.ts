@@ -9,7 +9,7 @@ import type {
   WebhookInfo
 } from '@glofly/shared'
 
-// Communities round (Nov 2026): constellation settings → Integrations, slash commands and bot
+// Constellation settings → Integrations, slash commands and bot
 // buttons. Everything goes through window.glofly.constellations.request (only /constellations/…).
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'

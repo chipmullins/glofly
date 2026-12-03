@@ -37,12 +37,12 @@ import {
 import './dialogs.css'
 import './WatchTogether.css'
 
-// Watch Together (0.5.0, the "Glofly Watch Together" mockup): a YouTube video everyone in the
+// Watch Together: a YouTube video everyone in the
 // call sees at the same moment, with play / pause / ±10 s for everyone, a video volume of your
 // own, firefly reactions floating over it, and full screen just for you.
 
 const VOLUME_KEY = 'glofly.watchVolume'
-/** 0.7.2: the level before Mute, so unmuting goes back to it (it used to jump to 80) */
+/** The level before Mute, so unmuting goes back to it (it used to jump to 80) */
 const VOLUME_BEFORE_MUTE_KEY = 'glofly.watchVolumeBeforeMute'
 function storedLevel(key: string, fallback: number): number {
   try {
@@ -72,7 +72,7 @@ export function StartWatchDialog({
   changing: boolean
   onStart: (link: string, control: WatchControl) => Promise<ApiResult<WatchUpdate>>
   onClose: () => void
-  /** 0.7.1: streaming services can't be synced; this shares a screen with sound instead */
+  /** Streaming services can't be synced; this shares a screen with sound instead */
   onShareScreen?: () => void
 }): React.JSX.Element {
   const [link, setLink] = useState('')
@@ -209,7 +209,7 @@ export function StartWatchDialog({
           </div>
         )}
 
-        {/* 0.9.3 (board 8): what each site can do */}
+        {/* What each site can do */}
         {!id && (
           <div className="watch-sites">
             <span className="watch-sites-label">Works with</span>
@@ -396,7 +396,7 @@ const WORKS_WITH: { site: WatchSite; short: string; color: string; what: string 
   { site: 'vimeo', short: 'VIM', color: '#1a9bd7', what: 'Videos the owner lets play anywhere' }
 ]
 
-/** The little mark beside the title: each site's colours (0.7.1), never its logo. */
+/** The little mark beside the title: each site's colours, never its logo. */
 function SiteMark({ site }: { site: WatchSite }): React.JSX.Element {
   const fill =
     site === 'twitch'
@@ -441,11 +441,11 @@ export function WatchStage({
   talking: PublicUser[]
   api: WatchValue
   playerUrl: string
-  /** 0.7.1: the call is showing something else big: keep playing, out of sight (no reload) */
+  /** The call is showing something else big: keep playing, out of sight (no reload) */
   parked?: boolean
 }): React.JSX.Element | null {
   const watch = api.watch
-  /** "Only Jordan can pause and skip": a few seconds after a refused click (0.7.1) */
+  /** "Only Jordan can pause and skip": a few seconds after a refused click */
   const [refused, setRefused] = useState(0)
   useEffect(() => {
     if (!refused) return
@@ -463,7 +463,7 @@ export function WatchStage({
   const [volume, setVolumeState] = useState(savedVolume)
   const beforeMute = useRef<number | null>(null)
   const [unmute, setUnmute] = useState(0)
-  /** 0.7.2: Alt-click (Option-click) the sync pill: what the player is doing, to read out to Claude */
+  /** Alt-click (Option-click) the sync pill: what the player is doing, for bug reports */
   const [showDiag, setShowDiag] = useState(false)
   const [dragging, setDragging] = useState<number | null>(null)
   const [idle, setIdle] = useState(false)
@@ -540,7 +540,7 @@ export function WatchStage({
   const starter = watch.startedBy === me.id ? 'you' : nameOf(watch.startedBy)
   const live = !!watch.live
   const refusedText = `Only ${starter === 'you' ? 'you' : starter} can pause and skip this video.`
-  /** A button someone can't use explains why instead of doing nothing (0.7.1) */
+  /** A button someone can't use explains why instead of doing nothing */
   const tryControl = (run: () => void): void => {
     if (canControl) run()
     else setRefused(Date.now())
@@ -691,7 +691,7 @@ export function WatchStage({
               } as React.CSSProperties
             }
             onPointerDown={(e) => {
-              // 0.7.1: a click or drag anywhere on the line seeks for everyone, once let go.
+              // A click or drag anywhere on the line seeks for everyone, once let go.
               if (!canControl) {
                 e.preventDefault()
                 setRefused(Date.now())
@@ -720,7 +720,7 @@ export function WatchStage({
         </>
       )}
       {pill}
-      {/* 0.7.2: a group, not a <label>: a label re-sends a click on the speaker's icon to the button,
+      {/* A group, not a <label>: a label re-sends a click on the speaker's icon to the button,
           so Mute ran twice (80 → 0 → 80: nothing seemed to happen, or it jumped to 80). */}
       <div
         className="watch-volume"
@@ -898,7 +898,7 @@ export function WatchStage({
                 ? "Dailymotion's player can't be kept exactly in step: skips reload the video, and you may need to press play on it."
                 : watch.site === 'kick'
                   ? "Kick's player can't be talked to: pausing reloads the stream, and you may need to press play on it."
-                  : "Glofly can't talk to the video player right now, so skips and pauses reload the video. Alt-click the pill above and tell Claude what it says."}
+                  : "Glofly can't talk to the video player right now, so skips and pauses reload the video. Alt-click the pill above and include what it says when you report it."}
             </p>
           )}
           {showDiag && (

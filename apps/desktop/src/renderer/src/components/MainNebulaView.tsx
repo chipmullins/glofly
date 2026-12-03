@@ -13,7 +13,7 @@ import { ConstellationIcon } from '../constellations/bits'
 import { EraserIcon } from './icons'
 import type { NebulaRowInfo } from './SidebarSections'
 
-// 0.12.0 (sidebar canvas board 4): a nebula opened from the main sidebar, in the main app's own
+// A nebula opened from the main sidebar, in the main app's own
 // light look: read, reply, react (the ChatView in its nebula mode). Voice, calls, threads and the
 // rest stay in Constellations: "Open in Constellations". Its header ⋯ has "Clear for you".
 

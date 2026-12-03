@@ -1,5 +1,5 @@
 #!/bin/sh
-# Quick Glofly numbers for Chip. Run on the server, from ~/glofly/deploy:  ./stats.sh
+# Quick Glofly numbers. Run on the server, from ~/glofly/deploy:  ./stats.sh
 # Read-only: it only counts things, never shows names, emails or messages.
 cd "$(dirname "$0")"
 

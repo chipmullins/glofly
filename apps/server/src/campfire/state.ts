@@ -107,7 +107,7 @@ export async function emitToken(
   scene: SceneRow,
   before: TokenRow | null,
   after: TokenRow | null,
-  /** 0.11.2: not to this person (a live drag isn't sent back to whoever is dragging) */
+  /** Not to this person (a live drag isn't sent back to whoever is dragging) */
   exceptUserId?: string,
 ): Promise<void> {
   const chars = await charactersInfo(campaign.id);
@@ -221,7 +221,7 @@ export async function membersOf(campaign: CampaignRow): Promise<CampaignMember[]
 export const ROLL_PAGE = 100;
 
 /** The newest rolls this viewer may see (before a time, for history pages). */
-/** 0.11.2: 100 at a time (the table opens with the newest 100; "Show older rolls" pages back). */
+/** 100 at a time (the table opens with the newest 100; "Show older rolls" pages back). */
 export async function rollsFor(campaignId: string, v: Viewer, before: Date | null = null, limit = ROLL_PAGE) {
   return db
     .select()

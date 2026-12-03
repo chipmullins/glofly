@@ -1,4 +1,4 @@
-// Sounds you can pick on phones (Oct 13): the message sound and the ringtone. The phone plays its
+// Sounds you can pick on phones: the message sound and the ringtone. The phone plays its
 // own copy of each, and notifications name them too, so the server (iPhone notifications) and the
 // apps agree on this list. The labels and files match the desktop app's sound pickers.
 //
@@ -14,7 +14,7 @@ export type PhoneSound = {
   native: string
 }
 
-// Oct 30, 2026: Chip's picks from the soft round (tools/sounds/soft2026.py). Mm-hm is the default; Hollow wood
+// The picks from the soft round (tools/sounds/soft2026.py). Mm-hm is the default; Hollow wood
 // and Night breeze stay. New native copies come with the next phone builds; older builds play their
 // default for a sound they don't have yet.
 export const PHONE_MESSAGE_SOUNDS: readonly PhoneSound[] = [
@@ -35,7 +35,7 @@ export const PHONE_MESSAGE_SOUNDS: readonly PhoneSound[] = [
 
 /** Constellation message sounds: the earlier message sounds (unchanged Oct 30, 2026). */
 export const PHONE_CONSTELLATION_SOUNDS: readonly PhoneSound[] = [
-  // 0.7.0: the default. Its lock-screen copy comes with the next phone build (older builds play Firefly chime).
+  // The default. Its lock-screen copy comes with the next phone build (older builds play Firefly chime).
   { id: 'lowComet', label: 'Low comet', file: 'low-comet', native: 'glofly_msg_low_comet' },
   { id: 'chime', label: 'Firefly chime', file: 'message', native: 'glofly_message' },
   { id: 'dewdrop', label: 'Dewdrop', file: 'dewdrop', native: 'glofly_msg_dewdrop' },
@@ -49,7 +49,7 @@ export const PHONE_CONSTELLATION_SOUNDS: readonly PhoneSound[] = [
   { id: 'hello', label: 'Glofly hello', file: 'login', native: 'glofly_msg_hello' },
   // 0.7.0. Its lock-screen copy comes with the next phone build (older builds play the default).
   { id: 'comet', label: 'Comet', file: 'comet', native: 'glofly_msg_comet' },
-  // 0.7.0: the night-sky set (also the constellation message sound; Lantern is its default).
+  // The night-sky set (also the constellation message sound; Lantern is its default).
   { id: 'twinStars', label: 'Twin stars', file: 'twin-stars', native: 'glofly_msg_twin_stars' },
   { id: 'constellation', label: 'Constellation', file: 'constellation', native: 'glofly_msg_constellation' },
   { id: 'nebula', label: 'Nebula', file: 'nebula', native: 'glofly_msg_nebula' },
@@ -65,7 +65,7 @@ export const PHONE_CONSTELLATION_SOUNDS: readonly PhoneSound[] = [
   { id: 'deepSpace', label: 'Deep space', file: 'deep-space', native: 'glofly_msg_deep_space' },
 ]
 
-// Oct 29, 2026: Doo-wop (Chip's pick) is the only ringtone. It plays from the native name every
+// Doo-wop is the only ringtone. It plays from the native name every
 // build already has (glofly_ringtone), so older phones play their old copy until their next build
 // and lock-screen pushes always find a file. Anyone who had picked another one gets Doo-wop
 // (phoneRingtone falls back to the first). The retired list is below, to add back later.
@@ -92,7 +92,7 @@ export const RETIRED_PHONE_RINGTONES: readonly PhoneSound[] = [
 
 export const DEFAULT_PHONE_MESSAGE_SOUND = 'mmHm'
 export const DEFAULT_PHONE_RINGTONE = 'doowop'
-/** 0.7.0: messages in constellations have their own sound, picked from the message sounds. */
+/** Messages in constellations have their own sound, picked from the message sounds. */
 export const DEFAULT_PHONE_CONSTELLATION_SOUND = 'skyLantern'
 
 /**

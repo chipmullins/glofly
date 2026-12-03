@@ -27,7 +27,7 @@ import { renderFriendLinkPreview } from "./linkPreview";
 import { blockedEitherWay, isRestricted, MANAGED_BY_FAMILY, pair, pairIs } from "./rules";
 import { lockedDown, LOCKDOWN_MESSAGE } from "../admin/lockdown";
 
-// 0.8.0 shareable friend invite links (glofly.app/i/<code>; approved mockups
+// 0.8.0 shareable friend invite links (glofly.app/i/<code>;
 // docs/design/0.8/InviteLink.dc.html + InvitePage.dc.html).
 //
 // Everyone gets one personal link, made the first time they ask for it. Signing up from it
@@ -274,7 +274,7 @@ const codeParam = (req: Request): string | null => {
   return FRIEND_LINK_PATTERN.test(code) ? code : null;
 };
 
-// GET /friends/link/:code — whose link it is and what they are to you ("Add Chip as a friend?").
+// GET /friends/link/:code — whose link it is and what they are to you.
 friendLinkRouter.get("/:code", lookupPerUser, lookupPerAddress, async (req, res) => {
   const user = me(res);
   const code = codeParam(req);
@@ -349,7 +349,7 @@ const webOrigin = (): string => (process.env.WEB_ORIGIN?.trim() || "https://chat
 /** "use Glofly in your browser": the web app opens sign-up (or asks, once signed in). */
 export const browserFriendLink = (code: string): string => `${webOrigin()}/?friend=${encodeURIComponent(code)}`;
 
-/** "Chip" from "Chip Mullins" (the page says "Join Chip on Glofly"). */
+/** "Chip" from "Chip Mullins". */
 const firstName = (owner: LinkOwner): string => owner.displayName.trim().split(/\s+/)[0] || owner.username;
 /** "CM" */
 const initialsOf = (name: string): string => {
@@ -468,7 +468,7 @@ ${DOWNLOADS}
   );
 });
 
-// GET /i/:code/info — the link owner's name for a sign-up screen ("Chip invited you"). JSON, no
+// GET /i/:code/info — the link owner's name for a sign-up screen. JSON, no
 // sign-in (the same as the page shows). Dead links: 404.
 friendLinkPageRouter.get("/:code/info", async (req, res) => {
   const owner = await friendLinkOwner(String(req.params.code));

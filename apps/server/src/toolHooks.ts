@@ -1,4 +1,4 @@
-// Communities round (Nov 2026): a leaf module (no imports) through which the rest of the server tells
+// A leaf module (no imports) through which the rest of the server tells
 // Glofly tools what happened. tools/hooks.ts registers itself here from index.ts at start-up, so the
 // code being watched never imports the tools (which import it back): no import cycle can form.
 

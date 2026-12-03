@@ -1,4 +1,4 @@
-// Event lines in chats ("Chip added Maya", "Video call · 12 min") and how they stay readable
+// Event lines in chats ("Video call · 12 min") and how they stay readable
 // for older apps.
 //
 // 0.2.0's chat view breaks on an event type it doesn't know, so the server sends event types
@@ -6,16 +6,16 @@
 // Newer apps turn `eventLine` back into `event` with `upgradeEvents`. Any new event type must get
 // a plain-text fallback in `legacyEventBody`.
 //
-// 0.5.0: apps from 0.2.1 to 0.4.0 turn every `eventLine` back into a line, and show a line they
+// Apps from 0.2.1 to 0.4.0 turn every `eventLine` back into a line, and show a line they
 // don't know as an empty one. So event types newer than 0.4.0 (Watch Together's) travel as
 // `eventLine2` instead: those apps don't know that field, so they show the plain-text `body` (a
 // readable message from whoever did it), while 0.5.0+ apps turn `eventLine2` back into a line.
 //
-// 0.5.2: 0.5.0 and 0.5.1 apps turn every `eventLine2` back into a line too, and show one they
+// 0.5.0 and 0.5.1 apps turn every `eventLine2` back into a line too, and show one they
 // don't know as an empty line. So event types newer than 0.5.1 (Add people's `callAdd`) travel as
 // `eventLine3`: only 0.5.2+ apps turn that back into a line; older ones show the plain-text body.
 //
-// 0.7.5: 0.5.2–0.7.4 apps turn every `eventLine3` back into a line too (and show unknown ones as
+// 0.5.2–0.7.4 apps turn every `eventLine3` back into a line too (and show unknown ones as
 // an empty line), so event types newer than 0.7.4 (Constellations' join and milestone lines)
 // travel as `eventLine4`.
 

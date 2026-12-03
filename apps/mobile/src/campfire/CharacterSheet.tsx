@@ -54,7 +54,7 @@ import { FireButton } from './ui'
 import { hpColor, initialOf, signed, useFire, useStill } from './lib'
 import { RollModeSwitch, SheetTabs, modeLabel, spellDice, useSrdSpells, withMode, type RollMode, type SheetExtras, type SpellExtras } from './sheetParts'
 
-// Your character sheet (5e), laid out like the approved SheetPhone board: header, HP with temp HP
+// Your character sheet (5e), laid out like: header, HP with temp HP
 // as a blue segment and Damage / Heal, AC / Init / Speed, the concentration banner, then the tabs
 // Overview / Actions / Spells / More, with Short rest / Long rest pinned at the bottom. Every d20
 // follows the Normal / Advantage / Disadvantage switch. Changes save as you go (the token's HP bar
@@ -939,7 +939,7 @@ export function Portrait({ fileId, name, size }: { fileId: string | null; name: 
   )
 }
 
-/** HP as a share of the maximum, with temp HP as a blue segment after it (SheetPhone board). */
+/** HP as a share of the maximum, with temp HP as a blue segment after it. */
 function HpBar({ current, max, temp, still }: { current: number; max: number; temp: number; still: boolean }) {
   const fire = useFire()
   const total = Math.max(1, max)

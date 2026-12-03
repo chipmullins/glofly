@@ -9,13 +9,13 @@ import { markQuitting, startedAtLogin } from './app-settings'
 import { reportError } from './errors'
 import { setUpUpdates } from './updater'
 
-// 0.8.6: update on every launch, like Discord (Windows and Mac).
+// Update on every launch, like Discord (Windows and Mac).
 //
 // When Glofly opens, a small 360×420 window ("Checking for updates") asks the update feed
 // whether there's a newer version. Nothing new: Glofly opens (the window shows for about a
 // second). A new version: it downloads with a progress bar while the firefly flies in a
-// circle, installs, and Glofly reopens straight into the new version. Approved look: the
-// "Glofly Desktop Updater" design canvas (the page is src/renderer/updater.html).
+// circle, installs, and Glofly reopens straight into the new version. The window
+// is its own page, src/renderer/updater.html.
 //
 // It never stands in the way of opening Glofly:
 //  - no answer within 5 seconds (slow or no internet): "Couldn't check", then Glofly opens and

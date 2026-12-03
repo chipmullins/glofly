@@ -16,7 +16,7 @@ import EmojiText from '../components/EmojiText'
 import { threads } from '../lib/threads'
 import './Threads.css'
 
-// Communities round (Nov 2026): forum nebulas (approved canvas boards 17–19). Every post is a
+// Forum nebulas. Every post is a
 // thread with a title and 1–3 tags; the post itself is the chat screen in thread mode.
 
 export function ForumIcon({
@@ -83,7 +83,7 @@ export function TagChip({
 
 const tagsOf = (n: Nebula): ForumTag[] => n.forum?.tags ?? []
 
-// ───────────── The list (board 17) ─────────────
+// ───────────── The list ─────────────
 
 export function ForumView({
   c,
@@ -281,7 +281,7 @@ export function ForumView({
   )
 }
 
-// ───────────── One post (board 18) ─────────────
+// ───────────── One post ─────────────
 
 export function PostView({
   c,
@@ -471,7 +471,7 @@ export function PostView({
   )
 }
 
-// ───────────── New post (board 18) ─────────────
+// ───────────── New post ─────────────
 
 export function NewPostDialog({
   c,
@@ -609,7 +609,7 @@ export function NewPostDialog({
   )
 }
 
-// ───────────── Settings (board 19) ─────────────
+// ───────────── Settings ─────────────
 
 export type ForumDraft = {
   guidelines: string

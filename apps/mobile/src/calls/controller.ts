@@ -44,7 +44,7 @@ type CallState = {
   incoming: { call: Call; caller: PublicUser | null } | null
   /** A short message at the bottom ("Jacob didn't pick up."). */
   toast: string | null
-  /** Glofly 2.0: the call is a voice nebula (drop-in, nobody rung), and which one */
+  /** The call is a voice nebula (drop-in, nobody rung), and which one */
   voice: VoiceNebula | null
 }
 
@@ -297,7 +297,7 @@ async function connect(join: { token: string; url: string; call: Call }, video: 
     throw e
   }
   diag('joined the room')
-  // 0.7.5: answering a call that's already going: a firm tap as it connects.
+  // Answering a call that's already going: a firm tap as it connects.
   if (r.remoteParticipants.size > 0) tap.firm()
   const micOn = mic
     ? r.localParticipant.publishTrack(mic).then(() => undefined)
@@ -325,7 +325,7 @@ async function connect(join: { token: string; url: string; call: Call }, video: 
 /**
  * iPhone: someone's voice is arriving (subscribed, unmuted, live) but the call's audio engine
  * isn't playing anything. That's the "nobody can hear each other until you call back" state
- * (Oct 25): reported once per call after 10 seconds, so it shows up in Control → Errors with the
+ * reported once per call after 10 seconds, so it shows up in Control → Errors with the
  * engine's state, instead of only when someone remembers to copy Call diagnostics.
  */
 function watchAudio(r: Room) {
@@ -372,7 +372,7 @@ function cleanup(message?: string) {
 }
 
 /**
- * 0.7.3: one start at a time. A second tap on Call while the first was still waiting on the
+ * One start at a time. A second tap on Call while the first was still waiting on the
  * microphone permission prompt used to start a second call (two ringing calls).
  */
 let entering = false
@@ -451,7 +451,7 @@ export async function joinVoiceNebula(voice: VoiceNebula, video = false): Promis
   await enter(() => cx.joinVoice(voice.constellationId, voice.nebulaId), video, false, voice)
 }
 
-/** `ring` (groups, 0.5.2): only these people are rung; the rest of the group can join. */
+/** `ring` (groups): only these people are rung; the rest of the group can join. */
 export async function startCallIn(conversationId: string, video: boolean, ring?: string[]): Promise<void> {
   const active = useStore.getState().calls[conversationId]
   if (active) return joinCallIn(conversationId, video)
@@ -590,7 +590,7 @@ export async function ringPeople(userIds: string[]) {
 }
 
 /**
- * Add people (0.5.2). 1-on-1: the call carries on in a new group with everyone (nobody drops
+ * Add people. 1-on-1: the call carries on in a new group with everyone (nobody drops
  * out); groups: they're rung (friends not in the group join it first). Null if it worked, else why not.
  */
 export async function addPeople(userIds: string[]): Promise<string | null> {
@@ -604,7 +604,7 @@ export async function addPeople(userIds: string[]): Promise<string | null> {
   return null
 }
 
-/** Group calls on your own (0.5.2): keep the call going another 7 minutes. */
+/** Group calls on your own: keep the call going another 7 minutes. */
 export async function stayInCall() {
   const call = useCall.getState().call
   if (call) await api.stayInCall(call.id)
@@ -654,7 +654,7 @@ function onCallUpdated(call: Call, caller: PublicUser | null) {
 
   // The call you're in.
   if (s.call?.id !== call.id) return
-  // Add people (0.5.2) moved it to a new group: the call screen follows (once the group's here).
+  // Add people moved it to a new group: the call screen follows (once the group's here).
   if (call.conversationId !== s.call.conversationId && !useStore.getState().conversations[call.conversationId]) {
     void refreshConversations()
   }
@@ -688,7 +688,7 @@ export function startCalls() {
     const { call, caller } = payload as { call: Call; caller: PublicUser | null }
     onCallUpdated(call, caller)
   })
-  // iPhone: keep a call-shaped audio category ready between calls (lock-screen answers, Oct 29).
+  // iPhone: keep a call-shaped audio category ready between calls (lock-screen answers).
   watchIdleAudioShape()
   // iPhone: a lock-screen call whose audio iOS never switched on gets going once Glofly is opened.
   AppState.addEventListener('change', (state) => {

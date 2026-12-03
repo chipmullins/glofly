@@ -51,10 +51,10 @@ import { pokeNightWatch } from "./raid";
 import { releaseHeld } from "./communityTools";
 import { isModViewer, QUEUE_DAYS } from "./watchSummary";
 
-// Communities round 2 (Nov 11, 2026): Night watch, the mod dashboard (approved boards 1a–1e).
+// Night watch, the mod dashboard.
 //
 //   GET    /constellations/:id/watch                     the dashboard: counts, queue, safety, latest log
-//   GET    /constellations/:id/modlog?filter=&actor=&q=&days=&before=   the mod log (board 1b)
+//   GET    /constellations/:id/modlog?filter=&actor=&q=&days=&before=   the mod log
 //   GET    /constellations/:id/modlog/export?…           the same as a spreadsheet { csv } (up to 5,000 lines)
 //   POST   /constellations/:id/modlog/:eid/undo          Undo, when it's still possible for you
 //   GET    /constellations/:id/safety · PUT { SafetySettings }   (Edit constellation settings)
@@ -318,7 +318,7 @@ export async function nightWatchFor(s: Standing): Promise<NightWatch> {
   };
 }
 
-// ───────────── The mod log (board 1b) ─────────────
+// ───────────── The mod log ─────────────
 
 const logQuery = z.object({
   filter: z.enum(MOD_LOG_FILTERS.map((f) => f.id) as [string, ...string[]]).catch("all"),
@@ -363,7 +363,7 @@ async function logRows(s: Standing, query: unknown, limit: number) {
 }
 
 /**
- * Security review (Nov 11): log lines about a nebula this moderator can't see (role-only) keep
+ * Security review: log lines about a nebula this moderator can't see (role-only) keep
  * their action but lose their details (the held message's text, a deleted message's excerpt, the
  * nebula's name), like 0.8.0's AutoMod page.
  */
@@ -555,7 +555,7 @@ nightWatchRouter.get("/:id/modlog/export", csvLimiter, async (req, res) => {
   res.json({ csv: lines.join("\r\n") + "\r\n", lines: rows.length });
 });
 
-// ───────────── Safety (board 1d) ─────────────
+// ───────────── Safety ─────────────
 
 nightWatchRouter.get("/:id/safety", async (req, res) => {
   const s = await standingFor(req, res, "viewer");
@@ -850,7 +850,7 @@ nightWatchRouter.post("/:id/held/:hid/keep", changeLimiter, async (req, res) => 
   res.json(await nightWatchFor(s));
 });
 
-// ───────────── Bans + appeals (board 1c) ─────────────
+// ───────────── Bans + appeals ─────────────
 
 /** Bans: delete their recent messages (the ban dialog's "Delete their messages from"). */
 export async function deleteRecentMessages(constellationId: string, userId: string, sinceMs: number): Promise<number> {

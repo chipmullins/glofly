@@ -12,7 +12,7 @@ import { PHOTO_UPLOAD_MAX } from "../profile/photo";
 import { access, canPost, messageIn, postSpecial } from "../messages/routes";
 import { CutoutError, makeSticker } from "./cutout";
 
-// Custom stickers (0.5.0): turn a photo into a sticker (background removed on the server), keep
+// Custom stickers: turn a photo into a sticker (background removed on the server), keep
 // it in your sticker tray, and send it to any chat. Your tray is only yours.
 //
 //   GET    /stickers                 your stickers, newest first
@@ -138,7 +138,7 @@ stickersRouter.post("/:id/send", sendLimiter, async (req, res) => {
   }
   const chunks: Buffer[] = [];
   for await (const c of file.stream) chunks.push(c as Buffer);
-  // Communities round 2: a busy nebula's limits count stickers, polls and games too.
+  // A busy nebula's limits count stickers, polls and games too.
   if (chat.kind === "nebula") {
     const busy = await nebulaBusy(chat.conversationId);
     if (busy) {

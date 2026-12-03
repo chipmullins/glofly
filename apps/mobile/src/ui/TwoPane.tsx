@@ -10,7 +10,7 @@ import { PaneTabBar } from './TabBar'
 import { Text } from './kit'
 import { useTheme } from './theme'
 
-// iPad (0.4.0): the two-pane layout. The left pane is the phone app's four tabs (Chats, Groups,
+// iPad: the two-pane layout. The left pane is the phone app's four tabs (Chats, Groups,
 // Friends, Settings) with their bar at the bottom; the right pane is everything they open (a chat,
 // a profile, a settings page), shown by (main)/_layout.tsx's Stack. See lib/layout.ts.
 

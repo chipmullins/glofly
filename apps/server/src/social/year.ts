@@ -4,7 +4,7 @@ import { db } from "../db";
 import { attachments, blocks, callParticipants, calls, conversationMembers, conversations, messageReactions, messages, users } from "../db/schema";
 import { longestGlowOf, TIME_ZONE } from "./glows";
 
-// Year in Glow (0.5.0): a recap of someone's year on Glofly, worked out from their own messages,
+// Year in Glow: a recap of someone's year on Glofly, worked out from their own messages,
 // calls and reactions when they open it. Only ever about the person asking (other people appear
 // only as "who you wrote to most", by name).
 

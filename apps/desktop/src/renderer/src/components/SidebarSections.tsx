@@ -3,7 +3,7 @@ import type { PinnedNebula } from '@glofly/shared'
 import { ConstellationIcon } from '../constellations/bits'
 import { MoreIcon } from './icons'
 
-// 0.12.0 (sidebar canvas board 4): the main sidebar has three sections: Pinned (chats and nebulas
+// The main sidebar has three sections: Pinned (chats and nebulas
 // you pin), Constellations (nebulas grouped under their constellation) and Chats. Click a
 // section's name to fold it (folded, it still says how much is new); its ⋯ hides it ("Show hidden
 // sections" brings it back). The Constellations ⋯ also picks "Pinned + mentions" or "Everything

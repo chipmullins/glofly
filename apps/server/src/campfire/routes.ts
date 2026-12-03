@@ -420,7 +420,7 @@ coreRouter.patch("/scenes/:id", changeLimiter, (req, res, next) => (req.body?.bu
       ...(d.heightPx !== undefined ? { heightPx: d.heightPx } : {}),
       ...(d.grid !== undefined ? { grid: normalizeGrid(d.grid) } : {}),
       ...(d.theme !== undefined ? { theme: d.theme } : {}),
-      // 0.11.2: an app from before hidden pieces would unhide them by saving; keep the GM's marks.
+      // An app from before hidden pieces would unhide them by saving; keep the GM's marks.
       ...(d.built !== undefined
         ? { built: knowsHiding(req) ? normalizeBuilt(d.built) : carryHidden(normalizeBuilt(scene.built), normalizeBuilt(d.built)) }
         : {}),
@@ -661,7 +661,7 @@ coreRouter.patch("/tokens/:id", async (req, res) => {
     if (d.controlledBy?.length && (await inHome(t.campaign, d.controlledBy)).length !== d.controlledBy.length) return bad(res, "Only people at this table can control tokens.");
   }
   if (moving && !(await moveSlot(t.userId))) return bad(res, MOVE_TOO_FAST, 429, "too_many_requests");
-  // Round B: a move during its turn counts against its speed (refused past it for players when the
+  // A move during its turn counts against its speed (refused past it for players when the
   // table moves on turns). Live drags may already have moved it: the count starts from the turn's anchor.
   const to = { x: d.x ?? token.x, y: d.y ?? token.y };
   const check = moving ? await moveCheck(t, token, scene, to, path ?? []) : null;
@@ -719,7 +719,7 @@ function notMyTurn(t: Table, tokenId: string): boolean {
 
 const moveInput = z.object({ tokenId: z.uuid(), x: coord, y: coord });
 
-// 0.11.2: a drag's in-between positions are only shown to the others at the table, never saved
+// A drag's in-between positions are only shown to the others at the table, never saved
 // (the drop's PATCH saves it). They're checked in the background, so one can finish after a newer
 // one or after the drop: then it's dropped instead of pulling the token back. Per token: the
 // newest drag step that started, and the last drop (one clock for both).

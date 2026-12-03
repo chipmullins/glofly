@@ -88,7 +88,7 @@ export function mobileLabel(p: Presence | undefined): string | null {
 }
 
 /**
- * 0.9.3: an offline friend who has sent a message since their "last seen" (e.g. a reply from a
+ * An offline friend who has sent a message since their "last seen" (e.g. a reply from a
  * notification) was clearly around then: show the newer of the two. Only when they share their
  * last seen at all (lastSeenAt null = hidden or unknown stays "Offline").
  */

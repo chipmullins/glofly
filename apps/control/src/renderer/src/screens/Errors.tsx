@@ -4,7 +4,7 @@ import { Chip, Dialog, type Tone } from '../components/common'
 import { Icon, ICONS } from '../components/icons'
 import { ago, longDate, plural } from '../lib/format'
 
-// Errors (0.7.3): what went wrong in the apps, as they reported it (never message text or
+// Errors: what went wrong in the apps, as they reported it (never message text or
 // passwords: the apps and the server both take personal details out). One row per problem and
 // app version; the same error again only adds to its count. Mark one fixed once a release has
 // the fix; if it happens again it opens again by itself.

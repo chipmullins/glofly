@@ -23,7 +23,7 @@ import { lockPortrait } from '@/lib/orientation'
 import { installErrorReports, noteWhere } from '@/lib/errorReports'
 import { ErrorBoundary } from '@/ui/ErrorBoundary'
 
-// 0.7.3: errors nothing caught are reported (Settings → Privacy can turn it off).
+// Errors nothing caught are reported (Settings → Privacy can turn it off).
 installErrorReports()
 
 // LiveKit needs WebRTC's globals before anything uses it.
@@ -42,7 +42,7 @@ export default function RootLayout() {
   })
   const status = useSession((s) => s.status)
   const { c, dark } = useTheme()
-  // Oct 31, 2026: error reports say which screen was open (they all said "app" before).
+  // Error reports say which screen was open (they all said "app" before).
   const pathname = usePathname()
   useEffect(() => noteWhere((pathname || 'app').replace(/[0-9a-f]{8}-[0-9a-f-]{27}/gi, ':id')), [pathname])
 
@@ -55,7 +55,7 @@ export default function RootLayout() {
     void restoreSession()
   }, [])
 
-  // 0.9.3: the phone's own contrast setting, for Contrast → Match system.
+  // The phone's own contrast setting, for Contrast → Match system.
   useEffect(() => followSystemContrast(), [])
 
   useEffect(() => {
@@ -84,9 +84,9 @@ export default function RootLayout() {
             <Stack.Protected guard={!signedIn}>
               <Stack.Screen name="(auth)" />
             </Stack.Protected>
-            {/* 0.7.3: a computer's sign-in QR code (glofly://qr-login/<id>), signed in or not */}
+            {/* A computer's sign-in QR code (glofly://qr-login/<id>), signed in or not */}
             <Stack.Screen name="qr-login/[id]" />
-            {/* 0.8.0: a friend's invite link (glofly://i/<code>), signed in or not */}
+            {/* A friend's invite link (glofly://i/<code>), signed in or not */}
             <Stack.Screen name="i/[code]" />
           </Stack>
         </ErrorBoundary>

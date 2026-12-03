@@ -21,7 +21,7 @@ import { Face, N } from './ui'
 import { Megaphone } from './Stage'
 import { CxJoinLine, CxMilestone, InviteCard, inviteCodeIn } from './community'
 
-// One message in a nebula, drawn like the "Glofly 2.0 Mobile" canvas (board 4): a face, the name
+// One message in a nebula, drawn like the "Glofly 2.0 Mobile" canvas: a face, the name
 // in its role's color with the role's badge, the time, and the text, with @you rows washed in amber.
 // Replies, reactions, photos, polls, GIFs and games come from the chat pieces Glofly already has.
 
@@ -32,7 +32,7 @@ export type NebulaRowInfo = {
   day: string | null
   mentionsMe: boolean
   outgoing: 'sending' | 'failed' | null
-  /** 0.7.5: still on its way after 1.5 s (dims, "Sending…") */
+  /** Still on its way after 1.5 s (dims, "Sending…") */
   slow?: boolean
 }
 
@@ -41,7 +41,7 @@ export type RoleLook = { name: string | null; color: string; badgeBg: string } |
 const URL_PATTERN = /(https?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]])/g
 
 function Body({ text, members, meId, size, groups, message }: { text: string; members: PublicUser[]; meId: string; size: number; groups?: MentionGroups; message?: Message }) {
-  // 4.2 (board 30): only what the server counted is drawn as @everyone / @here / @Role.
+  // Only what the server counted is drawn as @everyone / @here / @Role.
   const counted = new Set(message?.mentionRoles ?? [])
   const plain = (text: string, key: string): ReactNode[] => {
   const out: ReactNode[] = []
@@ -146,23 +146,23 @@ export const NebulaRow = memo(function NebulaRow({
   onRetry?: (m: Message) => void
   onFacePress?: (userId: string) => void
   onOpenPhoto?: (m: Message, index: number) => void
-  /** Communities round: a click on one of a bot's buttons */
+  /** A click on one of a bot's buttons */
   onButton?: (m: Message, buttonId: string) => void
-  /** Communities round: the thread chip under a message (opens the thread) */
+  /** The thread chip under a message (opens the thread) */
   onThread?: (m: Message) => void
   /** Forum posts: this reply is the marked answer */
   answer?: boolean
-  /** 4.2: @everyone / @here / @Role pills (nebulas) */
+  /** @everyone / @here / @Role pills (nebulas) */
   groups?: MentionGroups
 }) {
-  // 0.12.0 (board 5): the phone's chat style; your own messages say "You" in orange
+  // The phone's chat style; your own messages say "You" in orange
   const moments = usePhonePrefs((p) => p.chatStyle) === 'moments'
   const mine = row.message.senderId === meId
   const m = row.message
   const face = compact ? 32 : 36
   const size = compact ? 15 : 15
-  // Communities round 2: a copy of a followed announcement shows its constellation's name.
-  // Communities round 2 (board 5b): someone on Discord through the bridge shows with their Discord name.
+  // A copy of a followed announcement shows its constellation's name.
+  // Someone on Discord through the bridge shows with their Discord name.
   const name = m.bridged ? m.bridged.name : m.crosspost && !m.deleted ? m.crosspost.constellationName : sender ? sender.displayName : 'Someone'
   const nameOf = (id: string) => (id === meId ? 'You' : firstName(people[id]?.displayName ?? 'Someone', people[id]?.username))
   // Campfire: a `/roll` message is a roll card (its body is the plain text for older apps).
@@ -179,7 +179,7 @@ export const NebulaRow = memo(function NebulaRow({
     </View>
   ) : null
 
-  // 0.7.5: "Priya joined. Say hi!" and member milestones; other lines stay hidden here.
+  // "Priya joined. Say hi!" and member milestones; other lines stay hidden here.
   if (m.event?.type === 'cxJoined')
     return (
       <View>
@@ -240,7 +240,7 @@ export const NebulaRow = memo(function NebulaRow({
         <View
           style={[
             { flex: 1, minWidth: 0 },
-            // 0.12.0 (board 5): Moments puts each run in a soft card (yours warm-tinted)
+            // Moments puts each run in a soft card (yours warm-tinted)
             moments && !m.gif && !m.poll && !m.game
               ? { backgroundColor: mine ? 'rgba(255,179,71,0.10)' : N.card, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 14 }
               : null,
@@ -342,7 +342,7 @@ export const NebulaRow = memo(function NebulaRow({
                   ) : null}
                 </View>
               ) : null}
-              {/* 0.9.3: a Live alert (Twitch, Kick, YouTube) */}
+              {/* A Live alert (Twitch, Kick, YouTube) */}
               {m.liveCard ? (
                 <View style={{ marginTop: 6, alignSelf: 'flex-start', maxWidth: '100%' }}>
                   <LiveAlertCard message={m} card={m.liveCard} preview={m.linkPreview} />
@@ -379,7 +379,7 @@ export const NebulaRow = memo(function NebulaRow({
                   ))}
                 </View>
               ) : null}
-              {/* Communities round: the thread started from this message */}
+              {/* The thread started from this message */}
               {m.thread && onThread && !m.deleted ? (
                 <Pressable
                   accessibilityRole="button"
@@ -410,7 +410,7 @@ export const NebulaRow = memo(function NebulaRow({
                   </Text>
                 </Pressable>
               ) : null}
-              {/* 0.7.5: a constellation invite link becomes a card */}
+              {/* A constellation invite link becomes a card */}
               {!m.deleted && inviteCodeIn(m.body) ? <InviteCard code={inviteCodeIn(m.body)!} /> : !m.deleted && cfxJoinCodeIn(m.body) ? <CfxCard code={cfxJoinCodeIn(m.body)!} /> : null}
             </>
           )}

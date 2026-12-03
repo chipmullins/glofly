@@ -3,7 +3,7 @@ import { Animated, View, type LayoutChangeEvent } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import * as Haptics from 'expo-haptics'
 
-// Drag to reorder (Oct 13): press and hold a row, then drag it up or down; the others slide out of
+// Drag to reorder: press and hold a row, then drag it up or down; the others slide out of
 // the way. Holding without dragging does what a long press did before (the row's menu), once you
 // let go. Used for pinned chats (Chats) and the Groups list.
 //

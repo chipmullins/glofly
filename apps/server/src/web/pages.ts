@@ -14,7 +14,7 @@ import { DISPLAY_NAME_MAX, USERNAME_MAX } from "@glofly/shared";
 //   /reset?t=…    choose a new password (Forgot password)
 //   /confirm?t=…  confirm an email address (after sign-up, or a new address)
 //   /welcome?t=…  finish an account made in Glofly Control
-//   /join?t=…     make an account from a friend's invite (0.3.0, "Invite your friends")
+//   /join?t=…     make an account from a friend's invite ("Invite your friends")
 //
 // They live at https://glofly.app/reset and /confirm: Caddy hands just those two paths
 // from the website to this server. Plain HTML forms, no scripts at all. Opening a link
@@ -375,7 +375,7 @@ webRouter.post("/welcome", submitLimiter, formBody, async (req, res) => {
   });
 });
 
-// ───────────── Join from a friend's invite (0.3.0) ─────────────
+// ───────────── Join from a friend's invite ─────────────
 
 const joinExpired = (res: Response): void =>
   page(res.status(410), {

@@ -22,7 +22,7 @@ import { LevelUp } from './LevelUp'
 import { FlameIcon } from './icons'
 import './roundA.css'
 
-// Round A: the campaign hub (approved board "Hub"): banner, name and pitch, the next session with
+// The campaign hub: banner, name and pitch, the next session with
 // RSVPs and reminders, party progress (milestone level-ups), the last recap (drafted from what the
 // server counted, edited and posted by the GM), quests, party loot with an even split, the NPC and
 // place journal, and the homebrew library. Players see what's posted and not hidden.
@@ -1231,7 +1231,7 @@ function JournalTab({
 }
 
 /**
- * 0.11.2: deleting a campaign (whoever made it, or a constellation admin). It can't be undone:
+ * Deleting a campaign (whoever made it, or a constellation admin). It can't be undone:
  * scenes, maps, characters, rolls, uploads and the hub all go, so it asks for the name first.
  */
 function DeleteCampaign(): React.JSX.Element {

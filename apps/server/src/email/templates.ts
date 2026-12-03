@@ -2,9 +2,9 @@ import type { Email } from "./send";
 
 // Glofly's emails: one shared layout and the words for each email.
 //
-// Nov 6, 2026: no external stylesheet (Google Fonts) and a short preview-text spacer: both are
+// No external stylesheet (Google Fonts) and a short preview-text spacer: both are
 // things spam filters weigh against a new sender. Fonts fall back to each mail app's own.
-// Nov 5, 2026 polish: the website's twilight look (night-sky header with fireflies, glow-orange
+// The website's twilight look (night-sky header with fireflies, glow-orange
 // button, Outfit headings / DM Sans text with safe fallbacks), a hidden preview line for inboxes,
 // codes in a big box that's easy to read and copy, details (device, time, dates) as a small table,
 // a dark-mode version for mail apps that support it (Apple Mail, iOS Mail, Outlook for Mac), and a
@@ -387,7 +387,7 @@ export const inviteEmail = (
     ],
   });
 
-/** "Invite your friends" (0.3.0): a Glofly user invited someone by email. */
+/** "Invite your friends": a Glofly user invited someone by email. */
 export const friendInviteEmail = (
   to: string,
   inviter: { displayName: string; username: string },
@@ -491,7 +491,7 @@ export const newSignInEmail = (
     footnotes: ["This was you? There's nothing else to do."],
   });
 
-// ---- Nov 5, 2026: account deletion ----
+// ---- Account deletion ----
 
 export const deletionScheduledEmail = (
   user: Person,

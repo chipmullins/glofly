@@ -12,7 +12,7 @@ import { emitToUser, emitToUsersPlain } from "../realtime";
 import { viewersOf } from "../constellations/access";
 import { closeRoom, removeByPrefix, removeFromRoom } from "../calls/livekit";
 
-// Communities round 2 (board 3a): live stages. The stage itself and who's up / asked up / has a hand
+// Live stages. The stage itself and who's up / asked up / has a hand
 // raised are kept in the database (stages, stage_people) and mirrored here; who's actually on it right
 // now (speakers and listeners) is kept only in memory: every app says "still here" every
 // STAGE_PING_MS, and someone silent for STAGE_GONE_MS is dropped (after a restart, the next pings
@@ -255,7 +255,7 @@ export async function sweepStages(): Promise<void> {
   }
 }
 
-/** Stage chat (board 3a "Listeners can chat"): while a stage is live with it off, only speakers and managers post. */
+/** Stage chat: while a stage is live with it off, only speakers and managers post. */
 export function stageChatClosedFor(nebulaId: string, userId: string): boolean {
   const stage = live.get(nebulaId);
   if (!stage || stage.listenerChat) return false;
@@ -263,7 +263,7 @@ export function stageChatClosedFor(nebulaId: string, userId: string): boolean {
 }
 
 /**
- * Security review (Nov 11): someone timed out, kicked, banned or who left is taken off every live
+ * Security review: someone timed out, kicked, banned or who left is taken off every live
  * stage in that constellation at once (speaking or listening), not just when their pass runs out.
  * `listenToo` false (a time-out): they may keep listening, but not speak or keep a raised hand.
  */

@@ -50,7 +50,7 @@ export default defineConfig(({ mode }) => ({
     resolve: { alias: shared },
     build: {
       rollupOptions: {
-        // 0.9.3: the Watch Together player page in its own <webview> (Twitch, Kick) gets only this.
+        // The Watch Together player page in its own <webview> (Twitch, Kick) gets only this.
         input: { index: resolve('src/preload/index.ts'), watchHost: resolve('src/preload/watchHost.ts') }
       }
     }
@@ -62,7 +62,7 @@ export default defineConfig(({ mode }) => ({
     plugins: [react(), twemoji(), cspServer(mode)],
     build: {
       rollupOptions: {
-        // 0.8.6: the launch updater window (src/main/launchUpdate.ts) is a page of its own.
+        // The launch updater window (src/main/launchUpdate.ts) is a page of its own.
         input: {
           index: resolve('src/renderer/index.html'),
           updater: resolve('src/renderer/updater.html')

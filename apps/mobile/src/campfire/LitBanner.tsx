@@ -9,7 +9,7 @@ import { dismissLit, useCampfire } from './store'
 import { FireButton } from './ui'
 import { useFire, useStill } from './lib'
 
-// "Campfire is lit · Join" (Start board): a game master lit a table in the call you're in.
+// "Campfire is lit · Join": a game master lit a table in the call you're in.
 // Shown over everything (but not at that table), until you join or close it.
 
 export function CampfireLitBanner() {

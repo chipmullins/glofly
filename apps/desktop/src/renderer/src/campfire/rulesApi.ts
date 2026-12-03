@@ -5,7 +5,7 @@ import type { CampaignSettings, SrdSpell, SrdSpellSummary } from '@glofly/shared
 import type { CampaignHub, Homebrew } from '@glofly/shared/campfire/hub'
 import { cf } from './api'
 
-// Round A: the rule set a campaign uses, its builder data (cached for the session), spells and
+// The rule set a campaign uses, its builder data (cached for the session), spells and
 // items from that rule set, the campaign hub and its homebrew.
 
 export const campaignRules = (settings: CampaignSettings): RulesSet => rulesOf(settings)
@@ -61,7 +61,7 @@ export async function searchItems(rules: RulesSet, q: string, kind?: string): Pr
   return r.ok ? r.data.items : []
 }
 
-// 0.11.3: every non-magic item, for class starting gear and its shop (kept per rule set).
+// Every non-magic item, for class starting gear and its shop (kept per rule set).
 const mundane = new Map<RulesSet, Promise<RulesItem[]>>()
 export function loadMundaneItems(rules: RulesSet): Promise<RulesItem[]> {
   let p = mundane.get(rules)

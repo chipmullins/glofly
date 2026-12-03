@@ -1,6 +1,6 @@
 # iOS build check: compiles the Glofly phone app (apps/mobile) for the iPhone Simulator.
 #
-# Claude's sandbox can't build iOS, so this is where Swift, CocoaPods and Xcode mistakes show up
+# This is where Swift, CocoaPods and Xcode mistakes show up
 # (the same job the Android build does for Kotlin). It doesn't make anything installable: a real
 # iPhone build needs Apple signing, which EAS does (`eas build -p ios --profile preview`).
 #
@@ -12,7 +12,7 @@ name: iOS build
 on:
   workflow_dispatch:
   push:
-    # ci/* branches: Claude's compile checks before native code lands on dev.
+    # ci/* branches: compile checks before native code lands on dev.
     branches: [dev, 'ci/**']
     # Only what changes the native iPhone app (JavaScript-only changes don't need a compile).
     paths:
@@ -34,7 +34,7 @@ concurrency:
 
 jobs:
   simulator:
-    # Expo SDK 57 needs Xcode 26 or newer (macos-15's default Xcode 16.4 can't build it, Oct 12).
+    # Expo SDK 57 needs Xcode 26 or newer (macos-15's default Xcode 16.4 can't build it).
     runs-on: macos-26
     timeout-minutes: 75
     env:

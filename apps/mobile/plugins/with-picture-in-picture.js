@@ -1,4 +1,4 @@
-// Android picture-in-picture during calls (Oct 13): the app's main screen has to say it can shrink
+// Android picture-in-picture during calls: the app's main screen has to say it can shrink
 // into a floating window, and it must not restart when the window changes size (the call would
 // drop). The native side is modules/glofly-native/android/.../Pip.kt.
 const { withAndroidManifest, AndroidConfig } = require('expo/config-plugins')

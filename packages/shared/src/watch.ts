@@ -1,4 +1,4 @@
-// Watch Together (Oct 2026): a YouTube video everyone in a call sees at the same moment.
+// Watch Together: a YouTube video everyone in a call sees at the same moment.
 //
 // The server keeps one small state per call: which video, playing or paused, and where it was
 // at a moment in the server's time. Every app works out "where the video should be now" from
@@ -21,7 +21,7 @@ export type WatchAction =
   | 'ended'
 
 /**
- * Where the video comes from (0.7.1). YouTube was the only one before, so a state without `site`
+ * Where the video comes from. YouTube was the only one before, so a state without `site`
  * is YouTube, and apps older than 0.7.1 are only ever told about YouTube videos.
  */
 export type WatchSite = 'youtube' | 'twitch' | 'vimeo' | 'dailymotion' | 'kick'
@@ -33,9 +33,9 @@ export const WATCH_SITE_NAMES: Record<WatchSite, string> = {
   dailymotion: 'Dailymotion',
   kick: 'Kick'
 }
-/** The live-connection feature an app sends when it can play Twitch, Vimeo and Dailymotion (0.7.1). */
+/** The live-connection feature an app sends when it can play Twitch, Vimeo and Dailymotion. */
 export const WATCH_SITES_FEATURE = 'watchSites'
-/** 0.9.3: and Kick (apps without it are told "nothing's on" for a Kick stream). */
+/** And Kick (apps without it are told "nothing's on" for a Kick stream). */
 export const WATCH_KICK_FEATURE = 'watchKick'
 /** Live-only sites (a channel, no time line). */
 export const isLiveSite = (site: WatchSite | undefined): boolean => site === 'twitch' || site === 'kick'
@@ -78,7 +78,7 @@ export type WatchUpdate = {
   watch: WatchState | null
   /** The server's clock (ms) when it sent this, so apps can line their clocks up with it */
   serverNow: number
-  /** Starting answers (0.7.1): someone in the call has an app too old to show this site */
+  /** Starting answers: someone in the call has an app too old to show this site */
   someoneNeedsUpdate?: boolean
 }
 
@@ -228,7 +228,7 @@ export function watchLinkFrom(input: string): { site: WatchSite; videoId: string
     if (channel && /^[A-Za-z0-9_]{3,25}$/.test(channel)) return { site: 'twitch', videoId: `c:${channel.toLowerCase()}`, live: true, start: 0 }
     return null
   }
-  // 0.9.3: Kick live channels (kick.com/<channel>, player.kick.com/<channel>).
+  // Kick live channels (kick.com/<channel>, player.kick.com/<channel>).
   if (host === 'kick.com' || host === 'player.kick.com') {
     const name = (parts[0] ?? '').toLowerCase()
     const reserved = ['categories', 'browse', 'following', 'search', 'video', 'videos', 'clips', 'dashboard', 'settings', 'terms-of-service', 'privacy-policy', 'community-guidelines']
@@ -455,7 +455,7 @@ export type PlayerCommand =
   | { cmd: 'pause' }
   | { cmd: 'seek'; to: number }
   | { cmd: 'volume'; volume?: number; muted?: boolean }
-  /** 0.7.2: a "limited" player can't say how long the video is; the app passes on what it knows */
+  /** A "limited" player can't say how long the video is; the app passes on what it knows */
   | { cmd: 'duration'; duration: number }
 
 /** How this player is doing, for the pill under the video. */
@@ -474,10 +474,10 @@ export type SyncMemory = {
   lastTime: number
   /** It has played with sound once: the browser allows sound, so it's never muted for autoplay */
   heardSound: boolean
-  /** Whether the time was moving at the last step that had a fresh report (0.7.1) */
+  /** Whether the time was moving at the last step that had a fresh report */
   lastMoving: boolean
   /**
-   * Someone just pressed play, pause, a skip or the time line (0.7.1): the next step puts the
+   * Someone just pressed play, pause, a skip or the time line: the next step puts the
    * player exactly there, whatever state the player says it's in. YouTube's own state can lag
    * behind for seconds, and skips used to wait on it (so ±10 s and the time line seemed dead).
    */
@@ -508,7 +508,7 @@ export type SyncOptions = { neverMute?: boolean }
 
 /**
  * The person has to click the site's player themselves (the apps lift their click layer and say
- * "Tap the video to start it"): the browser wants a tap before sound, or (0.9.3) it still won't
+ * "Tap the video to start it"): the browser wants a tap before sound, or it still won't
  * start after ~12 s even muted, so the site is showing something only a click gets past
  * (Twitch's mature-content "Start watching", an ad, a "click to play").
  */
@@ -531,7 +531,7 @@ export function watchSyncStep(
   opts: SyncOptions = {}
 ): { commands: PlayerCommand[]; status: SyncStatus } {
   const commands: PlayerCommand[] = []
-  // Oct 17: YouTube's player doesn't always say "playing" right away (its state can lag behind
+  // YouTube's player doesn't always say "playing" right away (its state can lag behind
   // for seconds while the video already plays). A time that moves forward on its own means it's
   // playing. 0.7.1: when no new report came in since the last step (the time is exactly the
   // same), it keeps what it was, rather than "not moving" (a step right after a button used to
@@ -553,7 +553,7 @@ export function watchSyncStep(
       commands.push({ cmd: 'pause' })
       mem.lastPlayAt = now
     } else if (watch.playing && !playing && player.state !== 'buffering' && (force || now - mem.lastPlayAt > 1500)) {
-      // 0.9.3: like a video below. Before, a live stream never muted for autoplay and never asked
+      // Like a video below. Before, a live stream never muted for autoplay and never asked
       // for a tap, so whoever didn't press play (their browser wants a tap before sound) sat on black.
       mem.playTries += 1
       if (mem.playTries >= 3 && !mem.mutedForAutoplay && !opts.neverMute && !mem.heardSound) {
@@ -660,13 +660,13 @@ export function watchSyncStep(
   }
   // Blocked = the person has to click the site's player themselves (the apps lift their click
   // layer and say "Tap the video to start it"). Either the browser wants a tap before sound, or
-  // (0.9.3) it still won't start after ~12 s even muted: the site is showing something only a
+  // it still won't start after ~12 s even muted: the site is showing something only a
   // click gets past (Twitch's mature-content "Start watching", an ad, a "click to play").
   return { commands, status: tapNeeded(mem, player, opts) ? 'blocked' : 'catching' }
 }
 
 // ---------------------------------------------------------------------------------------------
-// 0.7.2: what the apps say about the player page (its problems, and the diagnostics line).
+// What the apps say about the player page (its problems, and the diagnostics line).
 
 const WATCH_ERRORS: Record<number, string> = {
   2: "That link doesn't point to a video that can be played.",
@@ -684,7 +684,7 @@ const SITE_NAMES: Record<string, string> = {
   kick: 'Kick'
 }
 
-/** 0.7.2: what to say when the player page reports a problem (codes are YouTube's, or our own words) */
+/** What to say when the player page reports a problem (codes are YouTube's, or our own words) */
 export function watchErrorText(code: unknown, site: string | undefined): string {
   const name = SITE_NAMES[site ?? 'youtube'] ?? 'The video site'
   if (code === 'twitch-app')

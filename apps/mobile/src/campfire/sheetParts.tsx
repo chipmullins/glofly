@@ -5,7 +5,7 @@ import { Text } from '@/ui/kit'
 import { campfireApi } from './api'
 import { useFire } from './lib'
 
-// Pieces the phone character sheet and the monster stat block share (SheetPhone / SheetNpc boards).
+// Pieces the phone character sheet and the monster stat block share.
 
 export type RollMode = 'normal' | 'adv' | 'dis'
 

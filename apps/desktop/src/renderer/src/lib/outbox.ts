@@ -24,14 +24,14 @@ export type Pending = {
   slow: boolean
   replyTo: ReplyPreview | null
   attachments: Attachment[]
-  /** 0.5.0: fades once everyone else has read it */
+  /** Fades once everyone else has read it */
   lantern: boolean
   /** Failed because the connection was down: retried once on reconnect */
   offline?: boolean
-  /** Communities round 2: the custom emoji the text uses (their ids) */
+  /** The custom emoji the text uses (their ids) */
   emojis?: string[]
   /**
-   * Communities round: a reply in a thread. `conversationId` is then the outbox's own key
+   * A reply in a thread. `conversationId` is then the outbox's own key
    * ("<chat>#<thread>", see threadKey) and the message goes to `sendTo` with this threadId.
    */
   sendTo?: string
@@ -142,7 +142,7 @@ export function enqueue(conversationId: string, message: NewPending): Pending {
     slow: false
   }
   update(conversationId, (list) => [...list, item])
-  // Oct 30, 2026: the "Message sent" sound (off unless picked in Settings).
+  // The "Message sent" sound (off unless picked in Settings).
   playSound('messageSent')
   void deliver(item)
   return item

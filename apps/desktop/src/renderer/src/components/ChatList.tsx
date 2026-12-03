@@ -91,15 +91,15 @@ type ChatListProps = {
   onNewGroup: () => void
   /** Opens message search across all chats with this text */
   onSearchMessages: (query: string) => void
-  /** 0.7.5: "Find @name" when a search finds nobody (opens Add friend with it typed) */
+  /** "Find @name" when a search finds nobody (opens Add friend with it typed) */
   onFindUsername?: (username: string) => void
-  /** 0.12.0 board 4: nebulas in the main sidebar (Pinned + the Constellations section) */
+  /** 0.12.0: nebulas in the main sidebar (Pinned + the Constellations section) */
   nebulas?: {
     pinned: NebulaRowInfo[]
     news: NebulaRowInfo[]
     activeConversationId: string | null
     onOpen: (row: NebulaRowInfo) => void
-    /** 0.12.1: the constellation bubbles shown under the Constellations heading */
+    /** The constellation bubbles shown under the Constellations heading */
     bubbles?: React.ReactNode
   }
 }
@@ -230,7 +230,7 @@ function DmRow({
             {c.kind === 'dm' && social.birthdays.includes(c.partner.id) && (
               <BirthdayMark name={c.partner.displayName} />
             )}
-            {/* 0.9.3: live on Twitch or Kick */}
+            {/* Live on Twitch or Kick */}
             {c.kind === 'dm' && streams.has(c.partner.id) && (
               <span
                 className="live-pill dm-live"
@@ -424,7 +424,7 @@ export default function ChatList({
     .sort((a, b) => (a.pinnedAt ?? '').localeCompare(b.pinnedAt ?? ''))
   // Closed chats stay out of the list until something new arrives (or they're opened again).
   const others = conversations.filter((c) => !c.pinnedAt && (c.id === openChatId || !isClosed(c)))
-  // 0.7.5: a chat bumped to the top glides there with a soft glow (not while searching).
+  // A chat bumped to the top glides there with a soft glow (not while searching).
   const chatsNav = useRef<HTMLElement | null>(null)
   useListGlide(chatsNav, query.trim() ? [] : others.map((c) => c.id), openChatId)
 
@@ -613,7 +613,7 @@ export default function ChatList({
 
   return (
     <>
-      {/* 0.12.0 board 4: Pinned (chats and nebulas), Constellations, Chats */}
+      {/* 0.12.0: Pinned (chats and nebulas), Constellations, Chats */}
       {(pinned.length > 0 || (nebulas?.pinned.length ?? 0) > 0) && !prefs.hidden.pinned && (
         <>
           <SectionHead

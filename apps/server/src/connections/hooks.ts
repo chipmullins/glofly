@@ -1,4 +1,4 @@
-// 0.9.3: Twitch (EventSub) and Kick tell Glofly when a channel goes live or offline.
+// Twitch (EventSub) and Kick tell Glofly when a channel goes live or offline.
 //
 //   POST /hooks/twitch   HMAC-SHA256 with Glofly's EventSub secret over id + timestamp + body
 //   POST /hooks/kick     RSA-SHA256 with Kick's public key over "id.timestamp.body"

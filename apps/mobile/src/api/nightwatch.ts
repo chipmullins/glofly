@@ -1,8 +1,8 @@
 import type { ApiResult, BanAppeal, BanAppeals, BanDeleteWindow, ConstellationDetail, MyBan, NightWatch, TimeoutLength } from '@glofly/shared'
 import { request } from './http'
 
-// Communities round 2: Night watch on phones (the same routes as desktop lib/nightwatch.ts).
-// Setting up Safety stays on a computer or chat.glofly.app (approved board 1e).
+// Night watch on phones (the same routes as desktop lib/nightwatch.ts).
+// Setting up Safety stays on a computer or chat.glofly.app.
 
 const base = (id: string) => `/constellations/${id}`
 

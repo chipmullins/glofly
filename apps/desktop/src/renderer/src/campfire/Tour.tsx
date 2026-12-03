@@ -6,7 +6,7 @@ import { CfWindow } from './sheetBits'
 import { campaignRules } from './rulesApi'
 import './roundA.css'
 
-// Round A: the first-time tour (approved board "Tour"): coach marks over the table that point at
+// The first-time tour: coach marks over the table that point at
 // the real buttons (`data-tour` on them), one tour for players and one for game masters. Shown once
 // per computer (localStorage), replayed from the table's "?" button, which also opens
 // "How Campfire works". Nothing on the table changes while it runs.

@@ -3,7 +3,7 @@ import { db } from "../db";
 import { conversationMembers, messages } from "../db/schema";
 import { removeMessageForGood, sendUpdated } from "./routes";
 
-// Lantern messages (0.5.0): a message that fades away after it's been read. Once everyone else in
+// Lantern messages: a message that fades away after it's been read. Once everyone else in
 // the chat has read it (their read position is past it, whether or not they share read receipts),
 // it glows for 15 more seconds (everyone sees it fading), then it's deleted for good like any
 // deleted message. Older apps see a normal message until then, then "Message deleted".

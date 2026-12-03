@@ -237,7 +237,7 @@ const sameDay = (iso: string) => new Date(iso).toDateString() === new Date().toD
 const money = (n: number) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: n < 100 ? 2 : 0 })
 
 /**
- * Usage & costs (Oct 27, 2026), like desktop Control's: this month so far and on pace for the
+ * Usage & costs, like desktop Control's: this month so far and on pace for the
  * month, per service. Hidden on a server that doesn't have it yet.
  */
 function UsageCard() {

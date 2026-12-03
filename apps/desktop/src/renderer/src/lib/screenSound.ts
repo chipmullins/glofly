@@ -1,4 +1,4 @@
-// 0.5.0: sharing a screen or window with its sound, the best way this computer allows.
+// Sharing a screen or window with its sound, the best way this computer allows.
 //
 // Desktop app on Windows 10 2004+ / macOS 14.2+ ('app'): Glofly captures the sound itself
 // (main/screenSound): a window sends only that app's sound (a game's, say), a whole screen sends
@@ -154,7 +154,7 @@ export async function shareDesktopScreen(
     if (pub !== published && published.track) void local.unpublishTrack(published.track)
   }
   local.on(ParticipantEvent.LocalTrackUnpublished, onUnpublished)
-  // Oct 30, 2026: if nothing at all has arrived after 30 s of
+  // If nothing at all has arrived after 30 s of
   // sharing, tell Control → Errors (silence is skipped by the capture, so this can also mean
   // nothing was playing).
   setTimeout(() => {

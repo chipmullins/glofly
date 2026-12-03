@@ -3,7 +3,7 @@ import { api } from '../lib/constellations'
 import { prefetchAllowed, prefetchMessages } from '../lib/messagePrefetch'
 import { lastPlaceIn } from './phase'
 
-// 0.7.5 instant fly-in (canvas board 5, approved): the constellation you were last in, its nebula
+// 0.7.5 instant fly-in: the constellation you were last in, its nebula
 // list and the newest messages of the nebula you'll land in are loaded quietly while you're home,
 // so the approved swipe lands on a finished screen. Others load when you hover their icon. Light
 // on purpose: only after Glofly has been idle a moment, skipped on slow or metered connections.

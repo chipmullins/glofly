@@ -1,10 +1,10 @@
-// The night sky's numbers (approved Oct 13, Transition.dc.html and Dashboard.dc.html): the seeded
+// The night sky's numbers (Transition.dc.html and Dashboard.dc.html): the seeded
 // star field, the swarm, and the dashboard's star spots. Keep them exactly.
 
 export const prefersReducedMotion = (): boolean =>
   typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
-/** A small seeded random, so the sky is the same every time (like the mockup's). */
+/** A small seeded random, so the sky is the same every time. */
 export function seeded(seed: number): () => number {
   let s = seed
   return () => {

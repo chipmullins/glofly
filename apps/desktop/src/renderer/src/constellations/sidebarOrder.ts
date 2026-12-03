@@ -1,6 +1,6 @@
 import type { ConstellationDetail } from '../../../preload/api-types'
 
-// 0.7.5 smooth reordering (canvas board 10, approved): drag nebulas and categories right in the
+// 0.7.5 smooth reordering: drag nebulas and categories right in the
 // sidebar. Pure helpers: the sidebar as one list, moving a row in it, and what to save.
 
 /** The sidebar's rows top to bottom: categories and nebulas (nebulas before any category are loose). */

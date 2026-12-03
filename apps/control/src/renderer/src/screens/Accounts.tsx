@@ -37,7 +37,7 @@ export function Accounts({
 }: {
   initialQuery: string
   initialSelect: string | null
-  /** 0.8.2 (command bar): open this dialog for the selected account straight away */
+  /** Open this dialog for the selected account straight away */
   initialThen?: 'message' | 'friend' | null
   adminUserId: string
   onCreate: () => void
@@ -727,7 +727,7 @@ function AccountPanel({
   )
 }
 
-// ───────────── Family (restricted accounts, 0.4.0) ─────────────
+// ───────────── Family (restricted accounts) ─────────────
 
 function FamilySection({
   account: a,

@@ -10,7 +10,7 @@ import { signature } from "./events";
 import { logIntegration } from "./keys";
 import type { BotKey } from "./api";
 
-// Communities round (Nov 2026): "messages:read", for bridges (Discord ↔ Glofly, a game's chat).
+// "messages:read", for bridges (Discord ↔ Glofly, a game's chat).
 // Only nebulas the owner picked for the key, and every member of those nebulas sees a notice
 // ("Messages here are shared with …": Nebula.sharedWith). Never DMs, groups, lanterns (they fade on
 // purpose) or event lines.

@@ -152,7 +152,7 @@
 .dialog .team-notice-foot {
   font-size: 13px;
 }
-/* 0.8.2: a message from the Glofly Team (Control → Message as Glofly team) */
+/* A message from the Glofly Team (Control → Message as Glofly team) */
 .team-notice-from {
   display: flex;
   align-items: center;
@@ -312,7 +312,7 @@
   color: rgba(255, 247, 239, 0.55);
 }
 
-/* ---------- Glofly is paused (0.4.0) ---------- */
+/* ---------- Glofly is paused ---------- */
 
 .paused-fly {
   animation: paused-glow 3.2s ease-in-out infinite;

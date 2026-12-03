@@ -1,4 +1,4 @@
-/* 0.7.5: the invite card in chats (the approved Invite board). */
+/* The invite card in chats. */
 
 .cx-ic {
   margin-top: 8px;
@@ -134,7 +134,7 @@
   margin-top: 6px;
 }
 
-/* Communities round: cfx.re/join cards (CfxCard) */
+/* cfx.re/join cards (CfxCard) */
 .cx-cfx-card .cx-ic-body {
   align-items: center;
 }

@@ -230,7 +230,7 @@ authRouter.post("/register", requireCurrentApp, registerLimiter, async (req, res
     );
     // "Confirm your email": sent in the background so signing up stays quick.
     sendVerification(user.id).catch((err) => console.error("Couldn't send the confirm email", err));
-    // 0.8.0: signed up from a friend's invite link: friends right away. A dead link (reset, blocked,
+    // Signed up from a friend's invite link: friends right away. A dead link (reset, blocked,
     // the day's cap) just means no friendship; the account is made either way.
     let linkedFriend: unknown = undefined;
     if (input.friendLink) {
@@ -431,7 +431,7 @@ authRouter.post("/forgot-password", forgotLimiter, (req, res) => {
 authRouter.get("/me", requireAuth, async (_req, res) => {
   const me = res.locals.user as { id: string };
   const [row] = await db.select({ restricted: users.restricted }).from(users).where(eq(users.id, me.id));
-  // 0.4.0: a family-managed account (the apps hide Add friend). Older apps ignore it.
+  // A family-managed account (the apps hide Add friend). Older apps ignore it.
   const user = { ...res.locals.user, ...(row?.restricted ? { restricted: true } : {}) };
   // The web app: its CSRF value (it can't read the cookie), and the cookie renewed like the session.
   if (res.locals.viaCookie) {

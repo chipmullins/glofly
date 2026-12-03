@@ -7,14 +7,14 @@ import { WEB_ORIGIN } from "../web/session";
 import { discordAvatarRef } from "./avatars";
 import { DiscordError, discord, type DiscordMember } from "./discordApi";
 
-// Nov 28, 2026: "who's in voice" across the Discord bridge. A Discord voice channel can be paired
+// "who's in voice" across the Discord bridge. A Discord voice channel can be paired
 // with a voice nebula. No sound crosses over; each side sees who's in the other room:
 //
 //   Discord → Glofly: the Gateway's voice states (GUILD_CREATE has everyone already in voice,
 //     VOICE_STATE_UPDATE every join/leave/move) → VoiceNebulaState.discord on the voice nebula
 //     (sidebars on desktop, web and phones), sent with the usual constellation:voice event.
 //   Glofly → Discord: one message from the bot in the voice channel's own chat, edited in place
-//     ("On Glofly in #hangout: Chip and Riley"), with an "Open Glofly" link. Never a ping.
+// with an "Open Glofly" link. Never a ping.
 //
 // Everything here is in memory (who's in Discord voice right now) except the pairs and the id of
 // the bot's message. After a restart Discord sends GUILD_CREATE again, which fills it back in.

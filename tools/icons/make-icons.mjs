@@ -96,7 +96,7 @@ const DESIGNS = {
     )
   },
 
-  // Glofly Control (Chip's admin app, Oct 10): Twilight with a gold shield badge in the corner,
+  // Glofly Control: Twilight with a gold shield badge in the corner,
   // so it's easy to tell apart from Glofly on the taskbar and desktop.
   control(size) {
     const small = size <= 40

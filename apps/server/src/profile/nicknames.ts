@@ -2,7 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { db } from "../db";
 import { nicknames } from "../db/schema";
 
-// Nicknames (Oct 2026): a name you give someone that only you see ("johnnyboy" → "John").
+// Nicknames: a name you give someone that only you see ("johnnyboy" → "John").
 //
 // Rather than teaching every screen of every app (desktop, phones, older versions) about
 // nicknames, the server swaps them in: everything it sends you, over the API or the live

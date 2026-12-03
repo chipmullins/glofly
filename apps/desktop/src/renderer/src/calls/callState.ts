@@ -12,7 +12,7 @@ export type CallPhase = 'starting' | 'ringing' | 'connecting' | 'connected' | 'r
 
 /** The chat a call belongs to, as the call screens need it. */
 export type CallChat = {
-  /** "nebula" (2.0): a constellation's voice nebula (drop-in, nobody is rung) */
+  /** "nebula": a constellation's voice nebula (drop-in, nobody is rung) */
   kind: 'dm' | 'group' | 'nebula'
   /** Voice nebulas: which constellation and nebula (to open it, and report screen sharing) */
   nebula?: { constellationId: string; nebulaId: string }
@@ -63,7 +63,7 @@ export type CallsValue = {
   /** A ringing or ongoing call in this chat, if any (yours or not) */
   callIn: (conversationId: string) => Call | null
   /**
-   * Starts a call, or joins the one already going on in a group. `ring` (groups, 0.5.2): only
+   * Starts a call, or joins the one already going on in a group. `ring` (groups): only
    * these people are rung; the rest of the group can join.
    */
   start: (conversation: ConversationSummary, video: boolean, ring?: string[]) => void
@@ -91,7 +91,7 @@ export type CallsValue = {
   friends: PublicUser[]
   /** Moves a call you're in on another device to this one. */
   moveHere: () => void
-  /** 2.0: drops into a voice nebula (leaving any other call first). */
+  /** Drops into a voice nebula (leaving any other call first). */
   joinVoice: (chat: CallChat & { nebula: { constellationId: string; nebulaId: string } }) => void
   clearProblem: () => void
   /**

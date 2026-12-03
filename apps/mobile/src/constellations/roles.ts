@@ -31,7 +31,7 @@ export function outranks(c: ConstellationDetail, meId: string, userId: string): 
 export function roleLook(c: ConstellationDetail, userId: string): RoleLook {
   const member = c.members.find((m) => m.user.id === userId)
   if (!member) return null
-  // Communities round: a constellation's bot always shows BOT.
+  // A constellation's bot always shows BOT.
   if (member.user.tool) return { name: 'TOOL', color: '#ffb36b', badgeBg: hexA('#ffb36b', 0.16) }
   if (member.user.bot) return { name: 'BOT', color: '#7fd4e8', badgeBg: hexA('#7fd4e8', 0.16) }
   const role = topRole(c, userId)
@@ -81,7 +81,7 @@ export function activityOf(c: ConstellationDetail, m: ConstellationMember): { te
     if (v.sharing.includes(m.user.id)) return { text: `Streaming in ${n?.name ?? 'voice'}`, voice: true }
     return { text: `In ${n?.name ?? 'voice'}`, voice: true }
   }
-  // 0.7.5: the game and how long ("Rocket League · 42 min")
+  // The game and how long ("Rocket League · 42 min")
   if (m.playing) return { text: `${m.playing.name} · ${playingFor(m.playing.since)}`, voice: false }
   return m.activity ? { text: m.activity, voice: false } : null
 }
@@ -109,9 +109,9 @@ export function cantPost(c: ConstellationDetail, n: Nebula): { kind: 'timeout' |
     const who = top.length ? `${top[top.length - 1].name}s` : 'moderators'
     return { kind: 'readonly', text: `Only ${who} can post in #${n.name}` }
   }
-  // Communities round 2 (Night watch → Safety): the verification level.
+  // The verification level.
   if (c.me.verification) return { kind: 'readonly', text: c.me.verification }
-  // Communities round 2: a live stage with listener chat off (only speakers and stage managers post).
+  // A live stage with listener chat off (only speakers and stage managers post).
   const stage = n.kind === 'stage' ? c.stages?.find((s) => s.nebulaId === n.id) : undefined
   if (stage && !stage.listenerChat && !can(c, 'manageStages') && !stage.speakers.some((s) => s.userId === useSession.getState().user?.id)) return { kind: 'readonly', text: 'Only speakers can chat here while the stage is live.' }
   return null
@@ -126,7 +126,7 @@ export function sectionsOf(c: ConstellationDetail): { id: string; name: string |
     ...(loose.length ? [{ id: 'none', name: null, nebulas: loose }] : []),
     ...categories
       .map((cat) => ({ id: cat.id, name: cat.name, nebulas: c.nebulas.filter((n) => n.categoryId === cat.id).sort(byPos) }))
-      // 0.7.1: a category with no nebulas (or none you can see) isn't shown
+      // A category with no nebulas (or none you can see) isn't shown
       .filter((s) => s.nebulas.length > 0),
   ]
 }
@@ -148,7 +148,7 @@ export function gateLabel(c: ConstellationDetail, roleIds: string[] | undefined)
   return names.length === 1 ? names[0] : `${names[0]} +${names.length - 1}`
 }
 
-// ───────────── 4.2: @everyone, @here and @Role (approved board 30) ─────────────
+// ───────────── 4.2: @everyone, @here and @Role ─────────────
 
 export type MentionGroupRole = { id: string; name: string; kind: string; mentionable?: boolean; color: string; count: number }
 /** What a nebula's @ list and its messages need to know about group mentions. */

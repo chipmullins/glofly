@@ -89,7 +89,7 @@ final class GloflyNotifications: NSObject, UNUserNotificationCenterDelegate {
     let answer = UNNotificationAction(identifier: Self.answerAction, title: "Answer", options: [.foreground])
     let decline = UNNotificationAction(identifier: Self.declineAction, title: "Decline", options: [.destructive])
     center.setNotificationCategories([
-      // 0.8.0: a chat's notifications stack (the server gives each chat its own thread-id and its
+      // A chat's notifications stack (the server gives each chat its own thread-id and its
       // name as summary-arg): "3 new messages from Maya". Hidden previews say how many, not what.
       UNNotificationCategory(
         identifier: Self.messageCategory,

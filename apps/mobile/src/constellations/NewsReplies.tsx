@@ -15,7 +15,7 @@ import { flyIn } from './transition'
 import { placePaths } from './nav'
 import { ConstellationIcon, N } from './ui'
 
-// 0.12.1: Friends → Constellations. The nebulas with news for you (like Chats' "Constellations"
+// Friends → Constellations. The nebulas with news for you (like Chats' "Constellations"
 // rows), grouped by constellation, each with a quick reply so you can answer without flying into
 // the night side. A tap on the row still flies straight into that nebula.
 

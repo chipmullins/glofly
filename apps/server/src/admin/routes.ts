@@ -92,7 +92,7 @@ function timeZone(value: unknown): string {
   return "America/New_York";
 }
 
-// Usage & costs (Oct 27, 2026): this month's calls, data sent, phone users and stored files, with an
+// Usage & costs: this month's calls, data sent, phone users and stored files, with an
 // estimated bill (admin/usage.ts).
 adminRouter.get("/usage", async (_req, res) => {
   res.json(await usageReport());
@@ -266,7 +266,7 @@ adminRouter.get("/dashboard", async (req, res) => {
     },
     recentAccounts,
     recentActions,
-    // 0.8.2 (the phone's Home and desktop's Dashboard): calls happening now, Inbox replies to read,
+    // Calls happening now, Inbox replies to read,
     // Lockdown, the oldest open report, and the newest alerts.
     now: await happeningNow(),
   });
@@ -795,7 +795,7 @@ adminRouter.post("/invites", async (req, res) => {
       username: usernameSchema,
       displayName: displayNameSchema,
       addFriend: z.boolean().default(true),
-      // 0.4.0: a restricted (family-managed) account, set up with a parent's consent.
+      // A restricted (family-managed) account, set up with a parent's consent.
       restricted: z.boolean().default(false),
       note: noteSchema,
     })

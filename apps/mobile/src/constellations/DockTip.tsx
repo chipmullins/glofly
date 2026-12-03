@@ -6,7 +6,7 @@ import { Text } from '@/ui/kit'
 import { useHomeDock } from './HomeDock'
 import { N } from './ui'
 
-// 0.9.1: a one-time tip above the Constellations tab, so people find the nebula dock (hold the tab
+// A one-time tip above the Constellations tab, so people find the nebula dock (hold the tab
 // or swipe up on it). Shows once you're in a constellation and haven't opened the dock yet; it
 // goes for good when you tap "Got it" or open the dock any way.
 
