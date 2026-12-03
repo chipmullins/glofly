@@ -1,64 +1,140 @@
-# Glofly ✦
+<p align="center">
+  <img src="site/logo.svg" width="96" alt="Glofly logo">
+</p>
 
-**A messenger for you and your friends, nobody else.** Chat, call, watch videos together, run your own community, and now play 5e tabletop games, all in one app on every platform.
+<h1 align="center">Glofly</h1>
 
-**Live at [glofly.app](https://glofly.app)** · Windows · macOS · iPhone & iPad (App Store) · Android · Web ([chat.glofly.app](https://chat.glofly.app))
+<p align="center">A free messenger for you and your friends: chat, calls, communities and a tabletop for 5e games, all in one place.</p>
 
----
+<p align="center">
+  <a href="https://glofly.app"><b>glofly.app</b></a> ·
+  <a href="https://chat.glofly.app"><b>Open in the browser</b></a> ·
+  <a href="#how-it-works"><b>How it works</b></a>
+</p>
 
-## About this project
+<p align="center">
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20iOS%20%7C%20Android%20%7C%20Web-f7841f" alt="Platform: Windows, macOS, iOS, Android, Web">
+  <img src="https://img.shields.io/badge/price-free%2C%20no%20ads-3d2775" alt="Free, no ads">
+</p>
 
-I built Glofly solo, starting in October 2026. I designed and wireframed every screen myself before any code was written, chose the frameworks and the architecture (Electron, Expo, Express, Postgres, LiveKit, AWS), wrote the specs for each feature, tested on real devices, and ran every release. I used **Claude (Anthropic's AI) to help with development**, turning my designs and specs into code that I reviewed, tested and refined.
+## Why I built this
 
-It isn't a demo. It's a live product with real users, deployed on AWS, updated through versioned releases that keep older app versions working, and supported through my own admin tools.
+It always bugged me how much of Discord sits behind a paywall. Better stream quality, bigger uploads, using your emoji in other servers, a nicer profile: all of it costs extra. My friends and I also play D&D, and they wanted one place where we could chat and run the game, without paying for anything and without a tabletop site open in another tab.
 
-## Screenshots
+So I built Glofly. It's a messenger first, with chats, calls and communities, and nothing is locked behind a subscription. During a call you can open Campfire, a 5e tabletop, and play right there.
 
-![Chatting one-on-one in Glofly](docs/screenshots/chat.png)
+It's also the project I've wanted to build for a long time. A messenger touches almost every hard problem I wanted to learn: real-time delivery, voice and video, five platforms talking to one server, security, and shipping updates without breaking the versions people already have installed.
 
-| | |
-|---|---|
-| ![A group chat with reactions](docs/screenshots/group-chat.png) | ![A channel in a Constellation community](docs/screenshots/constellation.png) |
-| ![The Constellations home screen](docs/screenshots/constellations-home.png) | ![The sign-in screen](docs/screenshots/sign-in.png) |
+<p align="center">
+  <img src="docs/screenshots/chat.png" alt="Chatting one-on-one in Glofly">
+  <br><sub>The desktop app</sub>
+</p>
 
 ## What it does
 
-- **Messaging.** One-on-one and group chats with replies, reactions, edits, photos, files, voice messages, GIFs, link previews, polls, formatting, pinned messages, search and "send later."
-- **Voice & video calls.** One-on-one and group calls up to 25 people, screen sharing with computer sound, adding people mid-call, picture-in-picture, and ringing on the lock screen for phones.
+- **Chats.** One-on-one and group chats with replies, reactions, photos, files, voice messages, GIFs, polls, formatting, search and "send later."
+- **Calls.** Voice and video calls with up to 25 people, screen sharing with computer sound, and ringing on the lock screen for phones.
 - **Watch Together.** YouTube, Twitch, Vimeo and Kick kept in sync for everyone in a call.
-- **Constellations.** Communities of up to 25,000 members with roles and permissions, text, voice, forum, stage and announcement channels, moderation tools, custom emoji, events and onboarding.
-- **Campfire.** A 5e virtual tabletop inside calls: maps with fog of war, tokens, a character builder, dice everyone sees, initiative and range-checked attacks. *(In testing.)*
-- **Presence & social.** Online, Away, Do not disturb and Invisible; "what I'm playing"; profiles; friend invites; a Windows game overlay.
-- **Glofly Control.** A separate admin app for desktop and iPhone (more on it below).
-- **Platform.** A bot API, webhooks, "Sign in with Glofly" for my other apps, and a Discord bridge.
-
-## Glofly Control: the admin side
-
-Admin tools aren't hidden pages inside the main app. They're **two separate apps**, Glofly Control for desktop and for iPhone, with their own sign-in and much stricter security than a regular account.
-
-- **What it does.** Account support and data export, moderation and reports, a live dashboard of usage and growth, error reports from every app, cost alerts with a monthly budget, uptime tracking, and push alerts to my phone if the server goes down.
-- **Emergency controls.** "Pause Glofly" takes the service offline for maintenance. "Lockdown" stops new friend requests, joins and posts during an attack. "End all calls" does what it says.
-- **Two-factor sign-in.** Every admin sign-in needs a password plus a code from an authenticator app.
-- **Short sessions.** Desktop admin sessions last 60 minutes and only work from the network they started on. Admin access is also limited to approved IP addresses.
-- **Phone pairing.** An iPhone has to be paired once from desktop Control. After that, every request it sends is signed with a key that never leaves the phone. Phone sessions last 30 minutes, with Face ID to sign back in.
-- **Audit log.** Every admin action and sign-in is recorded. The database itself refuses to change or delete those records.
+- **Constellations.** Communities of up to 25,000 members with roles, text, voice, forum, stage and announcement channels, folders, moderation tools and custom emoji.
+- **Campfire.** A 5e tabletop inside calls: maps with fog of war, tokens, a character builder, shared dice and initiative. *(In testing.)*
+- **Connections.** A two-way Discord bridge (messages and who's in voice), Steam for "what I'm playing" and game time, Twitch and Kick live alerts, a bot API, and "Sign in with Glofly" for my other apps.
 
 ## Tech stack
 
-**At a glance:** TypeScript · React · React Native · Expo · Electron · Vite · Node.js · Express · PostgreSQL · Drizzle ORM · Redis · Socket.IO · LiveKit (WebRTC) · Swift · Kotlin · Docker · Caddy · AWS (EC2, RDS, S3) · GitHub Actions
+Everything is TypeScript. The server and all of the apps share one package of types and rules (`@glofly/shared`), so a change to the API shows up as a type error everywhere it matters.
 
-| Part | Built with |
-|---|---|
-| Server | Node.js, Express 5, TypeScript, PostgreSQL (Drizzle ORM), Redis, Socket.IO |
-| Calls | LiveKit (WebRTC) |
-| Desktop | Electron, React, Vite (Windows + signed and notarized macOS builds) |
-| Web | The desktop app's screens running in the browser, with a service worker and web push |
-| Phones | React Native (Expo, expo-router), with native Swift and Kotlin modules for push notifications, call ringing and audio |
-| Shared | One `@glofly/shared` package for the API types and rules every app agrees on |
-| Hosting | AWS (EC2, RDS, S3), Docker Compose, Caddy (HTTPS) |
-| CI | GitHub Actions: Mac builds, Android and iOS build checks |
+| Part | Tech | Why |
+|---|---|---|
+| **Server** | Node.js, Express 5, Socket.IO | One language with every app, and Socket.IO handles real-time delivery and reconnects. |
+| **Database** | PostgreSQL + Drizzle ORM, Redis | Postgres transactions keep messages consistent. Drizzle keeps queries typed and safe from SQL injection. Redis tracks who's online. |
+| **Calls** | LiveKit (WebRTC) | LiveKit Cloud keeps costs low today, and it's open source, so it can move onto my own servers later without changing the apps. |
+| **Desktop** | Electron + React + Vite | One codebase for Windows and Mac, with auto-updates on every launch. |
+| **Web** | The desktop screens in the browser | People can try Glofly without installing anything, with no second app to maintain. |
+| **Phones** | React Native (Expo), plus Swift and Kotlin | One codebase for iPhone and Android, and most fixes reach everyone the same day as over-the-air updates. Native code only where it has to be: push, call ringing and audio. |
+| **Hosting** | AWS (EC2, RDS, S3), Docker Compose, Caddy | One small server, a managed database with backups, and free automatic HTTPS. |
 
-## How it's organized
+## How it works
+
+```mermaid
+flowchart LR
+  D["<b>Desktop + web</b><br/>Electron / browser"] --> S
+  M["<b>Phones</b><br/>Expo (iPhone, Android)"] --> S
+  C["<b>Glofly Control</b><br/>admin apps"] --> S
+  S["<b>API server</b><br/>Express + Socket.IO"] --> P[("<b>PostgreSQL</b><br/>accounts, chats, communities")]
+  S --> R[("<b>Redis</b><br/>presence, rate limits")]
+  S --> F[("<b>S3</b><br/>photos, files")]
+  D -. calls .-> L["<b>LiveKit</b><br/>voice + video"]
+  M -. calls .-> L
+  S --> X["<b>Discord bridge</b><br/>bot + webhooks"]
+```
+
+**Sending a message.** The app sends an HTTP request. The server checks your session, your membership, the rate limit and the content, then saves the message in a database transaction and pushes it over Socket.IO to every member's private room, which reaches all their signed-in devices. Phones that aren't open get a push notification.
+
+**Permissions.** The server never trusts the app about who you are or what you can see. Every read and write checks membership on the server, and asking for a chat you're not in returns "not found," so changing an ID in a request reveals nothing.
+
+**Signing in.** Passwords are hashed with Argon2id. Each sign-in creates a random session token, and the server stores only a SHA-256 hash of it, so a database leak doesn't hand out working sessions. Two-step sign-in and QR-code sign-in are both available.
+
+**Presence.** Each device keeps a key alive in Redis with a heartbeat. A clean disconnect waits a few seconds before showing "offline," so a Wi-Fi blip doesn't make your status flicker.
+
+**Shipping safely.** Database migrations only ever add things, and the server keeps working with older app versions, since people update at different times. One command (`npm run release`) versions, tags and builds a release.
+
+## Glofly Control: the admin side
+
+Admin tools aren't hidden pages in the main app. They're two separate apps, Glofly Control for desktop and iPhone, with their own sign-in and stricter security than a normal account.
+
+- **What it does.** Account support, moderation and reports, a live dashboard of usage and costs, error reports from every app, uptime tracking, and push alerts to my phone if the server goes down.
+- **Emergency controls.** "Pause Glofly" for maintenance, "Lockdown" to stop new joins and posts during an attack, and "End all calls."
+- **Security.** Every admin sign-in needs a password plus an authenticator code, sessions are short and limited to approved networks, and the iPhone signs every request with a key that never leaves the phone.
+- **Audit log.** Every admin action is recorded, and the database itself refuses to change or delete those records.
+
+## Built to grow
+
+Glofly's user base is small today, but I made the expensive decisions early so it can grow without a rewrite:
+
+- **Big communities.** Constellations are load-tested at 25,000 members, with paged member lists and per-channel limits.
+- **Calls.** LiveKit can move from the cloud onto Glofly's own servers if cost calls for it.
+- **Other apps.** "Sign in with Glofly" already powers **Gloslate**, my app for roommates that tracks shared expenses.
+
+## Problems I ran into
+
+### Call layouts took the most trial and error
+
+This is the part of Glofly I rebuilt the most. The rules sound easy: cameras fill their box with no black bars, and a shared screen is never cropped, because people need to read it. Making that hold in a window of any size, on any monitor, took several rounds:
+
+- **Round 1: fill everything.** Every tile used `object-fit: cover`, and a shared screen read the video's real width and height to size its own box, so code and text stayed readable. It looked right on my test setup.
+- **Round 2: my 32" monitor broke it.** On my first real calls, the call panel stretched into a wide, short strip. Cameras set to "cover" got cropped down to a sliver of someone's face, and the people beside a shared screen turned into thin bands. The problem was that tiles were sized from the window, not from the space they actually had. The layouts use CSS container queries (`container-type: size` with `cqw` and `cqh` units), tiles never get wider than 16:9, and full-frame video is never more than twice as wide as it is tall.
+- **Round 3: the empty band.** The tiles were finally the right shape, but now there was dead space under them and the call buttons floated far below the video. Side-by-side, pinned and screen-share views now use `aspect-ratio` with the area's height as the limit, so the call shrinks to fit its tiles and the chat gets the rest of the window.
+- **Your own camera.** Your small self-view can be dragged anywhere and snaps to corners. Its spot is saved as a fraction of the free space (0 to 1 across and down), not in pixels, so it lands in the same place at any window size.
+- **Phones flickered.** On iPhone, group-call video went black for a moment every time the speaker changed. The floating picture-in-picture window followed whoever was talking, and moving it swapped that person's tile between two different native video views. Every tile now keeps one native view, picture-in-picture is just switched on and off, and it stays on one person while their camera is on.
+
+By the end, the layouts had their own automated tests that run a real call across several windows: 48 checks for two-person calls and 25 for groups, run at a 32" monitor's size and in a small 1000×700 window.
+
+### Discord showed everyone with the default picture
+
+The Discord bridge posts Glofly messages into Discord through a webhook, with each sender's name and photo. Discord kept showing its generic avatar instead. The webhook's `avatar_url` pointed at Glofly's normal photo route, which requires a signed-in session, so Discord's servers couldn't load it.
+
+Making photos public would have exposed everyone's pictures to anyone with the URL pattern. Instead, the bridge sends a URL like `/bridge/glofly-avatars/<user>/<version>/<signature>.png`, where the signature is an HMAC of the user and photo version with a key derived from the bot token. The server only serves it if the signature matches, only for that person's current photo, and always as a PNG. Change your photo and the old link stops working.
+
+### A stream title could ping a whole community
+
+Constellations can post a card when a streamer goes live, and the card includes the stream's title. That title comes from Twitch or Kick, so anyone could set it to "@everyone" and ping every member of a big community. Mentions are now never parsed from outside text. The only ping that goes out is the one the community's owner picked in settings, and it's limited to mentions that person is already allowed to use.
+
+## Run it locally
+
+Requires Node.js 22 and Docker.
+
+```bash
+npm install
+docker compose up -d                 # PostgreSQL + Redis
+cp .env.example .env                 # then fill in your values
+npm run db:migrate -w apps/server
+npm run dev -w apps/server           # API on http://localhost:4000
+npm run dev -w apps/desktop          # desktop app
+```
+
+Calls need a LiveKit project (the free LiveKit Cloud plan works). Without one, everything else still runs.
+
+## Project structure
 
 ```
 apps/
@@ -74,46 +150,12 @@ deploy/            Docker, Caddy and server setup
 site/              The glofly.app website
 ```
 
-## How a few key pieces work
+## Status
 
-**Signing in.** Passwords are hashed with Argon2id, and two-step sign-in by email or text and QR-code sign-in are both available. Each sign-in creates a random session token. The server stores only a SHA-256 hash of it, so a database leak doesn't hand out working sessions. Desktop and phones keep the token in the operating system's secure storage. The browser version uses an httpOnly cookie with CSRF protection.
+Glofly is live on every platform with real users, and it's where my friends and I play. I built it solo, starting in October 2026: I designed every screen, chose the architecture, wrote the specs, tested on real devices and ran every release. Next is the 1.0 release: a feature freeze, signed Windows builds and a round of real-world testing.
 
-**Permissions.** The server never trusts the app about who you are or what you can see. Every request is identified from its session, and every read or write checks membership on the server. Asking for a chat you're not in gets "not found," so changing an ID in a request reveals nothing.
-
-**Sending a message.** The app sends an HTTP request. The server checks your session, your membership, the rate limit and the content, then saves the message in a database transaction. It then pushes it over Socket.IO to every member's private room, which reaches all their signed-in devices. Phones that aren't open get a push notification.
-
-**Presence.** Each connected device keeps a key alive in Redis with a heartbeat. Idle devices count as Away. A clean disconnect waits a few seconds before showing "offline," so a Wi-Fi blip doesn't flicker your status. A crashed device is caught when its key expires.
-
-**Shipping safely.** Database migrations only add things, and the server keeps working with the previous app versions, since people update at different times. One command (`npm run release`) versions, tags and builds a release.
-
-**Getting updates to people.** The desktop app checks for an update every time it opens and installs it before the window appears. If it has been open for more than 4 hours, it asks the user to update. The web version always loads the newest release. On phones, most updates arrive over the air in the background, with no App Store or Play Store review. Only changes to native code need a new store build. That was one of the main reasons I chose React Native and Expo: one codebase for iPhone and Android, and fixes that reach everyone the same day.
-
-## Built to grow
-
-Glofly is sized for a small community today, but I made choices so it can grow without a rewrite.
-
-- **Big communities.** Constellations support up to 25,000 members, and I load-tested that. Messages go out to everyone in one pass, member lists load in pages, and per-channel limits stop any one community from slowing the server down.
-- **Calls.** Calls run on LiveKit Cloud today, which keeps costs low at this size. LiveKit is open source, so if usage or cost calls for it, it can move onto Glofly's own AWS servers without changing the apps.
-- **Text-message codes.** Two-step sign-in by text message is already built on AWS SNS. It's turned off until there's a paid AWS sending number, which is a short setup step, not new code. Email codes work today.
-- **Connecting other apps.** Glofly has a bot API, webhooks and a Discord bridge that links a Glofly community with a Discord server in both directions. "Sign in with Glofly" lets my other apps use Glofly accounts. The first is **Gloslate**, an app for roommates that tracks shared expenses and shows who owes whom.
-
-## Running it locally
-
-Requires Node.js 22 and Docker.
-
-```bash
-npm install
-docker compose up -d                 # PostgreSQL + Redis
-cp .env.example .env                 # then fill in your values
-npm run db:migrate -w apps/server
-npm run dev -w apps/server           # API on http://localhost:4000
-npm run dev -w apps/desktop          # desktop app
-```
-
-Calls need a LiveKit project (the free LiveKit Cloud plan works). Without one, everything else runs normally - just calls will not work.
-
----
-
-© 2026 Chip Mullins. All rights reserved. This repository is shared for review and isn't licensed for reuse.
+## Credits
 
 Campfire includes material from the System Reference Documents 5.1 and 5.2 by Wizards of the Coast LLC, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+© 2026 Chip Mullins. All rights reserved. This repository is shared for review and isn't licensed for reuse.
