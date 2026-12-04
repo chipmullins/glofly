@@ -1,6 +1,6 @@
 import { nicknamesFor } from "../profile/nicknames";
 import { and, eq, inArray, ne, sql } from "drizzle-orm";
-import { attachmentSummary, listNames, shortBody, type Attachment } from "@glofly/shared";
+import { attachmentSummary, bridgedText, listNames, shortBody, type Attachment, type BridgedFrom } from "@glofly/shared";
 import { db } from "../db";
 import { constellationMembers, constellations, conversationMembers, pushDevices, users } from "../db/schema";
 import { quietOrDnd } from "./quiet";
@@ -50,6 +50,8 @@ type NewMessage = {
   /** Reached by @everyone, @here or a role */
   groupMentions?: string[];
   attachments: Pick<Attachment, "kind" | "name" | "voice">[];
+  /** Copied from Discord by the bridge: the notification shows the Discord author, not the bot */
+  bridged?: BridgedFrom | null;
 };
 
 /** The notification for a new message, to everyone in the chat who should get one. */
@@ -372,7 +374,13 @@ async function notifyNebula(message: NewMessage, memberIds: string[]): Promise<v
     .where(eq(users.id, message.senderId));
   if (!c || !sender) return;
   const live = await liveSessions([...new Set(devices.map((d) => d.userId))]);
-  const text = (shortBody(message.body) || attachmentSummary(message.attachments)).slice(0, PREVIEW_MAX);
+  const bridged = message.bridged ?? null;
+  const text = (shortBody(bridgedText(message.body, bridged)) || attachmentSummary(message.attachments)).slice(0, PREVIEW_MAX);
+  // A bridged message reads like any other nebula message: the Discord author's name, no
+  // photo (the bot's would be wrong), and an id per author so Android doesn't merge them.
+  const from = bridged
+    ? { id: `discord:${bridged.name}`, name: bridged.name, avatar: "" }
+    : { id: sender.id, name: "", avatar: sender.avatarVersion ?? "" };
   const now = Date.now();
   const blocked = new Map<string, boolean>();
   const out: { device: Device; data: PushData }[] = [];
@@ -384,7 +392,7 @@ async function notifyNebula(message: NewMessage, memberIds: string[]): Promise<v
     if (!blocked.has(d.userId)) blocked.set(d.userId, await blockedEitherWay(d.userId, message.senderId));
     if (blocked.get(d.userId)) continue;
     const nicks = await nicknamesFor(d.userId).catch(() => undefined);
-    const senderName = nicks?.get(sender.id) ?? sender.displayName;
+    const senderName = bridged ? from.name : (nicks?.get(sender.id) ?? sender.displayName);
     const shown = d.preview ? text : "New message";
     // Android draws it as a conversation titled "#nebula · Constellation"; iPhone shows
     // "Name · #nebula" over "Constellation: text".
@@ -397,9 +405,9 @@ async function notifyNebula(message: NewMessage, memberIds: string[]): Promise<v
         chatKind: "group",
         chatTitle: `#${nebula.name} · ${c.name}`,
         groupPhoto: "",
-        senderId: sender.id,
+        senderId: from.id,
         senderName,
-        senderAvatar: sender.avatarVersion ?? "",
+        senderAvatar: from.avatar,
         title: `${senderName} · #${nebula.name}`,
         text: d.platform === "ios" ? `${c.name}: ${shown}` : shown,
         preview: d.preview ? "1" : "0",
