@@ -1,34 +1,23 @@
-# desktop
+# Glofly desktop
 
-An Electron application with React and TypeScript
+The Windows and Mac app: Electron + React + TypeScript, built with electron-vite. The same renderer
+also builds the browser version (`apps/web`).
 
-## Recommended IDE Setup
+- `src/main`: the main process (windows, notifications, auto-update, the game overlay, screen sound)
+- `src/preload`: the bridge the renderer uses (`window.glofly`), limited to listed routes
+- `src/renderer`: the app's screens
 
-- [VSCode](https://code.visualstudio.com/) + [ESLint](https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint) + [Prettier](https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode)
+## Scripts
 
-## Project Setup
+Run from the repo root with `-w apps/desktop`:
 
-### Install
+| Script | What it does |
+|---|---|
+| `npm run dev` | Starts the app against the local server (`http://localhost:4000`) |
+| `npm run second` | A second copy with its own profile, for testing calls and chats between two accounts |
+| `npm run typecheck` | Type-checks the main process and the renderer |
+| `npm run lint` | ESLint |
+| `npm run build:win` / `build:mac` | Installers for the live server |
+| `npm run updater-preview` | Shows the update-on-launch window on its own |
 
-```bash
-$ npm install
-```
-
-### Development
-
-```bash
-$ npm run dev
-```
-
-### Build
-
-```bash
-# For windows
-$ npm run build:win
-
-# For macOS
-$ npm run build:mac
-
-# For Linux
-$ npm run build:linux
-```
+Releases go through `npm run release` at the repo root, which versions, tags and builds everything.

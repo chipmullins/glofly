@@ -8,7 +8,7 @@ From the "Glofly 0.8 Round Mockups" canvas. I approved:
 - `Status.dc.html`: item 7, "Clear after" for the custom status.
 - `RoleNebulas.dc.html`: item 9, role-only nebulas (and categories).
 - `Templates.dc.html`: item 11, templates that also set roles, rules, welcome and accent.
-  my change (already in the file): "Start empty" at the top, then a small divider
+  One change I made (already in the file): "Start empty" at the top, then a small divider
   "Choose a premade template" above the other three.
 
 Keep the built screens matching these. They're Design-canvas component files (HTML with

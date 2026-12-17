@@ -1,7 +1,7 @@
-# Campfire: phase 1 spec (branch `campfire`)
+# Campfire: phase 1 spec
 
 Campfire is a virtual tabletop for 5e-style games inside Glofly calls, meant to replace Roll20 for a group
-that already hangs out on Glofly. Built on the `campfire` branch only: never merge into `dev` until it's ready. "Campfire" is a working name; never call it "D&D" or "Dungeons & Dragons" anywhere users see
+that already hangs out on Glofly. Phase 1 was built on its own branch and merged into the app in 0.11.0. "Campfire" is a working name; never call it "D&D" or "Dungeons & Dragons" anywhere users see
 (Wizards of the Coast trademarks). Say "5e" or "fifth edition rules".
 
 Approved look: the "Glofly Campfire (tabletop)" canvas, copied into `docs/design/campfire/*.dc.html`
@@ -9,7 +9,7 @@ Approved look: the "Glofly Campfire (tabletop)" canvas, copied into `docs/design
 Builder = map builder, Round = the animated combat round: attack → hit → damage → GM applies → bump/arrow
 → health bar drops). Keep screens matching those boards (dark call colors, Outfit + DM Sans).
 
-Follow CLAUDE.md in the repo for everything else (add-only migrations, older apps keep working, restricted
+Follow the repo's working notes (`CLAUDE.md`) for everything else (add-only migrations, older apps keep working, restricted
 family accounts, Lockdown, Pause gate, privacy policy for new data, shared code rules).
 
 ## Scope of phase 1

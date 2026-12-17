@@ -9,5 +9,4 @@ Electron + React + TypeScript, same stack and safety rules as `apps/desktop`.
 
 Before it can sign in, the server needs `ADMIN_KEY` (and on the live server `ADMIN_IPS`), and an
 admin made with `npm run admin:setup -w apps/server -- <username>` (live server:
-`docker compose exec -it server node dist/admin/setup.js <username>`). Full steps: the
-"Glofly Control" section of `glofly-going-live.md` in the Messenger project.
+`docker compose exec -it server node dist/admin/setup.js <username>`).
