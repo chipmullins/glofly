@@ -273,6 +273,8 @@ usersRouter.get("/search", searchLimiter, async (req, res) => {
         ),
         // Blocked users never appear, in either direction.
         sql`not exists (select 1 from ${blocks} where (${blocks.blockerId} = ${myId} and ${blocks.blockedId} = ${users.id}) or (${blocks.blockerId} = ${users.id} and ${blocks.blockedId} = ${myId}))`,
+        // 1.0.1 demo worlds: people only find others in their own world (everyone else: no demo).
+        sql`${users.demoWorld} is not distinct from (select u.demo_world from users u where u.id = ${myId})`,
       ),
     )
     .orderBy(

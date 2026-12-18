@@ -26,6 +26,8 @@ export type SignedInUser = {
    * Control), so the apps hide Add friend and Invite your friends. Missing = not restricted.
    */
   restricted?: boolean
+  /** 1.0.1: a demo account (Try the demo, or the App Store reviewer's). Older apps ignore it. */
+  demo?: { kind: 'visitor' | 'reviewer'; expiresAt: string | null }
 }
 
 export type LoginRequest = {
@@ -509,6 +511,8 @@ export type AccountDetails = {
   pendingEmail?: string | null
   /** A family-managed account (can't change its email or delete itself). */
   restricted?: boolean
+  /** 1.0.1: a demo account (the banner, and Settings hides what the demo can't do). */
+  demo?: import('./demo').DemoInfo
 }
 
 /** Settings → Account → Where you're signed in. */

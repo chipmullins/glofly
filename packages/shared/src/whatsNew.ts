@@ -13,6 +13,32 @@ export type WhatsNewEntry = { version: string; date: string; headline: string; i
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: '1.0.1',
+    date: '2026-12-18',
+    headline: 'Tidier trails, Discord voice messages, and a demo',
+    items: [
+      {
+        title: 'Trails, tidied up',
+        text: 'An open trail no longer hides under the window buttons, “Start a trail” is an icon like the other message buttons, and the message buttons now sit right next to the name and time. Messages from Discord show their Discord author in trails too.',
+        on: ['desktop', 'web']
+      },
+      {
+        title: 'Stop following a trail from the sidebar',
+        text: 'Hover a trail under its nebula and press × to stop following it and hide it from the sidebar.',
+        on: ['desktop', 'web']
+      },
+      {
+        title: 'Voice messages across the Discord bridge',
+        text: 'Voice messages now cross the Discord bridge both ways, and play with their waveform on each side.'
+      },
+      {
+        title: 'Try the demo',
+        text: 'Friends who want a look before signing up can press Try the demo on glofly.app for a private sample of Glofly that cleans itself up after a day.',
+        on: ['desktop', 'web']
+      }
+    ]
+  },
+  {
     // Every app. Desktop/web also get 0.12.4's notes under it; phones 0.12.3's if they missed them.
     version: '1.0.0',
     date: '2026-12-17',

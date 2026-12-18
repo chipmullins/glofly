@@ -87,7 +87,11 @@ async function kindOf(conversationId: string): Promise<"dm" | "group" | "nebula"
 // it and to apps that know Constellations. constellations/voice.ts listens for changes to update
 // everyone's sidebar ("Maya, Jacob and Sam in Campfire").
 type NebulaCallListener = (conversationId: string, callId: string) => void;
-let nebulaCallListener: NebulaCallListener | null = null;
+// `var` without a value: constellations/voice.ts may register before this module has finished
+// loading (an import cycle that only shows when a script, like demo/reviewer.ts, loads the
+// modules in another order than index.ts does), and a `let` isn't usable until then.
+// eslint-disable-next-line no-var
+var nebulaCallListener: NebulaCallListener | undefined;
 export function onNebulaCallChange(listener: NebulaCallListener): void {
   nebulaCallListener = listener;
 }

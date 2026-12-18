@@ -9,6 +9,8 @@ type Hooks = {
   onMessageChanged: (conversationId: string, userId: string, change: "edited" | "deleted") => Promise<void>;
   /** Any nebula message posted, edited or deleted (integrations/readers.ts: bridges with messages:read). */
   onNebulaMessage: (conversationId: string, messageId: string, change: "created" | "edited" | "deleted") => Promise<void>;
+  /** 1.0.1: a message someone typed in a DM, group or nebula (not a trail reply): demo/live.ts answers in demo worlds. */
+  onChatMessage: (conversationId: string, senderId: string, messageId: string, text: string) => Promise<void>;
 };
 
 const hooks: { [K in keyof Hooks]?: Hooks[K][] } = {};

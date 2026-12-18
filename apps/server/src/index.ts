@@ -10,6 +10,10 @@ import { chatToolsRouter, sendDueMessages } from "./messages/chatTools";
 import { authRouter } from "./auth/routes";
 import { accountRouter } from "./account/routes";
 import { purgeDeletedAccounts } from "./account/deletion";
+import { demoGuard } from "./demo/guard";
+import { demoRouter } from "./demo/routes";
+import { startDemoLife, sweepDemoCalls, sweepDemoLife } from "./demo/live";
+import { sweepDemoWorlds } from "./demo/cleanup";
 import { blocksRouter, friendsRouter, usersRouter } from "./friends/routes";
 // Shareable friend invite links (/friends/link, and the page glofly.app/i/<code>).
 import { friendLinkPageRouter, friendLinkRouter } from "./friends/links";
@@ -141,6 +145,9 @@ app.get("/status", async (_req, res) => {
 app.use(refuseWhilePaused(pausedPage));
 // Forum nebulas look like read-only text nebulas to apps from before forums.
 app.use(legacyForums);
+// 1.0.1 demo accounts: what they can't do (demo/guard.ts), and Try the demo itself.
+app.use(demoGuard);
+app.use(demoRouter);
 
 app.use("/auth/qr", qrAuthRouter);
 app.use("/auth", authRouter);
@@ -291,6 +298,7 @@ startReaderPushes();
 startLiveAlerts();
 startAnnouncements();
 startDiscordBridge();
+startDemoLife();
 
 connectRedis()
   .then(() => {
@@ -371,6 +379,11 @@ connectRedis()
     every(10 * 60_000, "Campfire cleanup", sweepDeletedCampaigns);
     every(60_000, "Campfire session reminders", sweepSessionReminders);
     every(6 * 60 * 60_000, "Unused live channels", () => sweepUnusedWatches(publicBase(`http://localhost:${PORT}`)));
+    // 1.0.1 demo worlds: the friends' presence and statuses, calls' time limit, and removing
+    // worlds whose 24 hours are up.
+    every(30_000, "Demo life", sweepDemoLife);
+    every(60_000, "Demo calls", sweepDemoCalls);
+    every(60 * 60_000, "Demo cleanup", sweepDemoWorlds);
     // Resolved reports are removed a year after they were resolved (hourly).
     const sweepReports = () =>
       purgeOldReports().catch((err) => console.error("Report cleanup failed", err));

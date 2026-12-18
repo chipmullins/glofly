@@ -22,6 +22,8 @@ const client = (): SESv2Client =>
 export const emailKind = useSes ? "Amazon SES" : "printed in this terminal";
 
 export async function sendEmail(email: Email): Promise<void> {
+  // 1.0.1 demo accounts have made-up addresses (demo/guard.ts): nothing is ever sent to them.
+  if (email.to.toLowerCase().endsWith("@demo.glofly.invalid")) return;
   // For testing what people see when Amazon refuses an email: EMAIL_TRANSPORT=fail.
   if (process.env.EMAIL_TRANSPORT === "fail") throw new Error("EMAIL_TRANSPORT=fail (testing)");
   if (!useSes) {

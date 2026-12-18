@@ -182,3 +182,24 @@ export async function gifById(id: string, userId: string): Promise<GifInfo | nul
   if (!RATINGS[await rating(userId)].has(one.rating)) return null;
   return one.gif;
 }
+
+/**
+ * 1.0.1 demo worlds: the first G-rated GIF GIPHY finds for a search (cached for a day), or null
+ * when GIFs aren't set up or GIPHY can't be reached (the demo then goes without one).
+ */
+export async function demoGif(q: string): Promise<GifInfo | null> {
+  if (!gifsConfigured) return null;
+  const cacheKey = `gifcache:v1:demo:${q.toLowerCase()}`;
+  const hit = await cached<GifInfo | { none: true }>(cacheKey);
+  if (hit) return "none" in hit ? null : hit;
+  const answer = await giphy("/gifs/search", { q, lang: "en", limit: "10", offset: "0", rating: "g", bundle: "messaging_non_clips" });
+  const body = (answer === "missing" ? null : answer) as { data?: GiphyItem[] } | null;
+  if (!body || !Array.isArray(body.data)) return null;
+  const gif =
+    body.data
+      .filter((item) => RATINGS.g.has(String(item.rating ?? "g").toLowerCase()))
+      .map(clean)
+      .find((g): g is GifInfo => g !== null) ?? null;
+  keep(cacheKey, gif ?? { none: true }, ONE_TTL);
+  return gif;
+}

@@ -263,8 +263,10 @@ export async function purgeDeletedAccounts(onlyUserId?: string): Promise<void> {
     await tellFriendsAndChats(user.id, friends, partners);
     // Sent after the removal went through (the address is only kept in memory until now).
     sendInBackground(deletionCompletedEmail(user));
-    console.log(
-      `Removed an account at the end of its ${DELETION_GRACE_DAYS} days.`,
-    );
+    // Demo accounts (1.0.1) go by the hundred: demo/cleanup.ts counts those itself.
+    if (!user.email.toLowerCase().endsWith("@demo.glofly.invalid"))
+      console.log(
+        `Removed an account at the end of its ${DELETION_GRACE_DAYS} days.`,
+      );
   }
 }

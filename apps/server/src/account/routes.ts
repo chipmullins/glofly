@@ -1,4 +1,5 @@
 import { Router, type Response } from "express";
+import { demoInfoFor } from "../demo/info";
 import { rateLimit } from "../rateLimit";
 import { and, desc, eq, gt, ne } from "drizzle-orm";
 import { z } from "zod";
@@ -70,8 +71,11 @@ accountRouter.get("/", async (_req, res) => {
     })
     .from(users)
     .where(eq(users.id, myId));
+  const demo = await demoInfoFor(myId);
   res.json({
     ...(row.restricted ? { restricted: true } : {}),
+    // 1.0.1 demo accounts: the banner (older apps ignore it).
+    ...(demo ? { demo } : {}),
     username: row.username,
     email: row.email,
     emailVerified: !!row.emailVerifiedAt,

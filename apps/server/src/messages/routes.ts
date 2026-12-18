@@ -1721,6 +1721,7 @@ conversationsRouter.post("/:id/messages", sendLimiter, async (req, res) => {
   // Replying means you've read everything before it ("Seen" is for DMs).
   if (chat.partner) await shareReadPosition(id.data, myId, chat.partner, inserted.createdAt);
   res.status(201).json({ message: mineCopy });
+  toolHook("onChatMessage", id.data, myId, inserted.id, text);
   // Phones: a notification for everyone else, and this chat's notification cleared on your others.
   // A lantern message's words stay in the chat (the notification just says there's one).
   inBackground(

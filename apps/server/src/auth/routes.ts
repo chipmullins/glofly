@@ -103,7 +103,7 @@ const TAKEN = {
  * own page, and only when the web app is on: anything else saying "web" is refused. Returns
  * null for the apps, "web" for the web app, or false after answering 403.
  */
-function webSignIn(req: Request, res: Response): "web" | null | false {
+export function webSignIn(req: Request, res: Response): "web" | null | false {
   if (!saysWeb(req)) return null;
   if (!webEnabled || !fromWebOrigin(req.headers)) {
     res.status(403).json({ error: "forbidden", message: "Glofly in a browser only works at its own address." });
@@ -430,9 +430,14 @@ authRouter.post("/forgot-password", forgotLimiter, (req, res) => {
 // GET /auth/me — who is this token signed in as?
 authRouter.get("/me", requireAuth, async (_req, res) => {
   const me = res.locals.user as { id: string };
-  const [row] = await db.select({ restricted: users.restricted }).from(users).where(eq(users.id, me.id));
-  // A family-managed account (the apps hide Add friend). Older apps ignore it.
-  const user = { ...res.locals.user, ...(row?.restricted ? { restricted: true } : {}) };
+  const [row] = await db.select({ restricted: users.restricted, demo: users.demo, demoExpiresAt: users.demoExpiresAt }).from(users).where(eq(users.id, me.id));
+  // A family-managed account (the apps hide Add friend), and 1.0.1 a demo account (the banner).
+  // Older apps ignore both.
+  const user = {
+    ...res.locals.user,
+    ...(row?.restricted ? { restricted: true } : {}),
+    ...(row?.demo ? { demo: { kind: row.demo, expiresAt: row.demoExpiresAt?.toISOString() ?? null } } : {}),
+  };
   // The web app: its CSRF value (it can't read the cookie), and the cookie renewed like the session.
   if (res.locals.viaCookie) {
     const token = res.locals.sessionToken as string;

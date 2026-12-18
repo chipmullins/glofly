@@ -12,7 +12,11 @@ export const pairIs = (a: string, b: string) => {
   return and(eq(friendships.userLow, p.userLow), eq(friendships.userHigh, p.userHigh));
 };
 
-/** True if either person has blocked the other. */
+/**
+ * True if either person has blocked the other. 1.0.1: people in different demo worlds (or one in
+ * a demo and one not) count as blocked too, so a demo never reaches anyone real or the other way
+ * round: requests, messages and groups all look like "not found".
+ */
 export async function blockedEitherWay(a: string, b: string): Promise<boolean> {
   const rows = await db
     .select({ blockerId: blocks.blockerId })
@@ -24,7 +28,16 @@ export async function blockedEitherWay(a: string, b: string): Promise<boolean> {
       ),
     )
     .limit(1);
-  return rows.length > 0;
+  if (rows.length > 0) return true;
+  return differentWorlds(a, b);
+}
+
+/** 1.0.1: one of them is in a demo world the other isn't in. */
+export async function differentWorlds(a: string, b: string): Promise<boolean> {
+  if (a === b) return false;
+  const rows = await db.select({ id: users.id, world: users.demoWorld }).from(users).where(inArray(users.id, [a, b]));
+  if (rows.length < 2) return false;
+  return (rows[0].world ?? null) !== (rows[1].world ?? null);
 }
 
 /** Everyone this person has blocked or been blocked by (2.0: typing in nebulas). */

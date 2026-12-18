@@ -36,6 +36,8 @@ export async function finishSignIn(res: Response, userId: string, login: Pending
       displayName: users.displayName,
       avatarVersion: users.avatarVersion,
       restricted: users.restricted,
+      demo: users.demo,
+      demoExpiresAt: users.demoExpiresAt,
     })
     .from(users)
     .where(eq(users.id, userId));
@@ -47,7 +49,10 @@ export async function finishSignIn(res: Response, userId: string, login: Pending
     avatarVersion: user.avatarVersion,
     // A family-managed account (the apps hide Add friend). Older apps ignore it.
     ...(user.restricted ? { restricted: true } : {}),
+    // 1.0.1 a demo account (the banner; older apps ignore it). GET /demo/me has the rest.
+    ...(user.demo ? { demo: { kind: user.demo, expiresAt: user.demoExpiresAt?.toISOString() ?? null } } : {}),
   }, status);
-  inBackground(noteSignIn(userId, login.deviceName, login.platform));
+  // No "new sign-in" email for demo accounts (they have no real address).
+  if (!user.demo) inBackground(noteSignIn(userId, login.deviceName, login.platform));
 }
 

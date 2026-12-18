@@ -187,6 +187,17 @@ export const users = pgTable(
       .$onUpdate(() => new Date()),
     // Folders on the constellations rail (shared cleanFolders; same on every device).
     constellationFolders: jsonb("constellation_folders").$type<ConstellationFolder[]>().notNull().default(sql`'[]'::jsonb`),
+    // ---- 1.0.1 demo accounts (migration 0070) ----
+    // "visitor": made by Try the demo (deleted with everything it made once demo_expires_at
+    // passes); "reviewer": the fixed App Store review account (reset, never expires). Null for
+    // everyone else. Demo accounts only ever see their own world (demo/guard.ts).
+    demo: text("demo").$type<"visitor" | "reviewer">(),
+    // The private world the account belongs to: Riley, Sam and their demo friends share one.
+    demoWorld: uuid("demo_world"),
+    // Who they are in it: "riley" (signed in by Try the demo), "sam" (the second window),
+    // "friend" (the demo friends, live.ts) or "maker" (the welcome from Chip).
+    demoRole: text("demo_role").$type<"riley" | "sam" | "friend" | "maker">(),
+    demoExpiresAt: timestamp("demo_expires_at", { withTimezone: true }),
   },
   (t) => [
     // "Chip" and "chip" count as the same username / email.
@@ -196,6 +207,9 @@ export const users = pgTable(
     index("users_status_text_expires_idx")
       .on(t.statusTextExpiresAt)
       .where(sql`${t.statusTextExpiresAt} is not null`),
+    // Demo worlds: who's in one, and the hourly cleanup.
+    index("users_demo_world_idx").on(t.demoWorld).where(sql`${t.demoWorld} is not null`),
+    index("users_demo_expires_idx").on(t.demoExpiresAt).where(sql`${t.demoExpiresAt} is not null`),
   ],
 );
 

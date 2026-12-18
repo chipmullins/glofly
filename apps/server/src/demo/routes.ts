@@ -1,0 +1,86 @@
+import { Router } from "express";
+import { and, count, eq, isNotNull } from "drizzle-orm";
+import { isDemoCode } from "@glofly/shared";
+import { db } from "../db";
+import { users } from "../db/schema";
+import { redis } from "../redis";
+import { demoInfoFor, demoJoinKey, samCodeFor } from "./info";
+import { rateLimit } from "../rateLimit";
+import { appVersionFrom, platformColumn, requireAuth } from "../auth/sessions";
+import { requireCurrentApp } from "../app-version";
+import { finishSignIn } from "../auth/finish";
+import { webSignIn } from "../auth/routes";
+import { createDemoWorld } from "./seed";
+import { noteDemoWorld } from "./live";
+
+// 1.0.1 Try the demo.
+//   POST /demo/start           → a new world; signs in as Riley (token, or the web app's cookie)
+//   POST /demo/join  { code }  → signs in as Sam (the link in Riley's banner opens this)
+//   GET  /demo/me              → { demo: DemoInfo | null } for the signed-in account
+// Mounted after the Pause gate (index.ts). Starting is limited per address and in total.
+
+export const demoRouter = Router();
+
+const HOURS = 24;
+/** Worlds that may exist at once (each is ~8 accounts); past this, Try the demo says to come back. */
+const MAX_WORLDS = Number(process.env.DEMO_MAX_WORLDS ?? 400);
+const startLimiter = rateLimit("demo:start", {
+  windowMs: 60 * 60 * 1000,
+  limit: 5,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: { error: "too_many_requests", message: "You've started a few demos already. Try again in an hour." },
+});
+const joinLimiter = rateLimit("demo:join", {
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: { error: "too_many_requests", message: "Slow down a little and try again." },
+});
+
+const loginFor = (req: Parameters<typeof webSignIn>[0], web: "web" | null) => ({
+  // A demo is one sitting: never "keep me signed in" past the day.
+  keepSignedIn: false,
+  deviceName: "Glofly demo",
+  appVersion: appVersionFrom(req.headers["x-glofly-version"]),
+  platform: web ?? platformColumn(req.headers["x-glofly-platform"]),
+  web,
+});
+
+demoRouter.post("/demo/start", requireCurrentApp, startLimiter, async (req, res) => {
+  const web = webSignIn(req, res);
+  if (web === false) return;
+  if (process.env.DEMO_OFF === "1") {
+    res.status(503).json({ error: "demo_off", message: "The demo is taking a break. Try again later." });
+    return;
+  }
+  const [{ n }] = await db.select({ n: count() }).from(users).where(and(eq(users.demo, "visitor"), isNotNull(users.demoExpiresAt), eq(users.demoRole, "riley")));
+  if (n >= MAX_WORLDS) {
+    res.status(503).json({ error: "demo_busy", message: "Lots of people are trying Glofly right now. Try the demo again in a little while." });
+    return;
+  }
+  const expiresAt = new Date(Date.now() + HOURS * 60 * 60 * 1000);
+  const world = await createDemoWorld("visitor", expiresAt);
+  await samCodeFor(world.worldId, world.samId, expiresAt);
+  await noteDemoWorld(world.worldId);
+  await finishSignIn(res, world.rileyId, loginFor(req, web), 201);
+});
+
+demoRouter.post("/demo/join", requireCurrentApp, joinLimiter, async (req, res) => {
+  const web = webSignIn(req, res);
+  if (web === false) return;
+  const code = req.body?.code;
+  const raw = isDemoCode(code) ? await redis.get(demoJoinKey(code)).catch(() => null) : null;
+  const found = raw ? (JSON.parse(raw) as { samId: string; worldId: string }) : null;
+  const [sam] = found ? await db.select({ id: users.id, world: users.demoWorld, expires: users.demoExpiresAt }).from(users).where(eq(users.id, found.samId)) : [];
+  if (!sam || sam.world !== found!.worldId || (sam.expires && sam.expires.getTime() <= Date.now())) {
+    res.status(404).json({ error: "not_found", message: "That demo has ended. Start a new one from glofly.app." });
+    return;
+  }
+  await finishSignIn(res, sam.id, loginFor(req, web));
+});
+
+demoRouter.get("/demo/me", requireAuth, async (_req, res) => {
+  res.json({ demo: await demoInfoFor((res.locals.user as { id: string }).id) });
+});
