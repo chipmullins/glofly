@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Glofly · Glow on. Say hi.</title>
-<meta name="description" content="Glofly is a free messenger for you and your friends: chats, group chats, voice and video calls, screen sharing, watching together and Constellations for your crew. No ads, no feeds, no algorithms. Invite your friends and you're connected the moment they join.">
+<meta name="description" content="Glofly is a free messenger for you and your friends: chats, group chats, voice and video calls, screen sharing, watching together, Constellations for your crew and a bridge to your Discord server. No ads, no feeds, no algorithms. Invite your friends and you're connected the moment they join.">
 <meta name="theme-color" content="#1b1036">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://glofly.app/">
@@ -21,8 +21,9 @@
 <link rel="stylesheet" href="/site.css">
 <style>
   /* Home page only. Layout: night-sky hero (headline left, the app right, the firefly flying in),
-     then What's new, Why Glofly, a peek at calls and phones, Invite your friends, the maker and
-     Constellations, and one last call to download. */
+     then What's new, Why Glofly, the Discord bridge, games, Constellations, Campfire, a peek at
+     calls and phones, more ways to hang out, Invite your friends, Download, the maker, and one
+     last call to download. */
 
   /* ---------- Hero ---------- */
   .hero { padding-block: 34px 120px; }
@@ -238,14 +239,6 @@
 
   /* ---------- Campfire (0.11) ---------- */
   .pill .pill-soft { color: var(--sky-muted); font-weight: 500; white-space: nowrap; }
-  .tag-testing { display: inline-block; vertical-align: middle; margin-left: 6px; font: 700 10.5px/1 var(--font-display); letter-spacing: 0.1em; text-transform: uppercase; color: #2a1406; background: #ffd08a; padding: 5px 8px; border-radius: 999px; }
-  .new-card { grid-template-columns: auto 2fr 1fr 1fr; }
-  .new-cf { text-decoration: none; color: #f3e6da; background: radial-gradient(ellipse 70% 90% at 15% 100%, rgba(255, 138, 31, 0.35), transparent 70%), #1f1714; }
-  .new-cf .new-ic { background: rgba(255, 179, 71, 0.18); color: var(--glow); }
-  .new-cf h3 { color: #fff; }
-  .new-cf p { color: #e5d6ca; }
-  .new-more { display: inline-block; margin-top: 6px; font: 700 14px/1 var(--font-display); color: var(--glow); }
-  .new-cf:hover .new-more { text-decoration: underline; }
   .cf-band { color: #f3e6da; background: radial-gradient(ellipse 55% 60% at 72% 50%, rgba(255, 138, 31, 0.22), transparent 70%), linear-gradient(180deg, #1f1410 0%, #140f0d 100%); }
   .cf-grid { display: grid; grid-template-columns: 1fr 1.05fr; gap: 56px; align-items: center; }
   .cf-kick { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
@@ -288,20 +281,106 @@
   .cf-die { flex: none; width: 46px; height: 46px; display: grid; place-items: center; background: var(--glow); color: #2a1406; font: 800 20px/1 var(--font-display); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
   .cf-credit { margin-top: 40px; font-size: 12px; line-height: 1.6; color: #9c897c; }
   @media (max-width: 1060px) {
-    .new-card { grid-template-columns: repeat(2, 1fr); }
-    .new-cf { grid-column: 1 / -1; }
-    .new-item.new-cf + .new-item { border-left: 0; border-top: 1px solid var(--line); }
-    .new-item:nth-of-type(3) { border-left: 1px solid var(--line); border-top: 1px solid var(--line); }
     .cf-grid { grid-template-columns: 1fr; }
   }
   @media (max-width: 600px) {
-    .new-card { grid-template-columns: 1fr; }
-    .new-item:nth-of-type(3) { border-left: 0; }
     .cf-points { grid-template-columns: 1fr; }
     .cf-map { height: 420px; transform-origin: top left; }
     .cf-turns { width: 160px; top: 14px; right: 12px; }
     .cf-room.r3, .cf-fog { display: none; }
   }
+
+  /* ---------- What's new (1.0) ---------- */
+  .new-card { grid-template-columns: auto 1.35fr 1fr 1fr 1fr; }
+  a.new-item { text-decoration: none; color: inherit; }
+  a.new-item:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .new-feat { border-radius: 0; background: radial-gradient(ellipse 80% 100% at 10% 100%, rgba(181, 124, 255, 0.3), transparent 70%), var(--night); }
+  .new-feat + .new-item { border-left: 0; }
+  .new-feat .new-ic { background: rgba(255, 179, 71, 0.18); color: var(--glow); }
+  .new-feat h3 { color: #fff; }
+  .new-feat p { color: var(--sky-muted); }
+  .new-more { display: inline-block; margin-top: 8px; font: 700 14px/1 var(--font-display); color: var(--glow); }
+  @media (min-width: 1061px) { .new-card { overflow: hidden; } }
+  @media (max-width: 1060px) {
+    .new-card { grid-template-columns: repeat(2, 1fr); overflow: hidden; }
+    .new-card .new-item { border-left: 0; border-top: 1px solid var(--line); }
+    .new-card .new-item.i1 { border-top: 0; }
+    .new-card .new-item.i2 { border-top: 0; border-left: 1px solid var(--line); }
+    .new-card .new-item.i4 { border-left: 1px solid var(--line); }
+  }
+  @media (max-width: 600px) {
+    .new-card { grid-template-columns: 1fr; }
+    .new-card .new-item.i2, .new-card .new-item.i4 { border-left: 0; }
+    .new-card .new-item.i2 { border-top: 1px solid var(--line); }
+  }
+
+  /* ---------- The Discord bridge ---------- */
+  .br-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 56px; align-items: center; }
+  @media (max-width: 960px) { .br-grid { grid-template-columns: 1fr; gap: 40px; } }
+  .br-copy { min-width: 0; }
+  .br-points { margin: 26px 0 30px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px; }
+  .br-points li { display: flex; gap: 12px; font-size: 17px; line-height: 1.5; color: var(--muted); }
+  .br-points li b { color: var(--ink); }
+  .br-points svg { flex: none; width: 22px; height: 22px; margin-top: 2px; fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .br-pair { min-width: 0; display: flex; gap: 14px; align-items: stretch; }
+  .br-win { flex: 1; min-width: 0; padding: 18px; border-radius: 18px; display: flex; flex-direction: column; gap: 14px; font-size: 14px; line-height: 1.45; }
+  .br-title { font: 700 15px/1.2 var(--font-display); }
+  .br-time { font-size: 12px; opacity: 0.7; }
+  .br-voice { margin-top: auto; padding: 10px 12px; border-radius: 10px; font-size: 13px; }
+  .br-dc { background: #313338; color: #dbdee1; }
+  .br-dc b, .br-dc .br-title { color: #f2f3f5; }
+  .br-dc .br-voice { background: #2b2d31; }
+  .br-app { font-size: 10px; font-weight: 700; background: #5865f2; color: #fff; padding: 1px 5px; border-radius: 4px; }
+  .br-gf { background: var(--white); border: 1px solid var(--line); box-shadow: 0 14px 40px -20px rgba(36, 23, 15, 0.35); }
+  .br-gf .br-voice { background: var(--sand); border: 1px solid var(--line); }
+  .br-tag { font: 700 11px/1 var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; color: #5865f2; }
+  .br-link { align-self: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--night); display: grid; place-items: center; }
+  .br-link svg { width: 22px; height: 22px; fill: none; stroke: var(--glow); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  @media (max-width: 560px) { .br-pair { flex-direction: column; } .br-link { transform: rotate(90deg); } }
+
+  /* ---------- Games ---------- */
+  .games-band { position: relative; overflow: hidden; }
+  .games-band .wrap { position: relative; z-index: 1; }
+  .games-band h2.big { color: var(--sky-ink); max-width: 16em; }
+  .games-band .lede-2 { color: var(--sky-muted); }
+  .games-band .kicker { color: var(--glow-pale); }
+  .games-grid { margin-top: 40px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+  @media (max-width: 1060px) { .games-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .games-grid { grid-template-columns: 1fr; } }
+  .game-card { padding: 26px; border-radius: 20px; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--night-line); display: flex; flex-direction: column; gap: 10px; }
+  .game-tag { font: 700 12.5px/1.3 var(--font-display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--glow-pale); }
+  .game-card h3 { margin: 0; font: 700 21px/1.2 var(--font-display); color: var(--sky-ink); }
+  .game-card p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--sky-muted); }
+  .games-credit { margin: 22px 0 0; font-size: 12px; color: var(--sky-muted); opacity: 0.8; }
+
+  /* ---------- Constellations: more ---------- */
+  .cx-row { margin-top: 18px; display: grid; grid-template-columns: 1.5fr 1fr; gap: 18px; }
+  @media (max-width: 960px) { .cx-row { grid-template-columns: 1fr; } }
+  .cx-looks, .cx-watch { min-width: 0; padding: 28px; border-radius: 24px; display: flex; flex-direction: column; gap: 12px; }
+  .cx-looks { background: var(--white); border: 1px solid var(--line); }
+  .cx-watch { background: var(--night); color: var(--sky-ink); }
+  .cx-row h3, .cx-grid h3 { margin: 0; font: 700 22px/1.2 var(--font-display); letter-spacing: -0.01em; }
+  .cx-looks p, .cx-grid p { margin: 0; font-size: 16px; line-height: 1.55; color: var(--muted); }
+  .cx-watch p { margin: 0; font-size: 16px; line-height: 1.55; color: var(--sky-muted); }
+  .cx-watch ul { margin: 4px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .cx-watch li { display: flex; align-items: center; gap: 10px; font-size: 15px; }
+  .cx-watch li::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--glow-pale); box-shadow: 0 0 8px 2px rgba(var(--glow-rgb), 0.6); }
+  .cx-swatches { margin-top: 6px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 520px) { .cx-swatches { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .cx-swatches div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .cx-swatches i { display: block; height: 84px; border-radius: 14px; margin-bottom: 4px; }
+  .cx-swatches b { font-size: 14px; }
+  .cx-swatches small { font-size: 12.5px; color: var(--muted); }
+  .sw-ember { background: linear-gradient(160deg, #2a1c17, #120c0a); }
+  .sw-glow { background: radial-gradient(ellipse at 30% 0%, #242c6c, #161c4a 50%, #11163c); }
+  .sw-galaxy { background: radial-gradient(circle at 70% 30%, rgba(255, 181, 71, 0.35), transparent 40%), radial-gradient(ellipse at 30% 0%, #343e8c, #161c4a 55%, #0b0e2a); }
+  .sw-day { background: linear-gradient(160deg, #fffaf5, #f7f0e9); box-shadow: inset 0 0 0 1px var(--line); }
+  .cx-grid { margin-top: 18px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+  @media (max-width: 1060px) { .cx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .cx-grid { grid-template-columns: 1fr; } }
+  .cx-grid article { min-width: 0; padding: 24px; border-radius: 20px; background: var(--sand); display: flex; flex-direction: column; gap: 8px; }
+  .cx-grid h3 { font-size: 19px; }
+  .cx-grid p { font-size: 15px; }
 </style>
 </head>
 <body>
@@ -318,10 +397,10 @@
       <nav class="nav" aria-label="Site">
         <a href="#why">Why Glofly</a>
         <a href="#constellations">Constellations</a>
+        <a href="#bridge">Discord bridge</a>
+        <a href="#games">Games</a>
         <a href="#campfire">Campfire</a>
-        <a href="/features">Screenshots</a>
         <a href="#download">Download</a>
-        <a href="#about">About</a>
       </nav>
       <details class="dl">
         <summary>Download <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
@@ -342,7 +421,7 @@
             <span class="dl-ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span>
             <span><b>iPhone and iPad <span class="tag">New</span></b><small>Free on the App Store</small></span>
           </a>
-          <a class="dl-item" href="/android"><span class="dl-ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span><span><b>Android <span class="tag">New</span></b><small>Early access download</small></span></a>
+          <a class="dl-item" href="/android"><span class="dl-ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span><span><b>Android <span class="tag">New</span></b><small>Android 8 or newer</small></span></a>
         </div>
       </details>
     </div>
@@ -381,9 +460,9 @@
 
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <a class="pill" href="#campfire"><b>Introducing</b> <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-7.5z"/><path d="M5 21h14"/></svg> Campfire, a 5e tabletop inside your calls <span class="pill-soft">· In testing</span></a>
+        <a class="pill" href="#bridge"><b>Glofly 1.0</b> <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7h8a4 4 0 0 1 0 8h-1"/><path d="M16 17H8a4 4 0 0 1 0-8h1"/></svg> Out now, with a bridge to your Discord server</a>
         <h1><span>Glow on.</span><span>Say hi.</span><span class="glofly">Glofly.</span></h1>
-        <p class="lede">The messenger for <b>you and your friends</b>, nobody else. Chat one-on-one or in groups, jump on a voice or video call with one click, watch videos together, give your crew its own Constellation, and now pull up a chair at Campfire. No ads, no feeds, just your people.</p>
+        <p class="lede">The messenger for <b>you and your friends</b>, nobody else. Chats, calls in one click, Constellations for your whole crew, a 5e table inside your calls, and a bridge to the Discord server you already have. No ads, no feeds, nothing to pay for.</p>
         <div class="btns">
           <a class="btn glow" href="/download">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5.2 10.4 4v7.3H3zm0 13.6 7.4 1.2v-7.2H3zm8.4 1.4L21 21.6v-8.8h-9.6zm0-16.4v7.5H21V2.4z"/></svg>
@@ -531,18 +610,22 @@
   <section class="new" aria-labelledby="new-title">
     <div class="wrap">
       <div class="new-card">
-        <div class="new-label"><b id="new-title">What's new</b><span>Out now</span></div>
-        <a class="new-item new-cf" href="#campfire">
-          <span class="new-ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-7.5z"/><path d="M5 21h14"/></svg></span>
-          <div><h3>Introducing Campfire <span class="tag-testing">In testing</span></h3><p>A virtual tabletop for 5e inside your Glofly calls: maps, tokens, dice everyone sees, and fights that keep their own turn order.</p><span class="new-more">See how it works →</span></div>
+        <div class="new-label"><b id="new-title">Glofly 1.0</b><span>Out now</span></div>
+        <a class="new-item new-feat i1" href="#bridge">
+          <span class="new-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h8a4 4 0 0 1 0 8h-1"/><path d="M16 17H8a4 4 0 0 1 0-8h1"/></svg></span>
+          <div><h3>The Discord bridge</h3><p>Pair your Discord channels with nebulas. Messages, pictures and who's in voice go both ways.</p><span class="new-more">How it works →</span></div>
         </a>
-        <div class="new-item">
-          <span class="new-ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 3-6 6-6s6 2.5 6 6"/><path d="M15 15c3 0 6 2 6 5"/></svg></span>
-          <div><h3>Bigger Constellations</h3><p>Stages, announcements, custom emoji and room for up to 25,000 people.</p></div>
+        <div class="new-item i2">
+          <span class="new-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></span>
+          <div><h3>A fresh look</h3><p>Four looks for Constellations, folders for your communities, and a sidebar with everything in one place.</p></div>
         </div>
-        <div class="new-item">
-          <span class="new-ic"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
-          <div><h3>Night watch</h3><p>Reports, raid protection and a mod log to keep your community kind.</p></div>
+        <a class="new-item i3" href="#games">
+          <span class="new-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="12" rx="4"/><path d="M7 11v4M5 13h4M15.5 12.5h.01M18 14h.01"/></svg></span>
+          <div><h3>Your games, connected</h3><p>Link Steam, Twitch and Kick. Show what you're playing and tell friends when you go live.</p></div>
+        </a>
+        <div class="new-item i4">
+          <span class="new-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg></span>
+          <div><h3>A cleaner phone app</h3><p>A floating dock, chats without bubbles, and Constellations one tap away.</p></div>
         </div>
       </div>
     </div>
@@ -602,15 +685,61 @@
     </div>
   </section>
 
+  <section class="section br-section" id="bridge" aria-labelledby="br-title">
+    <div class="wrap br-grid">
+      <div class="br-copy">
+        <span class="kicker">The Discord bridge</span>
+        <h2 class="big" id="br-title">Move to Glofly without leaving anyone behind.</h2>
+        <p class="lede-2">Your community lives on Discord. Add the Glofly Bridge to your server and pair its channels with nebulas. People who switch chat on Glofly, people who don't stay on Discord, and everyone still talks in the same conversation.</p>
+        <ul class="br-points">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg><span><b>Messages both ways,</b> with everyone's name and picture, plus photos and files.</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg><span><b>See who's in voice</b> on both sides, so nobody sits in an empty room.</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg><span><b>Set up in a minute.</b> Glofly matches channels to nebulas by name, and new Discord channels pair themselves.</span></li>
+        </ul>
+        <div class="btns"><a class="btn solid" href="#download">Get Glofly and bridge your server</a></div>
+      </div>
+      <div class="br-pair" role="img" aria-label="A Discord channel and a Glofly nebula side by side, showing the same conversation">
+        <div class="br-win br-dc" aria-hidden="true">
+          <div class="br-title">Discord · # general</div>
+          <div><b>Vayner</b> <span class="br-time">9:12 PM</span><br>who's hopping on tonight?</div>
+          <div><b>Riley Carter</b> <span class="br-app">APP</span> <span class="br-time">9:13 PM</span><br>me! starting Campfire in a sec</div>
+          <div class="br-voice">On Glofly in Lounge: Riley and Maya</div>
+        </div>
+        <span class="br-link" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9h14l-3-3M20 15H6l3 3"/></svg></span>
+        <div class="br-win br-gf" aria-hidden="true">
+          <div class="br-title">Glofly · # general</div>
+          <div><b>Vayner</b> <span class="br-tag">Discord</span> <span class="br-time">9:12 PM</span><br>who's hopping on tonight?</div>
+          <div><b>Riley Carter</b> <span class="br-time">9:13 PM</span><br>me! starting Campfire in a sec</div>
+          <div class="br-voice"><b>Lounge</b> · On Discord: Vayner</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section games-band sky" id="games" aria-labelledby="games-title">
+    <div class="fireflies" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="wrap">
+      <span class="kicker">Made for gaming nights</span>
+      <h2 class="big" id="games-title">Your games, your streams, your servers. Connected.</h2>
+      <p class="lede-2">Link the accounts you already use in Settings → Connections. You sign in on their own pages, and Glofly never keeps your passwords.</p>
+      <div class="games-grid">
+        <article class="game-card"><span class="game-tag">Steam</span><h3>What you play, and for how long</h3><p>Your Steam games and hours fill My games, and friends see what you're playing.</p></article>
+        <article class="game-card"><span class="game-tag">Twitch · Kick · YouTube</span><h3>Tell everyone when you go live</h3><p>Friends get a card and a notification, and Constellations can post your streams in a nebula. Watch together right from the alert.</p></article>
+        <article class="game-card"><span class="game-tag">FiveM · RedM · Minecraft</span><h3>Your community's game server</h3><p>Link a server to your Constellation, and its roles decide who gets in. Players link once with a six-digit code.</p></article>
+        <article class="game-card"><span class="game-tag">Windows</span><h3>An overlay on top of your game</h3><p>See your call and messages without leaving the game, use push to talk, and share a screen with just the game's sound.</p></article>
+      </div>
+      <p class="games-credit">Game info by IGDB.</p>
+    </div>
+  </section>
 
   <section class="section const-band" id="constellations" aria-labelledby="const-title">
     <div class="wrap">
       <div class="sky const-sky">
         <div class="fireflies" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <div>
-          <span class="kicker">New · Constellations</span>
+          <span class="kicker">Constellations</span>
           <h2 class="big" id="const-title">Your crew's own corner of the <em>night sky</em>.</h2>
-          <p class="lede-2">Make a Constellation for your gaming crew, your club or your class. Every topic gets its own nebula, and voice nebulas are always open to drop into.</p>
+          <p class="lede-2">Make one for five friends or a community of 25,000: your gaming crew, your club or your class. Every topic gets its own nebula, and voice nebulas are always open to drop into.</p>
           <ul class="starlist">
             <li><span><b>Nebulas for every topic</b>, sorted into categories, with replies, polls and pins</span></li>
             <li><span><b>Voice nebulas</b> to drop into any time, with video, screen share and Watch together. Nobody gets rung.</span></li>
@@ -624,12 +753,39 @@
           <div class="phone real" role="img" aria-label="The Campfire voice nebula on a phone, with five friends inside"><img src="/shots/p-voice-lobby.webp" alt=""></div>
         </div>
       </div>
+      <div class="cx-row">
+        <div class="cx-looks">
+          <h3>Pick a look. Group them in folders.</h3>
+          <p>Four looks for the Constellations side, chosen on each device. Drag one constellation onto another to make a folder.</p>
+          <div class="cx-swatches">
+            <div><i class="sw-ember" aria-hidden="true"></i><b>Ember night</b><small>The default</small></div>
+            <div><i class="sw-glow" aria-hidden="true"></i><b>Night Glow</b><small>Deep indigo</small></div>
+            <div><i class="sw-galaxy" aria-hidden="true"></i><b>Night Glow Galaxy</b><small>With a galaxy glow</small></div>
+            <div><i class="sw-day" aria-hidden="true"></i><b>Daylight</b><small>Light and warm</small></div>
+          </div>
+        </div>
+        <div class="cx-watch">
+          <h3>Night watch keeps it kind</h3>
+          <p>Reports, raid protection, a mod log, ban reasons with appeals, and Lockdown for the worst nights.</p>
+          <ul>
+            <li>Verification for new members</li>
+            <li>A cap on mass mentions</li>
+            <li>Welcome steps and rules on joining</li>
+          </ul>
+        </div>
+      </div>
+      <div class="cx-grid">
+        <article><h3>Stages and announcements</h3><p>Host a talk with speakers and a listening crowd, and post news that other constellations can follow.</p></article>
+        <article><h3>Threads and forums</h3><p>Take a side conversation into a thread, or make a forum nebula where every question gets its own post.</p></article>
+        <article><h3>Your own emoji and stickers</h3><p>Every constellation can add its own, and members use them inside it. No subscription needed.</p></article>
+        <article><h3>Built-in tools and bots</h3><p>Tickets, welcome messages, role buttons and giveaways, ready to switch on. Or bring your own bot with an API key.</p></article>
+      </div>
     </div>
   </section>
   <section class="section cf-band" id="campfire" aria-labelledby="cf-title">
     <div class="wrap cf-grid">
       <div class="cf-copy">
-        <div class="cf-kick"><span class="kicker">Introducing Campfire</span><span class="tag-testing">In testing</span></div>
+        <div class="cf-kick"><span class="kicker">Campfire</span></div>
         <h2 class="big" id="cf-title">Your 5e table, <em>right inside the call.</em></h2>
         <p class="lede-2">Campfire is a virtual tabletop built into Glofly. Start a call, light the campfire, and your group is at the table: a map, everyone's tokens, dice the whole party sees and fights that keep their own turn order. No second app, no extra tab, no screen sharing a map.</p>
         <ul class="cf-points">
@@ -641,7 +797,7 @@
         <div class="btns">
           <a class="btn glow" href="#download">Get Glofly and try it</a>
         </div>
-        <p class="cf-note"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16h.01"/></svg><span><b>Campfire is in testing.</b> It's free and in every Glofly app now, with rough edges we're still sanding down. Run into one? Tell us at <a href="mailto:support@glofly.app">support@glofly.app</a>.</span></p>
+        <p class="cf-note"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg><span>Campfire is free and in every Glofly app: Windows, Mac, your browser, iPad and phones.</span></p>
       </div>
       <figure class="cf-table" role="img" aria-label="A Campfire table: a dungeon map with the party's tokens, a goblin taking a hit, the turn order and a dice roll">
         <div class="cf-map" aria-hidden="true">
@@ -765,7 +921,7 @@
         <h2 class="big" id="invite-title">Glofly is better with your friends. Bring them along.</h2>
         <p class="lede-2">Send an invite straight from the app. No codes to copy, no searching for usernames. They join, and you're already friends.</p>
         <ol class="steps">
-          <li><h3>Download Glofly and sign in</h3><p>It's free on Windows, Mac and in your browser.</p></li>
+          <li><h3>Download Glofly and sign in</h3><p>It's free on Windows, Mac, iPhone, iPad, Android and in your browser.</p></li>
           <li><h3>Open Add friend and type their email</h3><p>Press <code>Send invite</code>. They get an email from you with a link to join.</p></li>
           <li><h3>They join, you're friends</h3><p>The moment they make their account, you're connected and Glofly lets you know.</p></li>
         </ol>
@@ -845,7 +1001,7 @@
               <h2 id="maker-title">Chip Mullins</h2>
             </div>
           </div>
-          <p>Glofly started as a simple idea: a messenger that feels <b>warm, quick and a little bit magical</b>. It's built and run by one person, and every tester's feedback shapes what comes next.</p>
+          <p>Glofly started as a simple idea: a messenger that feels <b>warm, quick and a little bit magical</b>. It's built and run by one person, and what people tell me shapes what comes next.</p>
           <p>If something's missing or broken, tell me at <a href="mailto:support@glofly.app" style="color:var(--glow-pale)">support@glofly.app</a>. I read every message.</p>
           <span class="signoff">Thanks for flying with us. ✨</span>
         </div>
