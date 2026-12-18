@@ -92,6 +92,7 @@ import {
 import { CallProvider } from '../calls/CallContext'
 import UpdateBar from '../components/UpdateBar'
 import ConfirmEmailBar from '../components/ConfirmEmailBar'
+import { DemoBar } from '../components/DemoBar'
 import { WebNotifyBar } from '../components/WebNotifications'
 import type { CallsValue } from '../calls/callState'
 import { CallFloat, CallStrip } from '../components/CallPanel'
@@ -572,8 +573,9 @@ export default function MainScreen({
   /** The welcome flow, once, for an account made on this device (lib/welcome.ts) */
   const [welcoming, setWelcoming] = useState(() => welcomeFlowPending(user.id))
   // "What's new" once after an update (a brand-new account gets the welcome flow instead).
+  // A demo (1.0.1) starts with Chip's welcome message instead: no "What's new" there either.
   const [whatsNew, setWhatsNew] = useState(() =>
-    welcomeFlowPending(user.id) ? [] : pendingWhatsNew()
+    welcomeFlowPending(user.id) || user.demo ? [] : pendingWhatsNew()
   )
   useEffect(() => {
     if (welcomeFlowPending(user.id)) markWhatsNewSeen()
@@ -2337,6 +2339,7 @@ export default function MainScreen({
           </button>
           {/* One bar at a time, most important first (MainScreen.css .top-banners). */}
           <div className="top-banners">
+            {user.demo && <DemoBar fallback={user.demo} />}
             <AnnouncementBar announcement={announcement} />
             <UpdateBar />
             <ConfirmEmailBar

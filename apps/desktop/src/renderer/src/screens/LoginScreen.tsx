@@ -4,6 +4,7 @@ import wordmarkImg from '../assets/glofly-wordmark.png'
 import type { SignedInUser } from '../../../preload/api-types'
 import { QrSignIn, TwoStepForm, type TwoStepInfo } from './LoginExtras'
 import './LoginScreen.css'
+import '../components/DemoBar.css'
 
 export type LoginDetails = {
   identifier: string
@@ -29,6 +30,8 @@ type LoginScreenProps = {
   busy?: boolean
   /** Shown above the form, e.g. after deleting an account. */
   notice?: string | null
+  /** 1.0.1 Try the demo (the browser only). Resolves to null, or what went wrong. */
+  onTryDemo?: () => Promise<string | null>
 }
 
 const longDate = (iso: string): string =>
@@ -201,7 +204,8 @@ export default function LoginScreen({
   onCreateAccount,
   onSignedIn,
   busy = false,
-  notice = null
+  notice = null,
+  onTryDemo
 }: LoginScreenProps): React.JSX.Element {
   /** Waiting for a two-step code / showing the QR code */
   const [twoStep, setTwoStep] = useState<TwoStepInfo | null>(null)
@@ -472,6 +476,26 @@ export default function LoginScreen({
                 Create an account
               </button>
             </p>
+            {onTryDemo && (
+              <p className="login-demo">
+                Just looking?{' '}
+                <button
+                  type="button"
+                  className="link-button link-button--strong"
+                  disabled={locked}
+                  onClick={() => {
+                    setError(null)
+                    setSubmitting(true)
+                    void onTryDemo().then((problem) => {
+                      setSubmitting(false)
+                      if (problem) setError(problem)
+                    })
+                  }}
+                >
+                  Try the demo
+                </button>
+              </p>
+            )}
           </form>
         )}
       </section>

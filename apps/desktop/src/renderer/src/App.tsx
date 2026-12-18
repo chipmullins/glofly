@@ -9,6 +9,7 @@ import PausedScreen from './components/Paused'
 import { playSound, playSoundToEnd } from './lib/sounds'
 import { isWeb } from './lib/platform'
 import { startWelcomeFlow } from './lib/welcome'
+import { DemoSwitch, takeDemoParam } from './components/DemoBar'
 import {
   noteJoinedWith,
   peekDeepLink,
@@ -25,6 +26,8 @@ type Screen =
   | { name: 'auth'; form: AuthScreen; notice?: string }
   | { name: 'takeoff'; form: AuthScreen; user: SignedInUser; isNew: boolean } // firefly flying over the form
   | { name: 'app'; user: SignedInUser }
+  // 1.0.1 Sam's demo link opened in a browser that's already signed in
+  | { name: 'demo-switch'; user: SignedInUser; code: string }
 
 // The takeoff's welcome screen is fully visible at about 2.5s. Hold it a moment, then open the app.
 const TAKEOFF_MS = 3200
@@ -88,11 +91,23 @@ export default function App(): React.JSX.Element {
   // On launch, try the saved session. If it's valid, go straight into the app.
   useEffect(() => {
     let cancelled = false
+    // 1.0.1 Try the demo (browser only): ?demo=start from glofly.app, or ?demo=<code> (Sam).
+    const demo = isWeb && window.glofly.auth.demoStart ? takeDemoParam() : null
     window.glofly.auth
       .restore()
       .catch(() => null) // (never stuck on the blank starting screen)
-      .then((user) => {
+      .then(async (user) => {
         if (cancelled) return
+        if (demo && demo !== 'start' && user && !(user.demo && user.displayName === 'Sam')) {
+          setScreen({ name: 'demo-switch', user, code: demo })
+          return
+        }
+        if (demo && !user) {
+          const r = demo === 'start' ? await startDemo() : await joinDemo(demo)
+          if (cancelled) return
+          if (r) setScreen({ name: 'auth', form: 'login', notice: r })
+          return
+        }
         const signUp = !user && peekDeepLink()?.kind === 'friend'
         // Opening Glofly signed in plays the login sound too (after the launch
         // updater, which runs before this window exists). Not when it starts hidden in the tray
@@ -131,6 +146,23 @@ export default function App(): React.JSX.Element {
         ? { deleteAfter: result.deleteAfter }
         : { message: result.message }
     }
+    setScreen({ name: 'takeoff', form: 'login', user: result.user, isNew: false })
+    return null
+  }
+
+  // 1.0.1 Try the demo (browser only): signs in as Riley in a new demo world. Null, or what went wrong.
+  async function startDemo(): Promise<string | null> {
+    const result = await window.glofly.auth.demoStart?.()
+    if (!result) return null
+    if (!result.ok) return result.message
+    setScreen({ name: 'takeoff', form: 'login', user: result.user, isNew: false })
+    return null
+  }
+  // Sam's link: signs this browser in as Sam.
+  async function joinDemo(code: string): Promise<string | null> {
+    const result = await window.glofly.auth.demoJoin?.(code)
+    if (!result) return null
+    if (!result.ok) return result.message
     setScreen({ name: 'takeoff', form: 'login', user: result.user, isNew: false })
     return null
   }
@@ -223,6 +255,7 @@ export default function App(): React.JSX.Element {
           {screen.form === 'login' ? (
             <LoginScreen
               onLogin={handleLogin}
+              onTryDemo={isWeb && window.glofly.auth.demoStart ? startDemo : undefined}
               onCreateAccount={showForm('register')}
               onSignedIn={handleSignedIn}
               busy={flying}
@@ -241,7 +274,9 @@ export default function App(): React.JSX.Element {
               title={
                 screen.isNew
                   ? `Welcome to Glofly, ${screen.user.displayName}`
-                  : `Welcome back, ${screen.user.displayName}`
+                  : screen.user.demo
+                    ? `Welcome, ${screen.user.displayName}`
+                    : `Welcome back, ${screen.user.displayName}`
               }
               status={screen.isNew ? 'Getting things ready' : 'Loading your chats'}
             />
@@ -249,6 +284,19 @@ export default function App(): React.JSX.Element {
         </>
       )
     }
+    case 'demo-switch':
+      return (
+        <DemoSwitch
+          user={screen.user}
+          onStay={() => setScreen({ name: 'app', user: screen.user })}
+          onSwitch={async () => {
+            await window.glofly.auth.logout().catch(() => undefined)
+            const problem = await joinDemo(screen.code)
+            if (problem) setScreen({ name: 'auth', form: 'login', notice: problem })
+            return null
+          }}
+        />
+      )
     case 'app':
       return (
         <MainScreen

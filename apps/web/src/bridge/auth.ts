@@ -60,6 +60,30 @@ export async function login(request: LoginRequest): Promise<LoginStepResult> {
   return signInAnswer(response)
 }
 
+/** 1.0.1 Try the demo: a new demo world, signed in as Riley (the cookie comes with the answer). */
+export async function demoStart(): Promise<LoginStepResult> {
+  let response: Response
+  try {
+    response = await post('/demo/start', {})
+  } catch {
+    return { ok: false, reason: 'unreachable', message: UNREACHABLE }
+  }
+  return signInAnswer(response)
+}
+
+/** 1.0.1 the demo's second window: signs in as Sam with the code in the link. */
+export async function demoJoin(code: string): Promise<LoginStepResult> {
+  if (!/^[A-Za-z0-9_-]{32}$/.test(code))
+    return { ok: false, reason: 'invalid', message: 'That demo link isn’t right.' }
+  let response: Response
+  try {
+    response = await post('/demo/join', { code })
+  } catch {
+    return { ok: false, reason: 'unreachable', message: UNREACHABLE }
+  }
+  return signInAnswer(response)
+}
+
 /** The two-step code (or a backup code). The cookie comes with the answer. */
 export async function loginCode(challenge: string, code: string): Promise<LoginStepResult> {
   let response: Response
@@ -167,6 +191,9 @@ async function signInAnswer(response: Response): Promise<LoginStepResult> {
       deleteAfter: body.deleteAfter
     }
   }
+  // 1.0.1 the demo: "That demo has ended", "Lots of people are trying Glofly right now".
+  if ((response.status === 404 || response.status === 503) && body?.message)
+    return { ok: false, reason: 'server_error', message: body.message }
   switch (response.status) {
     case 400:
       return { ok: false, reason: 'invalid', message: body?.message ?? 'Check your details.' }

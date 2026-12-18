@@ -1,0 +1,99 @@
+/* 1.0.1 demo accounts: the top line, and "Chat as Sam?" */
+.demo-bar {
+  flex-wrap: wrap;
+  row-gap: 4px;
+  font-weight: 500;
+}
+.demo-bar-text strong {
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.demo-bar-text a {
+  color: var(--glo-link);
+  font-weight: 700;
+  text-decoration: none;
+}
+.demo-bar-text a:hover {
+  color: var(--glo-link-hover);
+  text-decoration: underline;
+}
+.demo-bar-sam {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--glo-muted);
+}
+
+.demo-switch {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--glo-cream);
+}
+.demo-switch-card {
+  width: min(440px, 100%);
+  padding: 28px 28px 24px;
+  border-radius: 20px;
+  background: var(--glo-surface);
+  border: 1px solid var(--glo-line);
+  box-shadow: 0 20px 48px -24px rgba(var(--glo-shadow-rgb), 0.35);
+  color: var(--glo-ink);
+}
+.demo-switch-card h1 {
+  margin: 0 0 12px;
+  font-family: var(--glo-font-display);
+  font-size: 24px;
+  font-weight: 600;
+}
+.demo-switch-card p {
+  margin: 0 0 10px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--glo-muted);
+}
+.demo-switch-card p strong {
+  color: var(--glo-ink);
+}
+.demo-switch-problem {
+  color: var(--glo-danger-text) !important;
+}
+.demo-switch-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+.demo-switch-actions button {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 20px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.demo-switch-stay {
+  border: 1px solid var(--glo-line-strong);
+  background: transparent;
+  color: var(--glo-ink);
+}
+.demo-switch-go {
+  border: 0;
+  background: var(--glo-accent);
+  color: var(--glo-on-accent);
+}
+.demo-switch-actions button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* The login screen's "Try the demo" (browser only) */
+.login-demo {
+  margin: -4px 0 0;
+  font-size: 14px;
+  color: var(--glo-muted);
+  text-align: center;
+}
