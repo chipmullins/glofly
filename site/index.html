@@ -337,11 +337,17 @@
   @media (max-width: 560px) { .br-pair { flex-direction: column; } .br-link { transform: rotate(90deg); } }
 
   /* ---------- Games ---------- */
-  .games-band { padding-block: 0 24px; }
-  .games-sky { border-radius: 36px; padding: 64px 56px; }
-  @media (max-width: 980px) { .games-sky { padding: 48px 28px; } }
-  @media (max-width: 520px) { .games-sky { padding: 36px 18px; border-radius: 26px; } }
+  .games-band { overflow: hidden; }
   .games-inner { position: relative; z-index: 1; }
+
+  /* Constellations: a full-width night sky like the games band, its cards below in the page column */
+  .const-full { padding-block: 96px; }
+  @media (max-width: 600px) { .const-full { padding-block: 72px; } }
+  .const-full .const-sky { position: relative; z-index: 1; border-radius: 0; padding-block: 0; padding-inline: 24px; overflow: visible; }
+  @media (max-width: 480px) { .const-full .const-sky { padding-inline: 16px; } }
+  .cx-wrap { padding-top: 6px; }
+  .const-band { padding-bottom: 80px; }
+  @media (max-width: 600px) { .const-band { padding-bottom: 56px; } }
   .games-band h2.big { color: var(--sky-ink); max-width: 16em; }
   .games-band .lede-2 { color: var(--sky-muted); }
   .games-band .kicker { color: var(--glow-pale); }
@@ -397,8 +403,8 @@
       </a>
       <nav class="nav" aria-label="Site">
         <a href="#why">Why Glofly</a>
-        <a href="#constellations">Constellations</a>
         <a href="#bridge">Discord bridge</a>
+        <a href="#constellations">Constellations</a>
         <a href="#games">Games</a>
         <a href="#campfire">Campfire</a>
         <a href="#download">Download</a>
@@ -719,30 +725,10 @@
     </div>
   </section>
 
-  <section class="section games-band" id="games" aria-labelledby="games-title">
-    <div class="wrap">
-      <div class="sky games-sky">
-      <div class="fireflies" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="games-inner">
-      <span class="kicker">Made for gaming nights</span>
-      <h2 class="big" id="games-title">Your games, your streams, your servers. Connected.</h2>
-      <p class="lede-2">Link the accounts you already use in Settings → Connections. You sign in on their own pages, and Glofly never keeps your passwords.</p>
-      <div class="games-grid">
-        <article class="game-card"><span class="game-tag">Steam</span><h3>What you play, and for how long</h3><p>Your Steam games and hours fill My games, and friends see what you're playing.</p></article>
-        <article class="game-card"><span class="game-tag">Twitch · Kick · YouTube</span><h3>Tell everyone when you go live</h3><p>Friends get a card and a notification, and Constellations can post your streams in a nebula. Watch together right from the alert.</p></article>
-        <article class="game-card"><span class="game-tag">FiveM · RedM · Minecraft</span><h3>Your community's game server</h3><p>Link a server to your Constellation, and its roles decide who gets in. Players link once with a six-digit code.</p></article>
-        <article class="game-card"><span class="game-tag">Windows</span><h3>An overlay on top of your game</h3><p>See your call and messages without leaving the game, use push to talk, and share a screen with just the game's sound.</p></article>
-      </div>
-      <p class="games-credit">Game info by IGDB.</p>
-      </div>
-      </div>
-    </div>
-  </section>
-
   <section class="section const-band" id="constellations" aria-labelledby="const-title">
-    <div class="wrap">
-      <div class="sky const-sky">
-        <div class="fireflies" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="sky const-full">
+      <div class="fireflies" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="wrap const-sky">
         <div>
           <span class="kicker">Constellations</span>
           <h2 class="big" id="const-title">Your crew's own corner of the <em>night sky</em>.</h2>
@@ -760,6 +746,8 @@
           <div class="phone real" role="img" aria-label="The Campfire voice nebula on a phone, with five friends inside"><img src="/shots/p-voice-lobby.webp" alt=""></div>
         </div>
       </div>
+    </div>
+    <div class="wrap cx-wrap">
       <div class="cx-row">
         <div class="cx-looks">
           <h3>Pick a look. Group them in folders.</h3>
@@ -787,6 +775,22 @@
         <article><h3>Your own emoji and stickers</h3><p>Every constellation can add its own, and members use them inside it. No subscription needed.</p></article>
         <article><h3>Built-in tools and bots</h3><p>Tickets, welcome messages, role buttons and giveaways, ready to switch on. Or bring your own bot with an API key.</p></article>
       </div>
+    </div>
+  </section>
+
+  <section class="section games-band sky" id="games" aria-labelledby="games-title">
+    <div class="fireflies" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="wrap games-inner">
+      <span class="kicker">Made for gaming nights</span>
+      <h2 class="big" id="games-title">Your games, your streams, your servers. Connected.</h2>
+      <p class="lede-2">Link the accounts you already use in Settings → Connections. You sign in on their own pages, and Glofly never keeps your passwords.</p>
+      <div class="games-grid">
+        <article class="game-card"><span class="game-tag">Steam</span><h3>What you play, and for how long</h3><p>Your Steam games and hours fill My games, and friends see what you're playing.</p></article>
+        <article class="game-card"><span class="game-tag">Twitch · Kick · YouTube</span><h3>Tell everyone when you go live</h3><p>Friends get a card and a notification, and Constellations can post your streams in a nebula. Watch together right from the alert.</p></article>
+        <article class="game-card"><span class="game-tag">FiveM · RedM · Minecraft</span><h3>Your community's game server</h3><p>Link a server to your Constellation, and its roles decide who gets in. Players link once with a six-digit code.</p></article>
+        <article class="game-card"><span class="game-tag">Windows</span><h3>An overlay on top of your game</h3><p>See your call and messages without leaving the game, use push to talk, and share a screen with just the game's sound.</p></article>
+      </div>
+      <p class="games-credit">Game info by IGDB.</p>
     </div>
   </section>
   <section class="section cf-band" id="campfire" aria-labelledby="cf-title">
