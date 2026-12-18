@@ -13,6 +13,27 @@ export type WhatsNewEntry = { version: string; date: string; headline: string; i
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    // Every app. Desktop/web also get 0.12.4's notes under it; phones 0.12.3's if they missed them.
+    version: '1.0.0',
+    date: '2026-12-17',
+    headline: 'Glofly 1.0',
+    items: [
+      {
+        title: 'Glofly is 1.0',
+        text: 'Glofly is now 1.0, on Windows, Mac, iPhone, iPad, Android and in your browser. Thanks for helping test it along the way.'
+      },
+      {
+        title: 'Everything in 1.0',
+        text: 'Chats, groups and calls with video and screen sharing. Constellations for your communities, with nebulas, threads, forums and stages. Watch together, Campfire for your 5e games, profiles with what you’re playing, and the Discord bridge. All free, on every device.'
+      },
+      {
+        title: 'Discord names in notifications',
+        text: 'Notifications for messages from a Discord-bridged nebula now show who sent them, like any other message, instead of “Discord”.',
+        on: ['phone']
+      }
+    ]
+  },
+  {
     // desktop/web.
     version: '0.12.4',
     date: '2026-11-30',
