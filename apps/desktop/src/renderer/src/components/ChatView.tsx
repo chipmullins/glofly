@@ -2581,13 +2581,20 @@ export default function ChatView({
           {threadMode && !hasMore && threadMode.parent && (
             <div className="thread-parent">
               <span className="thread-parent-label">
-                {threadMode.parent.senderId === me.id ? 'You' : nameOf(threadMode.parent.senderId)}{' '}
+                {/* A message from Discord shows its Discord author, like the main chat does. */}
+                {threadMode.parent.bridged
+                  ? threadMode.parent.bridged.name
+                  : threadMode.parent.senderId === me.id
+                    ? 'You'
+                    : nameOf(threadMode.parent.senderId)}{' '}
                 · {clockTime(threadMode.parent.createdAt)}
               </span>
               <p>
                 <EmojiText
                   text={
-                    threadMode.parent.deleted ? 'This message was deleted.' : threadMode.parent.body
+                    threadMode.parent.deleted
+                      ? 'This message was deleted.'
+                      : bridgedText(threadMode.parent.body, threadMode.parent.bridged)
                   }
                 />
               </p>

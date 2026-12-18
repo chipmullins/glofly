@@ -1244,8 +1244,8 @@
   padding-right: 20px;
   -webkit-app-region: drag;
 }
-/* No member list beside it: the header runs to the window's edge. */
-.has-titlebar .cx-inside:not(:has(.cx-members)) .chat-header.cx-nebula-header {
+/* No member list or trail beside it: the header runs to the window's edge. */
+.has-titlebar .cx-inside:not(:has(.cx-members, .thread-panel)) .chat-header.cx-nebula-header {
   padding-right: 162px;
 }
 .has-titlebar .cx-nebula-header button,
@@ -1257,10 +1257,19 @@
 .has-titlebar .cx-members {
   padding-top: 48px;
 }
+/* A trail on the right starts below the window buttons (its name, Follow and close used to
+   sit under them); the strip above it drags the window. */
+.has-titlebar .thread-panel-head {
+  padding-top: 48px;
+  -webkit-app-region: drag;
+}
+.has-titlebar .thread-panel-head :is(button, input, form, [role='menu']) {
+  -webkit-app-region: no-drag;
+}
 .has-titlebar .cx-voice-head {
   -webkit-app-region: drag;
 }
-.has-titlebar .cx-inside:not(:has(.cx-members)) .cx-voice-head {
+.has-titlebar .cx-inside:not(:has(.cx-members, .thread-panel)) .cx-voice-head {
   padding-right: 146px;
 }
 .has-titlebar .cx-voice-head button {

@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { Router, type Request, type Response } from "express";
 import { and, desc, eq, ilike, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
 import { z } from "zod";
-import { POST_TAGS_MAX, THREAD_TITLE_MAX, threadTitleFrom, type ThreadSummary } from "@glofly/shared";
+import { POST_TAGS_MAX, THREAD_TITLE_MAX, bridgedText, threadTitleFrom, type ThreadSummary } from "@glofly/shared";
 import { db } from "../db";
 import { messages, nebulaThreads, nebulas } from "../db/schema";
 import { requireAuth } from "../auth/sessions";
@@ -175,14 +175,15 @@ threadsRouter.post("/:id/nebulas/:nid/threads", async (req, res) => {
     if (n.threadsStaffOnly && !staff) return bad(res, "Only staff can start trails here.", 403);
     if (!body.data.parentMessageId) return bad(res, "Pick a message to start the trail from.");
     const [m] = await db
-      .select({ id: messages.id, body: messages.body, deletedAt: messages.deletedAt, event: messages.event, threadId: messages.threadId, lantern: messages.lantern })
+      .select({ id: messages.id, body: messages.body, bridged: messages.bridged, deletedAt: messages.deletedAt, event: messages.event, threadId: messages.threadId, lantern: messages.lantern })
       .from(messages)
       .where(and(eq(messages.id, body.data.parentMessageId), eq(messages.conversationId, n.conversationId)));
     if (!m || m.deletedAt || m.event || m.threadId || m.lantern) return bad(res, "You can't start a trail from that message.");
     const [already] = await db.select().from(nebulaThreads).where(eq(nebulaThreads.parentMessageId, m.id));
     if (already) return void res.json({ thread: await oneSummary(already, s.userId, n.threadCloseDays), existed: true });
     parent = m;
-    if (!title) title = threadTitleFrom(m.body);
+    // A message from Discord is named by its text, not "name: text" (the body older apps see).
+    if (!title) title = threadTitleFrom(bridgedText(m.body, m.bridged));
   } else {
     if (!title) return bad(res, "Give your signal a title.");
     const checked = checkTags(n, body.data.tagIds, staff);

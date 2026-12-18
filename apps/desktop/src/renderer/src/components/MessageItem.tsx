@@ -507,265 +507,13 @@ export default function MessageItem({
   // 1–3 custom emoji on their own are big too.
   const jumbo = !item.pending && !m.deleted && (isJumbo(m.body) || onlyEmoji(m.body, m.emojis))
 
-  return (
-    <div
-      className={classes.join(' ')}
-      data-message-id={m.id}
-      // lib/motion.ts lets a message you just sent rise into place
-      data-pending={item.pending ? (item.pending.failed ? 'failed' : 'sending') : undefined}
-      ref={wrapRef}
-      style={m.lantern && !m.deleted ? lanternStyle(m.lanternFadeAt) : undefined}
-    >
-      {!grouped && avatar}
-      {grouped && !item.pending && (
-        // The exact time shows in the left margin on hover (Discord-style).
-        <time
-          className="message-gutter-time"
-          dateTime={m.createdAt}
-          title={new Date(m.createdAt).toLocaleString()}
-        >
-          {time}
-        </time>
-      )}
-      <div
-        className={
-          item.pending && !item.pending.failed && item.pending.slow
-            ? 'message-content message-content--sending'
-            : 'message-content'
-        }
-      >
-        {m.replyTo && (
-          <button
-            type="button"
-            className="reply-quote"
-            onClick={() => m.replyTo && onJumpTo(m.replyTo.id)}
-            title="Jump to the original message"
-          >
-            <Icon size={14}>
-              <path d="M9 14L4 9l5-5" />
-              <path d="M4 9h10a6 6 0 0 1 6 6v5" />
-            </Icon>
-            <strong>{nameOf(m.replyTo.senderId)}</strong>
-            <span
-              className={
-                m.replyTo.deleted
-                  ? 'reply-quote-text reply-quote-text--deleted'
-                  : 'reply-quote-text'
-              }
-            >
-              {m.replyTo.deleted ? (
-                'Original message was deleted'
-              ) : m.replyTo.body ? (
-                <EmojiText text={shortBody(m.replyTo.body)} />
-              ) : m.replyTo.attachment ? (
-                quoteSummary(m.replyTo.attachment)
-              ) : (
-                ''
-              )}
-            </span>
-          </button>
-        )}
+  // The hover bar sits right after the name and time (or, on a follow-up message with no name
+  // line, at the top-left of its text) rather than far off at the message's right edge.
+  const toolbar = showToolbar ? (
 
-        {isAnswer && !m.deleted && (
-          <span className="message-answer-label">
-            <Icon size={13}>
-              <path d="M20 6 9 17l-5-5" />
-            </Icon>
-            Marked as the answer
-          </span>
-        )}
-        {!grouped && (
-          <div className="message-meta">
-            <span
-              className={mine ? 'message-author message-author--mine' : 'message-author'}
-              style={authorRole ? { color: authorRole.light } : undefined}
-            >
-              {!m.deleted && m.crosspost ? m.crosspost.constellationName : authorName}
-            </span>
-            {m.bridged && <span className="message-via">via Discord</span>}
-            {authorRole && (
-              <span
-                className="cx-role-badge"
-                style={{ background: authorRole.badgeBg, color: authorRole.badgeText }}
-              >
-                {authorRole.name.toUpperCase()}
-              </span>
-            )}
-            <span className="message-time">{time}</span>
-          </div>
-        )}
-
-        <ForwardWrap
-          forwarded={!m.deleted && !editing ? m.forwarded : undefined}
-          crosspost={!m.deleted && !editing ? m.crosspost : undefined}
-        >
-          {editing ? (
-            <EditBox initial={m.body} onSave={onSaveEdit} onCancel={onCancelEdit} />
-          ) : m.deleted ? (
-            <p className="message-body message-body--deleted">
-              {m.lantern ? 'A lantern message faded away.' : 'This message was deleted.'}
-            </p>
-          ) : special || (!m.body && m.attachments.length > 0) ? null : (
-            <p
-              className={jumbo ? `${bodyClass} message-body--jumbo` : bodyClass}
-              title={grouped ? time : undefined}
-            >
-              <FormattedText
-                text={m.liveCard ? liveAlertBody(m.body, m.liveCard) : m.body}
-                renderText={(outer, outerKey) => (
-                  <WithCustomEmoji
-                    key={outerKey}
-                    text={outer}
-                    refs={m.emojis}
-                    jumbo={jumbo}
-                    renderText={(text, key) =>
-                      people?.length ? (
-                        <MentionText
-                          key={key}
-                          text={text}
-                          people={people}
-                          meId={meId}
-                          onClick={onMentionClick}
-                          group={groupMentions}
-                          message={m}
-                        />
-                      ) : (
-                        <EmojiText key={key} text={text} />
-                      )
-                    }
-                  />
-                )}
-              />
-              {m.editedAt && (
-                <span
-                  className="message-edited"
-                  title={`Edited ${new Date(m.editedAt).toLocaleString()}`}
-                >
-                  {' '}
-                  (edited)
-                </span>
-              )}
-            </p>
-          )}
-
-          {!m.deleted && !editing && m.gif && <GifView gif={m.gif} />}
-          {!m.deleted && chatRoll && <ChatRollCard roll={chatRoll} fallback={m.body} />}
-          {!m.deleted && m.poll && (
-            <PollCard
-              message={m}
-              meId={meId}
-              nameOf={nameOf}
-              canAct={canAct}
-              onUpdated={onUpdated}
-              onFailure={onFailure}
-            />
-          )}
-          {!m.deleted && m.game && (
-            <GameCard
-              message={m}
-              meId={meId}
-              nameOf={nameOf}
-              canAct={canAct}
-              memberIds={memberIds}
-              onUpdated={onUpdated}
-              onFailure={onFailure}
-            />
-          )}
-          {/* A constellation's Live alert (its card shows the link preview's picture) */}
-          {!m.deleted && !editing && m.liveCard && (
-            <LiveAlertCard
-              card={m.liveCard}
-              preview={m.linkPreview}
-              conversationId={m.conversationId}
-              messageId={m.id}
-            />
-          )}
-          {!m.deleted && !editing && !m.liveCard && m.linkPreview && (
-            <LinkPreviewCard
-              conversationId={m.conversationId}
-              messageId={m.id}
-              preview={m.linkPreview}
-              canRemove={mine && canAct && !!onRemovePreview}
-              onRemove={() => onRemovePreview?.()}
-            />
-          )}
-
-          {!m.deleted && attachments}
-        </ForwardWrap>
-        {extra}
-
-        {m.lantern && !m.deleted && !item.pending && <LanternTag fadeAt={m.lanternFadeAt} />}
-
-        {item.pending && !item.pending.failed && item.pending.slow && (
-          <span className="message-sending" role="status">
-            Sending…
-          </span>
-        )}
-        {item.pending?.failed && (
-          <span className="message-failed">
-            Not sent ·{' '}
-            <button type="button" onClick={onRetry}>
-              Retry
-            </button>{' '}
-            ·{' '}
-            <button type="button" onClick={onDiscard}>
-              Delete
-            </button>
-          </span>
-        )}
-
-        {m.reactions.length > 0 && (
-          <div className="reactions">
-            {m.reactions.map((r) => {
-              const reacted = r.userIds.includes(meId)
-              return (
-                <button
-                  key={r.emoji}
-                  type="button"
-                  className={reacted ? 'reaction reaction--mine' : 'reaction'}
-                  aria-pressed={reacted}
-                  aria-label={`${r.emoji} ${r.userIds.length}: ${whoReacted(r.userIds, meId, nameOf)}`}
-                  title={whoReacted(r.userIds, meId, nameOf)}
-                  disabled={!canAct}
-                  onClick={() => onReact(r.emoji)}
-                >
-                  {isCustomReaction(r.emoji) && m.emojis?.some((e) => `:${e.name}:` === r.emoji) ? (
-                    <CustomEmojiImg emoji={m.emojis.find((e) => `:${e.name}:` === r.emoji)!} />
-                  ) : (
-                    <Emoji emoji={r.emoji} className="reaction-emoji" />
-                  )}
-                  <span className="reaction-count">{r.userIds.length}</span>
-                </button>
-              )
-            })}
-            {canAct && !item.pending && !m.deleted && (
-              <button
-                type="button"
-                className="reaction reaction--add"
-                aria-label="Add reaction"
-                title="Add reaction"
-                aria-expanded={!!pickerAnchor}
-                onClick={(e) => {
-                  const button = e.currentTarget
-                  setPickerAnchor((a) => (a ? null : button))
-                }}
-              >
-                <Icon size={16}>
-                  <circle cx="11" cy="13" r="8" />
-                  <path d="M7.8 15.2s1.1 1.6 3.2 1.6 3.2-1.6 3.2-1.6" />
-                  <path d="M8.5 11h.01M13.5 11h.01" />
-                  <path d="M19 2v5M16.5 4.5h5" />
-                </Icon>
-              </button>
-            )}
-          </div>
-        )}
-
-        {copied && <span className="message-copied">Copied</span>}
-      </div>
-
-      {showToolbar && (
-        <div className="msg-toolbar" role="toolbar" aria-label="Message actions">
+        <div
+          className={grouped ? 'msg-toolbar msg-toolbar--grouped' : 'msg-toolbar'}
+          role="toolbar" aria-label="Message actions">
           {canAct && (
             <button
               ref={reactButtonRef}
@@ -793,7 +541,6 @@ export default function MessageItem({
           {onStartThread && !m.deleted && !item.pending && (
             <button
               type="button"
-              className="message-thread-button"
               aria-label="Start a trail"
               title="Start a trail"
               onClick={onStartThread}
@@ -802,7 +549,6 @@ export default function MessageItem({
                 <path d="M4 4v9a4 4 0 0 0 4 4h10" />
                 <path d="m14 13 4 4-4 4" />
               </Icon>
-              <span>Start a trail</span>
             </button>
           )}
           <button
@@ -1063,7 +809,266 @@ export default function MessageItem({
             </div>
           )}
         </div>
+  ) : null
+
+  return (
+    <div
+      className={classes.join(' ')}
+      data-message-id={m.id}
+      // lib/motion.ts lets a message you just sent rise into place
+      data-pending={item.pending ? (item.pending.failed ? 'failed' : 'sending') : undefined}
+      ref={wrapRef}
+      style={m.lantern && !m.deleted ? lanternStyle(m.lanternFadeAt) : undefined}
+    >
+      {!grouped && avatar}
+      {grouped && !item.pending && (
+        // The exact time shows in the left margin on hover (Discord-style).
+        <time
+          className="message-gutter-time"
+          dateTime={m.createdAt}
+          title={new Date(m.createdAt).toLocaleString()}
+        >
+          {time}
+        </time>
       )}
+      <div
+        className={
+          item.pending && !item.pending.failed && item.pending.slow
+            ? 'message-content message-content--sending'
+            : 'message-content'
+        }
+      >
+        {grouped && toolbar}
+        {m.replyTo && (
+          <button
+            type="button"
+            className="reply-quote"
+            onClick={() => m.replyTo && onJumpTo(m.replyTo.id)}
+            title="Jump to the original message"
+          >
+            <Icon size={14}>
+              <path d="M9 14L4 9l5-5" />
+              <path d="M4 9h10a6 6 0 0 1 6 6v5" />
+            </Icon>
+            <strong>{nameOf(m.replyTo.senderId)}</strong>
+            <span
+              className={
+                m.replyTo.deleted
+                  ? 'reply-quote-text reply-quote-text--deleted'
+                  : 'reply-quote-text'
+              }
+            >
+              {m.replyTo.deleted ? (
+                'Original message was deleted'
+              ) : m.replyTo.body ? (
+                <EmojiText text={shortBody(m.replyTo.body)} />
+              ) : m.replyTo.attachment ? (
+                quoteSummary(m.replyTo.attachment)
+              ) : (
+                ''
+              )}
+            </span>
+          </button>
+        )}
+
+        {isAnswer && !m.deleted && (
+          <span className="message-answer-label">
+            <Icon size={13}>
+              <path d="M20 6 9 17l-5-5" />
+            </Icon>
+            Marked as the answer
+          </span>
+        )}
+        {!grouped && (
+          <div className="message-meta">
+            <span
+              className={mine ? 'message-author message-author--mine' : 'message-author'}
+              style={authorRole ? { color: authorRole.light } : undefined}
+            >
+              {!m.deleted && m.crosspost ? m.crosspost.constellationName : authorName}
+            </span>
+            {m.bridged && <span className="message-via">via Discord</span>}
+            {authorRole && (
+              <span
+                className="cx-role-badge"
+                style={{ background: authorRole.badgeBg, color: authorRole.badgeText }}
+              >
+                {authorRole.name.toUpperCase()}
+              </span>
+            )}
+            <span className="message-time">{time}</span>
+            {toolbar && <span className="msg-toolbar-anchor">{toolbar}</span>}
+          </div>
+        )}
+
+        <ForwardWrap
+          forwarded={!m.deleted && !editing ? m.forwarded : undefined}
+          crosspost={!m.deleted && !editing ? m.crosspost : undefined}
+        >
+          {editing ? (
+            <EditBox initial={m.body} onSave={onSaveEdit} onCancel={onCancelEdit} />
+          ) : m.deleted ? (
+            <p className="message-body message-body--deleted">
+              {m.lantern ? 'A lantern message faded away.' : 'This message was deleted.'}
+            </p>
+          ) : special || (!m.body && m.attachments.length > 0) ? null : (
+            <p
+              className={jumbo ? `${bodyClass} message-body--jumbo` : bodyClass}
+              title={grouped ? time : undefined}
+            >
+              <FormattedText
+                text={m.liveCard ? liveAlertBody(m.body, m.liveCard) : m.body}
+                renderText={(outer, outerKey) => (
+                  <WithCustomEmoji
+                    key={outerKey}
+                    text={outer}
+                    refs={m.emojis}
+                    jumbo={jumbo}
+                    renderText={(text, key) =>
+                      people?.length ? (
+                        <MentionText
+                          key={key}
+                          text={text}
+                          people={people}
+                          meId={meId}
+                          onClick={onMentionClick}
+                          group={groupMentions}
+                          message={m}
+                        />
+                      ) : (
+                        <EmojiText key={key} text={text} />
+                      )
+                    }
+                  />
+                )}
+              />
+              {m.editedAt && (
+                <span
+                  className="message-edited"
+                  title={`Edited ${new Date(m.editedAt).toLocaleString()}`}
+                >
+                  {' '}
+                  (edited)
+                </span>
+              )}
+            </p>
+          )}
+
+          {!m.deleted && !editing && m.gif && <GifView gif={m.gif} />}
+          {!m.deleted && chatRoll && <ChatRollCard roll={chatRoll} fallback={m.body} />}
+          {!m.deleted && m.poll && (
+            <PollCard
+              message={m}
+              meId={meId}
+              nameOf={nameOf}
+              canAct={canAct}
+              onUpdated={onUpdated}
+              onFailure={onFailure}
+            />
+          )}
+          {!m.deleted && m.game && (
+            <GameCard
+              message={m}
+              meId={meId}
+              nameOf={nameOf}
+              canAct={canAct}
+              memberIds={memberIds}
+              onUpdated={onUpdated}
+              onFailure={onFailure}
+            />
+          )}
+          {/* A constellation's Live alert (its card shows the link preview's picture) */}
+          {!m.deleted && !editing && m.liveCard && (
+            <LiveAlertCard
+              card={m.liveCard}
+              preview={m.linkPreview}
+              conversationId={m.conversationId}
+              messageId={m.id}
+            />
+          )}
+          {!m.deleted && !editing && !m.liveCard && m.linkPreview && (
+            <LinkPreviewCard
+              conversationId={m.conversationId}
+              messageId={m.id}
+              preview={m.linkPreview}
+              canRemove={mine && canAct && !!onRemovePreview}
+              onRemove={() => onRemovePreview?.()}
+            />
+          )}
+
+          {!m.deleted && attachments}
+        </ForwardWrap>
+        {extra}
+
+        {m.lantern && !m.deleted && !item.pending && <LanternTag fadeAt={m.lanternFadeAt} />}
+
+        {item.pending && !item.pending.failed && item.pending.slow && (
+          <span className="message-sending" role="status">
+            Sending…
+          </span>
+        )}
+        {item.pending?.failed && (
+          <span className="message-failed">
+            Not sent ·{' '}
+            <button type="button" onClick={onRetry}>
+              Retry
+            </button>{' '}
+            ·{' '}
+            <button type="button" onClick={onDiscard}>
+              Delete
+            </button>
+          </span>
+        )}
+
+        {m.reactions.length > 0 && (
+          <div className="reactions">
+            {m.reactions.map((r) => {
+              const reacted = r.userIds.includes(meId)
+              return (
+                <button
+                  key={r.emoji}
+                  type="button"
+                  className={reacted ? 'reaction reaction--mine' : 'reaction'}
+                  aria-pressed={reacted}
+                  aria-label={`${r.emoji} ${r.userIds.length}: ${whoReacted(r.userIds, meId, nameOf)}`}
+                  title={whoReacted(r.userIds, meId, nameOf)}
+                  disabled={!canAct}
+                  onClick={() => onReact(r.emoji)}
+                >
+                  {isCustomReaction(r.emoji) && m.emojis?.some((e) => `:${e.name}:` === r.emoji) ? (
+                    <CustomEmojiImg emoji={m.emojis.find((e) => `:${e.name}:` === r.emoji)!} />
+                  ) : (
+                    <Emoji emoji={r.emoji} className="reaction-emoji" />
+                  )}
+                  <span className="reaction-count">{r.userIds.length}</span>
+                </button>
+              )
+            })}
+            {canAct && !item.pending && !m.deleted && (
+              <button
+                type="button"
+                className="reaction reaction--add"
+                aria-label="Add reaction"
+                title="Add reaction"
+                aria-expanded={!!pickerAnchor}
+                onClick={(e) => {
+                  const button = e.currentTarget
+                  setPickerAnchor((a) => (a ? null : button))
+                }}
+              >
+                <Icon size={16}>
+                  <circle cx="11" cy="13" r="8" />
+                  <path d="M7.8 15.2s1.1 1.6 3.2 1.6 3.2-1.6 3.2-1.6" />
+                  <path d="M8.5 11h.01M13.5 11h.01" />
+                  <path d="M19 2v5M16.5 4.5h5" />
+                </Icon>
+              </button>
+            )}
+          </div>
+        )}
+
+        {copied && <span className="message-copied">Copied</span>}
+      </div>
 
       {pickerAnchor && canAct && (
         <EmojiPicker

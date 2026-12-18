@@ -47,22 +47,6 @@
   white-space: nowrap;
 }
 
-/* The hover bar's "Start a thread" */
-.message-thread-button {
-  width: auto !important;
-  padding: 0 9px !important;
-  gap: 5px;
-  border-radius: 8px;
-  background: #fde7d3 !important;
-  color: #8a3d08 !important;
-  font: inherit;
-  font-size: 12.5px;
-  font-weight: 700;
-}
-.message-thread-button span {
-  white-space: nowrap;
-}
-
 /* A forum post's marked answer */
 .message--answer {
   margin: 4px 0;
@@ -249,8 +233,28 @@
   color: var(--glo-muted);
 }
 
+/* The header's "Trails · 3". With a trail or the member list open beside a narrow chat it
+   shrinks to its icon and count on one line (it used to wrap). */
+.threads-button-count {
+  white-space: nowrap;
+}
+@media (max-width: 1360px) {
+  .cx-inside:has(.thread-panel, .cx-members) .threads-button-label {
+    display: none;
+  }
+  .cx-inside:has(.thread-panel, .cx-members) .threads-button {
+    padding: 0 10px;
+  }
+}
+@media (max-width: 1000px) {
+  .threads-button-label {
+    display: none;
+  }
+}
 /* The header's "Threads · 3" */
 .threads-button {
+  flex: none;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -287,6 +291,37 @@
 }
 
 /* Threads under their nebula in the sidebar */
+.cx-neb-thread-row {
+  position: relative;
+}
+/* Its × (stop following), shown on hover like the nebula row's own buttons */
+.cx-neb-thread-hide {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--cx-muted, #cdb9aa);
+  cursor: pointer;
+}
+.cx-neb-thread-row:hover .cx-neb-thread-hide,
+.cx-neb-thread-hide:focus-visible {
+  display: inline-flex;
+}
+.cx-neb-thread-hide:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+.cx-neb-thread-row:hover .cx-neb-thread {
+  padding-right: 28px;
+}
 .cx-neb-thread {
   display: flex;
   align-items: center;

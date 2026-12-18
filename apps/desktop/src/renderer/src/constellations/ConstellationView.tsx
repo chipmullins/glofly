@@ -1387,8 +1387,8 @@ export default function ConstellationView(props: ConstellationViewProps): React.
                     {v?.discord && <DiscordVoice discord={v.discord} />}
                     {n.kind === 'text' &&
                       (n.threads ?? []).map((t) => (
+                        <div key={t.id} className="cx-neb-thread-row">
                         <button
-                          key={t.id}
                           type="button"
                           className={
                             openThread?.thread.id === t.id
@@ -1408,6 +1408,28 @@ export default function ConstellationView(props: ConstellationViewProps): React.
                             <span className="cx-neb-thread-dot" aria-label={`${t.unread} new`} />
                           )}
                         </button>
+                        {/* Stop following: the row leaves the sidebar (the trail itself stays). */}
+                        <button
+                          type="button"
+                          className="cx-neb-thread-hide"
+                          aria-label={`Stop following ${t.title}`}
+                          title="Stop following (hide from the sidebar)"
+                          onClick={() => void unfollowFromSidebar(n.id, t)}
+                        >
+                          <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.4"
+                            strokeLinecap="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M6 6l12 12M18 6 6 18" />
+                          </svg>
+                        </button>
+                        </div>
                       ))}
                   </div>
                 )
@@ -1462,6 +1484,29 @@ export default function ConstellationView(props: ConstellationViewProps): React.
   )
 
   // ---- The members panel ----
+  // The sidebar lists the trails you follow. Following changes (the × on a row, or Follow in
+  // the trail's header) update that list right away instead of on the next reload.
+  const sidebarThread = (nebulaId: string, t: ThreadSummary): void => {
+    props.onChanged({
+      ...c,
+      nebulas: c.nebulas.map((x) =>
+        x.id !== nebulaId || !x.threads
+          ? x
+          : {
+              ...x,
+              threads: t.following
+                ? x.threads.map((y) => (y.id === t.id ? { ...y, ...t } : y))
+                : x.threads.filter((y) => y.id !== t.id)
+            }
+      )
+    })
+  }
+  const unfollowFromSidebar = async (nebulaId: string, t: ThreadSummary): Promise<void> => {
+    const r = await threadApi.follow(c.id, t.id, false)
+    if (!r.ok) return props.onProblem(r.message)
+    sidebarThread(nebulaId, r.data.thread)
+  }
+
   const membersPanel = membersShow.shown && (
     <aside
       aria-label="Members"
@@ -2229,9 +2274,10 @@ export default function ConstellationView(props: ConstellationViewProps): React.
             meId={me.id}
             staff={staff}
             people={people}
-            onSummary={(t) =>
+            onSummary={(t) => {
               setOpenThread((o) => (o && o.thread.id === t.id ? { ...o, thread: t } : o))
-            }
+              if (!t.following) sidebarThread(nebula.id, t)
+            }}
             onClose={() => setOpenThread(null)}
             onProblem={props.onProblem}
             growBy={membersOpen ? 380 - 240 : 380}

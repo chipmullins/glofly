@@ -366,11 +366,18 @@
   vertical-align: -10px;
 }
 
-/* Hover toolbar: react, reply, more (from the design) */
+/* Hover toolbar: react, reply, more (from the design). It sits right after the name and time,
+   so it's next to what you're pointing at instead of far off at the window's edge (1.0.1). */
+.msg-toolbar-anchor {
+  position: relative;
+  align-self: center;
+  width: 0;
+  height: 0;
+}
 .msg-toolbar {
   position: absolute;
-  right: 12px;
-  top: -18px;
+  left: 4px;
+  top: -21px;
   z-index: 3;
   display: none;
   gap: 2px;
@@ -379,6 +386,11 @@
   border: 1px solid var(--glo-line);
   border-radius: 10px;
   box-shadow: 0 6px 16px rgba(var(--glo-shadow-rgb), 0.12);
+}
+/* A follow-up message (no name line): at the top-left of its text, over the gap above it. */
+.msg-toolbar--grouped {
+  left: 0;
+  top: -26px;
 }
 .message:hover .msg-toolbar,
 .message:focus-within .msg-toolbar,
@@ -403,7 +415,7 @@
 }
 .reaction-picker {
   position: absolute;
-  right: 0;
+  left: 0;
   bottom: calc(100% + 6px);
   display: flex;
   gap: 2px;
@@ -452,7 +464,7 @@
   top: calc(100% + 6px);
 }
 .message-menu {
-  right: 0;
+  left: 0;
   top: calc(100% + 6px);
   width: 200px;
 }

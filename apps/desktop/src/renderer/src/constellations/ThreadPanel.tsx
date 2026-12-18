@@ -276,9 +276,17 @@ export function ThreadsButton({
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         title="Trails in this nebula"
+        aria-label={`Trails${list && list.length ? `: ${list.length}` : ''}`}
       >
         <ThreadIcon size={16} />
-        Trails{list && list.length > 0 ? ` · ${list.length}${list.length >= 30 ? '+' : ''}` : ''}
+        <span className="threads-button-label">Trails</span>
+        {list && list.length > 0 && (
+          <span className="threads-button-count">
+            <span className="threads-button-label"> · </span>
+            {list.length}
+            {list.length >= 30 ? '+' : ''}
+          </span>
+        )}
       </button>
       {open && (
         <div role="menu" className="menu threads-list" onMouseLeave={() => setOpen(false)}>
