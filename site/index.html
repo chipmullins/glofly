@@ -290,28 +290,26 @@
     .cf-room.r3, .cf-fog { display: none; }
   }
 
-  /* ---------- What's new (1.0) ---------- */
-  .new-card { grid-template-columns: auto 1.35fr 1fr 1fr 1fr; }
+  /* ---------- What's new (1.0): a heading, then a row of tiles ---------- */
+  .new-card { display: flex; flex-direction: column; gap: 24px; padding: 34px 36px 38px; border-radius: 28px; }
+  .new-card .new-label { padding: 0; border: 0; flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 14px; }
+  .new-card .new-label b { font-size: 36px; }
+  .new-card .new-label span { margin: 0; }
+  .new-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .new-card .new-tiles .new-item { border: 0; padding: 24px; border-radius: 20px; background: var(--sand); flex-direction: column; gap: 12px; }
   a.new-item { text-decoration: none; color: inherit; }
   a.new-item:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
-  .new-feat { border-radius: 0; background: radial-gradient(ellipse 80% 100% at 10% 100%, rgba(181, 124, 255, 0.3), transparent 70%), var(--night); }
-  .new-feat + .new-item { border-left: 0; }
+  .new-card .new-tiles .new-feat { background: radial-gradient(ellipse 80% 100% at 10% 100%, rgba(181, 124, 255, 0.3), transparent 70%), var(--night); }
+  .new-tiles .new-item h3 { font-size: 18px; margin-bottom: 6px; }
   .new-feat .new-ic { background: rgba(255, 179, 71, 0.18); color: var(--glow); }
   .new-feat h3 { color: #fff; }
   .new-feat p { color: var(--sky-muted); }
-  .new-more { display: inline-block; margin-top: 8px; font: 700 14px/1 var(--font-display); color: var(--glow); }
-  @media (min-width: 1061px) { .new-card { overflow: hidden; } }
-  @media (max-width: 1060px) {
-    .new-card { grid-template-columns: repeat(2, 1fr); overflow: hidden; }
-    .new-card .new-item { border-left: 0; border-top: 1px solid var(--line); }
-    .new-card .new-item.i1 { border-top: 0; }
-    .new-card .new-item.i2 { border-top: 0; border-left: 1px solid var(--line); }
-    .new-card .new-item.i4 { border-left: 1px solid var(--line); }
-  }
+  .new-more { display: inline-block; margin-top: 10px; font: 700 14px/1 var(--font-display); color: var(--glow); }
+  @media (max-width: 1060px) { .new-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 600px) {
-    .new-card { grid-template-columns: 1fr; }
-    .new-card .new-item.i2, .new-card .new-item.i4 { border-left: 0; }
-    .new-card .new-item.i2 { border-top: 1px solid var(--line); }
+    .new-card { padding: 24px 20px 24px; }
+    .new-card .new-label b { font-size: 30px; }
+    .new-tiles { grid-template-columns: 1fr; }
   }
 
   /* ---------- The Discord bridge ---------- */
@@ -339,8 +337,11 @@
   @media (max-width: 560px) { .br-pair { flex-direction: column; } .br-link { transform: rotate(90deg); } }
 
   /* ---------- Games ---------- */
-  .games-band { position: relative; overflow: hidden; }
-  .games-band .wrap { position: relative; z-index: 1; }
+  .games-band { padding-block: 0 24px; }
+  .games-sky { border-radius: 36px; padding: 64px 56px; }
+  @media (max-width: 980px) { .games-sky { padding: 48px 28px; } }
+  @media (max-width: 520px) { .games-sky { padding: 36px 18px; border-radius: 26px; } }
+  .games-inner { position: relative; z-index: 1; }
   .games-band h2.big { color: var(--sky-ink); max-width: 16em; }
   .games-band .lede-2 { color: var(--sky-muted); }
   .games-band .kicker { color: var(--glow-pale); }
@@ -611,6 +612,7 @@
     <div class="wrap">
       <div class="new-card">
         <div class="new-label"><b id="new-title">Glofly 1.0</b><span>Out now</span></div>
+        <div class="new-tiles">
         <a class="new-item new-feat i1" href="#bridge">
           <span class="new-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h8a4 4 0 0 1 0 8h-1"/><path d="M16 17H8a4 4 0 0 1 0-8h1"/></svg></span>
           <div><h3>The Discord bridge</h3><p>Pair your Discord channels with nebulas. Messages, pictures and who's in voice go both ways.</p><span class="new-more">How it works →</span></div>
@@ -626,6 +628,7 @@
         <div class="new-item i4">
           <span class="new-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg></span>
           <div><h3>A cleaner phone app</h3><p>A floating dock, chats without bubbles, and Constellations one tap away.</p></div>
+        </div>
         </div>
       </div>
     </div>
@@ -716,9 +719,11 @@
     </div>
   </section>
 
-  <section class="section games-band sky" id="games" aria-labelledby="games-title">
-    <div class="fireflies" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <section class="section games-band" id="games" aria-labelledby="games-title">
     <div class="wrap">
+      <div class="sky games-sky">
+      <div class="fireflies" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="games-inner">
       <span class="kicker">Made for gaming nights</span>
       <h2 class="big" id="games-title">Your games, your streams, your servers. Connected.</h2>
       <p class="lede-2">Link the accounts you already use in Settings → Connections. You sign in on their own pages, and Glofly never keeps your passwords.</p>
@@ -729,6 +734,8 @@
         <article class="game-card"><span class="game-tag">Windows</span><h3>An overlay on top of your game</h3><p>See your call and messages without leaving the game, use push to talk, and share a screen with just the game's sound.</p></article>
       </div>
       <p class="games-credit">Game info by IGDB.</p>
+      </div>
+      </div>
     </div>
   </section>
 
