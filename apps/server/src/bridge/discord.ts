@@ -70,6 +70,7 @@ import {
 import { CDN, discordAvatarKey, discordAvatarRef, gloflyAvatarSigOk, gloflyAvatarUrl } from "./avatars";
 import { forgetVoicePair, loadVoicePairs, onVoiceEvent, startVoiceBridge, startVoicePair, voiceSettingsChanged } from "./voice";
 import { DiscordGateway } from "./gateway";
+import { DISCORD_VOICE_FLAG, acceptableDiscordVoice, discordVoiceOf, discordWaveform, voiceAsOgg, voiceInfoFromDiscord } from "./voiceMessages";
 
 // The Discord ↔ Glofly bridge.
 //
@@ -859,14 +860,18 @@ async function inbound(m: DiscordMessage): Promise<void> {
     ? (m.member?.nick || m.author.global_name || m.author.username || "Someone on Discord").replace(/@/g, "@\u200b").replace(/[\r\n]/g, " ").slice(0, 64)
     : "Someone on Discord";
   const avatar = settings.names ? await discordAvatarRef(m.author.id, m.author.avatar) : null;
+  // 1.0.1: a Discord voice message arrives as a Glofly voice message (its player and waveform).
+  const voiceFile = settings.files ? discordVoiceOf(m) : null;
+  const voice = voiceFile ? voiceInfoFromDiscord(voiceFile) : null;
   const files = settings.files ? (m.attachments ?? []) : [];
   let text = cleanContent(m, settings).trim();
   const tooBig = files.filter((f) => f.size > DISCORD_FILE_MAX);
   if (tooBig.length) text = `${text}\n${tooBig.map((f) => `📎 ${f.filename} (too big to copy, open it in Discord)`).join("\n")}`.trim();
   if (!text && !files.length) return;
   const prefix = `${name}: `;
-  const body = (prefix + (text || "📎")).slice(0, MESSAGE_MAX);
-  const bridged: BridgedFrom = { source: "discord", name, avatar, skip: prefix.length };
+  // Older apps see "name: 🎤" over the file; newer ones skip the whole line and show the player.
+  const body = (prefix + (text || (voice ? "🎤" : "📎"))).slice(0, MESSAGE_MAX);
+  const bridged: BridgedFrom = { source: "discord", name, avatar, skip: voice && !text ? body.length : prefix.length };
   let replyTo: string | null = null;
   if (m.message_reference?.message_id) {
     const [r] = await db.select({ id: discordBridgeMessages.messageId }).from(discordBridgeMessages).where(eq(discordBridgeMessages.discordMessageId, m.message_reference.message_id));
@@ -885,7 +890,10 @@ async function inbound(m: DiscordMessage): Promise<void> {
       if (!res.ok) continue;
       const data = Buffer.from(await res.arrayBuffer());
       if (data.length > DISCORD_FILE_MAX) continue;
-      const info = await storeUpload(p.conversationId, p.bridge.botUserId, cleanFileName(f.filename), await processUpload(data));
+      const asVoice = voice && f.id === voiceFile?.id && acceptableDiscordVoice(data) ? voice : null;
+      const info = asVoice
+        ? await storeUpload(p.conversationId, p.bridge.botUserId, "Voice message.ogg", { kind: "file", data }, asVoice)
+        : await storeUpload(p.conversationId, p.bridge.botUserId, cleanFileName(f.filename), await processUpload(data));
       await db.update(attachments).set({ messageId: sent.messageId, position: position++ }).where(eq(attachments.id, info.id));
     } catch (err) {
       console.error("Couldn't copy a Discord file:", err instanceof Error ? err.message : err);
@@ -945,7 +953,7 @@ async function outbound(conversationId: string, messageId: string, change: "crea
   const [sender] = await db.select({ name: users.displayName, avatarVersion: users.avatarVersion, bot: users.bot }).from(users).where(eq(users.id, m.senderId));
   const files = settings.files
     ? await db
-        .select({ id: attachments.id, conversationId: attachments.conversationId, name: attachments.name, kind: attachments.kind, size: attachments.size })
+        .select({ id: attachments.id, conversationId: attachments.conversationId, name: attachments.name, kind: attachments.kind, size: attachments.size, voice: attachments.voice })
         .from(attachments)
         .where(eq(attachments.messageId, m.id))
         .orderBy(attachments.position)
@@ -977,6 +985,11 @@ async function outbound(conversationId: string, messageId: string, change: "crea
     return;
   }
   const base = publicBase("https://api.glofly.app");
+  // 1.0.1: a voice message (just the recording, no text) goes as a Discord voice message.
+  if (change === "created" && files.length === 1 && files[0].voice && !m.body.trim()) {
+    const sentVoice = await outboundVoice(p, m.id, m.senderId, sender, files[0], base);
+    if (sentVoice !== "fallback") return;
+  }
   const payload = {
     content,
     username: webhookName(sender?.name ?? "Glofly member"),
@@ -991,6 +1004,44 @@ async function outbound(conversationId: string, messageId: string, change: "crea
     return null;
   });
   if (sent?.id) await db.insert(discordBridgeMessages).values({ messageId: m.id, discordMessageId: sent.id, channelId: p.id, direction: "out" }).onConflictDoNothing();
+}
+
+/**
+ * A Glofly voice message to Discord as a voice message: Ogg/Opus with its length and waveform.
+ * "fallback": it couldn't be made one (no ffmpeg, Discord said no), so it goes as a file instead.
+ */
+async function outboundVoice(
+  p: Pair,
+  messageId: string,
+  senderId: string,
+  sender: { name: string; avatarVersion: string | null } | undefined,
+  f: { id: string; conversationId: string; kind: "image" | "file"; voice: { durationMs: number; peaks: number[] } | null },
+  base: string,
+): Promise<"sent" | "gone" | "fallback"> {
+  const key = keyFor(f, "file");
+  const raw = key ? await readStored(key, DISCORD_UPLOAD_MAX) : null;
+  const ogg = raw ? await voiceAsOgg(raw) : null;
+  if (!ogg || !f.voice || ogg.length > DISCORD_UPLOAD_MAX) return "fallback";
+  const payload = {
+    username: webhookName(sender?.name ?? "Glofly member"),
+    ...(sender?.avatarVersion ? { avatar_url: gloflyAvatarUrl(base, senderId, sender.avatarVersion) } : {}),
+    allowed_mentions: { parse: [] },
+    flags: DISCORD_VOICE_FLAG,
+    attachments: [{ id: 0, filename: "voice-message.ogg", duration_secs: Math.max(0.2, f.voice.durationMs / 1000), waveform: discordWaveform(f.voice.peaks) }],
+  };
+  const path = `/webhooks/${p.webhookId}/${p.webhookToken}?wait=true`;
+  let gone = false;
+  const sent = await discordFiles<{ id: string }>(path, payload, [{ name: "voice-message.ogg", data: ogg, type: "audio/ogg" }]).catch((err) => {
+    if (err instanceof DiscordError && err.status === 404) {
+      gone = true;
+      void markWebhookGone(p);
+    } else console.error("Couldn't send a voice message to Discord:", err instanceof Error ? err.message : err);
+    return null;
+  });
+  if (gone) return "gone";
+  if (!sent?.id) return "fallback";
+  await db.insert(discordBridgeMessages).values({ messageId, discordMessageId: sent.id, channelId: p.id, direction: "out" }).onConflictDoNothing();
+  return "sent";
 }
 
 /** Discord's upload limit for a server without boosts (bigger files stay a line of text). */

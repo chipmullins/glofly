@@ -160,9 +160,11 @@ export type DiscordMessage = {
   webhook_id?: string;
   mentions?: (DiscordUser & { member?: { nick?: string | null } })[];
   mention_roles?: string[];
-  attachments?: { id: string; filename: string; size: number; url: string; content_type?: string }[];
+  /** Voice messages also carry duration_secs and waveform (1.0.1 bridges them). */
+  attachments?: { id: string; filename: string; size: number; url: string; content_type?: string; duration_secs?: number; waveform?: string }[];
   message_reference?: { message_id?: string };
   type?: number;
+  flags?: number;
 };
 
 export const guildChannels = (guildId: string) => discord<DiscordChannel[]>("GET", `/guilds/${guildId}/channels`);
