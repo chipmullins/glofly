@@ -82,6 +82,7 @@ import msgRippleFile from '../assets/sounds/msg-ripple.ogg'
 import loginGloflyChordFile from '../assets/sounds/login-glofly-chord.ogg'
 import loginGloflyHumFile from '../assets/sounds/login-glofly-hum.ogg'
 import loginDuskwingFile from '../assets/sounds/login-duskwing.ogg'
+import loginLullabyFile from '../assets/sounds/login-lullaby.ogg'
 import loginLowGlowFile from '../assets/sounds/login-low-glow.ogg'
 import loginDawnHumFile from '../assets/sounds/login-dawn-hum.ogg'
 import logoffGoodbyeSoftFile from '../assets/sounds/logoff-goodbye-soft.ogg'
@@ -227,7 +228,9 @@ export const SOUND_FILES: Record<
   mmHmQ: { label: 'Mm-hm?', url: msgMmhmQFile },
   starNudge: { label: 'Star nudge', url: msgStarNudgeFile },
   ripple: { label: 'Ripple', url: msgRippleFile },
-  // Duskwing is the default, Low glow the other sung one, Glo-bot the talking chord.
+  // Lullaby is the default (1.0.2), then Duskwing (the default before), Low glow the other sung
+  // one, Glo-bot the talking chord.
+  lullaby: { label: 'Lullaby', url: loginLullabyFile },
   // Glo-fly hummed (Oct 30 default) and Dawn hum stay here but aren't offered.
   duskwing: { label: 'Duskwing', url: loginDuskwingFile },
   lowGlow: { label: 'Low glow', url: loginLowGlowFile },
@@ -276,7 +279,7 @@ export const ROW_CHOICES = {
     'ripple',
     'none'
   ],
-  login: ['duskwing', 'lowGlow', 'gloflyChord', 'none'],
+  login: ['lullaby', 'duskwing', 'lowGlow', 'gloflyChord', 'none'],
   logout: ['goodbyeSoft', 'hushHum', 'none'],
   messageSent: [
     'softWhoosh',
@@ -303,7 +306,7 @@ let settings: SoundSettings = {
   constellationMessage: 'skyLantern',
   friendRequest: 'nightBreeze',
   friendOnline: 'hollowWood',
-  login: 'duskwing',
+  login: 'lullaby',
   logout: 'goodbyeSoft',
   callConnected: 'whistleUp',
   callEnded: 'whistleDown',

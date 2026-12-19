@@ -13,6 +13,18 @@ export type WhatsNewEntry = { version: string; date: string; headline: string; i
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: '1.0.2',
+    date: '2026-12-19',
+    headline: 'A softer hello',
+    items: [
+      {
+        title: 'Lullaby, the new login sound',
+        text: 'Glofly now greets you with Lullaby: a soft, breathy “Glo-fly” over a warm chord. Prefer the old one? Duskwing is still in Settings → Notifications & sounds.',
+        on: ['desktop', 'web']
+      }
+    ]
+  },
+  {
     version: '1.0.1',
     date: '2026-12-18',
     headline: 'Tidier trails, Discord voice messages, and a demo',

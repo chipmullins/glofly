@@ -41,7 +41,7 @@ const saved: Saved = {
     constellationMessage: 'skyLantern',
     friendRequest: 'nightBreeze',
     friendOnline: 'hollowWood',
-    login: 'duskwing',
+    login: 'lullaby',
     logout: 'goodbyeSoft',
     callConnected: 'whistleUp',
     callEnded: 'whistleDown',
@@ -112,7 +112,7 @@ const ROW_SOUNDS: Record<string, readonly string[]> = {
     'ripple',
     'none'
   ],
-  login: ['duskwing', 'lowGlow', 'gloflyChord', 'none'],
+  login: ['lullaby', 'duskwing', 'lowGlow', 'gloflyChord', 'none'],
   logout: ['goodbyeSoft', 'hushHum', 'none'],
   messageSent: [
     'softWhoosh',
@@ -196,6 +196,8 @@ function load(): void {
     if (v < 7 && saved.sounds.login === 'gloflyChord') saved.sounds.login = 'gloflyHum'
     // 8: Duskwing is the login default; Glo-fly hummed isn't offered any more.
     if (v < 8 && saved.sounds.login === 'gloflyHum') saved.sounds.login = 'duskwing'
+    // 9: Lullaby is the login default (1.0.2); Duskwing stays a choice.
+    if (v < 9 && saved.sounds.login === 'duskwing') saved.sounds.login = 'lullaby'
   }
   const n = value.notifications as Partial<NotificationSettings> | undefined
   if (n && typeof n === 'object') {
@@ -206,7 +208,7 @@ function load(): void {
 
 function save(): void {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ ...saved, soundDefaults: 8 }))
+    localStorage.setItem(KEY, JSON.stringify({ ...saved, soundDefaults: 9 }))
   } catch {
     // Storage blocked: the change lasts until the page is closed.
   }

@@ -45,7 +45,7 @@ const saved: Saved = {
     constellationMessage: 'skyLantern',
     friendRequest: 'nightBreeze',
     friendOnline: 'hollowWood',
-    login: 'duskwing',
+    login: 'lullaby',
     logout: 'goodbyeSoft',
     callConnected: 'whistleUp',
     callEnded: 'whistleDown',
@@ -124,7 +124,7 @@ const ROW_SOUNDS: Record<string, readonly string[]> = {
     'ripple',
     'none'
   ],
-  login: ['duskwing', 'lowGlow', 'gloflyChord', 'none'],
+  login: ['lullaby', 'duskwing', 'lowGlow', 'gloflyChord', 'none'],
   logout: ['goodbyeSoft', 'hushHum', 'none'],
   messageSent: [
     'softWhoosh',
@@ -151,8 +151,9 @@ const ROW_SOUNDS: Record<string, readonly string[]> = {
  * 6: new message, login and log out sounds and the message sent row (ROW_SOUNDS).
  * 7: the login sound's default became Glo-fly hummed (Glo-fly Robot in 0.8.7).
  * 8: login sounds Duskwing (default), Low glow, Glo-bot; anyone on Glo-fly hummed moves to Duskwing.
+ * 9: Lullaby became the login default (1.0.2); anyone on Duskwing moves to it (Duskwing stays a choice).
  */
-const SOUND_DEFAULTS_VERSION = 8
+const SOUND_DEFAULTS_VERSION = 9
 
 /** Checks a sound setting (from the window or the saved file) before using it. */
 function soundSettingOk(key: string, value: unknown): boolean {
@@ -234,6 +235,9 @@ export function loadAppSettings(): void {
       }
       if ((value.soundDefaultsVersion ?? 1) < 8 && saved.sounds.login === 'gloflyHum') {
         saved.sounds.login = 'duskwing'
+      }
+      if ((value.soundDefaultsVersion ?? 1) < 9 && saved.sounds.login === 'duskwing') {
+        saved.sounds.login = 'lullaby'
       }
     }
     if (isNotificationChanges(value.notifications)) {

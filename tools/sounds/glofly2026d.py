@@ -8,7 +8,9 @@ answers, a falling "settle in", a hum before the word, and a lullaby with a pad 
 Run:  python glofly2026d.py <out-folder>            round 10 (five new ideas)
       python glofly2026d.py <out-folder> lullaby    round 11 (five versions of Lullaby)
       (numpy + scipy; ffmpeg on PATH)
-Writes login-<id>.wav/.mp3 + manifest.json. Duskwing (round 9's "deep-long") is included as the
+Writes login-<id>.wav/.mp3 + manifest.json. Dec 19: Chip picked round 10's "lullaby" as the new login
+default: apps/desktop/src/renderer/src/assets/sounds/login-lullaby.ogg is that exact render
+(ffmpeg -i login-lullaby.wav -c:a libopus -b:a 128k login-lullaby.ogg). Duskwing (round 9's "deep-long") is included as the
 reference. Every sound is rendered in page order, so files match the preview exactly.
 """
 

@@ -261,6 +261,7 @@ export type AlertSound =
   | 'ripple'
   | 'gloflyHum'
   | 'duskwing'
+  | 'lullaby'
   | 'lowGlow'
   | 'gloflyChord'
   | 'dawnHum'
