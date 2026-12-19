@@ -5,7 +5,9 @@ Duskwing (sung2026.py: no speech engine, no person), same smooth low register he
 C4-G4), soft and rounded. New ideas instead of small variations: a two-voice duet, a firefly that
 answers, a falling "settle in", a hum before the word, and a lullaby with a pad under it.
 
-Run:  python glofly2026d.py <out-folder>   (numpy + scipy; ffmpeg on PATH)
+Run:  python glofly2026d.py <out-folder>            round 10 (five new ideas)
+      python glofly2026d.py <out-folder> lullaby    round 11 (five versions of Lullaby)
+      (numpy + scipy; ffmpeg on PATH)
 Writes login-<id>.wav/.mp3 + manifest.json. Duskwing (round 9's "deep-long") is included as the
 reference. Every sound is rendered in page order, so files match the preview exactly.
 """
@@ -62,10 +64,34 @@ def build():
                        (.12, lp(glofly('C4', 'G4', 'warmsoft', .22, .6), 3000), .9)]), wet=.28, rt=1.9)
 
 
+def lullaby(lo='C4', hi='G4', d1=.22, d2=.6, chord=('C3', 'G3', 'E4'), pad_len=1.6, pad_attack=.35, harmony=None, cut=3000):
+    return mix([(0, soft.pad([n(c) for c in chord], pad_len, pad_attack, .7, 900), .35),
+                (.12, lp(glofly(lo, hi, 'warmsoft', d1, d2, harmony=harmony), cut), .9)])
+
+
+def build_lullaby():
+    """Round 11 (Dec 19): Chip loved Lullaby; five versions of it to be sure."""
+    sound('lullaby', 'Lullaby (the one you liked)', 'Breathy, soft "Glo-fly" over a warm C-major pad (C to G).',
+          lambda: lullaby(), wet=.28, rt=1.9)
+    sound('lullaby-higher', 'Lullaby, a step higher', 'The same, one step up (D to A): a little lighter and brighter.',
+          lambda: lullaby('D4', 'A4', chord=('D3', 'A3', 'F#4')), wet=.28, rt=1.9)
+    sound('lullaby-slow', 'Lullaby, slower', '"Fly" held longer and the pad swells in more slowly: dreamier.',
+          lambda: lullaby(d1=.26, d2=.85, pad_len=2.2, pad_attack=.55), wet=.3, rt=2.1)
+    sound('lullaby-sparkle', 'Lullaby, with a sparkle', 'Lullaby, then a very quiet kalimba twinkle on the last note.',
+          lambda: mix([(0, lullaby()), (.95, soft.soften(kalimba(n('G5')), 2400), .13), (1.12, soft.soften(kalimba(n('C6')), 2400), .1)]), wet=.3, rt=2.0)
+    sound('lullaby-duet', 'Lullaby, two voices', 'Two breathy voices a third apart over the pad: fuller, still soft.',
+          lambda: lullaby(harmony=[0, 4], cut=2800), wet=.3, rt=2.0)
+    sound('lullaby-short', 'Lullaby, shorter', 'A quicker version that gets out of the way (pad and word both shorter).',
+          lambda: lullaby(d1=.18, d2=.42, pad_len=1.1, pad_attack=.2), wet=.24, rt=1.4)
+
+
 def main():
     out = sys.argv[1]
     os.makedirs(out, exist_ok=True)
-    build()
+    if len(sys.argv) > 2 and sys.argv[2] == 'lullaby':
+        build_lullaby()
+    else:
+        build()
     manifest = []
     for s in S:
         st = finish(s['fn'](), s['wet'], s['rt'], 1.0)
