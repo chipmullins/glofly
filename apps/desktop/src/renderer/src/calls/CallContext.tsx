@@ -75,8 +75,11 @@ const errText = (err: unknown): string => {
 /** A friendly explanation for a microphone or camera that won't start (and a report of it). */
 function deviceProblem(err: unknown, device: 'microphone' | 'camera'): string {
   const name = (err as { name?: string })?.name
-  // The other person can't hear (or see) you: worth knowing about.
-  reportCall(`${device} didn't start: ${name ?? 'unknown'}`)
+  // The other person can't hear (or see) you: worth knowing about. Not when the person said no to
+  // the permission or has no microphone/camera: that's their choice or their computer, not a bug,
+  // and the message below already tells them what to do (it only cluttered Control → Errors).
+  if (!['NotAllowedError', 'SecurityError', 'NotFoundError', 'OverconstrainedError'].includes(name ?? ''))
+    reportCall(`${device} didn't start: ${name ?? 'unknown'}`)
   const which = device === 'microphone' ? 'Microphone' : 'Camera'
   if (name === 'NotAllowedError' || name === 'SecurityError') {
     return `Glofly isn't allowed to use your ${device}. Turn it on in ${privacySettingsPath(which)}.`

@@ -84,7 +84,27 @@ export function diag(line: string) {
   diagLog.push(`${t}s ${line}`)
   if (diagLog.length > 60) diagLog.shift()
 }
-const errText = (e: unknown) => (e instanceof Error ? e.message : String(e))
+/**
+ * An error as one readable line. Native modules (WebRTC's microphone, LiveKit) often reject with a
+ * plain object, not an Error, which used to show up in Control as "[object Object]".
+ */
+export function errText(e: unknown): string {
+  if (e instanceof Error) return e.name && e.name !== 'Error' && !e.message.startsWith(e.name) ? `${e.name}: ${e.message}` : e.message
+  if (e && typeof e === 'object') {
+    const o = e as Record<string, unknown>
+    const parts = [o.name, o.code, o.message ?? o.reason ?? o.description].filter(
+      (x): x is string | number => (typeof x === 'string' && x !== '') || typeof x === 'number'
+    )
+    if (parts.length) return [...new Set(parts.map(String))].join(': ')
+    try {
+      const json = JSON.stringify(e)
+      if (json && json !== '{}') return json.slice(0, 200)
+    } catch {
+      // circular: fall through
+    }
+  }
+  return String(e)
+}
 
 /**
  * A call problem → Glofly Control → Errors (grouped by problem; never names or what was said).
@@ -304,8 +324,10 @@ async function connect(join: { token: string; url: string; call: Call }, video: 
     : r.localParticipant.setMicrophoneEnabled(true).then(() => undefined)
   await micOn.catch((e) => {
     diag(`mic publish failed: ${errText(e)}`)
-    // The other person can't hear you: worth knowing about.
-    reportCall(`microphone didn't start: ${errText(e)}`)
+    // The other person can't hear you: worth knowing about (not when they said no to the
+    // microphone permission: that's their choice, and the message below tells them where to allow it).
+    const why = errText(e)
+    if (!/NotAllowed|permission|denied/i.test(why)) reportCall(`microphone didn't start: ${why}`)
     mic?.stop()
     useCall.setState({ micOn: false })
     // iPhone asks for the microphone the first time; if it was refused, say where to allow it.
