@@ -31,10 +31,14 @@ services:
       # Communities release: Glofly's own address as other apps see it (Sign in with Glofly's issuer,
       # webhook addresses, the API docs page). Must be exact: apps compare the issuer letter for letter.
       PUBLIC_API_URL: https://${API_DOMAIN}
+      # 1.0.2: the location database for Control's analytics (DB-IP's free "IP to City Lite",
+      # downloaded by the server once a month; see apps/server/src/geo.ts). GEOIP=off turns it off.
+      GEOIP_DIR: /var/lib/glofly-geoip
     volumes:
       # Files the server reads but that must never be in the repo (the Firebase key for push
       # notifications). Put them in deploy/secrets/ on the server (chmod 600).
       - ./secrets:/run/glofly-secrets:ro
+      - geoip:/var/lib/glofly-geoip
     depends_on:
       - redis
     logging:
@@ -100,6 +104,7 @@ services:
       - server
 
 volumes:
+  geoip:
   chat_site:
   caddy_data:
   caddy_config:

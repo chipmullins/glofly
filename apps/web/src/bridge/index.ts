@@ -276,7 +276,7 @@ export function createBridge(): GloflyApi {
         return r
       },
       register: (r) => thenGoLive(auth.register(r)),
-      demoStart: () => thenGoLive(auth.demoStart()),
+      demoStart: (from) => thenGoLive(auth.demoStart(from)),
       demoJoin: (code) => thenGoLive(auth.demoJoin(code)),
       checkUsername: auth.checkUsername,
       signupMode: auth.signupMode,

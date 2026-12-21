@@ -19,6 +19,8 @@ import { getMinVersion } from "../app-version";
 import { WEB_ORIGIN } from "../web/session";
 import { TIME_ZONE } from "../timeZone";
 import { bigConstellations } from "./bigConstellations";
+import { DAY_MS, DEMO_IDS, addDays, daysBetween, onPlatform, rangeFrom, todayInZone, type Range } from "./insightsRange";
+import { insightDetail, moreInsights } from "./insightsMore";
 import { logAction, noteSchema } from "./audit";
 import { admin, invalid, ip, target } from "./routes";
 
@@ -28,7 +30,7 @@ import { admin, invalid, ip, target } from "./routes";
 
 export const insightsRouter = Router();
 
-const DAY = 24 * 60 * 60_000;
+const DAY = DAY_MS;
 const rows = async <T>(q: ReturnType<typeof sql>): Promise<T[]> =>
   (await db.execute(q)).rows as T[];
 const one = async <T>(q: ReturnType<typeof sql>): Promise<T> =>
@@ -36,24 +38,16 @@ const one = async <T>(q: ReturnType<typeof sql>): Promise<T> =>
 
 /** The last `days` days in Glofly's time zone, oldest first ("2026-10-28"). */
 function dayList(days: number, now = new Date()): string[] {
-  const fmt = new Intl.DateTimeFormat("en-CA", {
-    timeZone: TIME_ZONE,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  });
-  const out: string[] = [];
-  for (let i = days - 1; i >= 0; i--)
-    out.push(fmt.format(new Date(now.getTime() - i * DAY)));
-  return [...new Set(out)];
+  const today = todayInZone(now);
+  return daysBetween(addDays(today, -(days - 1)), today);
 }
 
 // ───────────── Calls ─────────────
 
 const isCallProblem = sql`(${appErrors.where} = 'call' or ${appErrors.message} like 'Call:%')`;
 
-export async function callInsights(days: number) {
-  const since = new Date(Date.now() - days * DAY);
+export async function callInsights(r: Range) {
+  const { since, until } = r;
   const totals = await one<{
     started: number;
     answered: number;
@@ -75,7 +69,7 @@ export async function callInsights(days: number) {
       coalesce(avg(extract(epoch from c.ended_at - c.answered_at)) filter (where c.answered_at is not null and c.ended_at is not null), 0)::float as avg_sec,
       coalesce(avg((select count(*) from call_participants p where p.call_id = c.id and p.joined_at is not null)) filter (where c.answered_at is not null), 0)::float as avg_people
     from calls c join conversations v on v.id = c.conversation_id
-    where c.created_at >= ${since} and v.kind <> 'nebula'`);
+    where c.created_at >= ${since} and c.created_at < ${until} and v.kind <> 'nebula' and c.caller_id not in ${DEMO_IDS}`);
   const voice = await one<{
     rooms: number;
     people: number;
@@ -85,7 +79,7 @@ export async function callInsights(days: number) {
       coalesce(sum(extract(epoch from coalesce(p.left_at, c.ended_at, now()) - p.joined_at) / 60), 0)::float as minutes
     from calls c join conversations v on v.id = c.conversation_id
     join call_participants p on p.call_id = c.id and p.joined_at is not null
-    where c.created_at >= ${since} and v.kind = 'nebula'`);
+    where c.created_at >= ${since} and c.created_at < ${until} and v.kind = 'nebula' and p.user_id not in ${DEMO_IDS}`);
   const perDay = await rows<{
     day: string;
     started: number;
@@ -97,9 +91,9 @@ export async function callInsights(days: number) {
       count(*) filter (where c.answered_at is not null)::int as answered,
       count(*) filter (where c.status in ('missed', 'declined'))::int as missed
     from calls c join conversations v on v.id = c.conversation_id
-    where c.created_at >= ${since} and v.kind <> 'nebula'
+    where c.created_at >= ${since} and c.created_at < ${until} and v.kind <> 'nebula' and c.caller_id not in ${DEMO_IDS}
     group by 1`);
-  const byDay = new Map(perDay.map((r) => [r.day, r]));
+  const byDay = new Map(perDay.map((d) => [d.day, d]));
   const problems = await db
     .select({
       id: appErrors.id,
@@ -114,17 +108,17 @@ export async function callInsights(days: number) {
       resolvedAt: appErrors.resolvedAt,
     })
     .from(appErrors)
-    .where(and(isCallProblem, sql`${appErrors.lastAt} >= ${since}`))
+    .where(and(isCallProblem, sql`${appErrors.lastAt} >= ${since}`, sql`${appErrors.firstAt} < ${until}`, onPlatform(r, sql`${appErrors.app}`)))
     .orderBy(desc(appErrors.count))
     .limit(15);
   const { avg_sec, avg_people, ...counts } = totals;
   return {
-    days,
+    days: r.days,
     ...counts,
     avgSeconds: Math.round(avg_sec),
     avgPeople: Math.round(avg_people * 10) / 10,
     voiceRooms: { ...voice, minutes: Math.round(voice.minutes) },
-    daily: dayList(days).map(
+    daily: daysBetween(r.from, r.to).map(
       (day) => byDay.get(day) ?? { day, started: 0, answered: 0, missed: 0 },
     ),
     problems: problems.map((p) => ({
@@ -138,22 +132,26 @@ export async function callInsights(days: number) {
 
 // ───────────── People: active days and coming back ─────────────
 
-export async function peopleInsights() {
-  const days = dayList(30);
-  const today = days[days.length - 1];
-  const weekStart = days[days.length - 7];
-  const monthStart = days[0];
+export async function peopleInsights(r: Range) {
+  const recent = dayList(30);
+  const today = recent[recent.length - 1];
+  const weekStart = recent[recent.length - 7];
+  const monthStart = recent[0];
+  const realDays = sql`a.user_id not in ${DEMO_IDS} and ${onPlatform(r, sql`a.platform`)}`;
   const active = await one<{
     today: number;
     week: number;
     month: number;
+    range: number;
     total: number;
   }>(sql`
     select count(distinct user_id) filter (where day = ${today}::date)::int as today,
       count(distinct user_id) filter (where day >= ${weekStart}::date)::int as week,
       count(distinct user_id) filter (where day >= ${monthStart}::date)::int as month,
-      (select count(*)::int from users where delete_after is null and suspended_at is null and not bot) as total
-    from active_days where day >= ${monthStart}::date`);
+      (select count(distinct a2.user_id)::int from active_days a2 where a2.day between ${r.from}::date and ${r.to}::date
+         and a2.user_id not in ${DEMO_IDS} and ${onPlatform(r, sql`a2.platform`)}) as range,
+      (select count(*)::int from users where delete_after is null and suspended_at is null and not bot and demo is null) as total
+    from active_days a where day >= ${monthStart}::date and ${realDays}`);
   const perDay = await rows<{
     day: string;
     people: number;
@@ -167,9 +165,9 @@ export async function peopleInsights() {
       count(*) filter (where platform = 'web')::int as web,
       count(*) filter (where platform = 'ios')::int as ios,
       count(*) filter (where platform = 'android')::int as android
-    from active_days where day >= ${monthStart}::date group by day`);
-  const byDay = new Map(perDay.map((r) => [r.day, r]));
-  // Which app people use (each person's most recent day this month).
+    from active_days a where day between ${r.from}::date and ${r.to}::date and ${realDays} group by day`);
+  const byDay = new Map(perDay.map((d) => [d.day, d]));
+  // Which app people use (each person's most recent day in the range).
   const apps = await one<{
     desktop: number;
     web: number;
@@ -180,8 +178,9 @@ export async function peopleInsights() {
       count(*) filter (where platform = 'web')::int as web,
       count(*) filter (where platform = 'ios')::int as ios,
       count(*) filter (where platform = 'android')::int as android
-    from (select distinct on (user_id) platform from active_days
-          where day >= ${monthStart}::date and platform <> 'unknown' order by user_id, day desc) latest`);
+    from (select distinct on (user_id) platform from active_days a
+          where day between ${r.from}::date and ${r.to}::date and platform <> 'unknown' and a.user_id not in ${DEMO_IDS}
+          order by user_id, day desc) latest`);
   // Weekly sign-up groups (last 8 weeks): did they come back the next day, in their first week,
   // and a month later? A group only counts for a question once enough time has passed to answer it.
   const cohorts = await rows<{
@@ -196,7 +195,8 @@ export async function peopleInsights() {
   }>(sql`
     with joined as (
       select id, (created_at at time zone ${TIME_ZONE})::date as d0 from users
-      where created_at >= now() - interval '56 days' and not bot
+      where created_at >= now() - interval '56 days' and not bot and demo is null
+        and ${r.platform ? sql`signup_platform = ${r.platform}` : sql`true`}
     ), today as (select (now() at time zone ${TIME_ZONE})::date as t)
     select to_char(date_trunc('week', j.d0)::date, 'YYYY-MM-DD') as week,
       count(*)::int as joined,
@@ -214,9 +214,10 @@ export async function peopleInsights() {
     today: active.today,
     week: active.week,
     month: active.month,
+    inRange: active.range,
     accounts: active.total,
     apps,
-    daily: days.map(
+    daily: daysBetween(r.from, r.to).map(
       (day) =>
         byDay.get(day) ?? {
           day,
@@ -235,19 +236,19 @@ export async function peopleInsights() {
 
 // ───────────── Feature usage ─────────────
 
-export async function featureInsights(days: number) {
-  const since = new Date(Date.now() - days * DAY);
-  type Row = { key: string; uses: number; people: number };
-  const list = await rows<Row>(sql`
+type FeatureRow = { key: string; uses: number; people: number };
+
+async function featureCounts(since: Date, until: Date): Promise<FeatureRow[]> {
+  return rows<FeatureRow>(sql`
     with m as (
       select m.*, v.kind as conv_kind from messages m join conversations v on v.id = m.conversation_id
-      where m.created_at >= ${since} and m.event is null
+      where m.created_at >= ${since} and m.created_at < ${until} and m.event is null and m.sender_id not in ${DEMO_IDS}
     ), a as (
       select a.*, m.sender_id from attachments a join messages m on m.id = a.message_id
-      where m.created_at >= ${since}
+      where m.created_at >= ${since} and m.created_at < ${until} and m.sender_id not in ${DEMO_IDS}
     ), c as (
       select c.*, v.kind as conv_kind from calls c join conversations v on v.id = c.conversation_id
-      where c.created_at >= ${since}
+      where c.created_at >= ${since} and c.created_at < ${until} and c.caller_id not in ${DEMO_IDS}
     )
     select 'messages' as key, count(*)::int as uses, count(distinct sender_id)::int as people from m where conv_kind <> 'nebula'
     union all select 'nebula_messages', count(*)::int, count(distinct sender_id)::int from m where conv_kind = 'nebula'
@@ -262,28 +263,42 @@ export async function featureInsights(days: number) {
     union all select 'polls', count(*)::int, count(distinct sender_id)::int from m where poll is not null
     union all select 'games', count(*)::int, count(distinct sender_id)::int from m where game is not null
     union all select 'lanterns', count(*)::int, count(distinct sender_id)::int from m where coalesce(lantern, false)
-    union all select 'reactions', count(*)::int, count(distinct user_id)::int from message_reactions where created_at >= ${since}
-    union all select 'pins', count(*)::int, count(distinct pinned_by)::int from pinned_messages where pinned_at >= ${since}
+    union all select 'reactions', count(*)::int, count(distinct user_id)::int from message_reactions
+      where created_at >= ${since} and created_at < ${until} and user_id not in ${DEMO_IDS}
+    union all select 'pins', count(*)::int, count(distinct pinned_by)::int from pinned_messages
+      where pinned_at >= ${since} and pinned_at < ${until} and pinned_by not in ${DEMO_IDS}
     union all select 'voice_calls', count(*)::int, count(distinct caller_id)::int from c where conv_kind <> 'nebula' and not video
     union all select 'video_calls', count(*)::int, count(distinct caller_id)::int from c where conv_kind <> 'nebula' and video
     union all select 'group_calls', count(*)::int, count(distinct caller_id)::int from c where conv_kind = 'group'
     union all select 'watch', count(*)::int, count(distinct m.sender_id)::int from messages m
-      where m.created_at >= ${since} and m.event->>'type' = 'watch'
+      where m.created_at >= ${since} and m.created_at < ${until} and m.event->>'type' = 'watch' and m.sender_id not in ${DEMO_IDS}
     union all select 'voice_rooms', count(distinct p.call_id)::int, count(distinct p.user_id)::int
-      from call_participants p join c on c.id = p.call_id where c.conv_kind = 'nebula' and p.joined_at is not null
-    union all select 'constellation_joins', count(*)::int, count(distinct user_id)::int from constellation_members where joined_at >= ${since}
-    union all select 'constellations_made', count(*)::int, count(distinct owner_id)::int from constellations where created_at >= ${since}
-    union all select 'friends', count(*)::int, count(distinct requester_id)::int from friendships where status = 'accepted' and accepted_at >= ${since}`);
+      from call_participants p join c on c.id = p.call_id where c.conv_kind = 'nebula' and p.joined_at is not null and p.user_id not in ${DEMO_IDS}
+    union all select 'constellation_joins', count(*)::int, count(distinct user_id)::int from constellation_members
+      where joined_at >= ${since} and joined_at < ${until} and user_id not in ${DEMO_IDS}
+    union all select 'constellations_made', count(*)::int, count(distinct owner_id)::int from constellations
+      where created_at >= ${since} and created_at < ${until} and owner_id not in ${DEMO_IDS}
+    union all select 'friends', count(*)::int, count(distinct requester_id)::int from friendships
+      where status = 'accepted' and accepted_at >= ${since} and accepted_at < ${until} and requester_id not in ${DEMO_IDS}`);
+}
+
+export async function featureInsights(r: Range) {
+  const [now, before] = await Promise.all([featureCounts(r.since, r.until), featureCounts(r.prevSince, r.prevUntil)]);
+  const prev = new Map(before.map((f) => [f.key, f]));
   const active = await one<{ n: number }>(
-    sql`select count(distinct user_id)::int as n from active_days where day >= (${since}::timestamptz at time zone ${TIME_ZONE})::date`,
+    sql`select count(distinct user_id)::int as n from active_days where day between ${r.from}::date and ${r.to}::date and user_id not in ${DEMO_IDS}`,
   );
-  return { days, activePeople: active.n, features: list };
+  return {
+    days: r.days,
+    activePeople: active.n,
+    // prevUses / prevPeople: the same number of days just before (the ▲▼ in Control)
+    features: now.map((f) => ({ ...f, prevUses: prev.get(f.key)?.uses ?? 0, prevPeople: prev.get(f.key)?.people ?? 0 })),
+  };
 }
 
 // ───────────── New-user funnel ─────────────
 
-export async function funnelInsights(days: number) {
-  const since = new Date(Date.now() - days * DAY);
+export async function funnelInsights(r: Range) {
   const f = await one<{
     signed_up: number;
     verified: number;
@@ -294,7 +309,9 @@ export async function funnelInsights(days: number) {
     joined_constellation: number;
     median_first_message_min: number | null;
   }>(sql`
-    with u as (select id, created_at, email_verified_at from users where created_at >= ${since} and not bot),
+    with u as (select id, created_at, email_verified_at from users
+      where created_at >= ${r.since} and created_at < ${r.until} and not bot and demo is null
+        and ${r.platform ? sql`signup_platform = ${r.platform}` : sql`true`}),
     first_msg as (
       select u.id, min(m.created_at) as at from u join messages m on m.sender_id = u.id and m.event is null group by u.id
     )
@@ -317,7 +334,7 @@ export async function funnelInsights(days: number) {
     { key: "came_back", label: "Came back another day", people: f.came_back },
   ];
   return {
-    days,
+    days: r.days,
     steps,
     joinedConstellation: f.joined_constellation,
     medianMinutesToFirstMessage: f.median_first_message_min,
@@ -329,18 +346,41 @@ insightsRouter.get("/insights/big", async (_req, res) => {
   res.json(await bigConstellations());
 });
 
-// GET /admin/insights?days=7|30|90
+// GET /admin/insights?days=7|30|90|365  or  ?from=YYYY-MM-DD&to=YYYY-MM-DD, plus ?platform=
+// (desktop / web / ios / android). Demo accounts never count (insightsRange.ts).
 insightsRouter.get("/insights", async (req, res) => {
-  const days = [7, 30, 90].includes(Number(req.query.days))
-    ? Number(req.query.days)
-    : 30;
-  const [calls, people, features, funnel] = await Promise.all([
-    callInsights(days),
-    peopleInsights(),
-    featureInsights(days),
-    funnelInsights(days),
+  const r = await rangeFrom(req.query as Record<string, unknown>);
+  const [calls, people, features, funnel, more] = await Promise.all([
+    callInsights(r),
+    peopleInsights(r),
+    featureInsights(r),
+    funnelInsights(r),
+    moreInsights(r),
   ]);
-  res.json({ days, calls, people, features, funnel, timeZone: TIME_ZONE });
+  res.json({
+    days: r.days,
+    range: { from: r.from, to: r.to, days: r.days, platform: r.platform },
+    calls,
+    people,
+    features,
+    funnel,
+    ...more,
+    timeZone: TIME_ZONE,
+  });
+});
+
+// GET /admin/insights/detail?what=…&key=…  (plus the same range and app as /insights):
+// what's behind a number (Control → tap a number). See insightsMore.ts.
+insightsRouter.get("/insights/detail", async (req, res) => {
+  const r = await rangeFrom(req.query as Record<string, unknown>);
+  const what = typeof req.query.what === "string" ? req.query.what : "";
+  const key = typeof req.query.key === "string" ? req.query.key.slice(0, 100) : null;
+  const detail = await insightDetail(r, what, key);
+  if (!detail) {
+    res.status(400).json({ error: "invalid", message: "Control asked for something it can't show." });
+    return;
+  }
+  res.json(detail);
 });
 
 // ───────────── What's live where ─────────────
@@ -579,9 +619,25 @@ insightsRouter.get("/accounts/:id/support", async (req, res) => {
       quietHours: users.quietHours,
       restricted: users.restricted,
       lastSeenAt: users.lastSeenAt,
+      signupSource: users.signupSource,
+      signupPlatform: users.signupPlatform,
+      signupCountry: users.signupCountry,
+      signupRegion: users.signupRegion,
     })
     .from(users)
     .where(eq(users.id, user.id));
+  // 1.0.2: time in Glofly (last 30 days) and roughly where they last were. A family (restricted)
+  // account's location is never shown by name.
+  const usage = await one<{ minutes: number; opens: number; days: number }>(sql`
+    select coalesce(sum(seconds), 0)::float / 60 as minutes, coalesce(sum(sessions), 0)::int as opens,
+      count(distinct day)::int as days
+    from app_usage where user_id = ${user.id} and day >= (now() at time zone ${TIME_ZONE})::date - 29`);
+  const lastPlace = settings?.restricted
+    ? null
+    : await one<{ country: string; region: string | null } | undefined>(sql`
+        select country, region from active_days where user_id = ${user.id} and country is not null order by day desc limit 1`);
+  const place = (country: string | null | undefined, region: string | null | undefined) =>
+    country ? [region, country].filter(Boolean).join(", ") : null;
   res.json({
     devices: devices.map((d) => ({
       ...d,
@@ -611,6 +667,15 @@ insightsRouter.get("/accounts/:id/support", async (req, res) => {
       daysLast30: activity?.days30 ?? 0,
       lastDay: activity?.last ?? null,
       apps: activity?.platforms ?? [],
+      // 1.0.2
+      minutesPerDay: usage.days ? Math.round((usage.minutes / usage.days) * 10) / 10 : 0,
+      opensLast30: usage.opens,
+      lastPlace: lastPlace ? place(lastPlace.country, lastPlace.region) : null,
+      joined: {
+        source: settings?.signupSource ?? null,
+        app: settings?.signupPlatform ?? null,
+        place: settings?.restricted ? null : place(settings?.signupCountry, settings?.signupRegion),
+      },
     },
     settings: {
       twoStep: settings?.twoStep ?? null,

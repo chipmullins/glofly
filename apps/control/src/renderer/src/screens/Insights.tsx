@@ -3,16 +3,36 @@ import {
   api,
   type BigConstellations,
   type Insights as InsightsData,
+  type InsightsRange,
   type PeopleInsights
 } from '../lib/api'
 import { Chip } from '../components/common'
 import { ago, plural } from '../lib/format'
+import {
+  Change,
+  DemoView,
+  DepthCard,
+  DetailDialog,
+  PlacesCard,
+  RangeBar,
+  ReliabilityCard,
+  SourcesCard,
+  Tap,
+  TimeCard,
+  type Opened
+} from './InsightsMore'
 
 // Insights: who's using Glofly and coming back, how calls are going, which features
 // people use, and how far new people get. Read-only; the numbers come from GET /admin/insights.
 
-const RANGES = [7, 30, 90] as const
-type Range = (typeof RANGES)[number]
+/** "last 30 days", "Dec 1 – Dec 21" */
+function rangeLabel(data: InsightsData): string {
+  const r = data.range
+  if (!r) return `last ${data.days} days`
+  const today = new Date().toLocaleDateString('en-CA')
+  if (r.to === today) return r.days === 365 ? 'last year' : `last ${r.days} days`
+  return `${shortDay(r.from)} – ${shortDay(r.to)}`
+}
 
 const FEATURE_LABELS: Record<string, string> = {
   messages: 'Messages (chats and groups)',
@@ -60,16 +80,19 @@ function duration(seconds: number): string {
   return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`
 }
 
-export function Insights(): JSX.Element {
-  // The Big constellations view
-  const [view, setView] = useState<'overview' | 'big'>('overview')
-  const [days, setDays] = useState<Range>(30)
+export function Insights({ onOpenAccount }: { onOpenAccount?: (userId: string) => void }): JSX.Element {
+  // Overview, Demo (1.0.2) and Big constellations
+  const [view, setView] = useState<'overview' | 'demo' | 'big'>('overview')
+  const [range, setRange] = useState<InsightsRange>({ days: 30, platform: null })
   const [data, setData] = useState<InsightsData | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // What's behind a tapped number
+  const [opened, setOpened] = useState<Opened | null>(null)
 
   useEffect(() => {
     let live = true
-    void api.insights(days).then((r) => {
+    setError(null)
+    void api.insights(range).then((r) => {
       if (!live) return
       if (r.ok) setData(r.data)
       else setError(r.message)
@@ -77,7 +100,7 @@ export function Insights(): JSX.Element {
     return () => {
       live = false
     }
-  }, [days])
+  }, [range])
 
   return (
     <>
@@ -98,54 +121,83 @@ export function Insights(): JSX.Element {
           <button
             type="button"
             className="filter"
+            aria-pressed={view === 'demo'}
+            onClick={() => setView('demo')}
+          >
+            Demo
+          </button>
+          <button
+            type="button"
+            className="filter"
             aria-pressed={view === 'big'}
             onClick={() => setView('big')}
           >
             Big constellations
           </button>
         </div>
-        {view === 'overview' && (
-          <div className="tools filters" role="group" aria-label="Time range">
-            {RANGES.map((r) => (
-              <button
-                key={r}
-                type="button"
-                className="filter"
-                aria-pressed={days === r}
-                onClick={() => {
-                  setError(null)
-                  setDays(r)
-                }}
-              >
-                Last {r} days
-              </button>
-            ))}
-          </div>
-        )}
       </header>
+      {view !== 'big' && <RangeBar range={range} onChange={setRange} />}
       {view === 'big' && <BigView />}
-      {view === 'overview' && error && (
+      {view !== 'big' && error && (
         <div className="error-box" role="alert">
           {error}
         </div>
       )}
-      {view === 'overview' && !data && !error && <p className="loading">Loading…</p>}
+      {view !== 'big' && !data && !error && <p className="loading">Loading…</p>}
       {view === 'overview' && data && (
         <>
-          <People people={data.people} />
+          <People people={data.people} label={rangeLabel(data)} open={setOpened} />
+          {data.time && <TimeCard t={data.time} open={setOpened} />}
+          {(data.sources || data.places) && (
+            <div className="grid-2">
+              {data.sources && <SourcesCard s={data.sources} open={setOpened} />}
+              {data.places && <PlacesCard p={data.places} open={setOpened} />}
+            </div>
+          )}
+          <Cohorts people={data.people} />
           <div className="grid-2">
-            <Funnel data={data} />
-            <Calls data={data} />
+            <Funnel data={data} label={rangeLabel(data)} open={setOpened} />
+            <Calls data={data} label={rangeLabel(data)} />
           </div>
-          <Features data={data} />
+          <Features data={data} label={rangeLabel(data)} />
+          {data.depth && <DepthCard d={data.depth} open={setOpened} />}
+          {data.reliability && <ReliabilityCard r={data.reliability} open={setOpened} />}
+          {data.range?.platform && (
+            <p className="hint" style={{ fontSize: 12.5 }}>
+              The app filter covers people, time, sign-ups, places, demos and reliability. Messages,
+              calls and features aren&apos;t recorded by app, so they always show every app.
+            </p>
+          )}
         </>
+      )}
+      {view === 'demo' && data && !data.demos && (
+        <p className="empty">The server needs Glofly 1.0.2 for the Demo view.</p>
+      )}
+      {view === 'demo' && data?.demos && <DemoView d={data.demos} open={setOpened} />}
+      {opened && (
+        <DetailDialog
+          range={range}
+          opened={opened}
+          onClose={() => setOpened(null)}
+          onOpenAccount={onOpenAccount}
+        />
       )}
     </>
   )
 }
 
-function People({ people }: { people: PeopleInsights }): JSX.Element {
+function People({
+  people,
+  label,
+  open
+}: {
+  people: PeopleInsights
+  label: string
+  open: (o: Opened) => void
+}): JSX.Element {
   const max = Math.max(1, ...people.daily.map((d) => d.people))
+  // A year of days is too many bars: a week each instead.
+  const weekly = people.daily.length > 62
   const appTotal = people.apps.desktop + people.apps.web + people.apps.ios + people.apps.android
   return (
     <>
@@ -155,6 +207,20 @@ function People({ people }: { people: PeopleInsights }): JSX.Element {
           <span className="value">{num(people.today)}</span>
           <span className="note note--quiet">people used Glofly</span>
         </div>
+        {people.inRange !== undefined && (
+          <div className="card stat">
+            <span className="label">In this range</span>
+            <span className="value">
+              <Tap
+                onOpen={() => open({ what: 'active', key: null, label: 'People who used Glofly' })}
+                label={`${plural(people.inRange, 'person', 'people')} used Glofly in this range. See who.`}
+              >
+                {num(people.inRange)}
+              </Tap>
+            </span>
+            <span className="note note--quiet">{label}</span>
+          </div>
+        )}
         <div className="card stat">
           <span className="label">This week</span>
           <span className="value">{num(people.week)}</span>
@@ -176,7 +242,9 @@ function People({ people }: { people: PeopleInsights }): JSX.Element {
 
       <section className="card card-pad" aria-labelledby="daily-people-title">
         <div className="card-title">
-          <h2 id="daily-people-title">People each day · last 30 days</h2>
+          <h2 id="daily-people-title">
+            People each {weekly ? 'week' : 'day'} · {label}
+          </h2>
           <div className="legend">
             {(Object.keys(APP_NAMES) as (keyof typeof APP_NAMES)[]).map((k) => (
               <span key={k}>
@@ -187,46 +255,57 @@ function People({ people }: { people: PeopleInsights }): JSX.Element {
             ))}
           </div>
         </div>
-        <div className="activity" role="img" aria-label="People who used Glofly each day">
-          {people.daily.map((d) => {
+        <div className="activity" role="group" aria-label="People who used Glofly each day">
+          {(weekly ? weeks(people.daily) : people.daily).map((d) => {
             const known = d.desktop + d.web + d.ios + d.android
             const unknown = Math.max(0, d.people - known)
-            return (
-              <div
-                key={d.day}
-                className="day"
-                title={`${shortDay(d.day)}: ${plural(d.people, 'person', 'people')}`}
-              >
-                <div
-                  className="bars"
-                  style={{ flexDirection: 'column', justifyContent: 'flex-end', gap: 0 }}
-                >
-                  {(['android', 'ios', 'web', 'desktop'] as const).map((k) =>
-                    d[k] ? (
-                      <span
-                        key={k}
-                        style={{
-                          display: 'block',
-                          width: '100%',
-                          height: `${(d[k] / max) * 100}%`,
-                          background: APP_COLORS[k]
-                        }}
-                      />
-                    ) : null
-                  )}
-                  {unknown > 0 && (
+            const title = weekly
+              ? `Week of ${shortDay(d.day)}: ${num(d.people)} a day on average`
+              : `${shortDay(d.day)}: ${plural(d.people, 'person', 'people')}`
+            const bars = (
+              <div className="bars" style={{ flexDirection: 'column', justifyContent: 'flex-end', gap: 0 }}>
+                {(['android', 'ios', 'web', 'desktop'] as const).map((k) =>
+                  d[k] ? (
                     <span
+                      key={k}
                       style={{
                         display: 'block',
                         width: '100%',
-                        height: `${(unknown / max) * 100}%`,
-                        background: 'var(--c-row-line)'
+                        height: `${(d[k] / max) * 100}%`,
+                        background: APP_COLORS[k]
                       }}
                     />
-                  )}
-                </div>
-                <span className="label">{new Date(`${d.day}T12:00:00`).getDate()}</span>
+                  ) : null
+                )}
+                {unknown > 0 && (
+                  <span
+                    style={{
+                      display: 'block',
+                      width: '100%',
+                      height: `${(unknown / max) * 100}%`,
+                      background: 'var(--c-row-line)'
+                    }}
+                  />
+                )}
               </div>
+            )
+            return weekly ? (
+              <div key={d.day} className="day" title={title}>
+                {bars}
+                <span className="label" />
+              </div>
+            ) : (
+              <button
+                key={d.day}
+                type="button"
+                className="day"
+                title={title}
+                aria-label={`${title}. See who.`}
+                onClick={() => open({ what: 'active', key: d.day, label: shortDay(d.day) })}
+              >
+                {bars}
+                <span className="label">{new Date(`${d.day}T12:00:00`).getDate()}</span>
+              </button>
             )
           })}
         </div>
@@ -238,6 +317,12 @@ function People({ people }: { people: PeopleInsights }): JSX.Element {
         )}
       </section>
 
+    </>
+  )
+}
+
+function Cohorts({ people }: { people: PeopleInsights }): JSX.Element {
+  return (
       <section className="card card-pad" aria-labelledby="cohorts-title">
         <div className="card-title">
           <h2 id="cohorts-title">Do new people come back?</h2>
@@ -275,17 +360,36 @@ function People({ people }: { people: PeopleInsights }): JSX.Element {
           </div>
         )}
       </section>
-    </>
   )
 }
 
-function Funnel({ data }: { data: InsightsData }): JSX.Element {
+/** A year of days as weeks: each app's average a day that week. */
+function weeks(daily: PeopleInsights['daily']): PeopleInsights['daily'] {
+  const out: PeopleInsights['daily'] = []
+  for (let i = 0; i < daily.length; i += 7) {
+    const w = daily.slice(i, i + 7)
+    const avg = (k: 'people' | 'desktop' | 'web' | 'ios' | 'android'): number =>
+      Math.round(w.reduce((n, d) => n + d[k], 0) / w.length)
+    out.push({ day: w[0].day, people: avg('people'), desktop: avg('desktop'), web: avg('web'), ios: avg('ios'), android: avg('android') })
+  }
+  return out
+}
+
+function Funnel({
+  data,
+  label,
+  open
+}: {
+  data: InsightsData
+  label: string
+  open: (o: Opened) => void
+}): JSX.Element {
   const f = data.funnel
   const first = f.steps[0]?.people ?? 0
   return (
     <section className="card card-pad" aria-labelledby="funnel-title">
       <div className="card-title">
-        <h2 id="funnel-title">New people · last {f.days} days</h2>
+        <h2 id="funnel-title">New people · {label}</h2>
       </div>
       {first === 0 ? (
         <p className="empty">Nobody made an account in this time.</p>
@@ -301,7 +405,13 @@ function Funnel({ data }: { data: InsightsData }): JSX.Element {
                   <span style={{ width: `${(s.people / first) * 100}%` }} />
                 </span>
                 <span className="n">
-                  {num(s.people)} · {pct(s.people, first)}
+                  <Tap
+                    onOpen={() => open({ what: 'funnel', key: s.key, label: s.label })}
+                    label={`${plural(s.people, 'person', 'people')}: ${s.label}. See who.`}
+                  >
+                    {num(s.people)}
+                  </Tap>{' '}
+                  · {pct(s.people, first)}
                 </span>
               </div>
             ))}
@@ -318,7 +428,7 @@ function Funnel({ data }: { data: InsightsData }): JSX.Element {
   )
 }
 
-function Calls({ data }: { data: InsightsData }): JSX.Element {
+function Calls({ data, label }: { data: InsightsData; label: string }): JSX.Element {
   const c = data.calls
   const max = Math.max(1, ...c.daily.map((d) => d.started))
   // 90 days of bars is too many to read: show the last 30.
@@ -326,7 +436,7 @@ function Calls({ data }: { data: InsightsData }): JSX.Element {
   return (
     <section className="card card-pad" aria-labelledby="calls-title">
       <div className="card-title">
-        <h2 id="calls-title">Calls · last {c.days} days</h2>
+        <h2 id="calls-title">Calls · {label}</h2>
         <div className="legend">
           <span>
             <i style={{ background: 'var(--c-purple)' }} />
@@ -423,14 +533,14 @@ function Calls({ data }: { data: InsightsData }): JSX.Element {
   )
 }
 
-function Features({ data }: { data: InsightsData }): JSX.Element {
+function Features({ data, label }: { data: InsightsData; label: string }): JSX.Element {
   const f = data.features
   const rows = [...f.features].sort((a, b) => b.people - a.people || b.uses - a.uses)
   const most = Math.max(1, f.activePeople, ...rows.map((r) => r.people))
   return (
     <section className="card card-pad" aria-labelledby="features-title">
       <div className="card-title">
-        <h2 id="features-title">What people use · last {f.days} days</h2>
+        <h2 id="features-title">What people use · {label}</h2>
         <span className="hint" style={{ fontSize: 13 }}>
           {plural(f.activePeople, 'active person', 'active people')}
         </span>
@@ -444,15 +554,16 @@ function Features({ data }: { data: InsightsData }): JSX.Element {
             <span className="bar" aria-hidden="true">
               <span style={{ width: `${(r.people / most) * 100}%`, opacity: r.people ? 1 : 0 }} />
             </span>
-            <span className="n" style={{ width: 190 }}>
+            <span className="n" style={{ width: 250 }}>
               {plural(r.people, 'person', 'people')} · {plural(r.uses, 'time')}
+              {r.prevUses !== undefined && <Change now={r.uses} before={r.prevUses} unit="times" />}
             </span>
           </div>
         ))}
       </div>
       <p className="hint" style={{ margin: '12px 0 0', fontSize: 12.5 }}>
-        The bar is how many people used it. Screen sharing and the game overlay aren&apos;t counted
-        (nothing about them is stored).
+        The bar is how many people used it; ▲▼ compares with the same number of days just before.
+        Screen sharing and the game overlay aren&apos;t counted (nothing about them is stored).
       </p>
     </section>
   )

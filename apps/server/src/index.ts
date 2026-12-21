@@ -1,4 +1,5 @@
 import { createServer } from "node:http";
+import { startGeo } from "./geo";
 import express, { type ErrorRequestHandler } from "express";
 import helmet from "helmet";
 import { sql } from "drizzle-orm";
@@ -299,6 +300,8 @@ startLiveAlerts();
 startAnnouncements();
 startDiscordBridge();
 startDemoLife();
+// 1.0.2: the location database for Control's analytics (geo.ts; downloaded monthly, kept on disk).
+startGeo();
 
 connectRedis()
   .then(() => {

@@ -16,8 +16,11 @@ import { pathToFileURL } from 'url'
 import { electronApp, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import {
+  approveComputer,
   call,
+  computerApproval,
   fetchAuditCsv,
+  forgetComputer,
   isAllowedCall,
   reportError,
   SERVER_URL,
@@ -147,6 +150,19 @@ function setUpIpc(): void {
       return REFUSED
     }
     return signInCode(kind, value)
+  })
+  // 1.0.2 approved computers
+  ipcMain.handle('computer:status', (event) => {
+    if (!fromApp(event)) return { approved: false, name: '', canApprove: false }
+    return computerApproval()
+  })
+  ipcMain.handle('computer:approve', (event, code: unknown) => {
+    if (!fromApp(event) || !text(code, 20)) return REFUSED
+    return approveComputer(code)
+  })
+  ipcMain.handle('computer:forget', (event) => {
+    if (!fromApp(event)) return
+    forgetComputer()
   })
   ipcMain.handle('signin:signout', (event) => {
     if (!fromApp(event)) return

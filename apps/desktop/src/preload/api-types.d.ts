@@ -570,7 +570,7 @@ export type GloflyApi = {
     /** Signs back in with a saved "Keep me signed in" session. Null if there isn't a valid one. */
     restore: () => Promise<SignedInUser | null>
     /** 1.0.1 Try the demo (the browser only): a private demo world, signed in as Riley. */
-    demoStart?: () => Promise<LoginStepResult>
+    demoStart?: (from?: { source: string | null; referrer: string | null }) => Promise<LoginStepResult>
     /** 1.0.1 the demo's second window: signs in as Sam with the code from Riley's banner. */
     demoJoin?: (code: string) => Promise<LoginStepResult>
     /** Who's signed in, asked again (0.4.0: picks up "Restricted" changes). Null if unknown. */

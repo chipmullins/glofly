@@ -160,3 +160,4 @@ dump.rdb
 # Python caches (tools/sounds scripts)
 __pycache__/
 *.pyc
+.geoip/

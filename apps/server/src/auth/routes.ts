@@ -1,10 +1,13 @@
 import { Router, type Request, type Response } from "express";
+import { noteDemoConverted } from "../demo/visits";
+import { placeOf } from "../geo";
+import { clientIp } from "../integrations/ip";
 import { rateLimit } from "../rateLimit";
 import { and, eq, or, sql } from "drizzle-orm";
 import { db } from "../db";
 import { redis } from "../redis";
 import { requireCurrentApp } from "../app-version";
-import { users } from "../db/schema";
+import { demoVisits, users } from "../db/schema";
 import { hashPassword, verifyPassword } from "./passwords";
 import { cancelDeletion } from "../account/deletion";
 import { requestPasswordReset, sendVerification } from "../account/email";
@@ -189,6 +192,14 @@ authRouter.post("/register", requireCurrentApp, registerLimiter, async (req, res
   }
 
   const passwordHash = await hashPassword(input.password);
+  // 1.0.2 Control analytics: how they found Glofly, which app, and roughly where (geo.ts; never
+  // the address). A demo id only counts if that demo really happened.
+  const signupPlatform = web ?? platformColumn(req.headers["x-glofly-platform"]) ?? "desktop";
+  const fromDemo = input.fromDemo
+    ? (await db.select({ id: demoVisits.id }).from(demoVisits).where(eq(demoVisits.worldId, input.fromDemo)).limit(1)).length > 0
+    : false;
+  const signupSource = inviteCode || input.friendLink ? "invite" : fromDemo ? "demo" : input.via === "oauth" ? "oauth" : "direct";
+  const place = placeOf(clientIp(req));
 
   try {
     // The invite code (if needed) and the account are made together: a used-up code makes no account.
@@ -204,6 +215,10 @@ authRouter.post("/register", requireCurrentApp, registerLimiter, async (req, res
           passwordHash,
           birthday: input.birthday,
           termsAcceptedAt: new Date(),
+          signupSource,
+          signupPlatform,
+          signupCountry: place?.country ?? null,
+          signupRegion: place?.region ?? null,
         })
         .returning({
           id: users.id,
@@ -218,6 +233,7 @@ authRouter.post("/register", requireCurrentApp, registerLimiter, async (req, res
       res.status(400).json({ error: "invalid", fields: { inviteCode: BAD_INVITE_CODE } });
       return;
     }
+    if (fromDemo && input.fromDemo) noteDemoConverted(input.fromDemo, user.id);
 
     // Sign the new account straight in on this device ("Keep me signed in" on, like most
     // desktop messengers). They can log out from the settings menu.

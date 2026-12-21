@@ -194,7 +194,7 @@ adminAuthRouter.post("/code", codeLimiter, async (req, res) => {
 
   const [after] = await db.select({ backupCodes: admins.backupCodes }).from(admins).where(eq(admins.id, admin.id));
   const left = after?.backupCodes.length ?? 0;
-  const where = device ? `${device.name} (phone)` : state.deviceName;
+  const where = device ? `${device.name} (${device.kind === "computer" ? "approved computer" : "phone"})` : state.deviceName;
   await logAction({
     adminId: admin.id,
     action: "Signed in",
@@ -204,7 +204,7 @@ adminAuthRouter.post("/code", codeLimiter, async (req, res) => {
   noteSignIn({ adminId: admin.id, where: where ?? "Control", ip: res.locals.adminIp as string, backup: usedBackup });
   // Face ID next time (phones only): a fresh secret replaces any older one.
   let remember: { remember: string; rememberUntil: string } | null = null;
-  if (device && parsed.data.remember) {
+  if (device && device.kind === "phone" && parsed.data.remember) {
     const secret = randomBytes(32).toString("base64url");
     const until = new Date(Date.now() + REMEMBER_DAYS * 24 * 60 * 60 * 1000);
     await db.update(adminDevices).set({ rememberHash: hash(secret), rememberUntil: until }).where(eq(adminDevices.id, device.id));
@@ -221,7 +221,8 @@ async function startSession(
   ip: string,
 ): Promise<{ token: string; expiresAt: string }> {
   const token = randomBytes(32).toString("base64url");
-  const minutes = device ? PHONE_SESSION_MINUTES : ADMIN_SESSION_MINUTES;
+  // 1.0.2: an approved computer gets a desktop's length of session (only a phone's is shorter).
+  const minutes = device?.kind === "phone" ? PHONE_SESSION_MINUTES : ADMIN_SESSION_MINUTES;
   const expiresAt = new Date(Date.now() + minutes * 60 * 1000);
   await db.insert(adminSessions).values({
     adminId,
@@ -245,7 +246,7 @@ const REMEMBER_OVER = {
 adminAuthRouter.post("/resume", resumeLimiter, async (req, res) => {
   const device = res.locals.adminDevice as SignedDevice | undefined;
   const parsed = z.object({ remember: z.string().regex(/^[A-Za-z0-9_-]{43}$/) }).safeParse(req.body);
-  if (!device || !parsed.success) {
+  if (!device || device.kind !== "phone" || !parsed.success) {
     res.status(401).json(REMEMBER_OVER);
     return;
   }

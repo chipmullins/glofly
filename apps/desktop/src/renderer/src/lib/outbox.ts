@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import type { Attachment, Message, ReplyPreview } from '../../../preload/api-types'
 import { playSound } from './sounds'
+import { sendErrorReport } from './errorReports'
 
 // 0.7.5 sending state. Messages on their way live here, not in the chat on screen, so a
 // message keeps sending (and a failed one keeps its "Not sent · Retry") when you switch chats
@@ -183,6 +184,9 @@ async function deliver(item: Pending, attempt = 0): Promise<void> {
       return
     }
     patch(item, { failed: true, slow: false, offline: result.error === 'unreachable' })
+    // 1.0.2 Control → Insights → Reliability: a send the server failed (not being offline, and not
+    // a refusal like a block or a limit, which the person is told about). Never the message itself.
+    if (result.error === 'server_error') sendErrorReport({ message: 'Send failed: the server answered with an error' }, 'send')
     for (const l of failListeners) l(item, result.error, result.message)
   }
 }

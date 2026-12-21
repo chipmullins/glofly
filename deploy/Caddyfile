@@ -12,10 +12,17 @@
 	# Requests from Control for iPhone carry X-Control-Device and are signed with the
 	# approved phone's own key; they're let through from anywhere and the server checks the
 	# signature (apps/server/src/admin/devices.ts). Anything without a good signature is refused there.
+	# Approved computers (1.0.2, desktop Control on a Mac away from home) sign the same way; the one
+	# route that approves a computer is let through too, since the computer has no key yet (the
+	# server checks the one-time code made in Control, and limits wrong tries).
 	@control_elsewhere {
 		path /admin /admin/*
 		not remote_ip {$ADMIN_IPS:127.0.0.1}
 		not header X-Control-Device *
+		not {
+			method POST
+			path /admin/devices/pair-computer
+		}
 	}
 	handle @control_elsewhere {
 		header Content-Type application/json

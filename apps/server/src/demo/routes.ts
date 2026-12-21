@@ -12,6 +12,10 @@ import { finishSignIn } from "../auth/finish";
 import { webSignIn } from "../auth/routes";
 import { createDemoWorld } from "./seed";
 import { noteDemoWorld } from "./live";
+import { cleanReferrer, cleanSource, noteSamJoined, recordDemoStart } from "./visits";
+import { placeOf } from "../geo";
+import { clientIp } from "../integrations/ip";
+import { raiseAlert } from "../admin/alerts";
 
 // 1.0.1 Try the demo.
 //   POST /demo/start           → a new world; signs in as Riley (token, or the web app's cookie)
@@ -64,7 +68,14 @@ demoRouter.post("/demo/start", requireCurrentApp, startLimiter, async (req, res)
   const world = await createDemoWorld("visitor", expiresAt);
   await samCodeFor(world.worldId, world.samId, expiresAt);
   await noteDemoWorld(world.worldId);
-  await finishSignIn(res, world.rileyId, loginFor(req, web), 201);
+  // 1.0.2 Control → Insights → Demo, and a push to Control on the phone.
+  const login = loginFor(req, web);
+  const place = placeOf(clientIp(req));
+  const source = cleanSource(req.body?.source);
+  const referrer = cleanReferrer(req.body?.referrer);
+  recordDemoStart({ worldId: world.worldId, source, referrer, platform: login.platform ?? "desktop", country: place?.country ?? null, region: place?.region ?? null });
+  void announceDemo(source, referrer, place);
+  await finishSignIn(res, world.rileyId, login, 201);
 });
 
 demoRouter.post("/demo/join", requireCurrentApp, joinLimiter, async (req, res) => {
@@ -78,8 +89,27 @@ demoRouter.post("/demo/join", requireCurrentApp, joinLimiter, async (req, res) =
     res.status(404).json({ error: "not_found", message: "That demo has ended. Start a new one from glofly.app." });
     return;
   }
+  noteSamJoined(found!.worldId);
   await finishSignIn(res, sam.id, loginFor(req, web));
 });
+
+/**
+ * "Someone's trying the demo" on Control for iPhone (alert kind demo_new). A burst (a class, a
+ * post going around) sends the first 3 in 10 minutes one by one, then one "and more" at most.
+ */
+async function announceDemo(source: string | null, referrer: string | null, place: { country: string; region: string | null } | null): Promise<void> {
+  try {
+    const bucket = `admin:alertstate:demos:${Math.floor(Date.now() / (10 * 60_000))}`;
+    const n = await redis.incr(bucket);
+    if (n === 1) await redis.expire(bucket, 20 * 60);
+    const from = source ? `from your ${source} link` : referrer ? `from ${referrer}` : "from glofly.app";
+    const where = place ? ` · ${[place.region, place.country].filter(Boolean).join(", ")}` : "";
+    if (n <= 3) await raiseAlert("demo_new", "Someone's trying the demo", `A new demo started ${from}${where}.`, { open: "insights" });
+    else if (n === 4) await raiseAlert("demo_new", "Demos are busy", "More demos started in the last few minutes. See Insights → Demo.", { open: "insights" });
+  } catch {
+    // an alert must never get in the way of a demo
+  }
+}
 
 demoRouter.get("/demo/me", requireAuth, async (_req, res) => {
   res.json({ demo: await demoInfoFor((res.locals.user as { id: string }).id) });

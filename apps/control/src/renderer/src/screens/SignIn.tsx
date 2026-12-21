@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState, type JSX } from 'react'
 import { Icon, ICONS, Logo } from '../components/icons'
-import type { SignInCodeResult } from '../../../preload/types'
+import type { ComputerApproval, SignInCodeResult } from '../../../preload/types'
 
 // Two steps, every time: the admin password (not the Glofly one), then a code from the
 // authenticator app (or one of the backup codes).
 
-type Step = { kind: 'password' } | { kind: 'code'; username: string; backup: boolean }
+type Step =
+  | { kind: 'password' }
+  | { kind: 'code'; username: string; backup: boolean }
+  // 1.0.2: away from the home network, approve this computer once with a code from Control
+  | { kind: 'approve' }
 
 export function SignIn({
   notice,
@@ -21,9 +25,13 @@ export function SignIn({
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const codeRef = useRef<HTMLInputElement>(null)
+  const [computer, setComputer] = useState<ComputerApproval | null>(null)
+  const [pairCode, setPairCode] = useState('')
+  const [approved, setApproved] = useState<string | null>(null)
 
   useEffect(() => {
     window.control.setScreen('signin')
+    void window.control.computer.status().then(setComputer)
   }, [])
 
   useEffect(() => {
@@ -42,6 +50,13 @@ export function SignIn({
     const result = await window.control.signIn.password(username.trim(), password)
     setBusy(false)
     if (!result.ok) {
+      // Away from home on a computer that isn't approved yet: offer to approve it.
+      if (result.error === 'not_allowed_network' || result.error === 'phone_not_approved') {
+        void window.control.computer.status().then(setComputer)
+        setStep({ kind: 'approve' })
+        setError(null)
+        return
+      }
       setError(result.message)
       return
     }
@@ -80,6 +95,28 @@ export function SignIn({
     codeRef.current?.focus()
   }
 
+  async function submitApproval(e: React.FormEvent): Promise<void> {
+    e.preventDefault()
+    if (busy) return
+    const value = pairCode.toUpperCase().replace(/[^A-Z0-9]/g, '')
+    if (value.length !== 8) {
+      setError('The code has 8 letters and numbers, like ABCD-EFGH.')
+      return
+    }
+    setBusy(true)
+    setError(null)
+    const result = await window.control.computer.approve(value)
+    setBusy(false)
+    if (!result.ok) {
+      setError(result.message)
+      return
+    }
+    setPairCode('')
+    setApproved((result.data as { name?: string }).name ?? 'This computer')
+    void window.control.computer.status().then(setComputer)
+    setStep({ kind: 'password' })
+  }
+
   const startOver = (): void => {
     setStep({ kind: 'password' })
     setError(null)
@@ -104,7 +141,66 @@ export function SignIn({
           </div>
         )}
 
-        {step.kind === 'password' ? (
+        {approved && (
+          <div className="signin-notice" role="status">
+            {approved} is approved. Sign in as usual: it works from anywhere now.
+          </div>
+        )}
+
+        {step.kind === 'approve' ? (
+          <form className="signin-card" onSubmit={submitApproval} noValidate>
+            <div>
+              <h1>Approve this computer</h1>
+              <p>
+                You&apos;re not on your home network. To use Control here, approve this computer once
+                with a code: in Control on your phone, open Server → Approved devices → Approve a
+                computer (or do it from Control at home). The code works once, for 10 minutes.
+              </p>
+            </div>
+            {computer && !computer.canApprove ? (
+              <div className="error-box" role="alert">
+                This computer has no keychain to keep Control&apos;s key in, so it can&apos;t be
+                approved.
+              </div>
+            ) : (
+              <div className="field">
+                <label htmlFor="si-pair">Computer code</label>
+                <input
+                  id="si-pair"
+                  className="code-input code-input--backup"
+                  value={pairCode}
+                  autoComplete="off"
+                  maxLength={9}
+                  spellCheck={false}
+                  autoFocus
+                  aria-describedby="si-pair-help"
+                  onChange={(e) => setPairCode(e.target.value.toUpperCase())}
+                />
+                <span id="si-pair-help" className="hint" style={{ fontSize: 13 }}>
+                  {computer ? `This computer will be listed as "${computer.name}".` : ' '}
+                </span>
+              </div>
+            )}
+            {error && (
+              <div className="error-box" role="alert">
+                {error}
+              </div>
+            )}
+            <button
+              type="submit"
+              className="btn btn--primary"
+              disabled={busy || (computer ? !computer.canApprove : false)}
+              style={{ minHeight: 48 }}
+            >
+              {busy ? 'Approving…' : 'Approve this computer'}
+            </button>
+            <div className="signin-links">
+              <button type="button" className="link-btn" onClick={startOver}>
+                Back to sign in
+              </button>
+            </div>
+          </form>
+        ) : step.kind === 'password' ? (
           <form className="signin-card" onSubmit={submitPassword} noValidate>
             <div className="steps">
               <span className="current">Step 1 of 2</span>
@@ -229,7 +325,9 @@ export function SignIn({
 
         <p className="signin-foot">
           <Icon d={ICONS.lock} size={15} strokeWidth={2} />
-          Only works from your home network · every action is logged
+          {computer?.approved
+            ? 'Approved computer: works from anywhere · every action is logged'
+            : 'Only works from your home network or an approved device · every action is logged'}
         </p>
       </div>
     </div>

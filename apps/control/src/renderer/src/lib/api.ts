@@ -16,6 +16,11 @@ async function call<T>(
   return result.ok ? { ok: true, data: result.data as T } : result
 }
 
+const rangeQuery = (r: InsightsRange): Record<string, string | undefined> => ({
+  ...('days' in r ? { days: String(r.days) } : { from: r.from, to: r.to }),
+  platform: r.platform ?? undefined
+})
+
 const q = (params: Record<string, string | undefined>): string => {
   const entries = Object.entries(params).filter(([, v]) => v !== undefined && v !== '') as [
     string,
@@ -189,7 +194,8 @@ export const ALERT_KINDS = [
   'constellation_growing',
   'inbox_reply',
   'morning_summary',
-  'costs'
+  'costs',
+  'demo_new'
 ] as const
 export type AlertKind = (typeof ALERT_KINDS)[number]
 /** Urgent kinds break through Focus on the phone */
@@ -216,7 +222,8 @@ export const ALERT_LABELS: Record<AlertKind, { title: string; sub: string }> = {
   costs: {
     title: 'Costs and limits',
     sub: 'A free plan running out, your budget, GIFs near the hourly limit'
-  }
+  },
+  demo_new: { title: 'Someone tries the demo', sub: 'Where they came from; bundled when it gets busy' }
 }
 
 export type ControlAlert = {
@@ -240,6 +247,8 @@ export type ApprovedPhone = {
   thisDevice: boolean
   /** Face ID signs this phone in until then (null: password and code next time) */
   faceIdUntil?: string | null
+  /** 1.0.2: "computer" for desktop Control approved to work away from home (missing: a phone) */
+  kind?: 'phone' | 'computer'
 }
 
 export type UptimeDay = { day: string; status: 'up' | 'you' | 'down'; downSec: number }
@@ -547,6 +556,8 @@ export type PeopleInsights = {
   today: number
   week: number
   month: number
+  /** People in the picked range (1.0.2) */
+  inRange?: number
   accounts: number
   apps: AppSplit
   daily: ({ day: string; people: number } & AppSplit)[]
@@ -565,7 +576,8 @@ export type PeopleInsights = {
 export type FeatureInsights = {
   days: number
   activePeople: number
-  features: { key: string; uses: number; people: number }[]
+  /** prevUses / prevPeople: the same number of days just before (1.0.2) */
+  features: { key: string; uses: number; people: number; prevUses?: number; prevPeople?: number }[]
 }
 export type FunnelInsights = {
   days: number
@@ -600,12 +612,119 @@ export type BigConstellations = {
   }[]
 }
 
+export type InsightsPlatform = 'desktop' | 'web' | 'ios' | 'android'
+/** ?days=7|30|90|365, or from/to days ("2026-12-01"), plus one app or all */
+export type InsightsRange =
+  | { days: 7 | 30 | 90 | 365; platform: InsightsPlatform | null }
+  | { from: string; to: string; platform: InsightsPlatform | null }
+
+// ---- 1.0.2 Control analytics ----
+export type SourceInsights = {
+  total: number
+  prevTotal: number
+  /** invite / direct / demo / oauth / unknown (before 1.0.2) */
+  sources: { source: string; people: number; prevPeople: number }[]
+  apps: { platform: string; people: number }[]
+}
+export type PlaceInsights = {
+  /** false: the server hasn't loaded its location database (yet) */
+  ready: boolean
+  people: number
+  located: number
+  countries: { country: string; people: number }[]
+  regions: { country: string; region: string; people: number }[]
+  signups: { country: string; people: number }[]
+  credit: { text: string; url: string }
+}
+export type TimeInsights = {
+  people: number
+  avgMinutesPerDay: number
+  medianMinutesPerDay: number
+  prevAvgMinutesPerDay: number
+  opensPerDay: number
+  totalHours: number
+  byApp: { platform: string; people: number; avgMinutesPerDay: number; opensPerDay: number }[]
+  daily: { day: string; people: number; avgMinutes: number }[]
+  countingSince: string | null
+}
+export type DemoInsights = {
+  started: number
+  prevStarted: number
+  avgMinutes: number
+  medianMinutes: number
+  stayedTwoMinutes: number
+  samJoined: number
+  madeAccounts: number
+  sources: { source: string; demos: number; avgMinutes: number; madeAccounts: number }[]
+  tried: { milestone: string; demos: number }[]
+  daily: { day: string; demos: number }[]
+  countries: { country: string; demos: number }[]
+  recent: {
+    id: string
+    startedAt: string
+    source: string | null
+    platform: string | null
+    place: string | null
+    minutes: number
+    tried: string[]
+    samJoined: boolean
+    madeAccount: boolean
+  }[]
+}
+export type CampfireCounts = {
+  tables: number
+  made: number
+  rolls: number
+  players: number
+  initiative: number
+  sessions: number
+}
+export type DepthInsights = {
+  campfire: CampfireCounts & { prev: CampfireCounts }
+  watch: { videos: number; people: number; minutes: number; prevMinutes: number; prevVideos: number }
+  nebulas: {
+    id: string
+    conversationId: string
+    name: string
+    constellation: string
+    messages: number
+    people: number
+    prevMessages: number
+  }[]
+}
+export type ReliabilityInsights = {
+  versions: {
+    app: string
+    version: string
+    people: number
+    problems: number
+    reports: number
+    crashes: number
+    affected: number
+  }[]
+  sends: { failed: number; people: number; sent: number }
+  calls: { started: number; connected: number; problems: number }
+}
+export type InsightDetail = {
+  title: string
+  rows: { userId: string | null; title: string; sub: string | null; at: string | null; value: string | null }[]
+  note: string | null
+}
+
 export type Insights = {
   days: number
+  range?: { from: string; to: string; days: number; platform: InsightsPlatform | null }
   calls: CallInsights
   people: PeopleInsights
   features: FeatureInsights
   funnel: FunnelInsights
+  // 1.0.2 (missing from an older server)
+  sources?: SourceInsights
+  places?: PlaceInsights
+  time?: TimeInsights
+  demos?: DemoInsights
+  depth?: DepthInsights
+  reliability?: ReliabilityInsights
   timeZone: string
 }
 export type VersionUse = { version: string; people: number }
@@ -675,7 +794,16 @@ export type AccountSupport = {
     seconds: number | null
     people: number
   }[]
-  activity: { daysLast30: number; lastDay: string | null; apps: string[] }
+  activity: {
+    daysLast30: number
+    lastDay: string | null
+    apps: string[]
+    // 1.0.2 (missing from an older server). Places are left out for family accounts.
+    minutesPerDay?: number
+    opensLast30?: number
+    lastPlace?: string | null
+    joined?: { source: string | null; app: string | null; place: string | null }
+  }
   settings: {
     twoStep: unknown
     quietHours: unknown
@@ -744,8 +872,12 @@ export const api = {
   usage: () => call<UsageReport>('GET', '/admin/usage'),
   setBudget: (monthly: number | null) =>
     call<UsageReport>('PUT', '/admin/usage/budget', { monthly }),
-  insights: (days: 7 | 30 | 90) =>
-    call<Insights>('GET', `/admin/insights${q({ days: String(days) })}`),
+  insights: (range: InsightsRange) => call<Insights>('GET', `/admin/insights${q(rangeQuery(range))}`),
+  insightDetail: (range: InsightsRange, what: string, key: string | null) =>
+    call<InsightDetail>(
+      'GET',
+      `/admin/insights/detail${q({ ...rangeQuery(range), what, key: key ?? undefined })}`
+    ),
   bigConstellations: () => call<BigConstellations>('GET', '/admin/insights/big'),
   live: () => call<LiveWhere>('GET', '/admin/live'),
   deletions: () => call<PendingDeletions>('GET', '/admin/deletions'),
@@ -895,9 +1027,16 @@ export const api = {
   setAlertPrefs: (prefs: { kinds?: Partial<Record<AlertKind, boolean>>; desktop?: boolean }) =>
     call<{ prefs: AlertPrefs }>('PUT', '/admin/alerts/prefs', prefs),
   testAlert: () => call<Done & { sent: number }>('POST', '/admin/alerts/test'),
-  phones: () => call<{ devices: ApprovedPhone[]; max: number }>('GET', '/admin/devices'),
+  phones: () =>
+    call<{ devices: ApprovedPhone[]; max: number; maxComputers?: number }>('GET', '/admin/devices'),
   phonePairCode: (note: string) =>
     call<{ code: string; expiresIn: number }>('POST', '/admin/devices/pair-code', { note }),
+  /** 1.0.2: a code that approves a computer to use Control away from home */
+  computerPairCode: (note: string) =>
+    call<{ code: string; expiresIn: number }>('POST', '/admin/devices/pair-code', {
+      note,
+      kind: 'computer'
+    }),
   removePhone: (id: string, note: string) =>
     call<Done>('POST', `/admin/devices/${id}/remove`, { note }),
   audit: (search: string, before?: string) =>

@@ -69,6 +69,10 @@ export const registerSchema = z.object({
   // Signed up from a friend's invite link (glofly.app/i/<code>): friends right away. A link
   // that doesn't work never stops the sign-up (checked in the route).
   friendLink: z.string().trim().max(40).optional(),
+  // 1.0.2 Control analytics: "Make your own account" in a demo's bar sends the demo's world, and
+  // Sign in with Glofly's sign-up page says so, to tell where new people come from.
+  fromDemo: z.string().uuid().optional(),
+  via: z.enum(["oauth"]).optional(),
 });
 
 export type RegisterInput = z.infer<typeof registerSchema>;

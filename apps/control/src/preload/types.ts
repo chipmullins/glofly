@@ -22,9 +22,18 @@ export type AdminUser = {
 export type SignInCodeResult =
   { ok: true; expiresAt: string; admin: AdminUser; backupCodesLeft: number } | Failure
 
+/** 1.0.2: this computer's approval to use Control away from home */
+export type ComputerApproval = { approved: boolean; name: string; canApprove: boolean }
+
 export type ControlApi = {
   platform: string
   serverUrl: string
+  /** 1.0.2 approved computers (use Control away from the home network) */
+  computer: {
+    status: () => Promise<ComputerApproval>
+    approve: (code: string) => Promise<CallResult>
+    forget: () => Promise<void>
+  }
   signIn: {
     password: (username: string, password: string) => Promise<SignInPasswordResult>
     code: (kind: 'code' | 'backupCode', value: string) => Promise<SignInCodeResult>

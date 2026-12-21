@@ -80,6 +80,7 @@ const kinds = {
   delivery_failures: true,
   account_new: false,
   constellation_growing: true,
+  demo_new: true,
   inbox_reply: true,
   morning_summary: true,
   costs: true,

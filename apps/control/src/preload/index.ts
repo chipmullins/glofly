@@ -7,6 +7,11 @@ import type { ControlApi } from './types'
 const control: ControlApi = {
   platform: process.platform,
   serverUrl: process.argv.find((a) => a.startsWith('--control-server='))?.slice(17) ?? '',
+  computer: {
+    status: () => ipcRenderer.invoke('computer:status'),
+    approve: (code) => ipcRenderer.invoke('computer:approve', code),
+    forget: () => ipcRenderer.invoke('computer:forget')
+  },
   signIn: {
     password: (username, password) => ipcRenderer.invoke('signin:password', username, password),
     code: (kind, value) => ipcRenderer.invoke('signin:code', kind, value),

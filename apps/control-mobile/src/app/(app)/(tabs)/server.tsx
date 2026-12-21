@@ -82,6 +82,8 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 export default function Server() {
   const { data, error, loading, refreshing, refresh, reload } = useLoad(loadServer)
   const [restarting, setRestarting] = useState(false)
+  // 1.0.2: a code that approves a computer (a Mac away from home) for Control
+  const [computerCode, setComputerCode] = useState<{ code: string; until: number } | null>(null)
   const s = data?.server
   const paused = !!s?.pause.paused
   const lockOn = !!data?.lockdown?.lockdown.on
@@ -396,7 +398,7 @@ export default function Server() {
 
           {data.phones ? (
             <Card style={{ paddingBottom: 6 }}>
-              <CardTitle right={<Muted>{`${data.phones.devices.length} of ${data.phones.max}`}</Muted>}>Approved phones</CardTitle>
+              <CardTitle>Approved devices</CardTitle>
               {data.phones.devices.map((p) => (
                 <Row
                   key={p.id}
@@ -408,10 +410,40 @@ export default function Server() {
                       {p.thisDevice ? <Chip small label="This iPhone" tone="hot" /> : null}
                     </View>
                   }
-                  sub={`Approved ${when(p.createdAt)}${p.lastUsedAt ? ` · used ${ago(p.lastUsedAt)}` : ''} · alerts ${p.alerts ? 'on' : 'off'}`}
-                  left={<Icon name="phone" size={20} color={c.muted} />}
+                  sub={`${p.kind === 'computer' ? 'Computer · ' : ''}Approved ${when(p.createdAt)}${p.lastUsedAt ? ` · used ${ago(p.lastUsedAt)}` : ''}${p.kind === 'computer' ? '' : ` · alerts ${p.alerts ? 'on' : 'off'}`}`}
+                  left={<Icon name={p.kind === 'computer' ? 'server' : 'phone'} size={20} color={c.muted} />}
                 />
               ))}
+              {computerCode && computerCode.until > Date.now() ? (
+                <View style={{ paddingVertical: 12, borderTopWidth: 1, borderTopColor: c.divider, gap: 6 }}>
+                  <Text size={14} weight="semi">
+                    Type this in Control on the other computer
+                  </Text>
+                  <Text size={28} weight="bold" style={{ letterSpacing: 3 }} selectable>
+                    {computerCode.code}
+                  </Text>
+                  <Muted>It works once, for 10 minutes. Control there asks for it when it&apos;s away from your home network.</Muted>
+                </View>
+              ) : null}
+              <Row
+                first={false}
+                title="Approve a computer"
+                sub="Use Control on your Mac (or another computer) away from home"
+                left={<Icon name="server" size={20} color={c.muted} />}
+                onPress={() =>
+                  openSheet({
+                    title: 'Approve a computer?',
+                    explanation:
+                      'You get a code to type in Control on that computer. It can then use Control from anywhere, still with your password and authenticator code. Remove it here any time.',
+                    action: 'Show the code',
+                    run: (note) => api.computerPairCode(note),
+                    onDone: (d) => {
+                      const r = d as { code?: string; expiresIn?: number }
+                      if (r.code) setComputerCode({ code: r.code, until: Date.now() + (r.expiresIn ?? 600) * 1000 })
+                    },
+                  })
+                }
+              />
               <Muted style={{ paddingVertical: 10, borderTopWidth: 1, borderTopColor: c.divider }}>Approve new phones from desktop Control at home.</Muted>
             </Card>
           ) : null}

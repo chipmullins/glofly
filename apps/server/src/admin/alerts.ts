@@ -1,9 +1,10 @@
 import { createHash } from "node:crypto";
 import { Router } from "express";
-import { and, count, desc, eq, gt, gte, isNotNull, lt, sql } from "drizzle-orm";
+import { and, count, desc, eq, gt, gte, isNotNull, isNull, lt, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "../db";
-import { adminAlerts, adminDevices, constellationMembers, constellations, messages, reports, serverSettings, users } from "../db/schema";
+import { adminAlerts, adminDevices, constellationMembers, constellations, demoVisits, messages, reports, serverSettings, users } from "../db/schema";
+import { DEMO_IDS } from "./insightsRange";
 import { redis } from "../redis";
 import { controlAlertsConfigured, sendControlAlert } from "../push/apns";
 import { failedKey } from "../email/send";
@@ -30,6 +31,7 @@ export const ALERT_KINDS = [
   "inbox_reply",
   "morning_summary",
   "costs",
+  "demo_new",
 ] as const;
 export type AlertKind = (typeof ALERT_KINDS)[number];
 
@@ -49,6 +51,7 @@ const DEFAULT_PREFS: AlertPrefs = {
     inbox_reply: true,
     morning_summary: true,
     costs: true,
+    demo_new: true,
   },
   desktop: true,
 };
@@ -173,8 +176,9 @@ async function sweepAccounts(now: Date): Promise<void> {
   const fresh = await db
     .select({ id: users.id, username: users.username })
     .from(users)
-    // People only: a bot account (a Discord bridge, an API key, a Glofly tool) isn't someone joining.
-    .where(and(gt(users.createdAt, last), lt(users.createdAt, now), eq(users.bot, false)))
+    // People only: a bot account (a Discord bridge, an API key, a Glofly tool) isn't someone joining,
+    // and neither is a demo (those have their own alert, demo_new).
+    .where(and(gt(users.createdAt, last), lt(users.createdAt, now), eq(users.bot, false), isNull(users.demo)))
     .limit(6);
   if (fresh.length > 3) {
     await raiseAlert("account_new", "New accounts", `${fresh.length >= 6 ? "6 or more" : fresh.length} people made accounts.`, { open: "accounts" });
@@ -202,11 +206,13 @@ async function sweepGrowth(now: Date): Promise<void> {
 /** Yesterday in numbers, at 9:00 in Glofly's time zone. */
 export async function morningSummaryText(now = new Date()): Promise<string> {
   const since = new Date(now.getTime() - 24 * 60 * 60_000);
-  const [m] = await db.select({ n: count() }).from(messages).where(gte(messages.createdAt, since));
-  const [u] = await db.select({ n: count() }).from(users).where(and(gte(users.createdAt, since), eq(users.bot, false)));
+  // Demo accounts don't count (insightsRange.ts); the demos get their own line.
+  const [m] = await db.select({ n: count() }).from(messages).where(and(gte(messages.createdAt, since), sql`${messages.senderId} not in ${DEMO_IDS}`));
+  const [u] = await db.select({ n: count() }).from(users).where(and(gte(users.createdAt, since), eq(users.bot, false), isNull(users.demo)));
   const [r] = await db.select({ n: count() }).from(reports).where(gte(reports.createdAt, since));
   const [open] = await db.select({ n: count() }).from(reports).where(eq(reports.status, "open"));
-  return `Last 24 hours: ${plural(m.n, "message")}, ${plural(u.n, "new account")}, ${plural(r.n, "report")}${open.n ? ` (${open.n} still open)` : ""}.`;
+  const [d] = await db.select({ n: count() }).from(demoVisits).where(gte(demoVisits.startedAt, since));
+  return `Last 24 hours: ${plural(m.n, "message")}, ${plural(u.n, "new account")}, ${plural(r.n, "report")}${open.n ? ` (${open.n} still open)` : ""}${d.n ? `, ${plural(d.n, "demo")}` : ""}.`;
 }
 
 async function sweepMorning(now: Date): Promise<void> {

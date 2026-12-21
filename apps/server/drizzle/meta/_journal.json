@@ -498,6 +498,13 @@
       "when": 1797621705230,
       "tag": "0070_demo_accounts",
       "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1797892601305,
+      "tag": "0071_control_analytics",
+      "breakpoints": true
     }
   ]
 }

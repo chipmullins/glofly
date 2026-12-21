@@ -58,6 +58,8 @@ COPY apps/server/fonts ./fonts
 # Campfire's compendium (SRD 5.1 monsters and spells, CC BY 4.0: src/campfire/srd/README.md).
 COPY apps/server/src/campfire/srd ./dist/campfire/srd
 
+# 1.0.2: where the location database lives (the geoip volume in docker-compose.yml takes this owner).
+RUN mkdir -p /var/lib/glofly-geoip && chown node:node /var/lib/glofly-geoip
 # Never run as root inside the container.
 USER node
 EXPOSE 4000

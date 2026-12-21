@@ -1,4 +1,5 @@
 import { Router, type Response } from "express";
+import { DEMO_IDS } from "./insightsRange";
 import { setBudget, usageReport } from "./usage";
 import { and, count, desc, eq, gt, isNotNull, isNull, lt, or, sql, sum } from "drizzle-orm";
 import { z } from "zod";
@@ -124,12 +125,13 @@ adminRouter.get("/dashboard", async (req, res) => {
   const [[accounts], [newThisWeek], [messagesToday], [messagesYesterday], [callsToday], [groupCallsToday], [files]] =
     await Promise.all([
       // People only: bots (API keys, webhooks, the Glofly tool member) aren't accounts.
-      db.select({ n: count() }).from(users).where(eq(users.bot, false)),
-      db.select({ n: count() }).from(users).where(and(gt(users.createdAt, weekAgo), eq(users.bot, false))),
+      // 1.0.2: and never demo accounts (insightsRange.ts DEMO_IDS).
+      db.select({ n: count() }).from(users).where(and(eq(users.bot, false), isNull(users.demo))),
+      db.select({ n: count() }).from(users).where(and(gt(users.createdAt, weekAgo), eq(users.bot, false), isNull(users.demo))),
       db
         .select({ n: count() })
         .from(messages)
-        .where(and(isNull(messages.event), sql`${messages.createdAt} >= ${dayStart(0)}`)),
+        .where(and(isNull(messages.event), sql`${messages.createdAt} >= ${dayStart(0)}`, sql`${messages.senderId} not in ${DEMO_IDS}`)),
       db
         .select({ n: count() })
         .from(messages)
@@ -138,14 +140,15 @@ adminRouter.get("/dashboard", async (req, res) => {
             isNull(messages.event),
             sql`${messages.createdAt} >= ${dayStart(1)}`,
             sql`${messages.createdAt} < ${dayStart(0)}`,
+            sql`${messages.senderId} not in ${DEMO_IDS}`,
           ),
         ),
-      db.select({ n: count() }).from(calls).where(sql`${calls.createdAt} >= ${dayStart(0)}`),
+      db.select({ n: count() }).from(calls).where(sql`${calls.createdAt} >= ${dayStart(0)} and ${calls.callerId} not in ${DEMO_IDS}`),
       db
         .select({ n: count() })
         .from(calls)
         .innerJoin(conversations, eq(conversations.id, calls.conversationId))
-        .where(and(eq(conversations.kind, "group"), sql`${calls.createdAt} >= ${dayStart(0)}`)),
+        .where(and(eq(conversations.kind, "group"), sql`${calls.createdAt} >= ${dayStart(0)}`, sql`${calls.callerId} not in ${DEMO_IDS}`)),
       db.select({ n: count(), bytes: sum(attachments.size) }).from(attachments).where(isNotNull(attachments.messageId)),
     ]);
 
@@ -161,9 +164,9 @@ adminRouter.get("/dashboard", async (req, res) => {
       from days
     )
     select to_char(b.day, 'YYYY-MM-DD') as day,
-      (select count(*)::int from messages m where m.event is null and m.created_at >= b.starts and m.created_at < b.ends) as messages,
-      (select count(*)::int from calls c where c.created_at >= b.starts and c.created_at < b.ends) as calls,
-      (select count(*)::int from users u where u.created_at >= b.starts and u.created_at < b.ends and not u.bot) as signups
+      (select count(*)::int from messages m where m.event is null and m.created_at >= b.starts and m.created_at < b.ends and m.sender_id not in ${DEMO_IDS}) as messages,
+      (select count(*)::int from calls c where c.created_at >= b.starts and c.created_at < b.ends and c.caller_id not in ${DEMO_IDS}) as calls,
+      (select count(*)::int from users u where u.created_at >= b.starts and u.created_at < b.ends and not u.bot and u.demo is null) as signups
     from bounds b
     order by b.day
   `);
@@ -175,7 +178,7 @@ adminRouter.get("/dashboard", async (req, res) => {
       select distinct on (user_id, coalesce(platform, 'desktop')) user_id,
         coalesce(platform, 'desktop') as platform, app_version as version
       from sessions
-      where last_used_at > now() - interval '30 days'
+      where last_used_at > now() - interval '30 days' and user_id not in ${DEMO_IDS}
       order by user_id, coalesce(platform, 'desktop'), last_used_at desc
     ) latest
     group by platform, version
@@ -202,7 +205,7 @@ adminRouter.get("/dashboard", async (req, res) => {
       deleteAfter: users.deleteAfter,
     })
     .from(users)
-    .where(eq(users.bot, false))
+    .where(and(eq(users.bot, false), isNull(users.demo)))
     .orderBy(desc(users.createdAt))
     .limit(5);
   const invites = (await openInvites()).slice(0, 5);
@@ -234,7 +237,7 @@ adminRouter.get("/dashboard", async (req, res) => {
     stats: {
       accounts: accounts.n,
       newThisWeek: newThisWeek.n,
-      onlineNow: live.userIds.size,
+      onlineNow: live.userIds.size - (await demoAmong([...live.userIds])),
       devicesConnected: live.devices,
       messagesToday: messagesToday.n,
       messagesYesterday: messagesYesterday.n,
@@ -1095,3 +1098,13 @@ adminRouter.get("/audit/export", async (_req, res) => {
   });
   res.send(`﻿${lines.join("\r\n")}\r\n`);
 });
+
+/** How many of these accounts are demo accounts (they're online too, but aren't Glofly's people). */
+async function demoAmong(ids: string[]): Promise<number> {
+  if (!ids.length) return 0;
+  const [row] = await db
+    .select({ n: count() })
+    .from(users)
+    .where(and(isNotNull(users.demo), sql`${users.id} = any(${`{${ids.join(",")}}`}::uuid[])`));
+  return row?.n ?? 0;
+}

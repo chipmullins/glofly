@@ -61,10 +61,14 @@ export async function login(request: LoginRequest): Promise<LoginStepResult> {
 }
 
 /** 1.0.1 Try the demo: a new demo world, signed in as Riley (the cookie comes with the answer). */
-export async function demoStart(): Promise<LoginStepResult> {
+export async function demoStart(from?: {
+  source: string | null
+  referrer: string | null
+}): Promise<LoginStepResult> {
   let response: Response
   try {
-    response = await post('/demo/start', {})
+    // 1.0.2: which link it came from, for Control → Insights → Demo (host name only is kept)
+    response = await post('/demo/start', { source: from?.source ?? undefined, referrer: from?.referrer ?? undefined })
   } catch {
     return { ok: false, reason: 'unreachable', message: UNREACHABLE }
   }

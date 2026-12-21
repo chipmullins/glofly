@@ -309,7 +309,13 @@ export function PhonesCard({
   const [phones, setPhones] = useState<ApprovedPhone[] | null>(null)
   const [max, setMax] = useState(3)
   const [missing, setMissing] = useState(false)
-  const [pair, setPair] = useState<{ code: string; until: number; count: number } | null>(null)
+  const [maxComputers, setMaxComputers] = useState(3)
+  const [pair, setPair] = useState<{
+    code: string
+    until: number
+    count: number
+    kind: 'phone' | 'computer'
+  } | null>(null)
   const [now, setNow] = useState(() => Date.now())
   const [n, setN] = useState(0)
 
@@ -319,6 +325,7 @@ export function PhonesCard({
         if (r.ok) {
           setPhones(r.data.devices)
           setMax(r.data.max)
+          if (r.data.maxComputers) setMaxComputers(r.data.maxComputers)
         } else setMissing(true)
         return r
       }),
@@ -337,7 +344,7 @@ export function PhonesCard({
       void load().then((r) => {
         if (r.ok && r.data.devices.length > pair.count) {
           setPair(null)
-          toast(`${r.data.devices[0]?.name ?? 'The phone'} is approved.`)
+          toast(`${r.data.devices[0]?.name ?? (pair.kind === 'computer' ? 'The computer' : 'The phone')} is approved.`)
         }
       })
     }, 4000)
@@ -347,7 +354,10 @@ export function PhonesCard({
     }
   }, [pair, load, toast])
 
-  const full = phones !== null && phones.length >= max
+  const phoneCount = phones?.filter((p) => p.kind !== 'computer').length ?? 0
+  const computerCount = phones?.filter((p) => p.kind === 'computer').length ?? 0
+  const full = phones !== null && phoneCount >= max
+  const computersFull = phones !== null && computerCount >= maxComputers
   const startPair = useCallback(
     (): void =>
       onAction({
@@ -363,9 +373,34 @@ export function PhonesCard({
           setPair({
             code: r.data.code,
             until: Date.now() + r.data.expiresIn * 1000,
-            count: phones?.length ?? 0
+            count: phones?.length ?? 0,
+            kind: 'phone'
           })
           return { ok: true, data: { message: 'Type the code on your iPhone.' } }
+        }
+      }),
+    [onAction, phones]
+  )
+  // 1.0.2: a computer (a Mac away from home) approved to use Control from anywhere.
+  const startComputerPair = useCallback(
+    (): void =>
+      onAction({
+        title: 'Approve a computer',
+        intro:
+          'Control shows a code to type in Control on the other computer (it offers to approve itself when it’s away from your home network). It works once, for 10 minutes. That computer can then use Control from anywhere, still with your password and authenticator code.',
+        confirmLabel: 'Show the code',
+        notePlaceholder: 'e.g. "My MacBook"',
+        run: async (_v, note) => {
+          const r = await api.computerPairCode(note)
+          if (!r.ok) return r
+          setNow(Date.now())
+          setPair({
+            code: r.data.code,
+            until: Date.now() + r.data.expiresIn * 1000,
+            count: phones?.length ?? 0,
+            kind: 'computer'
+          })
+          return { ok: true, data: { message: 'Type the code on the other computer.' } }
         }
       }),
     [onAction, phones]
@@ -388,8 +423,11 @@ export function PhonesCard({
           <Icon d={ICONS.phone} size={22} strokeWidth={2} />
         </span>
         <div className="server-card-titles">
-          <h2 id="phones-title">Approved phones</h2>
-          <span className="hint">Control for iPhone works only on phones you approve here.</span>
+          <h2 id="phones-title">Approved devices</h2>
+          <span className="hint">
+            Phones and computers you approve here can use Control from anywhere (still with your
+            password and code).
+          </span>
         </div>
       </div>
 
@@ -400,7 +438,8 @@ export function PhonesCard({
       )}
       {phones?.length === 0 && (
         <p className="hint" style={{ margin: 0, fontSize: 13.5 }}>
-          No phones yet. Approve your iPhone to use Control on the go.
+          Nothing approved yet. Approve your iPhone, or a computer like your Mac, to use Control
+          away from home.
         </p>
       )}
       {phones && phones.length > 0 && (
@@ -415,9 +454,15 @@ export function PhonesCard({
                   {p.faceIdUntil ? ` · Face ID sign-in until ${shortDate(p.faceIdUntil)}` : ''}
                 </span>
               </span>
-              <Chip small tone={p.alerts ? 'good' : 'plain'}>
-                {p.alerts ? 'Alerts on' : 'Alerts off'}
-              </Chip>
+              {p.kind === 'computer' ? (
+                <Chip small tone="purple">
+                  Computer
+                </Chip>
+              ) : (
+                <Chip small tone={p.alerts ? 'good' : 'plain'}>
+                  {p.alerts ? 'Alerts on' : 'Alerts off'}
+                </Chip>
+              )}
               <button
                 type="button"
                 className="btn btn--small btn--danger-soft"
@@ -426,7 +471,7 @@ export function PhonesCard({
                     title: `Remove ${p.name}`,
                     intro:
                       'It can’t use Control any more (Face ID sign-in included) and its sessions end now. You can approve it again later with a new code.',
-                    confirmLabel: 'Remove phone',
+                    confirmLabel: p.kind === 'computer' ? 'Remove computer' : 'Remove phone',
                     danger: true,
                     notePlaceholder: 'e.g. "Lost my phone"',
                     run: async (_v, note) => {
@@ -446,11 +491,15 @@ export function PhonesCard({
 
       {pair ? (
         <div className="pair-box" role="status" aria-live="polite">
-          <span className="title">Approve a new iPhone</span>
+          <span className="title">
+            {pair.kind === 'computer' ? 'Approve a computer' : 'Approve a new iPhone'}
+          </span>
           {left > 0 ? (
             <>
               <span className="sub">
-                Open Glofly Control on your iPhone at home (on your Wi‑Fi) and type this code.
+                {pair.kind === 'computer'
+                  ? 'Open Glofly Control on the other computer, sign in, and type this code when it asks to approve the computer.'
+                  : 'Open Glofly Control on your iPhone at home (on your Wi‑Fi) and type this code.'}
               </span>
               <span className="pair-code" aria-label={`Code ${pair.code.split('').join(' ')}`}>
                 {showCode(pair.code)}
@@ -460,7 +509,7 @@ export function PhonesCard({
                 <strong>
                   {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}
                 </strong>{' '}
-                more. This card notices when the phone is approved.
+                more. This card notices when it&apos;s approved.
               </span>
               <div className="server-buttons">
                 <button type="button" className="btn btn--small" onClick={() => setPair(null)}>
@@ -471,10 +520,14 @@ export function PhonesCard({
           ) : (
             <>
               <span className="sub">
-                The code ran out. Make a new one when your phone is ready.
+                The code ran out. Make a new one when you&apos;re ready.
               </span>
               <div className="server-buttons">
-                <button type="button" className="btn btn--small" onClick={startPair}>
+                <button
+                  type="button"
+                  className="btn btn--small"
+                  onClick={pair.kind === 'computer' ? startComputerPair : startPair}
+                >
                   New code…
                 </button>
                 <button type="button" className="btn btn--small" onClick={() => setPair(null)}>
@@ -490,9 +543,20 @@ export function PhonesCard({
             <Icon d={ICONS.plus} size={16} strokeWidth={2.2} />
             Approve a new iPhone…
           </button>
-          {full && (
+          <button
+            type="button"
+            className="btn"
+            disabled={!phones || computersFull}
+            onClick={startComputerPair}
+          >
+            <Icon d={ICONS.plus} size={16} strokeWidth={2.2} />
+            Approve a computer…
+          </button>
+          {(full || computersFull) && (
             <span className="hint" style={{ alignSelf: 'center' }}>
-              You can approve up to {max} phones. Remove one first.
+              {full ? `You can approve up to ${max} phones. ` : ''}
+              {computersFull ? `You can approve up to ${maxComputers} computers. ` : ''}
+              Remove one first.
             </span>
           )}
         </div>

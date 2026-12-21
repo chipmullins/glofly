@@ -198,6 +198,17 @@ export const users = pgTable(
     // "friend" (the demo friends, live.ts) or "maker" (the welcome from Chip).
     demoRole: text("demo_role").$type<"riley" | "sam" | "friend" | "maker">(),
     demoExpiresAt: timestamp("demo_expires_at", { withTimezone: true }),
+    // ---- 1.0.2 Control analytics (migration 0071) ----
+    // How they found Glofly: "invite" (a friend's invite link or a Control invite), "demo" (made
+    // from the demo bar), "oauth" (Sign in with Glofly from another app), "direct" (the sign-up
+    // form). Null: made before 1.0.2.
+    signupSource: text("signup_source").$type<"invite" | "demo" | "oauth" | "direct">(),
+    // Which app they signed up in ("desktop" / "web" / "ios" / "android").
+    signupPlatform: text("signup_platform"),
+    // Roughly where they signed up, from their internet address (geo.ts): a two-letter country
+    // code and the state or region's name. Never the address itself.
+    signupCountry: text("signup_country"),
+    signupRegion: text("signup_region"),
   },
   (t) => [
     // "Chip" and "chip" count as the same username / email.
@@ -853,6 +864,9 @@ export const adminDevices = pgTable(
     // (14 days after that sign-in; then the password and code again).
     rememberHash: text("remember_hash"),
     rememberUntil: timestamp("remember_until", { withTimezone: true }),
+    // 1.0.2: "phone" (Control for iPhone) or "computer" (desktop Control approved to work away
+    // from the home network, e.g. a Mac; it signs every request the same way a phone does).
+    kind: text("kind").$type<"phone" | "computer">().notNull().default("phone"),
   },
   (t) => [index("admin_devices_admin_idx").on(t.adminId)],
 );
@@ -1906,8 +1920,57 @@ export const activeDays = pgTable(
     day: date("day").notNull(),
     // "desktop" / "web" / "ios" / "android"
     platform: text("platform").notNull(),
+    // 1.0.2: roughly where they were that day (geo.ts; country code and region name, never the address).
+    country: text("country"),
+    region: text("region"),
   },
   (t) => [primaryKey({ columns: [t.userId, t.day] }), index("active_days_day_idx").on(t.day)],
+);
+
+// 1.0.2 Control → Insights → Time in Glofly: per person, day and app, how long Glofly was open and
+// in use (the app not idle) and how many times it was opened. From the live connection, so nothing
+// extra is sent by the apps. Desktop counts as in use until the computer goes idle.
+export const appUsage = pgTable(
+  "app_usage",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    day: date("day").notNull(),
+    platform: text("platform").notNull(),
+    seconds: integer("seconds").notNull().default(0),
+    sessions: integer("sessions").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.day, t.platform] }), index("app_usage_day_idx").on(t.day)],
+);
+
+// 1.0.2 Control → Insights → Demo: one row per Try the demo. Kept after the demo world is deleted
+// (no foreign keys to it), so Control can say how demos went over time.
+export const demoVisits = pgTable(
+  "demo_visits",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    worldId: uuid("world_id").notNull().unique(),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+    // Where the visitor came from: the ?demo=<source> link ("portfolio", "site", "qr"…), cleaned.
+    source: text("source"),
+    // The site that linked to the demo (host name only), if the browser said.
+    referrer: text("referrer"),
+    platform: text("platform"),
+    country: text("country"),
+    region: text("region"),
+    // Time with the demo open and in use (from Riley's live connection), and the last moment.
+    activeSeconds: integer("active_seconds").notNull().default(0),
+    lastActiveAt: timestamp("last_active_at", { withTimezone: true }),
+    // What they tried ("message", "reaction", "game", "nightOwls", "campfire", "call", "voice",
+    // "watch", "round"), each once.
+    milestones: text("milestones").array().notNull().default(sql`'{}'::text[]`),
+    samJoinedAt: timestamp("sam_joined_at", { withTimezone: true }),
+    // Made a real Glofly account from the demo bar.
+    convertedUserId: uuid("converted_user_id").references(() => users.id, { onDelete: "set null" }),
+    convertedAt: timestamp("converted_at", { withTimezone: true }),
+  },
+  (t) => [index("demo_visits_started_idx").on(t.startedAt)],
 );
 
 // ───────────── Communities round: constellation Integrations ─────────────

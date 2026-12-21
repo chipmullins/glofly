@@ -202,6 +202,7 @@ export async function acceptFriendInvite(invite: FriendInvite, details: JoinDeta
           termsAcceptedAt: now,
           // They opened the link we emailed, so the address is theirs.
           emailVerifiedAt: now,
+          signupSource: "invite",
         })
         .returning({ id: users.id, username: users.username, displayName: users.displayName, avatarVersion: users.avatarVersion });
 

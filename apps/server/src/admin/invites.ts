@@ -189,6 +189,7 @@ export async function acceptInvite(
           // They opened the link we emailed, so the address is theirs.
           emailVerifiedAt: now,
           restricted: invite.restricted,
+          signupSource: "invite",
         })
         .returning({ id: users.id, username: users.username });
       await tx.update(accountInvites).set({ acceptedUserId: user.id }).where(eq(accountInvites.id, invite.id));

@@ -61,6 +61,13 @@ export const requireAdminNetwork: RequestHandler = async (req, res, next) => {
     next();
     return;
   }
+  // 1.0.2: approving a computer away from home (devices.ts pair-computer). The one-time code is
+  // what's checked there; nothing else under /admin is reachable this way.
+  if (req.method === "POST" && req.path === "/devices/pair-computer") {
+    res.locals.adminIp = ip;
+    next();
+    return;
+  }
   if (!ipAllowed(ip)) {
     res.status(403).json({
       error: "not_allowed_network",

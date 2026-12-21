@@ -9,7 +9,7 @@ import PausedScreen from './components/Paused'
 import { playSound, playSoundToEnd } from './lib/sounds'
 import { isWeb } from './lib/platform'
 import { startWelcomeFlow } from './lib/welcome'
-import { DemoSwitch, takeDemoParam } from './components/DemoBar'
+import { DemoSwitch, demoStartedFrom, takeDemoParam } from './components/DemoBar'
 import {
   noteJoinedWith,
   peekDeepLink,
@@ -152,7 +152,7 @@ export default function App(): React.JSX.Element {
 
   // 1.0.1 Try the demo (browser only): signs in as Riley in a new demo world. Null, or what went wrong.
   async function startDemo(): Promise<string | null> {
-    const result = await window.glofly.auth.demoStart?.()
+    const result = await window.glofly.auth.demoStart?.(demoStartedFrom())
     if (!result) return null
     if (!result.ok) return result.message
     setScreen({ name: 'takeoff', form: 'login', user: result.user, isNew: false })

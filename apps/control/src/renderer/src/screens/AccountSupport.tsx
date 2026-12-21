@@ -22,6 +22,13 @@ function length(seconds: number | null): string {
   return `${Math.round(seconds / 60)} min`
 }
 
+const JOINED: Record<string, string> = {
+  invite: 'an invite',
+  direct: 'the sign-up form',
+  demo: 'the demo',
+  oauth: 'Sign in with Glofly'
+}
+
 export function SupportSection({ id }: { id: string }): JSX.Element {
   const [open, setOpen] = useState(false)
   const [data, setData] = useState<AccountSupport | null>(null)
@@ -78,6 +85,23 @@ function SupportDetails({
           Refresh
         </button>
       </p>
+      {(data.activity.minutesPerDay !== undefined || data.activity.joined) && (
+        <p className="hint" style={{ margin: 0, fontSize: 13 }}>
+          {[
+            data.activity.minutesPerDay
+              ? `About ${data.activity.minutesPerDay} min a day in Glofly, opened ${plural(data.activity.opensLast30 ?? 0, 'time')} in 30 days`
+              : null,
+            data.activity.lastPlace ? `Last seen around ${data.activity.lastPlace}` : null,
+            data.activity.joined?.source
+              ? `Joined via ${JOINED[data.activity.joined.source] ?? data.activity.joined.source}${
+                  data.activity.joined.app ? ` on ${APP_NAMES[data.activity.joined.app] ?? data.activity.joined.app}` : ''
+                }${data.activity.joined.place ? ` from ${data.activity.joined.place}` : ''}`
+              : null
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </p>
+      )}
 
       <span className="hint" style={{ fontSize: 13, fontWeight: 600 }}>
         Devices

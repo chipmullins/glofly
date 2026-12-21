@@ -116,24 +116,49 @@ export function DemoSwitch({
 }
 
 let taken: { value: string | null } | null = null
+let startedFrom: { source: string | null; referrer: string | null } = { source: null, referrer: null }
 
 /**
  * chat.glofly.app/?demo=start (glofly.app's Try the demo) or ?demo=<code> (Sam's link). Read once
  * per page load (and removed from the address): React may run the start-up effect twice.
+ * 1.0.2: ?demo=<tag> (portfolio, linkedin, qr…) also starts a demo, and Control → Insights → Demo
+ * shows which link it came from; ?ref= is the site that linked to glofly.app (passed along by it).
  */
 export function takeDemoParam(): string | null {
   taken ??= { value: readDemoParam() }
   return taken.value
 }
 
+/** Where this page's demo came from (Control → Insights → Demo). */
+export const demoStartedFrom = (): { source: string | null; referrer: string | null } => startedFrom
+
+function outsideReferrer(): string | null {
+  try {
+    if (!document.referrer) return null
+    const host = new URL(document.referrer).hostname
+    return /(^|\.)glofly\.app$/i.test(host) ? null : document.referrer
+  } catch {
+    return null
+  }
+}
+
 function readDemoParam(): string | null {
   try {
     const url = new URL(window.location.href)
     const value = url.searchParams.get('demo')
+    const ref = url.searchParams.get('ref')
     if (!value) return null
     url.searchParams.delete('demo')
+    url.searchParams.delete('ref')
     window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash)
-    return value === 'start' || /^[A-Za-z0-9_-]{32}$/.test(value) ? value : null
+    if (/^[A-Za-z0-9_-]{32}$/.test(value)) return value
+    const tag = value.toLowerCase()
+    if (tag !== 'start' && !/^[a-z0-9_-]{1,30}$/.test(tag)) return null
+    startedFrom = {
+      source: tag === 'start' ? null : tag,
+      referrer: ref && /^[a-z0-9.-]{1,100}$/i.test(ref) ? `https://${ref}/` : outsideReferrer()
+    }
+    return 'start'
   } catch {
     return null
   }

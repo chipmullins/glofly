@@ -1,4 +1,5 @@
 import { noteActiveDay, noteSeen } from "../activity";
+import { milestoneFor, noteDemoMilestone } from "../demo/visits";
 import { nicknamesFor, withNicknames } from "../profile/nicknames";
 import { createHash, randomBytes } from "node:crypto";
 import type { RequestHandler } from "express";
@@ -67,6 +68,9 @@ export async function findSession(token: string) {
         username: users.username,
         displayName: users.displayName,
         avatarVersion: users.avatarVersion,
+        // 1.0.2: a demo's Riley counts its time toward that demo (realtime.ts, demo/visits.ts)
+        demoWorld: users.demoWorld,
+        demoRole: users.demoRole,
       },
     })
     .from(sessions)
@@ -148,7 +152,12 @@ export const requireAuth: RequestHandler = async (req, res, next) => {
   // Which app this request comes from ("android" / "ios" / "web"; null = desktop)
   res.locals.sessionPlatform = platform;
   // Control → Insights: this person used Glofly today (activity.ts; once a day per person).
-  noteActiveDay(found.user.id, platform);
+  noteActiveDay(found.user.id, platform, req.ip ?? null);
+  // 1.0.2 Control → Insights → Demo: what a demo visitor tried (demo/visits.ts).
+  if (found.user.demoWorld && (found.user.demoRole === "riley" || found.user.demoRole === "sam")) {
+    const m = milestoneFor(req.method, req.originalUrl.split("?")[0], req.query as Record<string, unknown>, req.body);
+    if (m) noteDemoMilestone(found.user.demoWorld, m);
+  }
   // Doing something (not just looking) counts as being seen, open app or not (activity.ts).
   if (req.method !== "GET" && req.method !== "HEAD") noteSeen(found.user.id);
   // A phone doing something (sending, replying from a notification) while Glofly isn't open on it.

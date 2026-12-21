@@ -7,6 +7,7 @@ import { onSignOut, useSession } from '@/state/session'
 import { chatMessages, putMessage, setChatMessages, useStore } from '@/state/store'
 import { onReceive, receiveMessage } from '@/state/sync'
 import { tap } from '@/lib/haptics'
+import { reportError } from '@/lib/errorReports'
 
 // Sending: the message shows straight away, and is swapped for the server's copy when it lands.
 // It only dims, with a quiet "Sending…", if the server takes more than 1.5 s. If it fails
@@ -118,6 +119,9 @@ async function deliver(localId: string, item: Outgoing, attempt = 0) {
     }, 2000)
   } else {
     setItem(localId, { ...current, status: 'failed', slow: false, error: r.message, offline: r.error === 'unreachable' })
+    // 1.0.2 Control → Insights → Reliability: a send the server failed (not being offline, and not
+    // a refusal like a block or a limit, which the person is told about). Never the message itself.
+    if (r.error === 'server_error') reportError({ message: 'Send failed: the server answered with an error' }, 'send')
   }
 }
 

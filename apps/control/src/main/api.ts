@@ -1,5 +1,13 @@
 import { hostname } from 'os'
-import type { CallResult, SignInCodeResult, SignInPasswordResult } from '../preload/types'
+import type { CallResult, ComputerApproval, SignInCodeResult, SignInPasswordResult } from '../preload/types'
+import {
+  approvedComputer,
+  canApprove,
+  forgetApproval,
+  newKeyPair,
+  saveApproval,
+  signatureHeaders
+} from './device'
 
 // Talks to the Glofly server's /admin routes. The admin session token (and the sign-in
 // challenge between the two steps) live only here in the main process: the window never
@@ -51,16 +59,20 @@ async function send(
   method: string,
   path: string,
   body?: unknown,
-  auth = false
+  auth = false,
+  unsigned = false
 ): Promise<Raw | null> {
   try {
+    const bodyText = body !== undefined ? JSON.stringify(body) : undefined
     const response = await fetch(`${SERVER_URL}${path}`, {
       method,
       headers: {
-        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-        ...(auth && token ? { Authorization: `Bearer ${token}` } : {})
+        ...(bodyText !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        ...(auth && token ? { Authorization: `Bearer ${token}` } : {}),
+        // 1.0.2: an approved computer signs every request, so it works away from home (device.ts)
+        ...(unsigned ? {} : signatureHeaders(method, path, bodyText))
       },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: bodyText,
       signal: AbortSignal.timeout(20_000)
     })
     const text = await response.text()
@@ -116,6 +128,7 @@ export async function signInPassword(
     password,
     deviceName: DEVICE_NAME
   })
+  if (raw?.json?.error === 'phone_not_approved') forgetApproval()
   if (raw?.status === 200 && typeof raw.json?.challenge === 'string') {
     challenge = raw.json.challenge
     return {
@@ -164,6 +177,44 @@ export async function signOut(): Promise<void> {
 }
 
 export const isSignedIn = (): boolean => token !== null && (expiresAt ?? 0) > Date.now()
+
+// ───────────── 1.0.2 Approved computers ─────────────
+
+/** Whether this computer is approved to use Control away from home. */
+export function computerApproval(): ComputerApproval {
+  const a = approvedComputer()
+  return { approved: !!a, name: a?.name ?? DEVICE_NAME, canApprove: canApprove() }
+}
+
+/** Approves this computer with a code made in Control (on the phone, or at home). */
+export async function approveComputer(code: string): Promise<CallResult> {
+  if (!canApprove()) {
+    return {
+      ok: false,
+      status: 0,
+      error: 'no_keychain',
+      message: "This computer has no keychain to keep Control's key in, so it can't be approved."
+    }
+  }
+  const keys = newKeyPair()
+  const raw = await send(
+    'POST',
+    '/admin/devices/pair-computer',
+    { code, publicKey: keys.publicRaw, name: DEVICE_NAME },
+    false,
+    true
+  )
+  if (raw?.status === 201 && typeof raw.json?.deviceId === 'string') {
+    saveApproval(raw.json.deviceId, DEVICE_NAME, keys.privatePem)
+    return { ok: true, data: { name: DEVICE_NAME } }
+  }
+  return failure(raw)
+}
+
+/** Stops using this computer's approval (it was removed in Control). */
+export function forgetComputer(): void {
+  forgetApproval()
+}
 
 // ───────────── Everything else ─────────────
 
@@ -235,8 +286,9 @@ const ALLOWED: [string, RegExp][] = [
   ['GET', new RegExp(`^/admin/usage$`)],
   ['PUT', new RegExp(`^/admin/usage/budget$`)],
   ['GET', new RegExp(`^/admin/insights${QUERY}$`)],
-  // Insights → Big constellations
+  // Insights → Big constellations, and (1.0.2) what's behind a number
   ['GET', new RegExp(`^/admin/insights/big$`)],
+  ['GET', new RegExp(`^/admin/insights/detail${QUERY}$`)],
   ['GET', new RegExp(`^/admin/(live|deletions)$`)],
   ['GET', new RegExp(`^/admin/accounts/${ID}/support$`)],
   ['POST', new RegExp(`^/admin/accounts/${ID}/export$`)],
@@ -265,6 +317,8 @@ export async function call(method: string, path: string, body?: unknown): Promis
   const raw = await send(method, path, body, true)
   if (raw && raw.status >= 200 && raw.status < 300) return { ok: true, data: raw.json ?? {} }
   if (raw?.status === 401) forget('ended')
+  // The approval was removed in Control: this computer's key is no use any more.
+  if (raw?.json?.error === 'phone_not_approved') forgetApproval()
   return failure(raw)
 }
 

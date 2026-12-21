@@ -289,7 +289,7 @@ export default function App(): JSX.Element {
             dataVersion={refresh}
           />
         )}
-        {page === 'insights' && <Insights />}
+        {page === 'insights' && <Insights onOpenAccount={(id) => openAccounts('', id)} />}
         {page === 'accounts' && (
           <Accounts
             key={accountsQuery.n}

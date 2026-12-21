@@ -1,4 +1,6 @@
 import type { Server as HttpServer } from "node:http";
+import { noteUsage } from "./activity";
+import { noteDemoTime } from "./demo/visits";
 import { Server } from "socket.io";
 import { eq } from "drizzle-orm";
 import { db } from "./db";
@@ -138,6 +140,24 @@ export function startRealtime(httpServer: HttpServer): void {
     }
     socket.data.idle = false;
 
+    // 1.0.2 Control → Insights → Time in Glofly (activity.ts): time with the app open and not idle,
+    // added up as it goes (every 10 minutes, when it goes idle, and when it disconnects). A demo's
+    // Riley also counts toward that demo's time (demo/visits.ts).
+    const who = socket.data.user as { id: string; demoWorld?: string | null; demoRole?: string | null };
+    const demoWorld = who.demoRole === "riley" ? (who.demoWorld ?? null) : null;
+    let inUseSince: number | null = Date.now();
+    const addTime = (): void => {
+      if (inUseSince === null) return;
+      const secs = (Date.now() - inUseSince) / 1000;
+      inUseSince = Date.now();
+      if (secs < 1) return;
+      noteUsage(me.id, socket.data.platform as string, secs);
+      if (demoWorld) noteDemoTime(demoWorld, secs);
+    };
+    noteUsage(me.id, socket.data.platform as string, 0, true);
+    const usageTimer = setInterval(addTime, 10 * 60_000);
+    usageTimer.unref?.();
+
     // Presence: this device is here.
     safely(async () => {
       await deviceConnected(me.id, socket.id, isPhonePlatform(socket.data.platform));
@@ -155,6 +175,10 @@ export function startRealtime(httpServer: HttpServer): void {
       if (idleChanges.length >= 10) return;
       idleChanges.push(now);
       socket.data.idle = idle;
+      if (idle) {
+        addTime();
+        inUseSince = null;
+      } else inUseSince = Date.now();
       safely(async () => {
         await deviceIdle(me.id, socket.id, idle);
         await announcePresence(me.id, emitToUser);
@@ -179,6 +203,8 @@ export function startRealtime(httpServer: HttpServer): void {
     });
 
     socket.on("disconnect", (reason) => {
+      addTime();
+      clearInterval(usageTimer);
       // A phone leaving Glofly (or losing signal) stays "Active on mobile" for a few minutes;
       // not when the server hung up on it (signed out, update required).
       // Nor when Glofly was paused (everyone was hung up on at once).
