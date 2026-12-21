@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
+  ConnectionState,
   DisconnectReason,
   Room,
   createLocalAudioTrack,
@@ -70,6 +71,34 @@ function reportCall(problem: string): void {
 const errText = (err: unknown): string => {
   const e = err as { name?: string; message?: string } | null
   return [e?.name, e?.message].filter(Boolean).join(': ') || String(err)
+}
+
+/**
+ * 1.0.2: turning a camera or microphone on while the call is getting back in (a network blip) fails
+ * with "UnexpectedConnectionState" (seen in Safari). Wait for the call to reconnect, then try once
+ * more, instead of telling the person their camera didn't start.
+ */
+async function onceConnected<T>(room: Room, start: () => Promise<T>): Promise<T> {
+  try {
+    return await start()
+  } catch (err) {
+    const name = (err as { name?: string } | null)?.name
+    if (name !== 'UnexpectedConnectionState' || room.state === ConnectionState.Disconnected) throw err
+    await new Promise<void>((resolve, reject) => {
+      if (room.state === ConnectionState.Connected) return resolve()
+      const done = (): void => {
+        clearTimeout(timer)
+        room.off(RoomEvent.Reconnected, done)
+        resolve()
+      }
+      const timer = setTimeout(() => {
+        room.off(RoomEvent.Reconnected, done)
+        reject(err)
+      }, 15_000)
+      room.on(RoomEvent.Reconnected, done)
+    })
+    return start()
+  }
 }
 
 /** A friendly explanation for a microphone or camera that won't start (and a report of it). */
@@ -487,7 +516,7 @@ export function CallProvider({
       }
       if (camera) {
         try {
-          await next.localParticipant.setCameraEnabled(true)
+          await onceConnected(next, () => next.localParticipant.setCameraEnabled(true))
         } catch (err) {
           problem(deviceProblem(err, 'camera'))
         }
@@ -810,10 +839,11 @@ export function CallProvider({
   }, [bump, problem, setCurrent])
 
   const toggleCamera = useCallback(() => {
-    const local = roomRef.current?.localParticipant
-    if (!local) return
-    local
-      .setCameraEnabled(!local.isCameraEnabled, cameraOptions(getCallPrefs()))
+    const room = roomRef.current
+    const local = room?.localParticipant
+    if (!room || !local) return
+    const on = !local.isCameraEnabled
+    onceConnected(room, () => local.setCameraEnabled(on, cameraOptions(getCallPrefs())))
       .then(() => setCurrent((c) => (c ? { ...c, problem: null } : c)))
       .catch((err) => problem(deviceProblem(err, 'camera')))
       .finally(bump)
