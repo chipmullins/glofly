@@ -214,6 +214,21 @@ export default function App(): React.JSX.Element {
     }
   }
 
+  // 1.0.2: "Make your own account" from a demo: out of the demo, onto the sign-up form (which
+  // remembers the demo for Control → Insights; web/src/bridge/auth.ts).
+  async function handleMakeAccount(world: string | null): Promise<void> {
+    try {
+      if (world) sessionStorage.setItem('glofly.fromDemo', world)
+    } catch {
+      // storage off: the account is made all the same
+    }
+    try {
+      await window.glofly.auth.logout()
+    } finally {
+      setScreen({ name: 'auth', form: 'register' })
+    }
+  }
+
   // The server ended the session (it expired, or was signed out elsewhere).
   const handleSessionExpired = useCallback(() => setScreen({ name: 'auth', form: 'login' }), [])
 
@@ -302,6 +317,7 @@ export default function App(): React.JSX.Element {
         <MainScreen
           user={screen.user}
           onLogout={handleLogout}
+          onMakeAccount={(world) => void handleMakeAccount(world)}
           onSessionExpired={handleSessionExpired}
           onAccountDeleted={handleAccountDeleted}
           onUserChange={handleUserChange}

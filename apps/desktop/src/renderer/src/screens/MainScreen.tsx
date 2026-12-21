@@ -132,6 +132,8 @@ import { loadOnlineAlertsMode, setOnlineAlertsMode, useOnlineAlertsMode } from '
 type MainScreenProps = {
   user: SignedInUser
   onLogout: () => void
+  /** 1.0.2 demo: leave the demo for the sign-up form (the demo's world goes along) */
+  onMakeAccount?: (world: string | null) => void
   /** The server ended this session (expired, or signed out elsewhere). */
   onSessionExpired: () => void
   /** Deleted from Settings → Account (this device is signed out). */
@@ -534,6 +536,7 @@ const NO_FRIENDS: PublicUser[] = []
 export default function MainScreen({
   user,
   onLogout,
+  onMakeAccount,
   onSessionExpired,
   onAccountDeleted,
   onUserChange
@@ -2339,7 +2342,7 @@ export default function MainScreen({
           </button>
           {/* One bar at a time, most important first (MainScreen.css .top-banners). */}
           <div className="top-banners">
-            {user.demo && <DemoBar fallback={user.demo} />}
+            {user.demo && <DemoBar fallback={user.demo} onMakeAccount={onMakeAccount} />}
             <AnnouncementBar announcement={announcement} />
             <UpdateBar />
             <ConfirmEmailBar

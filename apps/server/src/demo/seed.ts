@@ -1,4 +1,6 @@
 import { randomBytes, randomUUID } from "node:crypto";
+import { dayIn } from "@glofly/shared";
+import { TIME_ZONE } from "../timeZone";
 import { eq, inArray, sql } from "drizzle-orm";
 import { DEFAULT_ROLES, EMPTY_FOG, buildSheet, normalizeBuilt, normalizeGrid, sizeCells, type BuildChoices, type ForumTag } from "@glofly/shared";
 import { pollFallback } from "../messages/polls";
@@ -128,6 +130,8 @@ async function seedWorld(worldId: string, kind: DemoKind, expiresAt: Date | null
         demoRole: p.key === "riley" ? ("riley" as const) : p.key === "sam" ? ("sam" as const) : p.key === "chip" ? ("maker" as const) : ("friend" as const),
         demoExpiresAt: expiresAt,
         lastSeenAt: new Date(),
+        // 1.0.2: it's Ava's birthday in every demo (the birthday glow; moments.ts celebrates).
+        ...(p.key === "ava" ? { birthday: `2001-${dayIn(new Date(), TIME_ZONE).slice(5)}`, shareBirthday: true } : {}),
       })),
     );
     // Everyone in the world is friends with everyone else.
@@ -166,7 +170,15 @@ async function seedWorld(worldId: string, kind: DemoKind, expiresAt: Date | null
     db.update(conversationMembers).set({ lastReadAt: at }).where(sql`${conversationMembers.conversationId} = ${conversationId} and ${conversationMembers.userId} = ${userId}`);
 
   // The welcome from Chip: pinned at the top of Riley's (and Sam's) chats.
-  const welcome = [
+  const welcome = kind === "visitor" ? [
+    "Hey, I'm Chip, and I built Glofly. Thanks for trying it! 👋",
+    "",
+    "The Things to try card in the corner walks you through the best parts in a few minutes, and your friends here will keep things busy while you look around.",
+    "",
+    "Want to see it across devices? Press Be Sam on your phone at the top and scan the code, then message yourself.",
+    "",
+    "Everything here is yours to poke at, and it all disappears in 24 hours.",
+  ].join("\n") : [
     "Hey, I'm Chip, and I built Glofly. Thanks for trying it! 👋",
     "",
     "A few things to try:",
@@ -176,7 +188,7 @@ async function seedWorld(worldId: string, kind: DemoKind, expiresAt: Date | null
     "• Join the Campfire voice nebula and open the tabletop",
     "• Vote in Friday Squad's poll",
     "",
-    kind === "visitor" ? "Everything here is yours to poke at, and it all disappears in 24 hours." : "Everything here is yours to poke at.",
+    "Everything here is yours to poke at.",
   ].join("\n");
   for (const who of [me, sam]) {
     const c = await dm(chip, who, ago(90));

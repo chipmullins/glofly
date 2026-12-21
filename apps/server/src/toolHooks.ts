@@ -11,6 +11,8 @@ type Hooks = {
   onNebulaMessage: (conversationId: string, messageId: string, change: "created" | "edited" | "deleted") => Promise<void>;
   /** 1.0.1: a message someone typed in a DM, group or nebula (not a trail reply): demo/live.ts answers in demo worlds. */
   onChatMessage: (conversationId: string, senderId: string, messageId: string, text: string) => Promise<void>;
+  /** 1.0.2: someone moved in a chat game (demo/moments.ts: a demo friend answers in demo worlds). */
+  onGameMove: (conversationId: string, messageId: string, moverId: string) => Promise<void>;
 };
 
 const hooks: { [K in keyof Hooks]?: Hooks[K][] } = {};

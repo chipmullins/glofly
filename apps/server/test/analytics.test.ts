@@ -1,7 +1,7 @@
 // 1.0.2 Control analytics: what gets recorded about demos, and what's kept from a location lookup.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cleanReferrer, cleanSource, milestoneFor } from "../src/demo/visitRules";
+import { cleanReferrer, cleanSource, leoMove, milestoneFor } from "../src/demo/visitRules";
 import { placeFrom } from "../src/geo";
 
 const ID = "3f2c9a10-1b2c-4d5e-8f90-a1b2c3d4e5f6";
@@ -24,6 +24,7 @@ test("only the linking site's host name is kept", () => {
 test("a demo visitor's requests map to what they tried", () => {
   assert.equal(milestoneFor("POST", `/conversations/${ID}/messages`, {}, { body: "hi" }), "message");
   assert.equal(milestoneFor("POST", `/conversations/${ID}/messages`, {}, { game: { kind: "ttt" } }), "game");
+  assert.equal(milestoneFor("POST", `/conversations/${ID}/messages/${ID}/move`, {}, { square: 3 }), "game");
   assert.equal(milestoneFor("PUT", `/conversations/${ID}/messages/${ID}/reactions/%F0%9F%94%A5`, {}, null), "reaction");
   assert.equal(milestoneFor("POST", `/conversations/${ID}/attachments`, { voice: "1" }, null), "voice");
   assert.equal(milestoneFor("GET", `/constellations/${ID}/nebulas`, {}, null), "nightOwls");
@@ -42,4 +43,8 @@ test("a location lookup keeps only the country code and region", () => {
   assert.deepEqual(placeFrom({ country: { iso_code: "SA" } }), { country: "SA", region: null });
   assert.equal(placeFrom({ country: { iso_code: "zz1" } }), null);
   assert.equal(placeFrom(null), null);
+});
+
+test("Leo takes a win, and leaves the board alone when it's full", () => {  assert.equal(leoMove(["X", "X", "", "O", "O", "", "", "", ""], "X"), 2);
+  assert.equal(leoMove(["X", "O", "X", "O", "X", "O", "O", "X", "O"], "X"), null);
 });

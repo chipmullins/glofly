@@ -115,7 +115,16 @@ export function InitiativeWaiting(): React.JSX.Element | null {
 }
 
 export function TurnOrder({ withRolls }: { withRolls?: boolean }): React.JSX.Element {
-  const { t, isGm, me, selectedId, setSelectedId } = useCf()
+  const { t, isGm, me, selectedId, setSelectedId, say } = useCf()
+  // 1.0.2 demo: Try a round plays a short round at the demo's table (the server runs it).
+  const [rounding, setRounding] = useState(false)
+  const tryRound = async (): Promise<void> => {
+    setRounding(true)
+    const r = await cf.post('/campfire/demo-round')
+    if (!r.ok) say(r.message)
+    else say('Goblins! Approve the damage when it comes up: you’re the game master.')
+    setTimeout(() => setRounding(false), 15_000)
+  }
   const characters = t.characters
   const { combat, op } = useCombat()
   const [dragId, setDragId] = useState<string | null>(null)
@@ -154,6 +163,16 @@ export function TurnOrder({ withRolls }: { withRolls?: boolean }): React.JSX.Ele
     <section className="cf-panel" aria-label="Turn order">
       <div className="cf-panel-head">
         <h2 className="cf-h2">Turn order</h2>
+        {isGm && me.demo && (
+          <button
+            type="button"
+            className="cf-primary cf-small"
+            disabled={rounding}
+            onClick={() => void tryRound()}
+          >
+            {rounding ? 'Playing a round…' : 'Try a round'}
+          </button>
+        )}
         {isGm && (
           <button
             type="button"

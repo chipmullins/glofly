@@ -6,6 +6,7 @@ import { announcePresence, deviceHeartbeat, setDeviceActivity } from "../presenc
 import { registerToolHooks } from "../toolHooks";
 import { postScheduledText } from "../messages/routes";
 import { closeCall, removeFromChatCall } from "../calls/service";
+import { demoGameMoved, noteDemoTyping, runMoments } from "./moments";
 
 // 1.0.1 demo worlds feel alive:
 //   • the demo friends (and Chip) answer Riley and Sam with short canned replies, after a typing
@@ -21,12 +22,15 @@ const REPLIES_PER_WORLD_PER_HOUR = 60;
 
 /** Riley and Sam of every live world (who the friends answer), refreshed every minute. */
 let actors = new Map<string, string>(); // userId → worldId
+/** Which actors are Riley (the moments run only while Riley is connected). */
+let isRiley = new Set<string>();
 async function loadActors(): Promise<void> {
   const rows = await db
-    .select({ id: users.id, world: users.demoWorld })
+    .select({ id: users.id, world: users.demoWorld, role: users.demoRole })
     .from(users)
     .where(and(inArray(users.demoRole, ["riley", "sam"]), isNotNull(users.demoWorld), or(isNull(users.demoExpiresAt), gt(users.demoExpiresAt, new Date()))));
   actors = new Map(rows.map((r) => [r.id, r.world!]));
+  isRiley = new Set(rows.filter((r) => r.role === "riley").map((r) => r.id));
 }
 
 /** Worlds made in the last few minutes: their friends come online before Riley's app connects. */
@@ -75,6 +79,8 @@ async function onChatMessage(conversationId: string, senderId: string, _messageI
   if (!actors.size) return;
   const world = actors.get(senderId);
   if (!world) return;
+  // 1.0.2: the scripted moments (moments.ts) wait while the visitor is chatting.
+  noteDemoTyping(world);
   const now = Date.now();
   if (now - (lastReply.get(conversationId) ?? 0) < 6000) return;
   const hour = Math.floor(now / 3_600_000);
@@ -131,6 +137,9 @@ async function liveRound(): Promise<void> {
     else online.add(w);
   }
   if (!online.size) return;
+  // 1.0.2: the first few minutes play out on their own (moments.ts), only while Riley is here.
+  const rileyHere = new Set(onlineNow(actors.keys()).filter((id) => actors.get(id) && isRiley.has(id)).map((id) => actors.get(id)!));
+  void runMoments([...rileyHere]).catch((err) => console.error("Demo moments failed:", err));
   const friends = await db
     .select({ id: users.id, world: users.demoWorld, status: users.statusPreference, name: users.displayName, role: users.demoRole })
     .from(users)
@@ -174,7 +183,13 @@ async function capCalls(): Promise<void> {
 }
 
 export function startDemoLife(): void {
-  registerToolHooks({ onChatMessage });
+  registerToolHooks({
+    onChatMessage,
+    // 1.0.2: a demo friend plays their turn in a chat game (moments.ts).
+    onGameMove: async (conversationId, messageId, moverId) => {
+      if (actors.has(moverId)) await demoGameMoved(conversationId, messageId, moverId);
+    },
+  });
   void loadActors().catch(() => undefined);
 }
 

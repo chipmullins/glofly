@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How Glofly is built</title>
+<meta name="description" content="How Glofly works under the hood: one TypeScript codebase for Windows, Mac, the web, iPhone and Android, a real-time Node.js server, and the problems that made it interesting.">
+<meta name="theme-color" content="#1b1036">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://glofly.app/how-its-built">
+<meta property="og:title" content="How Glofly is built">
+<meta property="og:description" content="One TypeScript codebase, five apps, a real-time server, and the problems that made it interesting.">
+<meta property="og:image" content="https://glofly.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
+<link rel="stylesheet" href="/site.css">
+<style>
+  /* How it's built: a night-sky head, the architecture as five app cards over one server, the
+     stack, then the hard problems as numbered cards, and the night sky again to finish. */
+  .head { padding-block: 28px 76px; }
+  .head h1 { margin: 14px 0 16px; max-width: 13em; font: 800 clamp(44px, 6.4vw, 76px)/0.98 var(--font-display); letter-spacing: -0.04em; text-wrap: balance; }
+  .head h1 em { font-style: normal; background: linear-gradient(100deg, var(--glow-pale), var(--glow) 50%, var(--glow-hot)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .head .btns { margin-top: 28px; }
+  .band { padding-block: 84px; }
+  .band:nth-of-type(even) { background: var(--sand); }
+  .band h2 { margin: 0 0 12px; font: 800 clamp(30px, 3.8vw, 44px)/1.05 var(--font-display); letter-spacing: -0.03em; text-wrap: balance; }
+  .band > .wrap > p { margin: 0 0 32px; max-width: 46em; color: var(--muted); font-size: 18px; }
+
+  /* architecture */
+  .apps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 1000px) { .apps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .apps { grid-template-columns: 1fr; } }
+  .card { background: var(--white); border: 1px solid var(--line); border-radius: 20px; padding: 20px 20px 18px; min-width: 0; }
+  .card h3 { margin: 0 0 6px; font: 700 19px/1.2 var(--font-display); }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  .card .tech { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .card .tech span { padding: 4px 9px; border-radius: 999px; background: var(--accent-tint); color: var(--link); font: 600 12px/1.4 var(--font-display); }
+  .wire { height: 34px; margin: 0 8%; border: 2px dashed var(--line); border-top: 0; border-radius: 0 0 24px 24px; }
+  .server { margin-top: 0; background: var(--night); color: var(--sky-ink); border: 0; border-radius: 24px; padding: 24px 24px 20px; }
+  .server h3 { font-size: 22px; }
+  .server p { color: var(--sky-muted); }
+  .server .tech span { background: rgba(255, 255, 255, 0.09); color: var(--glow-pale); }
+  .server-parts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+  @media (max-width: 900px) { .server-parts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 480px) { .server-parts { grid-template-columns: 1fr; } }
+  .server-parts div { padding: 12px 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 0 0 1px var(--night-line); }
+  .server-parts b { display: block; font: 700 15px/1.3 var(--font-display); color: var(--sky-ink); }
+  .server-parts span { font-size: 13.5px; color: var(--sky-muted); }
+
+  /* the hard parts */
+  .problems { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; counter-reset: p; }
+  @media (max-width: 860px) { .problems { grid-template-columns: 1fr; } }
+  .problems .card { padding: 22px 22px 20px; }
+  .problems .card h3 { display: flex; gap: 12px; align-items: baseline; font-size: 20px; }
+  .problems .card h3::before { counter-increment: p; content: counter(p); flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; background: var(--night); color: var(--glow); font: 800 15px/1 var(--font-display); transform: translateY(4px); }
+  .problems .card p + p { margin-top: 10px; }
+  .problems code { font-size: 0.9em; background: var(--sand); padding: 1px 5px; border-radius: 6px; }
+
+  .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 860px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .facts .card b { display: block; font: 800 34px/1 var(--font-display); letter-spacing: -0.02em; }
+  .facts .card span { display: block; margin-top: 8px; color: var(--muted); font-size: 14.5px; }
+
+  .finish { text-align: center; padding-block: 92px 100px; border-radius: 48px 48px 0 0; }
+  .finish h2 { margin: 0 auto 16px; max-width: 14em; font: 800 clamp(36px, 5vw, 56px)/1.02 var(--font-display); letter-spacing: -0.035em; text-wrap: balance; }
+  .finish .lede-2 { margin: 0 auto 30px; }
+  .finish .btns { justify-content: center; }
+  @media (max-width: 600px) { .finish { border-radius: 28px 28px 0 0; padding-block: 72px 80px; } }
+  .end { background: var(--sand); }
+  .end footer { background: var(--night-deep); color: var(--sky-muted); border-top: 1px solid var(--night-line); }
+  .end footer a { color: var(--glow-pale); }
+  .end footer .foot-brand { color: var(--sky-ink); }
+</style>
+</head>
+<body>
+
+<div class="sky curve">
+  <div class="fireflies" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Glofly home">
+        <img src="/logo.svg" alt="" width="40" height="40">
+        <span class="brand-name">Glofly</span>
+      </a>
+      <nav class="nav" aria-label="Site">
+        <a href="/#why">Why Glofly</a>
+        <a href="/#constellations">Constellations</a>
+        <a href="/features">Screenshots</a>
+        <a href="/#download">Download</a>
+        <a href="/#about">About</a>
+      </nav>
+      <details class="dl">
+        <summary>Download <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="dl-menu">
+          <a class="dl-item" href="/download">
+            <span class="dl-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5.2 10.4 4v7.3H3zm0 13.6 7.4 1.2v-7.2H3zm8.4 1.4L21 21.6v-8.8h-9.6zm0-16.4v7.5H21V2.4z"/></svg></span>
+            <span><b>Windows</b><small>Windows 10 and 11</small></span>
+          </a>
+          <a class="dl-item" href="/download/mac">
+            <span class="dl-ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="11" rx="2"/><path d="M2 19h20"/><path d="M10 19l.6-1.4h2.8L14 19"/></svg></span>
+            <span><b>macOS</b><small>Apple Silicon and Intel</small></span>
+          </a>
+          <a class="dl-item" href="https://apps.apple.com/us/app/glofly/id6822127148">
+            <span class="dl-ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span>
+            <span><b>iPhone and iPad <span class="tag">New</span></b><small>Free on the App Store</small></span>
+          </a>
+          <a class="dl-item" href="/android"><span class="dl-ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span><span><b>Android <span class="tag">New</span></b><small>Android 8 or newer</small></span></a>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <section class="head">
+    <div class="wrap">
+      <span class="kicker">How it's built</span>
+      <h1>One codebase. Five apps. <em>Real time.</em></h1>
+      <p class="lede-2">Glofly is a messenger for friends and communities on Windows, Mac, the web, iPhone and Android: chats, calls with video and screen sharing, Constellations, Watch Together and a tabletop game table. It's designed, built and run by one person, Chip Mullins. Here's how it works.</p>
+      <div class="btns">
+        <a class="btn glow" href="https://chat.glofly.app/?demo=how">Try the live demo</a>
+        <a class="btn ghost" href="https://github.com/chipmullins">Chip on GitHub</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<main>
+  <section class="band" aria-labelledby="arch-title">
+    <div class="wrap">
+      <h2 id="arch-title">The shape of it</h2>
+      <p>Every app talks to one server over HTTPS for requests and a WebSocket for everything live (messages, typing, presence, calls ringing). The rules that every app must agree on, like message shapes, permissions and the dice roller, live once in a shared TypeScript package.</p>
+      <div class="apps">
+        <div class="card"><h3>Windows</h3><p>A sandboxed Electron app with a locked-down main process, auto-updates and a game overlay.</p><div class="tech"><span>Electron</span><span>React</span></div></div>
+        <div class="card"><h3>Mac</h3><p>The same app, signed and notarized, with its own menu bar and window behavior.</p><div class="tech"><span>Electron</span><span>Vite</span></div></div>
+        <div class="card"><h3>Web</h3><p>The desktop app's own screens, built for the browser behind a small bridge, signed in with an httpOnly cookie.</p><div class="tech"><span>React</span><span>TypeScript</span></div></div>
+        <div class="card"><h3>iPhone and iPad</h3><p>A native-feeling app with CallKit calls, replies from notifications, and push.</p><div class="tech"><span>React Native</span><span>Swift</span></div></div>
+        <div class="card"><h3>Android</h3><p>The same app with Android's own calling, notifications and sharing.</p><div class="tech"><span>Expo</span><span>Kotlin</span></div></div>
+      </div>
+      <div class="wire" aria-hidden="true"></div>
+      <div class="card server">
+        <h3>The Glofly server</h3>
+        <p>A TypeScript API and real-time hub on AWS, behind Caddy, in Docker.</p>
+        <div class="server-parts">
+          <div><b>Express + Socket.IO</b><span>Every read and write checks access on the server.</span></div>
+          <div><b>PostgreSQL</b><span>Amazon RDS, with Drizzle and additive-only migrations.</span></div>
+          <div><b>Redis</b><span>Presence, rate limits and live fan-out.</span></div>
+          <div><b>S3 + LiveKit</b><span>Files and pictures; voice, video and screen sharing.</span></div>
+        </div>
+        <div class="tech"><span>Node.js</span><span>TypeScript</span><span>Docker</span><span>AWS EC2</span><span>Amazon SES</span><span>APNs + FCM</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="hard-title">
+    <div class="wrap">
+      <h2 id="hard-title">The interesting parts</h2>
+      <p>The features are the fun part to show. These are the problems behind them.</p>
+      <div class="problems">
+        <div class="card">
+          <h3>Never breaking an older app</h3>
+          <p>People don't update right away, so every server change has to work with last month's apps. Database changes only ever add. New message types carry a plain-text version older apps can show, and new live events only go to apps that say they understand them.</p>
+        </div>
+        <div class="card">
+          <h3>One set of screens, two homes</h3>
+          <p>The web app is the desktop app's renderer running in a browser. A bridge gives it the same API the Electron main process does, so a feature is built once, and browser-only differences sit behind one flag.</p>
+        </div>
+        <div class="card">
+          <h3>Real time for big communities</h3>
+          <p>A message in a large Constellation has to reach everyone who can see it, and nobody who can't. Visibility is decided on the server per role and nebula, fan-out is measured, and busy nebulas slow down gracefully instead of falling over.</p>
+        </div>
+        <div class="card">
+          <h3>A tabletop the players can't peek at</h3>
+          <p>Campfire is a 5e game table inside a call. Fog of war and the game master's secrets are filtered on the server, so a player's app never receives what it shouldn't show. Dice are rolled on the server with cryptographic randomness, and damage waits for the game master.</p>
+        </div>
+        <div class="card">
+          <h3>An admin app that can't be reached</h3>
+          <p>Glofly Control, the admin app, only answers from home, or from a phone or computer holding a key that never leaves it (every request is signed with P-256), and it still needs a password and an authenticator code. Every action goes in an audit log.</p>
+        </div>
+        <div class="card">
+          <h3>A demo that's real, and walled off</h3>
+          <p>Try the demo builds a private world for each visitor in under a second: friends, chats, a Constellation and a game table. Server rules keep it sealed off from real accounts, the friends answer through Glofly's own API, and the whole world deletes itself after a day.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="facts-title">
+    <div class="wrap">
+      <h2 id="facts-title">By the numbers</h2>
+      <p>Counted from the code, not the users.</p>
+      <div class="facts">
+        <div class="card"><b>5</b><span>apps from one TypeScript codebase</span></div>
+        <div class="card"><b>70+</b><span>database migrations, every one additive</span></div>
+        <div class="card"><b>1</b><span>person designing, building and running it</span></div>
+        <div class="card"><b>0</b><span>ads or trackers</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="end">
+  <section class="sky finish" aria-labelledby="finish-title">
+    <div class="fireflies" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="wrap">
+      <span class="kicker">See it for yourself</span>
+      <h2 id="finish-title">The best way to see Glofly is to use it.</h2>
+      <p class="lede-2">The demo needs no sign-up. It's a private world with friends who answer back, and it cleans itself up after a day.</p>
+      <div class="btns">
+        <a class="btn glow" href="https://chat.glofly.app/?demo=how">Try the live demo</a>
+        <a class="btn ghost" href="https://www.linkedin.com/in/chipmullins">Chip on LinkedIn</a>
+      </div>
+    </div>
+  </section>
+  <footer>
+    <div class="wrap">
+      <span class="foot-brand"><img src="/logo.svg" alt="">Glofly</span>
+      <p>© 2026 Glofly · Created by Chip Mullins</p>
+      <p><a href="/">Home</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="mailto:support@glofly.app">support@glofly.app</a></p>
+      <p>Emoji graphics by <a href="https://github.com/jdecked/twemoji">Twemoji</a>, CC-BY 4.0</p>
+    </div>
+  </footer>
+</div>
+</body>
+</html>

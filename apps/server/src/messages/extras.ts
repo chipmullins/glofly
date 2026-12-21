@@ -1,4 +1,5 @@
 import { randomInt, randomUUID } from "node:crypto";
+import { toolHook } from "../toolHooks";
 import { nebulaBusy } from "../constellations/busy";
 import { Router, type Response } from "express";
 import { rateLimit } from "../rateLimit";
@@ -291,6 +292,7 @@ extrasRouter.post("/:id/messages/:mid/move", moveLimiter, async (req, res) => {
     throw err;
   }
   res.json({ message: await sendUpdated(message.id, conversationId) });
+  toolHook("onGameMove", conversationId, message.id, myId);
 });
 
 // ---- Firefly reactions across the chat ----

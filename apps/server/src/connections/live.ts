@@ -484,3 +484,10 @@ export async function sweepStreamWatches(base: string): Promise<void> {
       );
   }
 }
+
+/**
+ * 1.0.2 demo worlds (demo/moments.ts): Jordan "goes live" so the visitor sees the LIVE badge and
+ * the alert card. Only ever called for a demo account (whose friends are all in its world).
+ */
+export const tellFriendsLive = (userId: string, site: StreamSite, live: StreamLive): Promise<void> =>
+  tellFriends(userId, site, live, connectionSettingsOf({}));

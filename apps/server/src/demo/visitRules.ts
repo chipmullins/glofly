@@ -26,6 +26,7 @@ const ID = "[0-9a-f-]{36}";
 const RULES: [string, RegExp, DemoMilestone | ((body: unknown) => DemoMilestone)][] = [
   ["POST", new RegExp(`^/conversations/${ID}/messages/?$`), (b) => ((b as { game?: unknown } | null)?.game ? "game" : "message")],
   ["POST", new RegExp(`^/conversations/${ID}/games/?$`), "game"],
+  ["POST", new RegExp(`^/conversations/${ID}/messages/${ID}/move/?$`), "game"],
   ["PUT", new RegExp(`^/conversations/${ID}/messages/${ID}/reactions/`), "reaction"],
   ["POST", new RegExp(`^/conversations/${ID}/fireflies/?$`), "reaction"],
   ["POST", new RegExp(`^/conversations/${ID}/watch/?$`), "watch"],
@@ -40,4 +41,29 @@ export function milestoneFor(method: string, path: string, query: Record<string,
   if (method === "POST" && query.voice === "1") return "voice";
   for (const [m, re, what] of RULES) if (m === method && re.test(path)) return typeof what === "function" ? what(body) : what;
   return null;
+}
+
+// ───────────── Leo plays tic-tac-toe (moments.ts) ─────────────
+
+const LINES = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8],
+  [0, 3, 6], [1, 4, 7], [2, 5, 8],
+  [0, 4, 8], [2, 4, 6],
+];
+
+/** Leo's move: win if he can, block most of the time, else a corner or anything. Beatable. */
+export function leoMove(board: string[], me: "X" | "O"): number | null {
+  const them = me === "X" ? "O" : "X";
+  const free = board.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0);
+  if (!free.length) return null;
+  const finishing = (mark: string) =>
+    LINES.map((l) => l.filter((i) => board[i] === mark).length === 2 ? l.find((i) => !board[i]) : undefined).find((i) => i !== undefined);
+  const win = finishing(me);
+  if (win !== undefined) return win;
+  const block = finishing(them);
+  // He misses a block now and then, so the visitor can win.
+  if (block !== undefined && Math.random() < 0.7) return block;
+  const corners = [0, 2, 6, 8].filter((i) => !board[i]);
+  const pool = corners.length && Math.random() < 0.6 ? corners : free;
+  return pool[Math.floor(Math.random() * pool.length)];
 }

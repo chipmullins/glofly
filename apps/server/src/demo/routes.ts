@@ -13,6 +13,7 @@ import { webSignIn } from "../auth/routes";
 import { createDemoWorld } from "./seed";
 import { noteDemoWorld } from "./live";
 import { cleanReferrer, cleanSource, noteSamJoined, recordDemoStart } from "./visits";
+import { demoRoundRoute } from "./round";
 import { placeOf } from "../geo";
 import { clientIp } from "../integrations/ip";
 import { raiseAlert } from "../admin/alerts";
@@ -114,3 +115,7 @@ async function announceDemo(source: string | null, referrer: string | null, plac
 demoRouter.get("/demo/me", requireAuth, async (_req, res) => {
   res.json({ demo: await demoInfoFor((res.locals.user as { id: string }).id) });
 });
+
+// POST /demo/round — 1.0.2 Try a round on the demo's Campfire table (round.ts; also at
+// POST /campfire/demo-round for the apps' Campfire gateway).
+demoRouter.post("/demo/round", requireAuth, ...demoRoundRoute);

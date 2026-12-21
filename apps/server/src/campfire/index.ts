@@ -1,4 +1,5 @@
 import express, { Router, type NextFunction, type Request, type Response } from "express";
+import { demoRoundRoute } from "../demo/round";
 import { requireAuth } from "../auth/sessions";
 import { coreRouter } from "./routes";
 import { playRouter } from "./play";
@@ -17,6 +18,8 @@ export const campfireRouter = Router();
 campfireRouter.use(requireAuth);
 campfireRouter.use(express.json({ limit: "512kb" }));
 campfireRouter.use(coreRouter, playRouter, contentRouter, hubRouter, roundBRouter);
+// 1.0.2 Try a round (demo tables only): here too, so the apps reach it through Campfire's own door.
+campfireRouter.post("/demo-round", ...demoRoundRoute);
 campfireRouter.use((_req: Request, res: Response, _next: NextFunction) => {
   res.status(404).json({ error: "not_found" });
 });

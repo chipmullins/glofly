@@ -21,7 +21,22 @@ export type DemoInfo = {
   who: 'riley' | 'sam'
   /** Riley's apps only: the address that opens Sam in another window (chat.glofly.app/?demo=…) */
   samLink?: string
+  /** 1.0.2: the demo's world (Make your own account says it came from this demo) */
+  world?: string
+  /** 1.0.2: what the visitor has tried so far (DEMO_TRIES keys, and "sam" once Sam is open) */
+  tried?: string[]
 }
+
+/** 1.0.2 the Things to try card: a few of Glofly's best parts, each ticked off when it's done. */
+export const DEMO_TRIES: { key: string; label: string; hint: string }[] = [
+  { key: 'reaction', label: 'Send fireflies', hint: 'Long-press (or hover) a message and pick the fireflies.' },
+  { key: 'game', label: 'Beat Leo at tic-tac-toe', hint: 'He challenges Friday Squad in a minute or two. Or start one from the + in any chat.' },
+  { key: 'nightOwls', label: 'Open Night Owls', hint: 'The constellation on the left: nebulas, trails, a forum and custom emoji.' },
+  { key: 'round', label: 'Try a round at the Campfire', hint: 'Night Owls → the Campfire voice nebula → open the table → Try a round.' }
+]
+
+/** The GitHub page that explains how Glofly is built (the demo's "How it's built" link). */
+export const DEMO_HOW_URL = 'https://glofly.app/how-its-built'
 
 /** "resets in 18h", "resets in 40m" (the banner). */
 export function demoTimeLeft(expiresAt: string | null, now = Date.now()): string | null {

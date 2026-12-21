@@ -239,7 +239,18 @@ function cleanLinkedFriend(u: unknown): PublicUser | null {
 export async function register(request: RegisterRequest): Promise<RegisterResult> {
   let response: Response
   try {
-    response = await post('/auth/register', { ...request, deviceName: DEVICE_NAME })
+    // 1.0.2: "Make your own account" in a demo says which demo it came from (Control → Insights).
+    let fromDemo: string | undefined
+    try {
+      fromDemo = sessionStorage.getItem('glofly.fromDemo') ?? undefined
+    } catch {
+      fromDemo = undefined
+    }
+    response = await post('/auth/register', {
+      ...request,
+      deviceName: DEVICE_NAME,
+      ...(fromDemo && /^[0-9a-f-]{36}$/i.test(fromDemo) ? { fromDemo } : {})
+    })
   } catch {
     return { ok: false, fields: {}, message: UNREACHABLE }
   }
@@ -252,6 +263,11 @@ export async function register(request: RegisterRequest): Promise<RegisterResult
     return { ok: false, fields: {}, message: body?.message ?? 'Glofly is paused.' }
   }
   if (response.status === 201 && body?.user && typeof body.csrf === 'string') {
+    try {
+      sessionStorage.removeItem('glofly.fromDemo')
+    } catch {
+      // nothing kept
+    }
     startSession(body.csrf)
     const friend = cleanLinkedFriend((body as { linkedFriend?: unknown }).linkedFriend)
     return { ok: true, user: body.user, ...(friend ? { linkedFriend: friend } : {}) }

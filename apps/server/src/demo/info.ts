@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { isDemoCode, type DemoInfo } from "@glofly/shared";
 import { db } from "../db";
-import { users } from "../db/schema";
+import { demoVisits, users } from "../db/schema";
 import { redis } from "../redis";
 
 // 1.0.1: what the apps are told about a demo account (GET /account, GET /demo/me), and the
@@ -40,5 +40,11 @@ export async function demoInfoFor(userId: string): Promise<DemoInfo | null> {
     const [sam] = await db.select({ id: users.id }).from(users).where(and(eq(users.demoWorld, u.world), eq(users.demoRole, "sam")));
     if (sam) samLink = `${webAddress()}/?demo=${await samCodeFor(u.world, sam.id, u.expires)}`;
   }
-  return { kind: u.demo, expiresAt: u.expires?.toISOString() ?? null, who, ...(samLink ? { samLink } : {}) };
+  // 1.0.2: what the visitor has tried (the Things to try card) and the world (Make your own account).
+  const [visit] = await db
+    .select({ milestones: demoVisits.milestones, sam: demoVisits.samJoinedAt })
+    .from(demoVisits)
+    .where(eq(demoVisits.worldId, u.world));
+  const tried = visit ? [...visit.milestones, ...(visit.sam ? ["sam"] : [])] : [];
+  return { kind: u.demo, expiresAt: u.expires?.toISOString() ?? null, who, world: u.world, tried, ...(samLink ? { samLink } : {}) };
 }
