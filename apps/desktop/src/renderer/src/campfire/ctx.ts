@@ -59,7 +59,7 @@ export type Cf = {
 export type StatBlockFor = { characterId: string } | { slug: string }
 
 export type Tab =
-  'turn' | 'rolls' | 'sheet' | 'handouts' | 'music' | 'add' | 'gm' | 'sounds' | 'light'
+  'turn' | 'rolls' | 'sheet' | 'handouts' | 'music' | 'add' | 'gm' | 'sounds' | 'light' | 'tables'
 
 export const CfContext = createContext<Cf | null>(null)
 

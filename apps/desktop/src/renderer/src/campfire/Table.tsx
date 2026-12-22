@@ -38,6 +38,8 @@ import { PracticeTable } from './Practice'
 import HiddenMenu from './HiddenMenu'
 import LightPanel from './LightPanel'
 import DoorCard from './DoorCard'
+import { QuickBar } from './QuickBar'
+import TablesPanel from './TablesPanel'
 import { WallsBar, WallsLayer, type NewLight, type Picked, type WallMode } from './WallsTool'
 import { normalizeGrid } from '@glofly/shared/campfire/map'
 import { checkRange, reachOfAttack, reachText, type ArmedAttack } from './attackFlow'
@@ -523,6 +525,7 @@ function TableReady({
         { id: 'turn', label: 'Turn order' },
         { id: 'gm', label: 'GM screen' },
         { id: 'light', label: t.requests?.length ? `Lighting (${t.requests.length})` : 'Lighting' },
+        { id: 'tables', label: 'Tables' },
         { id: 'rolls', label: 'Rolls' },
         { id: 'sheet', label: 'Sheet' },
         { id: 'handouts', label: 'Handouts' },
@@ -548,6 +551,8 @@ function TableReady({
       <HandoutsPanel />
     ) : tab === 'music' ? (
       <MusicPanel />
+    ) : tab === 'tables' && isGm ? (
+      <TablesPanel />
     ) : tab === 'light' && scene ? (
       <LightPanel
         scene={scene}
@@ -1164,6 +1169,7 @@ function TableReady({
                 )}
               </div>
             )}
+            {scene && <QuickBar hidden={tool !== 'select' || asPlayer} />}
           </main>
 
           <aside className="cf-side" aria-label="Table panels">

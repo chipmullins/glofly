@@ -49,6 +49,7 @@ import type { ChatRollOutcome } from "./chatRoll";
 // who may share one with the players.
 //
 //   GET/POST  /campfire/campaigns/:id/macros  ·  PATCH/DELETE /campfire/macros/:id
+//   POST      /campfire/campaigns/:id/macros/try   the same, without saving
 //   POST      /campfire/macros/:id/run        { targetTokenId?, attackerTokenId?, advantage? }
 //   GET/POST  /campfire/campaigns/:id/tables  ·  PATCH/DELETE /campfire/tables/:id  (GM)
 //   POST      /campfire/campaigns/:id/tables/roll  { tableId | name, everyone? }
@@ -149,13 +150,32 @@ quickRouter.delete("/macros/:id", changeLimiter, async (req, res) => {
   res.json({ ok: true });
 });
 
+const runInput = z.object({ targetTokenId: z.uuid().nullable().optional(), attackerTokenId: z.uuid().nullable().optional(), advantage: z.enum(["adv", "dis"]).nullable().optional() });
+type Runnable = Pick<MacroRow, "name" | "characterId" | "steps" | "message" | "visibility">;
+
 quickRouter.post("/macros/:id/run", changeLimiter, async (req, res) => {
   const found = await macroTable(res, myId(res), req.params.id, { write: true, play: true });
   if (!found) return;
-  const { t, macro } = found;
-  const parsed = z.object({ targetTokenId: z.uuid().nullable().optional(), attackerTokenId: z.uuid().nullable().optional(), advantage: z.enum(["adv", "dis"]).nullable().optional() }).strict().safeParse(req.body);
+  const parsed = runInput.strict().safeParse(req.body);
   if (!parsed.success) return bad(res, firstIssue(parsed.error));
-  const { targetTokenId, attackerTokenId, advantage } = parsed.data;
+  await run(res, found.t, found.macro, parsed.data);
+});
+
+/** The quick bar's spells and the editor's "Test roll": steps run without being saved. */
+quickRouter.post("/campaigns/:id/macros/try", changeLimiter, async (req, res) => {
+  const t = await tableOr(res, req.params.id, { write: true, play: true });
+  if (!t) return;
+  const parsed = macroInput.omit({ icon: true, pinned: true, position: true }).extend(runInput.shape).safeParse(req.body);
+  if (!parsed.success) return bad(res, firstIssue(parsed.error));
+  const d = parsed.data;
+  const steps = normalizeMacroSteps(d.steps);
+  if (!steps.ok) return bad(res, steps.error);
+  if (badMessage(d.message ?? "")) return bad(res, "Rolls in the message look like [[1d20 + @dex]].");
+  await run(res, t, { name: d.name, characterId: d.characterId ?? null, steps: steps.steps, message: d.message ?? "", visibility: d.visibility ?? "all" }, d);
+});
+
+async function run(res: Parameters<typeof tableOr>[0], t: Table, macro: Runnable, opts: z.infer<typeof runInput>) {
+  const { targetTokenId, attackerTokenId, advantage } = opts;
   // The character may have changed hands since the macro was made.
   const who = await sheetFor(t, macro.characterId);
   if (who === "no") return bad(res, "This macro's character isn't yours anymore.", 403);
@@ -241,7 +261,7 @@ quickRouter.post("/macros/:id/run", changeLimiter, async (req, res) => {
     return bad(res, p.message, p.status, p.error);
   }
   res.json({ rolls, attacks, message, problem: (problem as { message: string } | null)?.message ?? null });
-});
+}
 
 /** Uses up one spell slot of that level (or a pact slot of at least it), under the character's row lock. */
 async function spendSlot(campaign: CampaignRow, characterId: string, level: number): Promise<boolean> {
