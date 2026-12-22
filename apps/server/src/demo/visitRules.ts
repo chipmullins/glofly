@@ -1,7 +1,7 @@
 // 1.0.2 Control → Insights → Demo: the rules for what's recorded about a demo, with no imports so
 // tests (and anything else) can use them without a database (visits.ts does the recording).
 
-export const DEMO_MILESTONES = ["message", "reaction", "game", "nightOwls", "campfire", "round", "call", "voice", "watch"] as const;
+export const DEMO_MILESTONES = ["message", "reaction", "game", "nightOwls", "campfire", "round", "call", "voice", "watch", "thread", "look"] as const;
 export type DemoMilestone = (typeof DEMO_MILESTONES)[number];
 
 /** "portfolio", "site", "qr": the ?demo= value from the link, cleaned (letters, digits, - and _). */
@@ -29,8 +29,9 @@ const RULES: [string, RegExp, DemoMilestone | ((body: unknown) => DemoMilestone)
   ["POST", new RegExp(`^/conversations/${ID}/messages/${ID}/move/?$`), "game"],
   ["PUT", new RegExp(`^/conversations/${ID}/messages/${ID}/reactions/`), "reaction"],
   ["POST", new RegExp(`^/conversations/${ID}/fireflies/?$`), "reaction"],
-  ["POST", new RegExp(`^/conversations/${ID}/watch/?$`), "watch"],
+  ["POST", new RegExp(`^/calls/${ID}/watch/?$`), "watch"],
   ["POST", /^\/calls(\/|$)/, "call"],
+  ["POST", new RegExp(`^/constellations/${ID}/nebulas/${ID}/threads/?$`), "thread"],
   ["POST", new RegExp(`^/constellations/${ID}/nebulas/${ID}/voice/?$`), "call"],
   ["GET", new RegExp(`^/constellations/${ID}(/|$)`), "nightOwls"],
   ["POST", /^\/campfire\//, "campfire"],
@@ -39,6 +40,8 @@ const RULES: [string, RegExp, DemoMilestone | ((body: unknown) => DemoMilestone)
 /** What a demo visitor's request shows they tried (or null). Exported for tests. */
 export function milestoneFor(method: string, path: string, query: Record<string, unknown>, body: unknown): DemoMilestone | null {
   if (method === "POST" && query.voice === "1") return "voice";
+  // Things to try's own requests (Take me there) aren't the visitor trying anything yet.
+  if (/^\/(demo|campfire\/demo)-?(try|tried)\/?$/.test(path) || /^\/demo\/(try|tried)\/?$/.test(path)) return null;
   for (const [m, re, what] of RULES) if (m === method && re.test(path)) return typeof what === "function" ? what(body) : what;
   return null;
 }

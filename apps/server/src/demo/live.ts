@@ -7,6 +7,10 @@ import { registerToolHooks } from "../toolHooks";
 import { postScheduledText } from "../messages/routes";
 import { closeCall, removeFromChatCall } from "../calls/service";
 import { demoGameMoved, noteDemoTyping, runMoments } from "./moments";
+import { chatterRound, demoActivity, reactToVisitor } from "./chatter";
+import { noteOnlineWorlds } from "./party";
+import { isPartyGuest } from "./partyGuests";
+import { demoVisits } from "../db/schema";
 
 // 1.0.1 demo worlds feel alive:
 //   • the demo friends (and Chip) answer Riley and Sam with short canned replies, after a typing
@@ -75,14 +79,13 @@ function replyFor(text: string, maker: boolean): string {
 const lastReply = new Map<string, number>(); // conversationId → when a friend last answered there
 const worldReplies = new Map<string, { hour: number; n: number }>();
 
-async function onChatMessage(conversationId: string, senderId: string, _messageId: string, text: string): Promise<void> {
+async function onChatMessage(conversationId: string, senderId: string, messageId: string, text: string): Promise<void> {
   if (!actors.size) return;
   const world = actors.get(senderId);
   if (!world) return;
   // 1.0.2: the scripted moments (moments.ts) wait while the visitor is chatting.
   noteDemoTyping(world);
   const now = Date.now();
-  if (now - (lastReply.get(conversationId) ?? 0) < 6000) return;
   const hour = Math.floor(now / 3_600_000);
   const budget = worldReplies.get(world);
   if (budget && budget.hour === hour && budget.n >= REPLIES_PER_WORLD_PER_HOUR) return;
@@ -96,6 +99,12 @@ async function onChatMessage(conversationId: string, senderId: string, _messageI
     .where(eq(conversationMembers.conversationId, conversationId));
   const helpers = people.filter((p) => p.world === world && (p.role === "friend" || p.role === "maker"));
   if (!helpers.length) return;
+  // 1.0.2: in a group or a nebula, a friend reacts to what the visitor said now and then.
+  const friendIds = helpers.filter((h) => h.role === "friend").map((h) => h.id);
+  if (chat.kind !== "dm" && friendIds.length && Math.random() < 0.35) {
+    void reactToVisitor(conversationId, messageId, friendIds).catch(() => undefined);
+  }
+  if (now - (lastReply.get(conversationId) ?? 0) < 6000) return;
   let who = helpers.find((h) => new RegExp(`\\b${h.name.split(" ")[0]}\\b`, "i").test(text));
   if (!who) {
     // In a group or a nebula not everyone answers everything.
@@ -125,7 +134,8 @@ async function onChatMessage(conversationId: string, senderId: string, _messageI
 // ───────────── Presence, statuses, calls ─────────────
 
 const STATUS_LINES = ["Finals week ☕", "brb, dinner", "Raid night 🛡️", "Watching the meteor shower 🌠", "Lo-fi and homework", "At the lake 🌅", "Building a deck", "Back in 5", null, null];
-const GAME = "Stardew Valley";
+// Leo is playing something (1.0.2: the background chatter changes who's playing what).
+const GAME = "Hollow Knight";
 let round = 0;
 
 /** Every 30 seconds: the demo friends of worlds where Riley or Sam is online keep "a device" on. */
@@ -140,6 +150,8 @@ async function liveRound(): Promise<void> {
   // 1.0.2: the first few minutes play out on their own (moments.ts), only while Riley is here.
   const rileyHere = new Set(onlineNow(actors.keys()).filter((id) => actors.get(id) && isRiley.has(id)).map((id) => actors.get(id)!));
   void runMoments([...rileyHere]).catch((err) => console.error("Demo moments failed:", err));
+  // The watch party (party.ts) leaves worlds nobody's in any more.
+  noteOnlineWorlds(online);
   const friends = await db
     .select({ id: users.id, world: users.demoWorld, status: users.statusPreference, name: users.displayName, role: users.demoRole })
     .from(users)
@@ -149,7 +161,9 @@ async function liveRound(): Promise<void> {
     if (f.status === "invisible") continue;
     // "away" shows as away (an idle device); online and busy as themselves.
     await deviceHeartbeat(f.id, DEVICE, f.status === "away");
-    if (f.name === "Jordan") await setDeviceActivity(f.id, DEVICE, GAME);
+    const playing = demoActivity(f.world!, f.name.split(" ")[0].toLowerCase());
+    if (playing !== undefined) await setDeviceActivity(f.id, DEVICE, playing);
+    else if (f.name === "Leo") await setDeviceActivity(f.id, DEVICE, GAME);
     await announcePresence(f.id, emitToUser);
   }
   // Every ~5 minutes one friend per world changes their status.
@@ -177,6 +191,8 @@ async function capCalls(): Promise<void> {
     .innerJoin(conversations, eq(conversations.id, calls.conversationId))
     .where(and(isNotNull(users.demo), inArray(calls.status, ["ringing", "ongoing"]), isNotNull(callParticipants.joinedAt), isNull(callParticipants.leftAt), lt(callParticipants.joinedAt, cutoff)));
   for (const o of over) {
+    // Jordan and Maya at a watch party stay (party.ts ends it when the visitor's gone).
+    if (isPartyGuest(o.callId, o.userId)) continue;
     if (o.kind === "dm") await closeCall(o.callId, "hang_up");
     else await removeFromChatCall(o.conversationId, o.userId);
   }
@@ -191,6 +207,26 @@ export function startDemoLife(): void {
     },
   });
   void loadActors().catch(() => undefined);
+  // 1.0.2: the background chatter (chatter.ts), checked every 5 seconds.
+  const timer = setInterval(() => void chatterTick().catch((err) => console.error("Demo chatter failed:", err)), 5000);
+  timer.unref?.();
+}
+
+/** When each world with Riley online started (for the chatter's pace), refreshed each minute. */
+const started = new Map<string, number>();
+let startedAt = 0;
+async function chatterTick(): Promise<void> {
+  if (!actors.size) return;
+  const rileyHere = new Set(onlineNow(actors.keys()).filter((id) => isRiley.has(id)).map((id) => actors.get(id)!));
+  if (!rileyHere.size) return;
+  if ([...rileyHere].some((w) => !started.has(w)) || Date.now() - startedAt > 60_000) {
+    startedAt = Date.now();
+    const rows = await db.select({ worldId: demoVisits.worldId, at: demoVisits.startedAt }).from(demoVisits).where(inArray(demoVisits.worldId, [...rileyHere]));
+    for (const r of rows) started.set(r.worldId, r.at.getTime());
+  }
+  // The scripted moments are checked here too, so each happens close to its time.
+  await runMoments([...rileyHere]);
+  await chatterRound(rileyHere, started);
 }
 
 /** index.ts runs these on timers. */

@@ -294,7 +294,20 @@ export default function VoiceStage({
       muted: !p.isMicrophoneEnabled,
       camera: videoOf(p, Track.Source.Camera)
     })),
-    {
+    // 1.0.2 demo: Jordan and Maya at the watch party are in the room without a microphone
+    // (the server keeps them there, demo/party.ts). Shown quietly, muted.
+    ...(me.demo
+      ? (state?.userIds ?? [])
+          .filter((id) => id !== me.id && !room.remoteParticipants.has(id) && people.has(id))
+          .map((id) => ({
+            person: people.get(id)!,
+            me: false,
+            speaking: false,
+            muted: true,
+            camera: null
+          }))
+      : []),
+{
       person: me,
       me: true,
       speaking: local.isSpeaking,

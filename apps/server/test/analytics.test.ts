@@ -30,7 +30,11 @@ test("a demo visitor's requests map to what they tried", () => {
   assert.equal(milestoneFor("GET", `/constellations/${ID}/nebulas`, {}, null), "nightOwls");
   assert.equal(milestoneFor("POST", "/campfire/campaigns/x/roll", {}, null), "campfire");
   assert.equal(milestoneFor("POST", "/calls", {}, null), "call");
-  assert.equal(milestoneFor("POST", `/conversations/${ID}/watch`, {}, null), "watch");
+  assert.equal(milestoneFor("POST", `/calls/${ID}/watch`, {}, null), "watch");
+  assert.equal(milestoneFor("POST", `/constellations/${ID}/nebulas/${ID}/threads`, {}, { title: "Idea" }), "thread");
+  // Take me there isn't trying anything yet.
+  assert.equal(milestoneFor("POST", "/campfire/demo-try", {}, { key: "watch" }), null);
+  assert.equal(milestoneFor("POST", "/demo/tried", {}, { key: "look" }), null);
   assert.equal(milestoneFor("GET", `/conversations/${ID}/messages`, {}, null), null);
   assert.equal(milestoneFor("GET", "/constellations", {}, null), null);
 });

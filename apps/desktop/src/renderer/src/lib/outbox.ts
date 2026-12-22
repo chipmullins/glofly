@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import type { Attachment, Message, ReplyPreview } from '../../../preload/api-types'
 import { playSound } from './sounds'
+import { trace, tracing } from './demoTrace'
 import { sendErrorReport } from './errorReports'
 
 // 0.7.5 sending state. Messages on their way live here, not in the chat on screen, so a
@@ -153,6 +154,7 @@ async function deliver(item: Pending, attempt = 0): Promise<void> {
   const slowTimer = setTimeout(() => {
     if (find(item.conversationId, item.tempId)) patch(item, { slow: true })
   }, SLOW_AFTER_MS)
+  const began = performance.now()
   const result = await window.glofly.conversations.send(
     item.sendTo ?? item.conversationId,
     item.body,
@@ -170,6 +172,9 @@ async function deliver(item: Pending, attempt = 0): Promise<void> {
   clearTimeout(slowTimer)
   if (!find(item.conversationId, item.tempId)) return // deleted meanwhile
   if (result.ok) {
+    // 1.0.2 demo: Behind the scenes.
+    if (tracing())
+      trace('send', `Your message: saved, checked and sent live to the chat · ${Math.round(performance.now() - began)} ms`)
     update(item.conversationId, (list) => list.filter((x) => x.tempId !== item.tempId))
     for (const l of sentListeners) l(item, result.data)
   } else {

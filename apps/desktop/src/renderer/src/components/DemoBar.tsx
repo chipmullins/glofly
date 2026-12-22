@@ -7,9 +7,12 @@ import {
   DEMO_MAKER_URL,
   DEMO_TRIES,
   demoTimeLeft,
-  type DemoInfo
+  type DemoInfo,
+  type DemoPlace,
+  type DemoTryKey
 } from '@glofly/shared/demo'
 import type { SignedInUser } from '../../../preload/api-types'
+import { BehindTheScenes } from './BehindTheScenes'
 import './DemoBar.css'
 
 // 1.0.1 demo accounts, 1.0.2 demo round.
@@ -18,7 +21,9 @@ import './DemoBar.css'
 // built". Riley's also offers "Be Sam on your phone" (a QR code that signs a phone in as Sam, so
 // the two can chat live; a private-window link for anyone without a phone handy) and "Make your
 // own account". Riley also gets the Things to try card (bottom corner): a few of Glofly's best
-// parts, each ticked off when the server sees it done, ending on "You've seen Glofly".
+// parts, each ticked off when the server sees it done, with Take me there (the server gets that
+// part ready and says where to go; MainScreen goes), ending on "You've seen Glofly". The bar's
+// "Behind the scenes" opens a panel of the live events (BehindTheScenes.tsx).
 //
 // DemoSwitch: opening Sam's link in a browser that's already signed in (Riley's own browser).
 // Switching would sign this whole browser in as Sam, Riley's window too, so it says so first.
@@ -33,6 +38,21 @@ export function DemoBar({
   const [demo, setDemo] = useState<DemoInfo | null>(null)
   const [, tick] = useState(0)
   const [samOpen, setSamOpen] = useState(false)
+  const [bts, setBts] = useState(() => {
+    try {
+      return sessionStorage.getItem('glofly.demoBts') === '1'
+    } catch {
+      return false
+    }
+  })
+  const showBts = (on: boolean): void => {
+    setBts(on)
+    try {
+      sessionStorage.setItem('glofly.demoBts', on ? '1' : '0')
+    } catch {
+      // just for now
+    }
+  }
   const load = useCallback(() => {
     void window.glofly.account.get().then((r) => {
       if (r.ok && r.data.demo) setDemo(r.data.demo)
@@ -47,6 +67,14 @@ export function DemoBar({
       clearInterval(timer)
       clearInterval(tried)
     }
+  }, [load])
+  // Settings → Constellations look changed: that's "Give Night Owls a new look" (only the app knows).
+  useEffect(() => {
+    const looked = (): void => {
+      void window.glofly.campfire.request('POST', '/campfire/demo-tried', { key: 'look' }).then(load)
+    }
+    window.addEventListener('glofly:cx-look', looked)
+    return () => window.removeEventListener('glofly:cx-look', looked)
   }, [load])
   const info = demo ?? (fallback ? { ...fallback, who: 'riley' as const } : null)
   if (!info) return null
@@ -69,6 +97,16 @@ export function DemoBar({
             How it’s built
           </a>
         </span>
+        {visitor && (
+          <button
+            type="button"
+            className="demo-bar-button demo-bar-button--quiet demo-bar-bts"
+            aria-pressed={bts}
+            onClick={() => showBts(!bts)}
+          >
+            Behind the scenes
+          </button>
+        )}
         {riley && demo?.samLink && (
           <span className="demo-bar-actions">
             <button
@@ -110,6 +148,7 @@ export function DemoBar({
           <ThingsToTry demo={demo} onMakeAccount={onMakeAccount} onBeSam={() => setSamOpen(true)} />,
           document.body
         )}
+      {visitor && bts && createPortal(<BehindTheScenes onClose={() => showBts(false)} />, document.body)}
     </>
   )
 }
@@ -201,6 +240,25 @@ function ThingsToTry({
     }
   })
   const [dismissed, setDismissed] = useState(false)
+  const [going, setGoing] = useState<DemoTryKey | null>(null)
+  const [problem, setProblem] = useState<string | null>(null)
+  async function go(key: DemoTryKey): Promise<void> {
+    setProblem(null)
+    if (key === 'sam') {
+      onBeSam()
+      return
+    }
+    setGoing(key)
+    const r = await window.glofly.campfire.request<DemoPlace>('POST', '/campfire/demo-try', { key })
+    setGoing(null)
+    if (!r.ok) {
+      setProblem(r.message || 'That didn’t work. Try again in a moment.')
+      return
+    }
+    window.dispatchEvent(new CustomEvent<DemoPlace>('glofly:demo-go', { detail: r.data }))
+    // The card folds out of the way (it opens again by itself when that thing is done).
+    fold(true)
+  }
   // The firefly burst plays once for each thing that's newly done.
   const seen = useRef<Set<string> | null>(null)
   const [burst, setBurst] = useState<string | null>(null)
@@ -240,7 +298,7 @@ function ThingsToTry({
         <div className="demo-tries-done">
           <span className="demo-tries-firefly" aria-hidden="true" />
           <h2>You’ve seen Glofly</h2>
-          <p>Chats, games, Constellations and the Campfire table, all real and all live.</p>
+          <p>Chats, games, a watch party, Constellations and the Campfire table, all real and all live.</p>
           <p className="demo-tries-maker">
             Built by{' '}
             <a href={DEMO_MAKER_URL} target="_blank" rel="noreferrer">
@@ -283,7 +341,7 @@ function ThingsToTry({
               // Only the next thing to try says how (keeps the card small).
               const next = !ok && DEMO_TRIES.find((x) => !tried.has(x.key))?.key === t.key
               return (
-                <li key={t.key} className={ok ? 'done' : undefined}>
+                <li key={t.key} className={ok ? 'done' : next ? 'next' : undefined}>
                   <span className="demo-tries-check" aria-hidden="true">
                     {ok && (
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
@@ -297,16 +355,40 @@ function ThingsToTry({
                       <span className="visually-hidden">{ok ? ' (done)' : ''}</span>
                     </span>
                     {next && <span className="demo-tries-hint">{t.hint}</span>}
+                    {next && (
+                      <button
+                        type="button"
+                        className="demo-tries-go"
+                        disabled={going !== null}
+                        onClick={() => void go(t.key)}
+                      >
+                        {going === t.key ? 'Getting it ready…' : t.key === 'sam' ? 'Show the code' : 'Take me there'}
+                      </button>
+                    )}
                   </span>
+                  {!ok && !next && (
+                    <button
+                      type="button"
+                      className="demo-tries-jump"
+                      aria-label={`Take me there: ${t.label}`}
+                      title="Take me there"
+                      disabled={going !== null}
+                      onClick={() => void go(t.key)}
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M5 12h14M13 6l6 6-6 6" />
+                      </svg>
+                    </button>
+                  )}
                   {burst === t.key && <span className="demo-tries-burst" aria-hidden="true" />}
                 </li>
               )
             })}
           </ul>
-          {!tried.has('sam') && (
-            <button type="button" className="demo-tries-sam" onClick={onBeSam}>
-              Bonus: be Sam on your phone
-            </button>
+          {problem && (
+            <p className="demo-tries-problem" role="alert">
+              {problem}
+            </p>
           )}
           <p className="demo-tries-note">These tick themselves off when you do them.</p>
         </>

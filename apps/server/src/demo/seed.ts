@@ -326,7 +326,7 @@ async function seedNightOwls(me: string, sam: string, P: (k: string) => string, 
     clips: await createNebula(tx, c.id, { name: "clips", kind: "text", categoryId: cat("Hangout"), topic: "Best moments", position: 3 }),
     ideas: await createNebula(tx, c.id, { name: "ideas", kind: "forum", categoryId: cat("Ideas"), topic: "Suggest events and features", position: 4, forumTags, forumGuidelines: "One idea per post. Tag it so it's easy to find." }),
     campfire: await createNebula(tx, c.id, { name: "Campfire", kind: "voice", categoryId: cat("Voice"), topic: "Tabletop nights", position: 5 }),
-    lounge: await createNebula(tx, c.id, { name: "Lounge", kind: "voice", categoryId: cat("Voice"), topic: null, position: 6 }),
+    lounge: await createNebula(tx, c.id, { name: "Lounge", kind: "voice", categoryId: cat("Voice"), topic: "Hang out and watch things together", position: 6 }),
   }));
 
   // Members (Riley owns it), and their roles.

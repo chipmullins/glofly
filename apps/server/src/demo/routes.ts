@@ -14,6 +14,7 @@ import { createDemoWorld } from "./seed";
 import { noteDemoWorld } from "./live";
 import { cleanReferrer, cleanSource, noteSamJoined, recordDemoStart } from "./visits";
 import { demoRoundRoute } from "./round";
+import { demoTriedRoute, demoTryRoute } from "./places";
 import { placeOf } from "../geo";
 import { clientIp } from "../integrations/ip";
 import { raiseAlert } from "../admin/alerts";
@@ -119,3 +120,5 @@ demoRouter.get("/demo/me", requireAuth, async (_req, res) => {
 // POST /demo/round — 1.0.2 Try a round on the demo's Campfire table (round.ts; also at
 // POST /campfire/demo-round for the apps' Campfire gateway).
 demoRouter.post("/demo/round", requireAuth, ...demoRoundRoute);
+demoRouter.post("/demo/try", requireAuth, ...demoTryRoute);
+demoRouter.post("/demo/tried", requireAuth, ...demoTriedRoute);

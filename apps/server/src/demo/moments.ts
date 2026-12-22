@@ -1,7 +1,6 @@
-import { randomUUID } from "node:crypto";
-import { and, eq, inArray, isNotNull, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import { db } from "../db";
-import { conversationMembers, conversations, demoVisits, linkedAccounts, messages, users } from "../db/schema";
+import { demoVisits, linkedAccounts, messages, users } from "../db/schema";
 import { redis } from "../redis";
 import { emitToUser } from "../realtime";
 import { friendIdsOf } from "../presence";
@@ -9,6 +8,8 @@ import { tellFriendsLive } from "../connections/live";
 import { actAs } from "./actAs";
 import { sunsetPhoto } from "./images";
 import { leoMove } from "./visitRules";
+import { dmOf, groupOf, loadWorld, P, typeThenSay, wait, type World } from "./where";
+import { startWatchParty } from "./party";
 
 // 1.0.2 demo round: the first few minutes of a demo play out on their own, so the world feels
 // alive instead of waiting to be poked. Each moment happens once per world, in order, only while
@@ -16,31 +17,9 @@ import { leoMove } from "./visitRules";
 // the visitor is typing. The friends act through Glofly's own API (actAs.ts), so every app sees
 // the real thing: a photo, reactions, a game, a lantern, poll votes, a birthday and a live stream.
 
-type World = { worldId: string; riley: string; people: Map<string, string> };
 type Moment = { at: number; id: string; run: (w: World) => Promise<void> };
 
 const SECONDS = 1000;
-const P = (w: World, key: string): string => w.people.get(key)!;
-
-/** A DM between two people in the world, or a group by name (the seed made them). */
-async function dmOf(a: string, b: string): Promise<string | null> {
-  const low = a < b ? a : b;
-  const high = a < b ? b : a;
-  const [c] = await db.select({ id: conversations.id }).from(conversations).where(eq(conversations.dmKey, `${low}:${high}`));
-  return c?.id ?? null;
-}
-async function groupOf(member: string, name: string): Promise<string | null> {
-  const [c] = await db
-    .select({ id: conversations.id })
-    .from(conversations)
-    .innerJoin(conversationMembers, eq(conversationMembers.conversationId, conversations.id))
-    .where(and(eq(conversationMembers.userId, member), sql`${conversations.name} = ${name}`, sql`${conversations.kind} in ('group', 'nebula')`))
-    .limit(1);
-  return c?.id ?? null;
-}
-const say = (who: string, conversationId: string, body: string, extra: Record<string, unknown> = {}) =>
-  actAs(who, "POST", `/conversations/${conversationId}/messages`, { body, clientId: randomUUID(), ...extra });
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const MOMENTS: Moment[] = [
   {
@@ -56,7 +35,7 @@ const MOMENTS: Moment[] = [
       });
       const fileId = (up.json?.attachment as { id?: string } | undefined)?.id ?? (up.json?.id as string | undefined);
       if (!fileId) return;
-      const sent = await say(P(w, "maya"), squad, "The lake again tonight 🌅 who's coming Saturday?", { attachmentIds: [fileId] });
+      const sent = await typeThenSay(w, P(w, "maya"), squad, "The lake again tonight 🌅 who's coming Saturday?", { attachmentIds: [fileId] });
       const id = (sent.json?.message as { id?: string } | undefined)?.id;
       if (!id) return;
       await wait(4000);
@@ -66,11 +45,21 @@ const MOMENTS: Moment[] = [
     },
   },
   {
-    // Jordan goes live (the LIVE badge and the alert card), for a few minutes.
-    at: 75 * SECONDS,
+    // Jordan and Maya start a watch party in the Lounge (party.ts) and say so in #general.
+    at: 55 * SECONDS,
+    id: "party",
+    async run(w) {
+      if (!(await startWatchParty(w))) return;
+      const general = await groupOf(w.riley, "general");
+      if (general) await typeThenSay(w, P(w, "jordan"), general, "Watch party in the Lounge 🍿 come hang, it's a short one");
+    },
+  },
+  {
+    // Leo goes live (the LIVE badge and the alert card), for a few minutes.
+    at: 85 * SECONDS,
     id: "live",
     async run(w) {
-      const jordan = P(w, "jordan");
+      const leo = P(w, "leo");
       const live = {
         title: "Night trail speedrun, no hits allowed",
         game: "Hollow Knight",
@@ -81,19 +70,19 @@ const MOMENTS: Moment[] = [
       };
       await db
         .insert(linkedAccounts)
-        .values({ userId: jordan, provider: "twitch", externalId: `demo-${w.worldId}`, login: "jordan_glows", displayName: "Jordan", live })
+        .values({ userId: leo, provider: "twitch", externalId: `demo-${w.worldId}`, login: "leo_glows", displayName: "Leo", live })
         .onConflictDoUpdate({ target: [linkedAccounts.userId, linkedAccounts.provider], set: { live } });
-      await tellFriendsLive(jordan, "twitch", live);
+      await tellFriendsLive(leo, "twitch", live);
     },
   },
   {
-    // Leo challenges everyone in Friday Squad to tic-tac-toe and takes the middle (live.ts plays on).
+    // Leo challenges everyone in Friday Squad to tic-tac-toe and takes the middle (demoGameMoved plays on).
     at: 120 * SECONDS,
     id: "game",
     async run(w) {
       const squad = await groupOf(w.riley, "Friday Squad");
       if (!squad) return;
-      await say(P(w, "leo"), squad, "Bored. Tic-tac-toe, anyone? Winner picks Friday's game 🎮");
+      await typeThenSay(w, P(w, "leo"), squad, "Bored. Tic-tac-toe, anyone? Winner picks Friday's game 🎮");
       await wait(1500);
       const made = await actAs(P(w, "leo"), "POST", `/conversations/${squad}/games`, { kind: "tictactoe" });
       const id = (made.json?.message as { id?: string } | undefined)?.id;
@@ -106,11 +95,11 @@ const MOMENTS: Moment[] = [
     id: "lantern",
     async run(w) {
       const c = await dmOf(w.riley, P(w, "priya"));
-      if (c) await say(P(w, "priya"), c, "psst 🏮 this is a lantern. it fades away once you've read it, so: you're my favorite owl", { lantern: true });
+      if (c) await typeThenSay(w, P(w, "priya"), c, "psst 🏮 this is a lantern. it fades away once you've read it, so: you're my favorite owl", { lantern: true });
     },
   },
   {
-    // Votes come in on the Friday Squad poll; Jordan's stream ends.
+    // Votes come in on the Friday Squad poll; Leo's stream ends.
     at: 210 * SECONDS,
     id: "votes",
     async run(w) {
@@ -124,10 +113,10 @@ const MOMENTS: Moment[] = [
         if (poll) {
           await actAs(P(w, "jordan"), "PUT", `/conversations/${squad}/messages/${poll.id}/vote`, { options: [1] });
           await wait(3000);
-          await say(P(w, "jordan"), squad, "Tacos are making a comeback 👀 vote!");
+          await typeThenSay(w, P(w, "jordan"), squad, "Tacos are making a comeback 👀 vote!");
         }
       }
-      await endStream(P(w, "jordan"));
+      await endStream(P(w, "leo"));
     },
   },
   {
@@ -137,9 +126,9 @@ const MOMENTS: Moment[] = [
     async run(w) {
       const general = await groupOf(w.riley, "general");
       if (!general) return;
-      await say(P(w, "maya"), general, "Happy birthday @Ava!! 🎂🎉 the owls love you", { mentions: [P(w, "ava")] });
+      await typeThenSay(w, P(w, "maya"), general, "Happy birthday @Ava!! 🎂🎉 the owls love you", { mentions: [P(w, "ava")] });
       await wait(5000);
-      await say(P(w, "ava"), general, "AAA thank you all 🥹 cake at the Campfire table Friday");
+      await typeThenSay(w, P(w, "ava"), general, "AAA thank you all 🥹 cake at the Campfire table Friday");
     },
   },
 ];
@@ -159,6 +148,42 @@ const typingUntil = new Map<string, number>();
 export function noteDemoTyping(worldId: string): void {
   typingUntil.set(worldId, Date.now() + 6000);
 }
+/** The visitor is typing in this world (the background chatter waits too). */
+export const demoTyping = (worldId: string): boolean => (typingUntil.get(worldId) ?? 0) > Date.now();
+
+const doneKey = (worldId: string) => `demo:moments:${worldId}:done`;
+const lockKey = (worldId: string) => `demo:moments:${worldId}:lock`;
+
+/** Runs one moment for a world (once ever: Take me there can run it early). Never throws. */
+async function runMoment(worldId: string, m: Moment, wait = false): Promise<boolean> {
+  // One at a time per world, even with two server timers racing.
+  if ((await redis.set(lockKey(worldId), "1", { NX: true, EX: 60 }).catch(() => null)) !== "OK") return false;
+  const fresh = await redis.sAdd(doneKey(worldId), m.id).catch(() => 0);
+  await redis.expire(doneKey(worldId), 2 * 24 * 60 * 60).catch(() => undefined);
+  const world = fresh ? await loadWorld(worldId) : null;
+  if (!world) {
+    await redis.del(lockKey(worldId)).catch(() => undefined);
+    return false;
+  }
+  const running = m
+    .run(world)
+    .catch((err) => console.error(`Demo moment ${m.id} failed:`, err))
+    .finally(() => void redis.del(lockKey(worldId)).catch(() => undefined));
+  if (wait) await running;
+  return true;
+}
+
+/** Take me there: a moment the visitor asked for happens now (if it hasn't yet). Waits for it. */
+export async function runMomentNow(worldId: string, id: "party" | "game"): Promise<void> {
+  const m = MOMENTS.find((x) => x.id === id)!;
+  if (await redis.sIsMember(doneKey(worldId), m.id).catch(() => false)) return;
+  // Another moment is mid-way: give it a few seconds.
+  for (let i = 0; i < 8; i++) {
+    if (await runMoment(worldId, m, true)) return;
+    if (await redis.sIsMember(doneKey(worldId), m.id).catch(() => false)) return;
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+}
 
 /** The next moment that's due in each world, at most one per world per call. Never throws. */
 export async function runMoments(worldIds: string[]): Promise<void> {
@@ -168,25 +193,14 @@ export async function runMoments(worldIds: string[]): Promise<void> {
     .from(demoVisits)
     .where(inArray(demoVisits.worldId, worldIds));
   for (const v of visits) {
-    if ((typingUntil.get(v.worldId) ?? 0) > Date.now()) continue;
+    if (demoTyping(v.worldId)) continue;
     const elapsed = Date.now() - v.startedAt.getTime();
     // A demo older than an hour has had its moments (or the visitor left long ago).
     if (elapsed > 60 * 60_000) continue;
-    const doneKey = `demo:moments:${v.worldId}`;
-    const done = Number((await redis.get(doneKey).catch(() => "0")) ?? 0) || 0;
-    const next = MOMENTS[done];
+    const done = new Set(await redis.sMembers(doneKey(v.worldId)).catch(() => [] as string[]));
+    const next = MOMENTS.find((m) => !done.has(m.id));
     if (!next || elapsed < next.at) continue;
-    // One at a time per world, even with two server timers racing.
-    if ((await redis.set(`${doneKey}:lock`, "1", { NX: true, EX: 60 }).catch(() => null)) !== "OK") continue;
-    await redis.set(doneKey, String(done + 1), { EX: 2 * 24 * 60 * 60 }).catch(() => undefined);
-    const people = await db.select({ id: users.id, role: users.demoRole, name: users.displayName }).from(users).where(eq(users.demoWorld, v.worldId));
-    const riley = people.find((p) => p.role === "riley");
-    if (!riley) continue;
-    const map = new Map(people.filter((p) => p.role === "friend" || p.role === "maker").map((p) => [p.name.split(" ")[0].toLowerCase(), p.id]));
-    void next
-      .run({ worldId: v.worldId, riley: riley.id, people: map })
-      .catch((err) => console.error(`Demo moment ${next.id} failed:`, err))
-      .finally(() => void redis.del(`${doneKey}:lock`).catch(() => undefined));
+    await runMoment(v.worldId, next);
   }
 }
 

@@ -27,13 +27,32 @@ export type DemoInfo = {
   tried?: string[]
 }
 
-/** 1.0.2 the Things to try card: a few of Glofly's best parts, each ticked off when it's done. */
-export const DEMO_TRIES: { key: string; label: string; hint: string }[] = [
-  { key: 'reaction', label: 'Send fireflies', hint: 'Long-press (or hover) a message and pick the fireflies.' },
-  { key: 'game', label: 'Beat Leo at tic-tac-toe', hint: 'He challenges Friday Squad in a minute or two. Or start one from the + in any chat.' },
-  { key: 'nightOwls', label: 'Open Night Owls', hint: 'The constellation on the left: nebulas, trails, a forum and custom emoji.' },
-  { key: 'round', label: 'Try a round at the Campfire', hint: 'Night Owls → the Campfire voice nebula → open the table → Try a round.' }
+/**
+ * 1.0.2 the Things to try card: Glofly's best parts, each ticked off when it's done. Every item
+ * has a Take me there button (POST /demo/try, or the Campfire gateway's /campfire/demo-try): the
+ * server gets that part ready if it isn't yet (Leo's game, Jordan's watch party) and says where
+ * to go. "sam" opens the Be Sam card instead.
+ */
+export const DEMO_TRIES: { key: DemoTryKey; label: string; hint: string }[] = [
+  { key: 'sam', label: 'Be Sam on your phone', hint: 'Scan the code and message yourself. It lands on the other screen live.' },
+  { key: 'watch', label: 'Watch a video with Jordan', hint: 'Jordan’s watch party is in Night Owls → Lounge. Join and it plays in sync for everyone.' },
+  { key: 'game', label: 'Beat Leo at tic-tac-toe', hint: 'His board is in the Friday Squad group chat. Tap a square to play.' },
+  { key: 'round', label: 'Run a round at the Campfire', hint: 'You’re the game master: Night Owls → Campfire → open the table → Try a round.' },
+  { key: 'thread', label: 'Post an idea in the forum', hint: 'Night Owls → #ideas is a forum: every post gets its own trail of replies.' },
+  { key: 'look', label: 'Give Night Owls a new look', hint: 'Settings → Constellations look: try Night Glow Galaxy or Daylight.' }
 ]
+export type DemoTryKey = 'sam' | 'watch' | 'game' | 'round' | 'thread' | 'look'
+export const isDemoTryKey = (x: unknown): x is DemoTryKey =>
+  typeof x === 'string' && DEMO_TRIES.some((t) => t.key === x)
+
+/** Where Take me there goes (the answer to POST /demo/try). */
+export type DemoPlace =
+  | { kind: 'chat'; conversationId: string }
+  | { kind: 'nebula'; constellationId: string; nebulaId: string }
+  | { kind: 'settings'; focus: string }
+
+/** Jordan's watch party (Night Owls → Lounge): a short, family-friendly video. */
+export const DEMO_WATCH_VIDEO = 'l9GMrP-2-Wc'
 
 /** The GitHub page that explains how Glofly is built (the demo's "How it's built" link). */
 export const DEMO_HOW_URL = 'https://glofly.app/how-its-built'

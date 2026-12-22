@@ -252,6 +252,8 @@ function ConstellationsLookRow(): React.JSX.Element {
           const v = e.target.value as ConstellationsLook
           setConstellationsLook(v)
           setLook(v)
+          // 1.0.2 demo: Things to try → Give Night Owls a new look (DemoBar tells the server).
+          window.dispatchEvent(new CustomEvent('glofly:cx-look'))
         }}
       >
         {CONSTELLATIONS_LOOKS.map((l) => (

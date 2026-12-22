@@ -1,4 +1,5 @@
 import { and, eq, inArray, isNotNull, isNull, lt, or } from "drizzle-orm";
+import { isPartyGuest } from "../demo/partyGuests";
 import { db } from "../db";
 import {
   callParticipants,
@@ -584,7 +585,9 @@ export async function sweepCalls(): Promise<void> {
     if (inRoom === null) continue; // LiveKit didn't answer: check again next time
     const parts = await participantsOf(row.id);
     const joined = parts.filter(isIn);
-    const present = joined.filter((p) => inRoom.includes(p.userId));
+    // 1.0.2 demo: Jordan and Maya at a watch party are in the room without LiveKit (partyGuests.ts).
+    const here = (userId: string) => inRoom.includes(userId) || isPartyGuest(row.id, userId);
+    const present = joined.filter((p) => here(p.userId));
 
     if ((await kindOf(row.conversationId)) === "dm") {
       if (present.length >= 2) missingSince.delete(row.id);
@@ -596,7 +599,7 @@ export async function sweepCalls(): Promise<void> {
     let changed = false;
     for (const p of joined) {
       const key = timerKey(row.id, p.userId);
-      if (inRoom.includes(p.userId)) missingSince.delete(key);
+      if (here(p.userId)) missingSince.delete(key);
       else if (goneFor(key, MISSING_MS, now)) {
         missingSince.delete(key);
         await db

@@ -46,7 +46,9 @@ const MILESTONE_NAMES: Record<string, string> = {
   round: 'Played Try a round',
   call: 'Started or joined a call',
   voice: 'Sent a voice message',
-  watch: 'Watched something together'
+  watch: 'Watched something together',
+  thread: 'Posted in the forum or started a trail',
+  look: 'Changed the constellations look'
 }
 
 /** Country code → its name in English ("US" → "United States"). */

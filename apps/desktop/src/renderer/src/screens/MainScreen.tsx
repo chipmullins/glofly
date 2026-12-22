@@ -93,6 +93,7 @@ import { CallProvider } from '../calls/CallContext'
 import UpdateBar from '../components/UpdateBar'
 import ConfirmEmailBar from '../components/ConfirmEmailBar'
 import { DemoBar } from '../components/DemoBar'
+import type { DemoPlace } from '@glofly/shared/demo'
 import { WebNotifyBar } from '../components/WebNotifications'
 import type { CallsValue } from '../calls/callState'
 import { CallFloat, CallStrip } from '../components/CallPanel'
@@ -1612,6 +1613,27 @@ export default function MainScreen({
       window.removeEventListener('glofly:cx-open', open)
       window.removeEventListener('glofly:call-person', call)
     }
+  }, [])
+  // 1.0.2 demo: Things to try → Take me there (components/DemoBar.tsx) says where to go.
+  const demoGoRef = useRef<((place: DemoPlace) => void) | null>(null)
+  useEffect(() => {
+    demoGoRef.current = (place) => {
+      if (place.kind === 'chat') homeThen(() => setOpenChatId(place.conversationId))
+      else if (place.kind === 'nebula')
+        cx.enter(cxNavRef.current, { constellationId: place.constellationId, nebulaId: place.nebulaId })
+      else {
+        setSettingsFocus(place.focus)
+        setSettingsOpen('general')
+      }
+    }
+  })
+  useEffect(() => {
+    const go = (e: Event): void => {
+      const place = (e as CustomEvent<DemoPlace>).detail
+      if (place && typeof place === 'object') demoGoRef.current?.(place)
+    }
+    window.addEventListener('glofly:demo-go', go)
+    return () => window.removeEventListener('glofly:demo-go', go)
   }, [])
   // Opened from a friend's invite link (glofly://i/<code>, chat.glofly.app/?friend=<code>):
   // "Add Chip as a friend?". A glofly://c/<code> link shows that constellation invite.
