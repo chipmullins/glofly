@@ -54,15 +54,16 @@ Everything is TypeScript. The server and all of the apps share one package of ty
 
 ```mermaid
 flowchart LR
-  D["<b>Desktop + web</b><br/>Electron / browser"] --> S
-  M["<b>Phones</b><br/>Expo (iPhone, Android)"] --> S
-  C["<b>Glofly Control</b><br/>admin apps"] --> S
-  S["<b>API server</b><br/>Express + Socket.IO"] --> P[("<b>PostgreSQL</b><br/>accounts, chats, communities")]
-  S --> R[("<b>Redis</b><br/>presence, rate limits")]
-  S --> F[("<b>S3</b><br/>photos, files")]
-  D -. calls .-> L["<b>LiveKit</b><br/>voice + video"]
-  M -. calls .-> L
-  S --> X["<b>Discord bridge</b><br/>bot + webhooks"]
+  D["Desktop + web (Electron / browser)"] --> S
+  M["Phones (Expo: iPhone, Android)"] --> S
+  C["Glofly Control (admin apps)"] --> S
+  S["API server (Express + Socket.IO)"] --> P[("PostgreSQL: accounts, chats, communities")]
+  S --> R[("Redis: presence, rate limits")]
+  S --> F[("S3: photos, files")]
+  S --> N["Push (Apple, Google, web push)"]
+  S --> X["Discord bridge (bot + webhooks)"]
+  D -. voice + video .-> L["LiveKit (apps join with a token from the API)"]
+  M -. voice + video .-> L
 ```
 
 ### How a few key pieces work
