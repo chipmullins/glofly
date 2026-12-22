@@ -21,6 +21,7 @@ import type {
 } from '@glofly/shared/campfire/types'
 import type { CampfireWireEvent } from '../../../main/campfireEvents'
 import { addPieces } from '@glofly/shared/campfire/vision'
+import { OPPORTUNITY_MS, type Opportunity } from '@glofly/shared/campfire/companions'
 import { cf } from './api'
 
 // One table's state for this person: loaded from GET /campfire/campaigns/:id, then kept current
@@ -46,6 +47,9 @@ export type TableCtl = {
   upsertToken: (token: Token) => void
   /** one-off things from the game master (view moved, a sound, a whisper, a notice) */
   live: LiveFx
+  /** Creatures walking out of reach that I may strike (asked one at a time) */
+  opportunities: Opportunity[]
+  dropOpportunity: (id: string) => void
 }
 
 export type LiveFx = {
@@ -71,6 +75,7 @@ export function useTable(campaignId: string): TableCtl {
   const [hits, setHits] = useState<HitFx[]>([])
   const [pings, setPings] = useState<PingFx[]>([])
   const [live, setLive] = useState<LiveFx>(NO_FX)
+  const [opportunities, setOpportunities] = useState<Opportunity[]>([])
   const prevBars = useRef(new Map<string, (TokenBar | null)[]>())
   const seq = useRef(0)
   const loading = useRef(false)
@@ -138,6 +143,16 @@ export function useTable(campaignId: string): TableCtl {
       }
       if (name === 'campfire:notice') {
         setLive((l) => ({ ...l, notice: { key: fxId++, text: String(d.text ?? '') } }))
+        return
+      }
+      if (name === 'campfire:opportunity') {
+        const o = d.opportunity as Opportunity
+        setOpportunities((l) => [...l.filter((x) => x.id !== o.id), o].slice(-6))
+        // The server forgets it after a minute: so does the question.
+        setTimeout(
+          () => setOpportunities((l) => l.filter((x) => x.id !== o.id)),
+          OPPORTUNITY_MS - 2000
+        )
         return
       }
       if (name === 'campfire:removed') {
@@ -349,6 +364,11 @@ export function useTable(campaignId: string): TableCtl {
     []
   )
 
+  const dropOpportunity = useCallback(
+    (id: string) => setOpportunities((l) => l.filter((x) => x.id !== id)),
+    []
+  )
+
   return {
     t,
     error,
@@ -359,6 +379,16 @@ export function useTable(campaignId: string): TableCtl {
     reload: () => reloadRef.current(),
     update,
     upsertToken,
-    live
+    live,
+    opportunities: turnOnly(opportunities, t),
+    dropOpportunity
   }
+}
+
+/** Only while there's a fight and the creature that may strike still has its reaction. */
+function turnOnly(list: Opportunity[], t: TableState | null): Opportunity[] {
+  if (!list.length) return list
+  return list.filter((o) =>
+    t?.combat?.entries.some((e) => e.tokenId === o.reactorTokenId && !e.reacted)
+  )
 }

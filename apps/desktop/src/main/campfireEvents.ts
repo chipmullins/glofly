@@ -5,6 +5,8 @@
 // checks are only about shape: a known event name, an object of a sane size, the campaign id and
 // the person's own sequence number (a gap makes the table load itself again).
 
+import { BACKUP_JSON_BYTES } from '@glofly/shared/campfire/backup'
+
 export const CAMPFIRE_EVENT_NAMES = [
   'campfire:opened',
   'campfire:closed',
@@ -14,6 +16,7 @@ export const CAMPFIRE_EVENT_NAMES = [
   'campfire:fog',
   'campfire:vision',
   'campfire:requests',
+  'campfire:opportunity',
   'campfire:roll',
   'campfire:pending',
   'campfire:hit',
@@ -80,7 +83,12 @@ export function isCampfirePath(method: unknown, path: unknown, body: unknown): b
   try {
     // Built maps and sheets are bigger than chat requests (the server takes up to 512 KB, and
     // 2 MB for a scene: imported maps have thousands of walls).
-    const max = /^\/campfire\/(scenes|campaigns)\//.test(path) ? 2_000_000 : 520_000
+    // (A backup's campaign.json is as big as a campaign gets.)
+    const max = /^\/campfire\/campaigns\/[^/]+\/restore$/.test(path)
+      ? BACKUP_JSON_BYTES + 200_000
+      : /^\/campfire\/(scenes|campaigns)\//.test(path)
+        ? 2_000_000
+        : 520_000
     return typeof body === 'object' && JSON.stringify(body).length <= max
   } catch {
     return false

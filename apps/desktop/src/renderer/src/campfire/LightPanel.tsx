@@ -87,7 +87,8 @@ export default function LightPanel({
   newLight,
   setNewLight,
   sightOf,
-  setSightOf
+  setSightOf,
+  onRevealRoom
 }: {
   scene: Scene
   picked: Picked
@@ -102,6 +103,8 @@ export default function LightPanel({
   /** The character whose sight is outlined on the map */
   sightOf: string | null
   setSightOf: (userId: string | null) => void
+  /** Then a click on the map gives players the room around it */
+  onRevealRoom: () => void
 }): React.JSX.Element {
   const { t, ctl, say } = useCf()
   const [page, setPage] = useState<'walls' | 'light'>(mode ? 'walls' : 'light')
@@ -393,6 +396,14 @@ export default function LightPanel({
                     }}
                   >
                     Forget explored areas
+                  </button>
+                  <button
+                    type="button"
+                    className="cf-ghost cf-small"
+                    title="Then click inside the room"
+                    onClick={onRevealRoom}
+                  >
+                    Reveal a room…
                   </button>
                   <button
                     type="button"

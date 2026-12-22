@@ -38,7 +38,7 @@ import type { HitFx, PingFx } from './useTable'
 
 export type Tool = 'walls' | 'select' | 'measure' | 'ping' | 'fog' | 'template'
 /** How the GM draws fog: a box, freehand (lasso), or by clicking corners */
-export type FogBrush = 'box' | 'lasso' | 'points'
+export type FogBrush = 'room' | 'box' | 'lasso' | 'points'
 
 type Props = {
   scene: Scene
@@ -65,6 +65,8 @@ type Props = {
   onDragLive: (id: string, x: number, y: number) => void
   onDrop: (id: string, x: number, y: number, path?: Point[]) => void
   onPing: (x: number, y: number) => void
+  /** Reveal the whole room around a spot (the "room" brush) */
+  onFogRoom?: (at: Point) => void
   onFogShape: (shape: { kind: 'rect' | 'poly'; points: Point[] }, mode: 'reveal' | 'hide') => void
   hits: HitFx[]
   pings: PingFx[]
@@ -709,6 +711,7 @@ function MapView(p: Props): React.JSX.Element {
       setRuler({ a: at, b: at, circle: p.tool === 'template' })
       return
     }
+    if (fogOn && brush === 'room') return p.onFogRoom?.(toWorld(e.clientX, e.clientY))
     if (fogOn) {
       if (brush === 'lasso') setLasso([at])
       else if (brush === 'points') {

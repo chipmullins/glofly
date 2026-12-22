@@ -6,8 +6,9 @@ import {
   type Character,
   type SheetSpell,
   type SkillId,
-  type SrdSpellSummary
-  , type Sheet5e } from "@glofly/shared/campfire/types"
+  type SrdSpellSummary,
+  type Sheet5e
+} from '@glofly/shared/campfire/types'
 import { abilityMod, SKILLS } from '@glofly/shared/campfire/rules5e'
 import {
   POINT_BUY_BUDGET,
@@ -1467,8 +1468,8 @@ function StartingGear({
         {gear.choices.some((c) => c.from)
           ? ' Your class and your background each give you a package, or gold to buy your own.'
           : gear.choices.length > 1
-          ? ' Choose one option on each line.'
-          : ' Take the gear, or the gold to buy your own.'}{' '}
+            ? ' Choose one option on each line.'
+            : ' Take the gear, or the gold to buy your own.'}{' '}
         Armor sets your armor class; weapons show up in Actions with their numbers worked out.
       </p>
       <div className="cfa-box cfa-gear-sum" aria-live="polite">
@@ -1513,7 +1514,9 @@ function StartingGear({
         <div key={ci} className="cfa-gear-line">
           {c.from ? (
             <h3 className="cfa-gear-from">
-              {c.from === 'class' ? `From your class: ${className}` : `From your background: ${background}`}
+              {c.from === 'class'
+                ? `From your class: ${className}`
+                : `From your background: ${background}`}
             </h3>
           ) : (
             gear.choices.length > 1 && (

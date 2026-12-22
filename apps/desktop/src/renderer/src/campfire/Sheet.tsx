@@ -15,6 +15,7 @@ import { cf, IMAGE_ACCEPT, pickFile, uploadFile } from './api'
 import { signed, useCf } from './ctx'
 import { classesLine, useRollNow, useSheetEditor } from './sheetCore'
 import { Portrait, SvgIcon } from './sheetBits'
+import { CompanionsCard } from './Companions'
 import './sheet.css'
 
 // The Sheet tab (the GM's Sheet tab): a short version of the sheet
@@ -67,7 +68,13 @@ export function SheetPanel(): React.JSX.Element {
             {choices.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
-                {c.kind === 'npc' ? ' (NPC)' : c.ownerId === me.id ? ' (yours)' : ''}
+                {c.companionOf
+                  ? ' (creature)'
+                  : c.kind === 'npc'
+                    ? ' (NPC)'
+                    : c.ownerId === me.id
+                      ? ' (yours)'
+                      : ''}
               </option>
             ))}
           </select>
@@ -333,7 +340,7 @@ function ShortSheet({ ch }: { ch: Character }): React.JSX.Element {
         <button type="button" className="cf-primary" onClick={() => openSheet(ch.id)}>
           Open the full sheet
         </button>
-        {isGm && sheet.monster && (
+        {sheet.monster && (
           <button
             type="button"
             className="cf-ghost"
@@ -403,6 +410,7 @@ function ShortSheet({ ch }: { ch: Character }): React.JSX.Element {
       {sheet.attacks.length === 0 && (
         <p className="cf-hint">No attacks yet: add them in the full sheet (Actions).</p>
       )}
+      {ch.kind === 'pc' && canEdit && <CompanionsCard ch={ch} />}
       {sheet.concentration && <p className="cf-hint">Concentrating on {sheet.concentration}.</p>}
       <p className="cf-hint">Tap an action or a stat to roll it.</p>
     </div>

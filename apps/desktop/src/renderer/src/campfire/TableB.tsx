@@ -24,6 +24,7 @@ import {
   moveBudget
 } from '@glofly/shared/campfire/roundB'
 import { rulesOf } from '@glofly/shared/campfire/rulesData'
+import { PeopleButton } from './People'
 import { cf, pickFile, uploadFile, AUDIO_ACCEPT } from './api'
 import { useCf } from './ctx'
 import { usePlace } from './place'
@@ -56,6 +57,7 @@ export function MovementBar(): React.JSX.Element | null {
   }
   const elevation = tk.elevation ?? 0
   const lastMove = t.combat?.entries[t.combat.turn]?.lastMove
+  const disengaged = !!t.combat?.entries[t.combat.turn]?.disengaged
   return (
     <div className="cfb-move" role="group" aria-label={`${tk.name}'s movement`}>
       <div className="cfb-move-meter">
@@ -80,6 +82,16 @@ export function MovementBar(): React.JSX.Element | null {
         onClick={() => void op({ op: 'dash' })}
       >
         Dash
+      </button>
+      <button
+        type="button"
+        className={disengaged ? 'cf-ghost cf-ghost--on' : 'cf-ghost'}
+        aria-pressed={disengaged}
+        disabled={disengaged}
+        title="Move away without opportunity attacks, for the rest of this turn"
+        onClick={() => void op({ op: 'disengage' })}
+      >
+        {disengaged ? 'Disengaged' : 'Disengage'}
       </button>
       <div className="cfb-pop-wrap">
         <button
@@ -689,36 +701,7 @@ export function GmScreenPanel({
             ))}
           </select>
         </label>
-        <details className="cf-more">
-          <summary>Remove someone from the table…</summary>
-          {members.filter((m) => m.role !== 'gm').length === 0 && (
-            <p className="cf-sub">Only players can be removed.</p>
-          )}
-          {members
-            .filter((m) => m.role !== 'gm')
-            .map((m) => (
-              <div key={m.userId} className="cfb-row">
-                <span className="cfb-grow">{m.user?.displayName ?? 'Someone'}</span>
-                <button
-                  type="button"
-                  className="cf-ghost cf-small cf-danger-text"
-                  onClick={async () => {
-                    if (
-                      !window.confirm(
-                        `Remove ${m.user?.displayName ?? 'them'} from this table? They can’t open it until you let them back from here.`
-                      )
-                    )
-                      return
-                    await post(`/campfire/campaigns/${t.campaign.id}/members/${m.userId}/remove`, {
-                      removed: true
-                    })
-                  }}
-                >
-                  Remove
-                </button>
-              </div>
-            ))}
-        </details>
+        <PeopleButton className="cf-ghost cf-small" />
       </div>
     </section>
   )

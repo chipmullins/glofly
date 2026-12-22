@@ -48,13 +48,14 @@ export function boxFeet(a: Box, b: Box, g: GridSettings): number {
 
 /**
  * The last spot (top-left) where a creature moving along this way was within someone's reach
- * before it left. Null: it never left it (it stayed in, stayed out, or ended up in it).
+ * before it left. Null: it never left it (it stayed in, stayed out, or ended up in it). `clear`:
+ * spots a wall keeps from the reactor don't count as within reach.
  */
-export function leavesReach(mover: Box, way: readonly Point[], reactor: Box, reachFt: number, g: GridSettings): Point | null {
+export function leavesReach(mover: Box, way: readonly Point[], reactor: Box, reachFt: number, g: GridSettings, clear: (x: number, y: number) => boolean = () => true): Point | null {
   let last: Point | null = null
   const at = (x: number, y: number): boolean => boxFeet({ ...mover, x, y }, reactor, g) <= reachFt
   if (!way.length) return null
-  if (at(way[0][0], way[0][1])) last = way[0]
+  if (at(way[0][0], way[0][1]) && clear(way[0][0], way[0][1])) last = way[0]
   for (let i = 1; i < way.length; i++) {
     const [ax, ay] = way[i - 1]
     const [bx, by] = way[i]
@@ -62,7 +63,9 @@ export function leavesReach(mover: Box, way: readonly Point[], reactor: Box, rea
     for (let k = 1; k <= n; k++) {
       const x = ax + ((bx - ax) * k) / n
       const y = ay + ((by - ay) * k) / n
-      if (at(x, y)) last = [x, y]
+      if (at(x, y)) {
+        if (clear(x, y)) last = [x, y]
+      }
       else if (last) return last
     }
   }

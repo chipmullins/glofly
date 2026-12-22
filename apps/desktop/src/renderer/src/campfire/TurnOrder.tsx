@@ -5,6 +5,7 @@ import { cf, fileUrl } from './api'
 import { useCf } from './ctx'
 import { hpColor, ringFor } from './geometry'
 import { RollRow } from './Rolls'
+import { ReactionDot } from './Companions'
 
 // The turn order: roll initiative, next/previous turn,
 // drag (or ▲▼) to fix ties, set a number by hand, hide from players, remove, end the fight.
@@ -328,6 +329,14 @@ export function TurnOrder({ withRolls }: { withRolls?: boolean }): React.JSX.Ele
                     </span>
                   )}
                 </button>
+                {!combat.rolling && (
+                  <ReactionDot
+                    tokenId={e.tokenId}
+                    name={e.name}
+                    used={!!e.reacted}
+                    mayChange={isGm || isMine}
+                  />
+                )}
                 {!isGm && isMine && e.init === null && (
                   <button
                     type="button"

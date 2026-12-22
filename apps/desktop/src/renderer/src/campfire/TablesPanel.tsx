@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import type {
+  CombatView,
   RollTable,
   SrdMonsterSummary,
   TableRollResult,
@@ -9,14 +10,20 @@ import { parseTableList } from '@glofly/shared/campfire/macros'
 import { cf } from './api'
 import { useCf } from './ctx'
 import { usePlace } from './place'
+import { loadHomebrew } from './rulesApi'
+import type { HomebrewMonster } from '@glofly/shared/campfire/hub'
 
 // Rollable tables (board C_Tables): the game master's own and Glofly's starters. Rows can roll dice,
 // lead to another table, or place monsters (hidden, on the GM layer).
 
+/** A row's monster: from the rules by its name, or from the homebrew library by its id. */
+const monsterRef = (slug: string): Record<string, string> =>
+  /^[0-9a-f]{8}-[0-9a-f-]{27}$/.test(slug) ? { homebrewId: slug } : { srdMonster: slug }
+
 type Draft = { id: string | null; name: string; dice: string; rows: TableRow[]; shared: boolean }
 
 export default function TablesPanel(): React.JSX.Element {
-  const { t, say } = useCf()
+  const { t, say, ctl, openTab } = useCf()
   const [tables, setTables] = useState<RollTable[]>([])
   const [starters, setStarters] = useState<RollTable[]>([])
   const [q, setQ] = useState('')
@@ -48,17 +55,36 @@ export default function TablesPanel(): React.JSX.Element {
     setDraft(null)
     load()
   }
-  const putDown = async (m: { slug: string; name: string; count: number }): Promise<void> => {
-    let placed = 0
+  const putDown = async (
+    m: { slug: string; name: string; count: number },
+    fight = false
+  ): Promise<void> => {
+    const ids: string[] = []
     for (let i = 0; i < m.count; i++) {
       const got = await place(
-        { srdMonster: m.slug, ...(m.count > 1 ? { name: `${m.name} ${i + 1}` } : {}) },
+        { ...monsterRef(m.slug), ...(m.count > 1 ? { name: `${m.name} ${i + 1}` } : {}) },
         { hidden: true, select: false }
       )
       if (!got) break
-      placed++
+      ids.push(got.id)
     }
-    if (placed) say(`${placed} × ${m.name} placed, hidden from players.`)
+    if (!ids.length) return
+    if (!fight) return say(`${ids.length} × ${m.name} placed, hidden from players.`)
+    // In a fight they roll and wait in the order, hidden; before one they count in the encounter.
+    if (t.combat) {
+      const url = `/campfire/campaigns/${t.campaign.id}/combat`
+      let r = await cf.post<{ combat: CombatView | null }>(url, { op: 'add', tokenIds: ids })
+      for (const tokenId of ids) if (r.ok) r = await cf.post(url, { op: 'roll', tokenId })
+      if (!r.ok) return say(r.message)
+      const { combat } = r.data
+      ctl.update((s) => ({ ...s, combat }))
+      say(`${ids.length} × ${m.name} joined the fight, still hidden from players.`)
+    } else {
+      openTab('gm')
+      say(
+        `${ids.length} × ${m.name} added to the encounter, hidden. They join when you roll initiative.`
+      )
+    }
   }
 
   if (draft)
@@ -125,6 +151,15 @@ export default function TablesPanel(): React.JSX.Element {
           className={i ? 'cf-lcard' : 'cf-lcard cf-lcard--hot'}
           aria-live={i ? undefined : 'polite'}
         >
+          {!i && r.steps[0] && (
+            <button
+              type="button"
+              className="cf-ghost cf-small cft-again"
+              onClick={() => void roll(r.steps[0].tableId, false)}
+            >
+              Reroll
+            </button>
+          )}
           {r.steps.map((s, k) => (
             <div key={k}>
               <span className="cf-lkey">
@@ -132,13 +167,22 @@ export default function TablesPanel(): React.JSX.Element {
               </span>
               <p>{s.text}</p>
               {!i && s.monster && s.monster.count > 0 && (
-                <button
-                  type="button"
-                  className="cf-primary cf-small"
-                  onClick={() => void putDown(s.monster!)}
-                >
-                  Place {s.monster.count} × {s.monster.name} (hidden)
-                </button>
+                <div className="cf-seg">
+                  <button
+                    type="button"
+                    className="cf-primary cf-small"
+                    onClick={() => void putDown(s.monster!)}
+                  >
+                    Place {s.monster.count} × {s.monster.name} (hidden)
+                  </button>
+                  <button
+                    type="button"
+                    className="cf-ghost cf-small"
+                    onClick={() => void putDown(s.monster!, true)}
+                  >
+                    {t.combat ? 'Add to the fight' : 'Add to encounter'}
+                  </button>
+                </div>
               )}
             </div>
           ))}
@@ -330,7 +374,7 @@ function RowLink({
 }): React.JSX.Element {
   const { t, say } = useCf()
   const [q, setQ] = useState<string | null>(null)
-  const [found, setFound] = useState<SrdMonsterSummary[]>([])
+  const [found, setFound] = useState<(SrdMonsterSummary & { own?: boolean })[]>([])
   useEffect(() => {
     if (!q?.trim()) return
     const timer = window.setTimeout(() => {
@@ -339,10 +383,25 @@ function RowLink({
         .get<{ monsters: SrdMonsterSummary[] }>(
           `/campfire/srd/monsters?q=${encodeURIComponent(q.trim())}&rules=${rules}`
         )
-        .then((r) => (r.ok ? setFound(r.data.monsters.slice(0, 6)) : say(r.message)))
+        .then(async (r) => {
+          if (!r.ok) return say(r.message)
+          // The campaign's own monsters first.
+          const has = q.trim().toLowerCase()
+          const own = (await loadHomebrew(t.campaign.id))
+            .filter((h) => h.kind === 'monster' && h.name.toLowerCase().includes(has))
+            .map((h) => ({
+              slug: h.id,
+              name: h.name,
+              cr: (h.data as HomebrewMonster).cr,
+              type: (h.data as HomebrewMonster).type,
+              size: 'medium' as const,
+              own: true
+            }))
+          setFound([...own.slice(0, 4), ...r.data.monsters].slice(0, 8))
+        })
     }, 250)
     return () => window.clearTimeout(timer)
-  }, [q, t.campaign.settings.rules, say])
+  }, [q, t.campaign.settings.rules, t.campaign.id, say])
   if (row.monster)
     return (
       <div className="cf-lrow">
@@ -388,6 +447,7 @@ function RowLink({
               }}
             >
               {m.name}
+              {m.own && <span className="cf-sub"> · homebrew</span>}
             </button>
           ))}
           <button type="button" className="cf-ghost cf-small" onClick={() => setQ(null)}>

@@ -46,7 +46,7 @@ import { onSocketEvent } from "../realtime";
 import { forgetCampaign, knowsHiding, knowsLighting, leaveTable, notePresence, openCallOf, presentAt, sendCampfire, setOpenCall } from "./live";
 import { campaignRow, ensureMember, homeFor, inHome, rolesAt, settingsOf, tableFor, type CampaignRow, type Table } from "./perms";
 import { bad, cleanText, firstIssue, idParam, limiter, me, notFound, slot, tableOr, uuidList } from "./http";
-import { broadcast, charactersInfo, emitFog, emitScene, emitToken, forgetAudience, forgetSent, membersOf, sceneRow, tableState, tokensOf } from "./state";
+import { broadcast, charactersInfo, emitCharacter, emitFog, emitScene, emitToken, forgetAudience, forgetSent, membersOf, sceneRow, tableState, tokensOf } from "./state";
 import { campaignOut, controls, sceneOut, tokenOut, tokenVisible, type SceneRow, type TokenRow } from "./view";
 import { playerMoveBlocked, visionOf } from "./vision";
 import { isSrdSlug } from "./srd";
@@ -600,7 +600,7 @@ coreRouter.post("/scenes/:id/tokens", changeLimiter, async (req, res) => {
     if (n >= CAMPFIRE_LIMITS.characters) return bad(res, `A campaign can have up to ${CAMPFIRE_LIMITS.characters} characters.`, 409);
     const [ch] = await db
       .insert(campfireCharacters)
-      .values({ campaignId: t.campaign.id, ownerId: null, kind: "npc", name: monster.name, sheet: monster.sheet, srdMonster: monster.srdMonster, portraitFileId: monster.portraitFileId })
+      .values({ campaignId: t.campaign.id, ownerId: null, kind: "npc", name: name || monster.name, sheet: monster.sheet, srdMonster: monster.srdMonster, portraitFileId: monster.portraitFileId })
       .returning();
     characterId = ch.id;
     name ||= monster.name;
@@ -638,6 +638,8 @@ coreRouter.post("/scenes/:id/tokens", changeLimiter, async (req, res) => {
     return row;
   });
   if (!row) return bad(res, `A scene can have up to ${CAMPFIRE_LIMITS.tokensPerScene} tokens.`, 409);
+  // Its stat block first, so game masters' apps have it when the token shows up.
+  if (characterId && !d.characterId) await emitCharacter(t.campaign, characterId);
   await emitToken(t.campaign, scene, null, row);
   res.status(201).json(tokenOut(row, t, await charactersInfo(t.campaign.id), settingsOf(t.campaign.settings)));
 });

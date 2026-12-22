@@ -420,7 +420,12 @@ export type GloflyEvent =
   /** A Windows notification was clicked (Glofly is already brought to the front). */
   | { type: 'notification:click'; conversationId: string | null; key?: string }
   /** A button on a Glofly Windows notification that the window carries out */
-  | { type: 'notification:action'; key: string; action: ToastButtonId; conversationId: string | null }
+  | {
+      type: 'notification:action'
+      key: string
+      action: ToastButtonId
+      conversationId: string | null
+    }
   /** Web only: the browser's notification permission changed (asked from a click). */
   | { type: 'notifications:permission'; permission: 'granted' | 'denied' | 'default' }
 
@@ -443,7 +448,10 @@ export type WebInfo = {
    */
   oauth?: {
     request: (query: string) => Promise<ApiResult<import('@glofly/shared').OAuthRequestInfo>>
-    approve: (query: string, choices: { email: boolean; constellationIds: string[] }) => Promise<ApiResult<{ redirect: string }>>
+    approve: (
+      query: string,
+      choices: { email: boolean; constellationIds: string[] }
+    ) => Promise<ApiResult<{ redirect: string }>>
     deny: (query: string) => Promise<ApiResult<{ redirect: string }>>
   }
   notifications: {
@@ -571,7 +579,10 @@ export type GloflyApi = {
     /** Signs back in with a saved "Keep me signed in" session. Null if there isn't a valid one. */
     restore: () => Promise<SignedInUser | null>
     /** 1.0.1 Try the demo (the browser only): a private demo world, signed in as Riley. */
-    demoStart?: (from?: { source: string | null; referrer: string | null }) => Promise<LoginStepResult>
+    demoStart?: (from?: {
+      source: string | null
+      referrer: string | null
+    }) => Promise<LoginStepResult>
     /** 1.0.1 the demo's second window: signs in as Sam with the code from Riley's banner. */
     demoJoin?: (code: string) => Promise<LoginStepResult>
     /** Who's signed in, asked again (0.4.0: picks up "Restricted" changes). Null if unknown. */
@@ -668,7 +679,10 @@ export type GloflyApi = {
   status: {
     get: () => Promise<ApiResult<MyStatus>>
     /** Share your game or not (or stop showing one) on your open Glofly computers */
-    activitySharing: (change: { share?: boolean; hide?: string }) => Promise<ApiResult<{ ok: true }>>
+    activitySharing: (change: {
+      share?: boolean
+      hide?: string
+    }) => Promise<ApiResult<{ ok: true }>>
     /**
      * Change your status and/or custom status (empty text clears it). 0.8.0: `statusClearAfter`
      * + `timeZone` make the custom status clear itself.
@@ -796,7 +810,11 @@ export type GloflyApi = {
    * (/account/connected-apps…) and Developer (/developer/apps…) go through here.
    */
   apps: {
-    request: <T = unknown>(method: ConstellationMethod, path: string, body?: unknown) => Promise<ApiResult<T>>
+    request: <T = unknown>(
+      method: ConstellationMethod,
+      path: string,
+      body?: unknown
+    ) => Promise<ApiResult<T>>
   }
   /** Campfire: /campfire/… routes, uploads (raw file + kind) and live token drags */
   campfire: {
@@ -809,7 +827,9 @@ export type GloflyApi = {
       campaignId: string,
       kind: import('@glofly/shared/campfire/types').CampfireFileKind,
       data: ArrayBuffer,
-      type: string
+      type: string,
+      /** Part of a backup going into a new campaign (many at once) */
+      restore?: boolean
     ) => Promise<ApiResult<import('@glofly/shared/campfire/types').CampfireFile>>
     move: (tokenId: string, x: number, y: number) => void
   }

@@ -28,6 +28,9 @@ export function closeCampfire(): void {
   open = null
   tellOpen()
 }
+/** From one table straight to another (a copy just made). */
+export const goToCampaign = (campaignId: string): void =>
+  openCampfire({ ...(open ?? { home: null, callId: null }), campaignId })
 export function useCampfireOpen(): CampfireOpen | null {
   return useSyncExternalStore(
     (l) => {

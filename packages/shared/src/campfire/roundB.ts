@@ -10,12 +10,16 @@ import { hexAt, hexSteps, pointInPolygon, type DiagonalRule } from './map'
 /** Conditions that leave a creature unable to move (5e). */
 export const NO_MOVE_CONDITIONS = ['grappled', 'restrained', 'paralyzed', 'petrified', 'stunned', 'unconscious'] as const
 
-/** A creature's walking speed this turn (0 when a condition holds it in place). */
-export function speedFor(sheet: Pick<Sheet5e, 'speed'> | null, conditions: readonly string[] = []): number {
+/**
+ * A creature's speed this turn (0 when a condition holds it in place): walking, or flying when
+ * that's faster (an owl walks 5 ft but flies 60).
+ */
+export function speedFor(sheet: (Pick<Sheet5e, 'speed'> & Partial<Pick<Sheet5e, 'otherSpeeds'>>) | null, conditions: readonly string[] = []): number {
   const lower = conditions.map((c) => c.toLowerCase())
   if (NO_MOVE_CONDITIONS.some((c) => lower.includes(c))) return 0
   const s = sheet?.speed
-  return typeof s === 'number' && Number.isFinite(s) ? Math.max(0, Math.min(500, Math.round(s))) : 30
+  const fly = Number(/\bfly(?:ing)?\D{0,12}(\d{1,3})/i.exec(sheet?.otherSpeeds ?? '')?.[1] ?? 0)
+  return Math.min(500, Math.max(fly, typeof s === 'number' && Number.isFinite(s) ? Math.max(0, Math.round(s)) : 30))
 }
 
 /** How far it may move this turn: its speed, twice with Dash. */

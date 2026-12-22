@@ -243,7 +243,7 @@ export function TokenCard({
   onTarget?: () => void
   onClose: () => void
 }): React.JSX.Element {
-  const { isGm, say, ctl, t, me } = useCf()
+  const { isGm, say, ctl, t, me, nameOf } = useCf()
   const patch = async (body: Record<string, unknown>): Promise<void> => {
     const r = await cf.patch<Token>(`/campfire/tokens/${token.id}`, body)
     if (!r.ok) say(r.message)
@@ -265,6 +265,10 @@ export function TokenCard({
       conditions: has ? token.conditions.filter((x) => x !== c) : [...token.conditions, c]
     })
   }
+  const npc =
+    token.layer !== 'map'
+      ? t.characters.find((c) => c.id === token.characterId && c.kind === 'npc')
+      : undefined
   const markers = [...CONDITIONS.map((c) => c.id as string), ...TOKEN_MARKERS]
   return (
     <section className="cf-tokencard" aria-label={`${token.name || 'Token'}`}>
@@ -472,6 +476,40 @@ export function TokenCard({
           </div>
         </div>
       )}
+      {isGm && npc && (
+        <label className="cf-field cf-field--row">
+          <span>Who runs it</span>
+          <select
+            value={npc.ownerId ?? ''}
+            onChange={async (e) => {
+              const userId = e.target.value || null
+              const r = await cf.post<Token>(
+                `/campfire/campaigns/${t.campaign.id}/companions/hand`,
+                {
+                  tokenId: token.id,
+                  userId
+                }
+              )
+              if (!r.ok) return say(r.message)
+              ctl.upsertToken(r.data)
+              say(
+                userId
+                  ? `${nameOf(userId)} runs ${token.name || 'it'} now: its moves, attacks and stat block.`
+                  : `${token.name || 'It'} is yours again.`
+              )
+            }}
+          >
+            <option value="">Game master</option>
+            {t.members
+              .filter((m) => m.role === 'player')
+              .map((m) => (
+                <option key={m.userId} value={m.userId}>
+                  {m.user?.displayName ?? 'Someone'}
+                </option>
+              ))}
+          </select>
+        </label>
+      )}
       {isGm && token.layer !== 'map' && (
         <label className="cf-check">
           <input
@@ -540,7 +578,7 @@ export function TokenCard({
             </label>
           </div>
           <fieldset className="cf-fieldset">
-            <legend>Who controls it</legend>
+            <legend>{npc ? 'Who else can move it' : 'Who controls it'}</legend>
             {t.members
               .filter((m) => m.role === 'player' || m.userId !== me.id)
               .map((m) => (

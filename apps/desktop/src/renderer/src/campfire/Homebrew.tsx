@@ -3,7 +3,8 @@ import {
   ABILITIES,
   type Ability,
   type CreatureSize,
-  type SkillId
+  type SkillId,
+  type SrdMonsterSummary
 } from '@glofly/shared/campfire/types'
 import { SKILLS, SKILL_IDS } from '@glofly/shared/campfire/rules5e'
 import type {
@@ -21,6 +22,7 @@ import type {
 } from '@glofly/shared/campfire/hub'
 import { cf } from './api'
 import { useCf } from './ctx'
+import { usePlace } from './place'
 import { campaignRules, loadHomebrew, useBuilder } from './rulesApi'
 import './roundA.css'
 
@@ -484,10 +486,13 @@ function Editor({
               onChange={(e) => put({ text: e.target.value })}
             />
           )}
-          <p className="cf-sub">
-            Make its stat block as an NPC at the table (Add → New NPC); this keeps the notes with
-            it.
-          </p>
+          <MonsterBlock
+            entry={entry}
+            linked={(data as HomebrewMonster).characterId}
+            rules={rules}
+            say={say}
+            onLinked={(characterId) => put({ characterId })}
+          />
         </>
       )}
       {kind === 'species' && (
@@ -756,5 +761,114 @@ function TextsField({
         }}
       />
     </label>
+  )
+}
+
+/** A homebrew monster's stat block: made from one in the rules, then edited like any NPC's. */
+function MonsterBlock({
+  entry,
+  linked,
+  rules,
+  say,
+  onLinked
+}: {
+  entry: Homebrew | null
+  linked?: string
+  rules: '2014' | '2024'
+  say: (m: string) => void
+  onLinked: (characterId: string) => void
+}): React.JSX.Element {
+  const { t, openStatBlock, openSheet } = useCf()
+  const place = usePlace()
+  const [q, setQ] = useState('')
+  const [found, setFound] = useState<SrdMonsterSummary[]>([])
+  const ch = linked ? t.characters.find((c) => c.id === linked) : undefined
+  useEffect(() => {
+    if (!q.trim()) return
+    const timer = window.setTimeout(
+      () =>
+        void cf
+          .get<{ monsters: SrdMonsterSummary[] }>(
+            `/campfire/srd/monsters?q=${encodeURIComponent(q.trim())}&rules=${rules}`
+          )
+          .then((r) => r.ok && setFound(r.data.monsters.slice(0, 6))),
+      200
+    )
+    return () => window.clearTimeout(timer)
+  }, [q, rules])
+  if (!entry) return <p className="cf-sub">Save it first, then give it a stat block.</p>
+  const make = async (body: Record<string, unknown>): Promise<void> => {
+    const r = await cf.post<{ characterId: string }>(
+      `/campfire/homebrew/${entry.id}/stat-block`,
+      body
+    )
+    if (!r.ok) return say(r.message)
+    onLinked(r.data.characterId)
+    setQ('')
+    say('It has a stat block now. Open it to change the numbers.')
+  }
+  return (
+    <div className="cf-box cft-block" role="group" aria-label="Stat block">
+      <b>Stat block</b>
+      {ch ? (
+        <div className="cf-row-buttons">
+          <button
+            type="button"
+            className="cf-soft cf-small"
+            onClick={() => openStatBlock({ characterId: ch.id })}
+          >
+            See it
+          </button>
+          <button type="button" className="cf-ghost cf-small" onClick={() => openSheet(ch.id)}>
+            Change its numbers
+          </button>
+          <button
+            type="button"
+            className="cf-ghost cf-small"
+            disabled={!t.scene}
+            onClick={async () => {
+              const tk = await place({ homebrewId: entry.id }, { hidden: true })
+              if (tk) say(`${tk.name} is on the map, hidden from players.`)
+            }}
+          >
+            Place hidden
+          </button>
+        </div>
+      ) : (
+        <span className="cf-sub">
+          Start from a monster in the rules, or from nothing. Tables and summons use it too.
+        </span>
+      )}
+      <div className="cf-row-buttons">
+        <input
+          type="search"
+          aria-label="Start from a monster in the rules"
+          placeholder={
+            ch ? 'Start over from another monster' : 'Start from a monster (wolf, ogre…)'
+          }
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+        />
+        {!ch && (
+          <button type="button" className="cf-ghost cf-small" onClick={() => void make({})}>
+            Start from nothing
+          </button>
+        )}
+      </div>
+      {q.trim() && (
+        <div className="cf-seg">
+          {found.map((m) => (
+            <button
+              key={m.slug}
+              type="button"
+              className="cf-chip"
+              onClick={() => void make({ slug: m.slug })}
+            >
+              {m.name}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   )
 }

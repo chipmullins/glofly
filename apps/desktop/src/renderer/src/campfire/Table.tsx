@@ -40,6 +40,7 @@ import LightPanel from './LightPanel'
 import DoorCard from './DoorCard'
 import { QuickBar } from './QuickBar'
 import TablesPanel from './TablesPanel'
+import { OpportunityPrompt } from './Companions'
 import ImportMap from './ImportMap'
 import AreaCard from './AreaCard'
 import { AREA_NAMES, type AreaKind, type SpellArea } from '@glofly/shared/campfire/areas'
@@ -381,7 +382,15 @@ function TableReady({
       setSheetId(id)
     },
     openStatBlock: (what) => {
-      if (!isGm) return
+      // Players: only creatures they run themselves.
+      if (
+        !isGm &&
+        !(
+          'characterId' in what &&
+          t.characters.some((c) => c.id === what.characterId && isFullCharacter(c))
+        )
+      )
+        return
       setSheetId(null)
       setStatBlock(what)
     }
@@ -452,6 +461,15 @@ function TableReady({
     if (!scene) return
     const r = await cf.post(`/campfire/scenes/${scene.id}/fog`, { op, ...(shape ? { shape } : {}) })
     if (!r.ok) say(r.message)
+  }
+
+  const revealRoom = async (at: Point): Promise<void> => {
+    if (!scene) return
+    const r = await cf.post(`/campfire/scenes/${scene.id}/reveal-room`, {
+      x: Math.round(at[0]),
+      y: Math.round(at[1])
+    })
+    say(r.ok ? 'Players have that room on their map now.' : r.message)
   }
 
   const newScene = async (kind: 'upload' | 'build'): Promise<void> => {
@@ -575,6 +593,11 @@ function TableReady({
         setNewLight={setNewLight}
         sightOf={sightOf}
         setSightOf={setSightOf}
+        onRevealRoom={() => {
+          setTool('fog')
+          setFogMode('reveal')
+          setFogBrush('room')
+        }}
       />
     ) : tab === 'gm' ? (
       <GmScreenPanel
@@ -919,19 +942,22 @@ function TableReady({
             {tool === 'fog' && isGm && scene && (
               <div className="cf-fogbar" role="toolbar" aria-label="Fog of war">
                 <span className="cf-sub">
-                  {fogBrush === 'box'
-                    ? 'Drag a box'
-                    : fogBrush === 'lasso'
-                      ? 'Draw around an area'
-                      : 'Click corners, then Enter'}
-                  {' · Shift: the other way'}
+                  {fogBrush === 'room'
+                    ? 'Click inside a room: its walls and doors close it off'
+                    : fogBrush === 'box'
+                      ? 'Drag a box'
+                      : fogBrush === 'lasso'
+                        ? 'Draw around an area'
+                        : 'Click corners, then Enter'}
+                  {fogBrush !== 'room' && ' · Shift: the other way'}
                 </span>
                 <div className="cf-seg" role="radiogroup" aria-label="Fog shape">
                   {(
                     [
                       ['box', 'Box'],
                       ['lasso', 'Freehand'],
-                      ['points', 'Corners']
+                      ['points', 'Corners'],
+                      ['room', 'A room']
                     ] as const
                   ).map(([id, label]) => (
                     <button
@@ -940,7 +966,10 @@ function TableReady({
                       role="radio"
                       aria-checked={fogBrush === id}
                       className={fogBrush === id ? 'cf-chip cf-chip--on' : 'cf-chip'}
-                      onClick={() => setFogBrush(id)}
+                      onClick={() => {
+                        setFogBrush(id)
+                        if (id === 'room') setFogMode('reveal')
+                      }}
                     >
                       {label}
                     </button>
@@ -1100,6 +1129,7 @@ function TableReady({
                     .post(`/campfire/campaigns/${t.campaign.id}/ping`, { sceneId: scene.id, x, y })
                     .then((r) => !r.ok && say(r.message))
                 }
+                onFogRoom={(at) => void revealRoom(at)}
                 onFogShape={(shape, mode) => void fog(mode, shape)}
                 hits={ctl.hits}
                 pings={ctl.pings}
@@ -1156,6 +1186,7 @@ function TableReady({
                   </div>
                 )}
                 {isGm && !asPlayer && <InitiativeWaiting />}
+                <OpportunityPrompt />
                 {carded && tool === 'select' && (isGm || controls(carded)) && (
                   <TokenCard
                     key={carded.id}
@@ -1289,7 +1320,7 @@ function TableReady({
         {practice && !help && (
           <PracticeTable onClose={() => setPractice(false)} onHelp={() => setHelp(true)} />
         )}
-        {statBlock && isGm && (
+        {statBlock && (
           <StatBlock
             key={'slug' in statBlock ? statBlock.slug : statBlock.characterId}
             what={statBlock}

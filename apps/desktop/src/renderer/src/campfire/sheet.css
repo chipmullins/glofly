@@ -1590,3 +1590,170 @@ button.cfs-ability:hover {
 .cfs-save-targets legend {
   padding: 0 4px;
 }
+
+/* ───────────── 1.1: people at the table, familiars, reactions, backups ───────────── */
+.cft-people {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(720px, calc(100vw - 32px));
+  max-height: min(760px, calc(100vh - 48px));
+  padding: 22px 24px;
+  overflow-y: auto;
+}
+.cft-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cft-key {
+  margin: 6px 0 -4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--cf-amber);
+}
+.cft-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cft-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-height: 58px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: var(--cf-surface);
+  box-shadow: inset 0 0 0 1px var(--cf-line);
+}
+.cft-row--tight {
+  flex-wrap: nowrap;
+  min-height: 50px;
+  padding: 6px 10px;
+}
+.cft-face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
+  border-radius: 50%;
+  font-weight: 700;
+}
+.cft-face--here {
+  box-shadow: 0 0 0 2px var(--cf-green, #4ac26b);
+}
+.cft-who {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 160px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+button.cft-who {
+  cursor: pointer;
+}
+.cft-who b,
+.cft-who .cf-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cft-companions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cft-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.cft-pick {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 8px;
+  min-height: 0;
+  margin: 0;
+  padding: 2px;
+  overflow-y: auto;
+  list-style: none;
+}
+.cft-pick button {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--cf-surface);
+  box-shadow: inset 0 0 0 1px var(--cf-line);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cft-pick button:hover,
+.cft-pick button:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--cf-amber);
+}
+.cft-opportunity .cf-row-buttons {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.cft-react {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--cf-amber);
+}
+button.cft-react {
+  cursor: pointer;
+}
+button.cft-react:hover {
+  background: var(--cf-raised);
+}
+.cft-react--used {
+  color: var(--cf-muted);
+  opacity: 0.55;
+}
+.cft-again {
+  float: right;
+}
+.cft-keep {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 18px 24px 0;
+  padding: 16px 18px;
+}
+.cft-copy,
+.cft-restore,
+.cft-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cft-restore {
+  padding: 14px 16px;
+}

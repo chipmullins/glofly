@@ -377,9 +377,9 @@ export async function watchForOpportunities(campaignId: string, scene: SceneRow,
     const sheet = await sheetOf(k);
     if (sheet && sheet.hp.max > 0 && sheet.hp.current <= 0) continue;
     const reach = reachOf(sheet);
-    const left = leavesReach(mover, corners, k, reach, g);
+    const from = tokenCenter(k, g);
+    const left = leavesReach(mover, corners, k, reach, g, (x, y) => clearBetween(scene, from, [x + half[0], y + half[1]]));
     if (!left) continue;
-    if (!clearBetween(scene, tokenCenter(k, g), [left[0] + half[0], left[1] + half[1]])) continue;
     // Whoever runs it, if they're here and saw the creature; otherwise the game masters.
     const last = { ...before, x: Math.round(left[0]), y: Math.round(left[1]) };
     const players = runners(k, chars).filter((u) => !gms.has(u) && here.has(u));

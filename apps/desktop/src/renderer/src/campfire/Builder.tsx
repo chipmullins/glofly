@@ -984,6 +984,22 @@ export default function Builder({
               {scene && (
                 <button
                   type="button"
+                  className="cf-ghost cf-small"
+                  title="Its map, walls, lights and creatures (not the party)"
+                  onClick={async () => {
+                    if (dirty) await save()
+                    const r = await cf.post<Scene>(`/campfire/scenes/${scene.id}/duplicate`)
+                    if (!r.ok) return say(r.message)
+                    say(`“${r.data.name}” is ready, with its walls, lights and creatures.`)
+                    setEditing(r.data.id)
+                  }}
+                >
+                  Duplicate this scene
+                </button>
+              )}
+              {scene && (
+                <button
+                  type="button"
                   className="cf-danger-ghost cf-small"
                   onClick={async () => {
                     if (!window.confirm(`Delete the scene "${scene.name}" and its tokens?`)) return

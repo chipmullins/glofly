@@ -18,6 +18,8 @@ import { useCf } from './ctx'
 import { closeCampfire } from './store'
 import { campaignRules, loadHub, useBuilder } from './rulesApi'
 import { HomebrewLibrary } from './Homebrew'
+import { KeepCampaign } from './KeepCampaign'
+import { PeopleButton } from './People'
 import { LevelUp } from './LevelUp'
 import { FlameIcon } from './icons'
 import './roundA.css'
@@ -142,6 +144,7 @@ export function Hub({
             <h1>{t.campaign.name}</h1>
             {hub.pitch && <p>{hub.pitch}</p>}
           </div>
+          {isGm && <PeopleButton />}
           {isGm && (
             <button type="button" className="cf-ghost" onClick={onSettings}>
               Campaign settings
@@ -305,6 +308,7 @@ export function Hub({
             </div>
           </div>
         )}
+        {tab === 'overview' && isGm && <KeepCampaign />}
         {tab === 'overview' && t.campaign.canDelete && <DeleteCampaign />}
         {tab === 'sessions' && (
           <SessionsTab

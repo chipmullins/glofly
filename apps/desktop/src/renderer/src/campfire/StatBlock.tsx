@@ -38,7 +38,7 @@ export function StatBlock({
   what: StatBlockFor
   onClose: () => void
 }): React.JSX.Element {
-  const { t, say, ctl, openSheet, tokenOf, selectedId, attackWith } = useCf()
+  const { t, isGm, say, ctl, openSheet, tokenOf, selectedId, attackWith } = useCf()
   const rollNow = useRollNow()
   const place = usePlace()
   const [srd, setSrd] = useState<SrdMonster | null>(null)
@@ -403,41 +403,44 @@ export function StatBlock({
           ))}
         </div>
 
-        <div className="cfn-buttons">
-          <button
-            type="button"
-            className="cfs-button cfs-button--accent"
-            disabled={busy || !t.scene}
-            onClick={() => void placeSome(1, false)}
-          >
-            Place on the map
-          </button>
-          <button
-            type="button"
-            className="cfs-button"
-            disabled={busy || !t.scene}
-            onClick={() => void placeSome(HOW_MANY_HIDDEN, true)}
-          >
-            Place {HOW_MANY_HIDDEN}, hidden
-          </button>
-          <button
-            type="button"
-            className="cfs-button"
-            disabled={busy}
-            onClick={() => void editCopy()}
-          >
-            Edit a copy
-          </button>
-          {ch && (
-            <button type="button" className="cfs-button" onClick={() => openSheet(ch.id)}>
-              Full sheet
+        {isGm && (
+          <div className="cfn-buttons">
+            <button
+              type="button"
+              className="cfs-button cfs-button--accent"
+              disabled={busy || !t.scene}
+              onClick={() => void placeSome(1, false)}
+            >
+              Place on the map
             </button>
-          )}
-        </div>
+            <button
+              type="button"
+              className="cfs-button"
+              disabled={busy || !t.scene}
+              onClick={() => void placeSome(HOW_MANY_HIDDEN, true)}
+            >
+              Place {HOW_MANY_HIDDEN}, hidden
+            </button>
+            <button
+              type="button"
+              className="cfs-button"
+              disabled={busy}
+              onClick={() => void editCopy()}
+            >
+              Edit a copy
+            </button>
+            {ch && (
+              <button type="button" className="cfs-button" onClick={() => openSheet(ch.id)}>
+                Full sheet
+              </button>
+            )}
+          </div>
+        )}
 
         <p className="cfn-foot">
-          Players see the name, a health state (Healthy, Bloodied, Defeated) and whether attacks
-          hit, never these numbers.
+          {isGm
+            ? 'Players see the name, a health state (Healthy, Bloodied, Defeated) and whether attacks hit, never these numbers.'
+            : 'You run this creature: its attacks go to the target you pick.'}
           {slug ? ` ${creditFor(rules)}` : ''}
         </p>
       </div>

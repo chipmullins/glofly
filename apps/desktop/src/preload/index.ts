@@ -371,8 +371,13 @@ const glofly: GloflyApi = {
   campfire: {
     request: (method: ConstellationMethod, path: string, body?: unknown) =>
       ipcRenderer.invoke('campfire:request', method, path, body ?? null),
-    upload: (campaignId: string, kind: string, data: ArrayBuffer, type: string) =>
-      ipcRenderer.invoke('campfire:upload', campaignId, kind, data, type),
+    upload: (
+      campaignId: string,
+      kind: string,
+      data: ArrayBuffer,
+      type: string,
+      restore?: boolean
+    ) => ipcRenderer.invoke('campfire:upload', campaignId, kind, data, type, restore === true),
     move: (tokenId: string, x: number, y: number) =>
       ipcRenderer.send('campfire:move', tokenId, x, y)
   },

@@ -119,7 +119,12 @@ function isConstellationPath(method: unknown, path: unknown, body: unknown): boo
 function isAppsPath(method: unknown, path: unknown, body: unknown): boolean {
   if (!['GET', 'POST', 'PATCH', 'DELETE'].includes(method as string)) return false
   if (typeof path !== 'string' || path.length > 200) return false
-  if (!/^\/(account\/connected-apps|account\/game-links|developer\/apps)(\/[A-Za-z0-9_-]+)*$/.test(path)) return false
+  if (
+    !/^\/(account\/connected-apps|account\/game-links|developer\/apps)(\/[A-Za-z0-9_-]+)*$/.test(
+      path
+    )
+  )
+    return false
   if (body === undefined || body === null) return true
   try {
     return typeof body === 'object' && JSON.stringify(body).length <= 10_000
@@ -129,7 +134,16 @@ function isAppsPath(method: unknown, path: unknown, body: unknown): boolean {
 }
 
 /** The sign-in request's parameters (anything else in the address is dropped). */
-const OAUTH_KEYS = ['client_id', 'redirect_uri', 'response_type', 'scope', 'state', 'code_challenge', 'code_challenge_method', 'nonce']
+const OAUTH_KEYS = [
+  'client_id',
+  'redirect_uri',
+  'response_type',
+  'scope',
+  'state',
+  'code_challenge',
+  'code_challenge_method',
+  'nonce'
+]
 function oauthQuery(query: string): URLSearchParams {
   const from = new URLSearchParams(typeof query === 'string' ? query.slice(0, 2000) : '')
   const out = new URLSearchParams()
@@ -252,7 +266,9 @@ export function createBridge(): GloflyApi {
           request('POST', '/oauth/approve', {
             ...Object.fromEntries(oauthQuery(query)),
             email: !!choices.email,
-            constellationIds: Array.isArray(choices.constellationIds) ? choices.constellationIds.slice(0, 50) : []
+            constellationIds: Array.isArray(choices.constellationIds)
+              ? choices.constellationIds.slice(0, 50)
+              : []
           }),
         deny: (query) => request('POST', '/oauth/deny', Object.fromEntries(oauthQuery(query)))
       },
@@ -364,11 +380,15 @@ export function createBridge(): GloflyApi {
     status: {
       get: () => request<MyStatus>('GET', '/users/me/status'),
       set: (changes) => request<MyStatus>('PATCH', '/users/me/status', changes),
-      activitySharing: (change) => request<{ ok: true }>('PUT', '/users/me/activity-sharing', change)
+      activitySharing: (change) =>
+        request<{ ok: true }>('PUT', '/users/me/activity-sharing', change)
     },
     profile: {
       getMine: (as) =>
-        request<Profile>('GET', as === 'friend' || as === 'everyone' ? `/users/me/profile?as=${as}` : '/users/me/profile'),
+        request<Profile>(
+          'GET',
+          as === 'friend' || as === 'everyone' ? `/users/me/profile?as=${as}` : '/users/me/profile'
+        ),
       get: (id) => badId(id) ?? request<Profile>('GET', `/users/${id}/profile`),
       update: (changes) => request<Profile>('PATCH', '/users/me/profile', changes),
       setPhoto: (data, type) => request('PUT', '/users/me/avatar', undefined, { data, type }),
@@ -378,7 +398,10 @@ export function createBridge(): GloflyApi {
       mutuals: (id) => badId(id) ?? request('GET', `/users/${id}/mutuals`),
       activity: (id, as) =>
         badId(id) ??
-        request('GET', `/users/${id}/activity${as === 'friend' || as === 'everyone' ? `?as=${as}` : ''}`),
+        request(
+          'GET',
+          `/users/${id}/activity${as === 'friend' || as === 'everyone' ? `?as=${as}` : ''}`
+        ),
       setNickname: (id, nickname) =>
         badId(id) ?? request('PUT', `/users/${id}/nickname`, { nickname })
     },
@@ -427,7 +450,10 @@ export function createBridge(): GloflyApi {
         if (thread) params.set('thread', thread)
         return (
           badId(id, before, thread) ??
-          request<MessagePage>('GET', `/conversations/${id}/messages${params.size ? `?${params}` : ''}`)
+          request<MessagePage>(
+            'GET',
+            `/conversations/${id}/messages${params.size ? `?${params}` : ''}`
+          )
         )
       },
       search: (query, chat, before) => {
@@ -454,7 +480,10 @@ export function createBridge(): GloflyApi {
               ? { emojis: options.emojis }
               : {}),
             ...(options?.threadId && isId(options.threadId)
-              ? { threadId: options.threadId, ...(options.alsoInNebula ? { alsoInNebula: true } : {}) }
+              ? {
+                  threadId: options.threadId,
+                  ...(options.alsoInNebula ? { alsoInNebula: true } : {})
+                }
               : {})
           }),
           'message'
@@ -521,7 +550,10 @@ export function createBridge(): GloflyApi {
       markRead: (id) => badId(id) ?? nothing(request('POST', `/conversations/${id}/read`)),
       forward: (id, to, note) =>
         badId(id) ??
-        request('POST', `/conversations/messages/${id}/forward`, { to, ...(note.trim() ? { note } : {}) }),
+        request('POST', `/conversations/messages/${id}/forward`, {
+          to,
+          ...(note.trim() ? { note } : {})
+        }),
       forwardTargets: () =>
         request<{ targets: ForwardTarget[] }>('GET', '/conversations/forward-targets').then((r) =>
           r.ok ? { ok: true as const, data: r.data.targets } : r
@@ -783,13 +815,18 @@ export function createBridge(): GloflyApi {
         isCampfirePath(method, path, body)
           ? request<T>(method, path, body ?? undefined)
           : Promise.resolve(invalid as ApiResult<T>),
-      upload: (campaignId, kind, data, type) => {
+      upload: (campaignId, kind, data, type, restore) => {
         const problem = campfireUploadProblem(campaignId, kind, data?.byteLength ?? 0, type)
         if (problem) return Promise.resolve({ ok: false, error: 'invalid', message: problem })
-        return request('POST', `/campfire/campaigns/${campaignId}/files?kind=${kind}`, undefined, {
-          data,
-          type: type.toLowerCase()
-        })
+        return request(
+          'POST',
+          `/campfire/campaigns/${campaignId}/files?kind=${kind}${restore ? '&restore=1' : ''}`,
+          undefined,
+          {
+            data,
+            type: type.toLowerCase()
+          }
+        )
       },
       move: (tokenId, x, y) => {
         if (isId(tokenId) && Number.isFinite(x) && Number.isFinite(y))
@@ -820,7 +857,10 @@ export function createBridge(): GloflyApi {
           outside: options.outside === false ? '0' : '1',
           cutout: options.cutout ? '1' : '0'
         })
-        return badId(id) ?? request('POST', `/constellations/${id}/emoji?${q}`, undefined, { data, type })
+        return (
+          badId(id) ??
+          request('POST', `/constellations/${id}/emoji?${q}`, undefined, { data, type })
+        )
       }
     },
     notices: {

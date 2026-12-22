@@ -844,13 +844,13 @@ function registerIpcHandlers(): void {
   })
   ipcMain.handle(
     'campfire:upload',
-    (event, campaignId: unknown, kind: unknown, data: unknown, type: unknown) => {
+    (event, campaignId: unknown, kind: unknown, data: unknown, type: unknown, restore: unknown) => {
       if (!fromApp(event) || !(data instanceof ArrayBuffer)) return invalid
       const problem = campfireUploadProblem(campaignId, kind, data.byteLength, type)
       if (problem) return { ok: false, error: 'invalid', message: problem }
       return apiRequest(
         'POST',
-        `/campfire/campaigns/${campaignId as string}/files?kind=${kind as string}`,
+        `/campfire/campaigns/${campaignId as string}/files?kind=${kind as string}${restore === true ? '&restore=1' : ''}`,
         undefined,
         { data: new Uint8Array(data), type: (type as string).toLowerCase() }
       )

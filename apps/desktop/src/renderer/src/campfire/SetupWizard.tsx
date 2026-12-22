@@ -105,7 +105,9 @@ export function SetupWizard({
             rules,
             moveOnTurn: !!settings.moveOnTurn,
             leveling: settings.leveling ?? 'milestone',
-            diagonal: settings.diagonal ?? '5'
+            diagonal: settings.diagonal ?? '5',
+            summons: settings.summons ?? 'familiars',
+            opportunityAttacks: settings.opportunityAttacks !== false
           }
         })
         if (!r.ok) return (say(r.message), false)
@@ -395,6 +397,29 @@ export function SetupWizard({
                     set={(v) => set('moveOnTurn', v)}
                     b="Players move only on their turn"
                     s="During a fight, tokens lock until it’s that player’s turn, and each moves as far as its speed (Dash doubles it). Outside fights everyone moves freely."
+                  />
+                  <Toggle
+                    on={settings.opportunityAttacks !== false}
+                    set={(v) => set('opportunityAttacks', v)}
+                    b="Watch for opportunity attacks"
+                    s="When a creature walks out of an enemy’s reach on its turn, whoever runs that enemy is asked if they strike. Disengage and used reactions count."
+                  />
+                  <Seg
+                    b="Familiars and summons"
+                    value={settings.summons ?? 'familiars'}
+                    set={(v) => set('summons', v)}
+                    opts={[
+                      ['familiars', 'Players: familiars'],
+                      ['any', 'Players: anything'],
+                      ['gm', 'Only you']
+                    ]}
+                    s={
+                      (settings.summons ?? 'familiars') === 'familiars'
+                        ? 'Players can call small beasts like an owl or a cat. You can bring in or hand over anything.'
+                        : settings.summons === 'any'
+                          ? 'Players can bring any creature from the rules to their side, and homebrew you share.'
+                          : 'You bring creatures in, and hand them to players from the map.'
+                    }
                   />
                   <Seg
                     b="Monster health players see"

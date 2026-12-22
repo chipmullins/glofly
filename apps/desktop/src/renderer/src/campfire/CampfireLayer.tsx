@@ -10,6 +10,7 @@ import { dayLabel } from '../lib/time'
 import { cf, fileUrl, IMAGE_ACCEPT, pickFile, uploadFile } from './api'
 import { closeCampfire, dismissLit, openCampfire, useCampfireOpen, useLitTables } from './store'
 import Table from './Table'
+import { RestoreBackup } from './KeepCampaign'
 import { FlameIcon } from './icons'
 import './campfire.css'
 
@@ -192,6 +193,7 @@ function StartBoard({
               <strong>New campaign</strong>
             </button>
           ))}
+        {canCreate && !naming && <RestoreBackup home={home} onMade={(id) => onPick(id)} />}
         {!canCreate && list && list.length === 0 && (
           <p className="cf-hint">{why ?? 'No campaigns here yet. A game master can start one.'}</p>
         )}
