@@ -79,8 +79,9 @@ async function doorFor(t: Table, scene: SceneRow, wallId: string, tokenId?: stri
   if (!vision.lighting || !vision.seesWall(wall, t) || !sceneOut(scene, t, vision).built.walls.some((w) => w.id === wallId)) return null;
   const grid = normalizeGrid(scene.grid);
   const chars = await charactersInfo(t.campaign.id);
-  const near = (await tokensOf(scene.id)).find((tk) => (!tokenId || tk.id === tokenId) && tk.layer !== "gm" && controls(tk, t.userId, chars) && doorDistanceFt(tk, wall.points, grid) <= DOOR_REACH_FT + 0.01);
-  return near && reachesDoor(scene, tokenCenter(near, grid), wall) ? { wall, token: near } : "far";
+  const near = (await tokensOf(scene.id)).filter((tk) => (!tokenId || tk.id === tokenId) && tk.layer !== "gm" && controls(tk, t.userId, chars) && doorDistanceFt(tk, wall.points, grid) <= DOOR_REACH_FT + 0.01);
+  const token = near.slice(0, 20).find((tk) => reachesDoor(scene, tokenCenter(tk, grid), wall));
+  return token ? { wall, token } : "far";
 }
 const NO_DOOR = "That door isn't available.";
 const TOO_FAR = "Move next to the door first.";

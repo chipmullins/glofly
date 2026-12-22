@@ -56,10 +56,10 @@ import { fogOf, type SceneRow, type TokenRow, type Viewer } from "./view";
 // A scene without lighting (null) behaves as before 1.1. Game masters see everything.
 
 /** Pieces of a scene that only change when its map does. */
-type World = { built: BuiltMap; forPlayers: BuiltMap; doors: Map<string, KnownDoor>; sight: WallIndex; move: WallIndex; lamps: Lamp[]; key: string; grid: GridSettings; perFoot: number };
+type World = { built: BuiltMap; forPlayers: BuiltMap; shown: Map<string, BuiltWall>; doors: Map<string, KnownDoor>; sight: WallIndex; move: WallIndex; lamps: Lamp[]; key: string; grid: GridSettings; perFoot: number };
 
 /** Doors as players may know them: a closed secret one is a wall (or, over a picture, nothing). */
-type KnownDoor = { state: DoorState | "wall"; wall: BuiltWall; secret: boolean };
+type KnownDoor = { state: DoorState | "wall"; wall: BuiltWall; secret: boolean; playersOpen: boolean; spots: Point[] };
 const worlds = new Map<string, World>();
 function worldOf(scene: SceneRow, los: boolean): World {
   const key = createHash("sha256").update(JSON.stringify([scene.id, los, scene.built, scene.grid, scene.widthPx, scene.heightPx])).digest("base64url");
@@ -74,13 +74,14 @@ function worldOf(scene: SceneRow, los: boolean): World {
     const forPlayers = shownToPlayers(built);
     const shown = new Map(forPlayers.walls.map((x) => [x.id, x]));
     const hidden = (x: BuiltWall) => !!x.hidden || (!!x.layer && !!built.layers?.some((l) => l.id === x.layer && l.hidden));
+    const g = exploredGrid(scene.widthPx, scene.heightPx, grid);
     const doors: World["doors"] = new Map();
     for (const x of built.walls) {
       if (!x.door || hidden(x)) continue;
       const secret = x.door.secret === true;
-      doors.set(x.id, { state: secret && x.door.state !== "open" ? "wall" : x.door.state, wall: shown.get(x.id) ?? x, secret });
+      doors.set(x.id, { state: secret && x.door.state !== "open" ? "wall" : x.door.state, wall: shown.get(x.id) ?? x, secret, playersOpen: x.door.playersOpen === true, spots: doorSpots(x, g.cell) });
     }
-    w = { built, forPlayers, doors, sight, move: moveIndex(segments.move, scene.widthPx, scene.heightPx), lamps: builtLamps(lights, sight, perFoot), key, grid, perFoot };
+    w = { built, forPlayers, shown, doors, sight, move: moveIndex(segments.move, scene.widthPx, scene.heightPx), lamps: builtLamps(lights, sight, perFoot), key, grid, perFoot };
     if (worlds.size >= 32) worlds.delete(worlds.keys().next().value!);
     worlds.set(key, w);
   } else {
@@ -124,33 +125,72 @@ const litCache = new Kept<{ bright: Path[]; dim: Path[] }>(200_000);
 const forgotten = new Map<string, number>();
 
 /**
- * Everyone shares this server, so one table's sight work may take so much of its time: a few
- * seconds at once, then about a seventh. Past that the table's own updates wait (a normal one never
- * gets near it).
+ * Everyone shares this server, so sight may take so much of its time: for the tables one person made,
+ * a few seconds at once, then about a seventh; for all tables together, about a third. Past that a
+ * table's updates wait their turn, one at a time, and past a queue they're refused. When everyone
+ * together is over, tables that have hardly used any still go first. (A normal table never gets near.)
  */
 const BURST_MS = 4000;
 const SHARE = 0.15;
-const spent = new Map<string, { left: number; at: number }>();
-function bucketOf(campaignId: string): { left: number; at: number } {
+const SHARE_ALL = 0.35;
+const QUEUE = 60;
+type Bucket = { left: number; at: number };
+const spent = new Map<string, Bucket>();
+const everyone: Bucket = { left: BURST_MS, at: 0 };
+function fill(b: Bucket, share: number): Bucket {
   const now = performance.now();
-  let b = spent.get(campaignId);
-  if (!b) {
-    if (spent.size > 5000) spent.clear();
-    spent.set(campaignId, (b = { left: BURST_MS, at: now }));
-  }
-  b.left = Math.min(BURST_MS, b.left + (now - b.at) * SHARE);
+  b.left = Math.min(BURST_MS, b.left + (now - b.at) * share);
   b.at = now;
   return b;
 }
-async function myTurn(campaignId: string): Promise<void> {
-  for (let b = bucketOf(campaignId); b.left < 0; b = bucketOf(campaignId)) await new Promise((done) => setTimeout(done, Math.min(2000, 20 - b.left / SHARE)));
+function bucketOf(owner: string): Bucket {
+  let b = spent.get(owner);
+  if (!b) {
+    // Full ones are the same as new ones.
+    if (spent.size > 2000) for (const [k, x] of spent) if (fill(x, SHARE).left >= BURST_MS) spent.delete(k);
+    spent.set(owner, (b = { left: BURST_MS, at: performance.now() }));
+  }
+  return fill(b, SHARE);
 }
-function timed<T>(campaignId: string, work: () => T): T {
+const ownerOf = (c: CampaignRow): string => c.createdBy ?? c.id;
+const mayGo = (owner: string): boolean => {
+  const own = bucketOf(owner).left;
+  return own > 0 && (fill(everyone, SHARE_ALL).left > 0 || own > BURST_MS * 0.75);
+};
+const lines = new Map<string, { waiting: number; last: Promise<unknown> }>();
+class TooBusy extends Error {
+  readonly status = 429;
+}
+/** Runs one pass of sight work; tables that used a lot lately queue up. */
+async function inTurn<T>(owner: string, work: () => Promise<T>): Promise<T> {
+  let line = lines.get(owner);
+  if (!line && bucketOf(owner).left > BURST_MS / 2 && mayGo(owner)) return work();
+  if (!line) lines.set(owner, (line = { waiting: 0, last: Promise.resolve() }));
+  if (line.waiting >= QUEUE) throw new TooBusy("This table's map is too much for now. Try again in a moment.");
+  line.waiting++;
+  const mine = line.last.then(async () => {
+    while (!mayGo(owner)) await new Promise((done) => setTimeout(done, 50));
+    return work();
+  });
+  line.last = mine.catch(() => undefined);
+  try {
+    return await mine;
+  } finally {
+    if (--line.waiting === 0) lines.delete(owner);
+  }
+}
+let timing = false;
+function timed<T>(owner: string, work: () => T): T {
+  if (timing) return work();
+  timing = true;
   const from = performance.now();
   try {
     return work();
   } finally {
-    bucketOf(campaignId).left -= performance.now() - from;
+    timing = false;
+    const took = performance.now() - from;
+    bucketOf(owner).left -= took;
+    fill(everyone, SHARE_ALL).left -= took;
   }
 }
 
@@ -159,6 +199,8 @@ type Memory = { grid: string; bits: Uint8Array; doors: Record<string, string> };
 const memories = new Map<string, Memory>();
 const memoryKey = (sceneId: string, userId: string) => `${sceneId}:${userId}`;
 
+/** Creatures one player looks through at most. */
+const EYES = 24;
 type Sees = { eyes: Eyes[]; eyeKey: string; key: string; bits: Uint8Array; doors: Record<string, string> };
 
 export type SceneVision = {
@@ -236,21 +278,32 @@ function turned(o: { x: number; y: number; w: number; h: number; rotation: numbe
  * their map, and a secret one stays a wall (or nothing, over a picture) until they see it open.
  */
 function knownDoor(d: KnownDoor, last: string | undefined, bits: Uint8Array, g: ExploredGrid): BuiltWall[] {
-  if (!besideWall(d.wall, g.cell / 2).some((p) => exploredAt(bits, g, p))) return [];
+  if (!d.spots.some((p) => exploredAt(bits, g, p))) return [];
   const state = last ?? (d.secret ? "wall" : "closed");
   const { door: _d, ...plain } = d.wall;
   if (state === "wall") return d.wall.line ? [] : [plain];
-  return [{ ...plain, door: { state: state as DoorState, ...(d.wall.door?.playersOpen ? { playersOpen: true as const } : {}) } }];
+  return [{ ...plain, door: { state: state as DoorState, ...(d.playersOpen ? { playersOpen: true as const } : {}) } }];
+}
+
+/** A few of the spots beside a door, spread along it. */
+function doorSpots(w: Pick<BuiltWall, "points">, cell: number): Point[] {
+  const all = besideWall(w, cell / 2);
+  // In pairs: both sides of the same spot.
+  const every = Math.max(1, Math.ceil(all.length / 24));
+  return all.filter((_, i) => (i >> 1) % every === 0);
 }
 
 function builtSeen(world: World, bits: Uint8Array, g: ExploredGrid, doors: Record<string, string>): BuiltMap {
   const b = world.forPlayers;
   return {
     floors: b.floors.filter((f) => areaExplored(f.points, bits, g)),
-    walls: b.walls
-      .filter((w) => besideWall(w, g.cell / 2).some((p) => exploredAt(bits, g, p)))
-      .filter((w) => !world.doors.has(w.id))
-      .concat([...world.doors.values()].flatMap((d) => knownDoor(d, doors[d.wall.id], bits, g))),
+    // In the map's own order: a door's place in the list mustn't tell it from a wall.
+    walls: world.built.walls.flatMap((x) => {
+      const door = world.doors.get(x.id);
+      if (door) return knownDoor(door, doors[x.id], bits, g);
+      const w = world.shown.get(x.id);
+      return w && besideWall(w, g.cell / 2).some((p) => exploredAt(bits, g, p)) ? [w] : [];
+    }),
     objects: b.objects.filter((o) => areaExplored(turned(o), bits, g)),
     notes: [],
     ...(b.terrain?.length ? { terrain: b.terrain.filter((t) => areaExplored(t.points, bits, g)) } : {}),
@@ -359,10 +412,14 @@ async function loadEyes(scene: SceneRow): Promise<Loaded> {
  * doors in sight. `peek`: only look (a game master's "See as" must not explore for the player).
  */
 export async function visionOf(campaign: CampaignRow, scene: SceneRow, viewers: readonly Viewer[], opts: { peek?: boolean } = {}): Promise<SceneVision> {
+  return normalizeLighting(scene.lighting) ? inTurn(ownerOf(campaign), () => workOut(campaign, scene, viewers, opts)) : workOut(campaign, scene, viewers, opts);
+}
+
+async function workOut(campaign: CampaignRow, scene: SceneRow, viewers: readonly Viewer[], opts: { peek?: boolean }): Promise<SceneVision> {
+  const owner = ownerOf(campaign);
   const lighting = normalizeLighting(scene.lighting);
   if (!lighting) return { ...OPEN, sceneId: scene.id, built: () => shownToPlayers(normalizeBuilt(scene.built)) };
-  await myTurn(campaign.id);
-  const world = timed(campaign.id, () => worldOf(scene, lighting.los));
+  const world = timed(owner, () => worldOf(scene, lighting.los));
   const g = exploredGrid(scene.widthPx, scene.heightPx, world.grid);
   const gridKey = [g.cell, g.cols, g.rows, g.offsetX, g.offsetY].join(":");
   const players = viewers.filter((v) => !v.gm);
@@ -371,6 +428,8 @@ export async function visionOf(campaign: CampaignRow, scene: SceneRow, viewers: 
   const seen = new Map<string, Sees>();
   let lamps = world.lamps;
   let lampKey = "";
+  /** Something was cut short only because this pass had much to do: nothing of it is kept. */
+  let short = false;
   const views = new Map<string, SceneVisionView>();
   if (players.length) {
     const { tokens, people } = await loadEyes(scene);
@@ -386,8 +445,9 @@ export async function visionOf(campaign: CampaignRow, scene: SceneRow, viewers: 
         const key = `${world.key}|${at}|${l.bright}|${l.dim}|${l.color}`;
         let made = lampCache.get(key);
         if (!made) {
-          made = timed(campaign.id, () => lamp(t.id, at, l.bright, l.dim, l.color, world.sight, world.perFoot, work));
+          made = timed(owner, () => lamp(t.id, at, l.bright, l.dim, l.color, world.sight, world.perFoot, work));
           if (work.left > 0) lampCache.set(key, made, made.sight.points.length + 20);
+          else short = true;
         }
         return made;
       });
@@ -408,9 +468,10 @@ export async function visionOf(campaign: CampaignRow, scene: SceneRow, viewers: 
         // Everyone's new sight together may take so much; past it, the rest see nothing this time.
         const w = { left: Math.min(EYE_WORK, eyeWork.left) };
         const had = w.left;
-        made = timed(campaign.id, () => eyesAt(at, senses, blinded, world.sight, world.perFoot, w));
+        made = timed(owner, () => eyesAt(at, senses, blinded, world.sight, world.perFoot, w));
         eyeWork.left -= had - Math.max(0, w.left);
         if (w.left > 0 || had === EYE_WORK) eyeCache.set(key, made, made.sight.points.length + 20);
+        else short = true;
       }
       return [key, made];
     };
@@ -429,7 +490,8 @@ export async function visionOf(campaign: CampaignRow, scene: SceneRow, viewers: 
       const mine = awake.filter((t) => playedBy(t, p.userId));
       // Someone without a token here (watching, or their character fell) follows the party.
       const from = party || !mine.length ? awake.filter((t) => isParty(t) || playedBy(t, p.userId)) : mine;
-      const pairs = from.map(eyesOf);
+      // (Their own first; past this many, the rest add nothing.)
+      const pairs = [...from].sort((a, b) => Number(playedBy(b, p.userId)) - Number(playedBy(a, p.userId))).slice(0, EYES).map(eyesOf);
       const eyes = pairs.map(([, e]) => e);
       const known = memories.get(memoryKey(scene.id, p.userId));
       const usable = known && known.grid === gridKey && known.bits.length === exploredBytes(g);
@@ -437,14 +499,16 @@ export async function visionOf(campaign: CampaignRow, scene: SceneRow, viewers: 
       let memory = usable ? known : fresh();
       if (opts.peek) memory = { ...memory, bits: memory.bits.slice(), doors: { ...memory.doors } };
       const now = lighting.remember ? memory.bits : new Uint8Array(exploredBytes(g));
-      let changed = timed(campaign.id, () => markSeen(now, g, eyes, lighting.mode, lamps));
+      let changed = timed(owner, () => markSeen(now, g, eyes, lighting.mode, lamps));
       const doors = lighting.remember ? memory.doors : {};
-      for (const { wall: w, state } of world.doors.values()) {
-        if ((doors[w.id] ?? (state === "wall" ? "wall" : undefined)) === state) continue;
-        if (!besideWall(w, g.cell / 2).some((q) => pointSeen(q, eyes, lighting.mode, lamps) !== null)) continue;
-        doors[w.id] = state;
-        changed = true;
-      }
+      timed(owner, () => {
+        for (const { wall: w, state, spots } of world.doors.values()) {
+          if ((doors[w.id] ?? (state === "wall" ? "wall" : undefined)) === state) continue;
+          if (!spots.some((q) => pointSeen(q, eyes, lighting.mode, lamps) !== null)) continue;
+          doors[w.id] = state;
+          changed = true;
+        }
+      });
       if (lighting.remember && !opts.peek && (forgotten.get(scene.id) ?? 0) === since) {
         if (!usable) memories.set(memoryKey(scene.id, p.userId), memory);
         if (changed) await saveMemory(scene.id, p.userId, memory);
@@ -460,14 +524,17 @@ export async function visionOf(campaign: CampaignRow, scene: SceneRow, viewers: 
   const light = (): { bright: Path[]; dim: Path[] } => {
     const key = `${world.key}|${lampKey}`;
     let l = litCache.get(key);
-    if (!l) litCache.set(key, (l = litBy(lamps)), corners(l.bright) + corners(l.dim) + 20);
+    if (!l) {
+      l = litBy(lamps);
+      if (!short) litCache.set(key, l, corners(l.bright) + corners(l.dim) + 20);
+    }
     return l;
   };
   const shapesOf = (s: Sees): SceneVisionView["shapes"] => {
     let shapes = shapeCache.get(s.eyeKey);
     if (!shapes) {
-      shapes = timed(campaign.id, () => shapesFor(s.eyes, lighting.mode, light));
-      shapeCache.set(s.eyeKey, shapes, [shapes.bright, shapes.dim, shapes.dark].flat().reduce((n, p) => n + p.length, 20));
+      shapes = timed(owner, () => shapesFor(s.eyes, lighting.mode, light));
+      if (!short) shapeCache.set(s.eyeKey, shapes, [shapes.bright, shapes.dim, shapes.dark].flat().reduce((n, p) => n + p.length, 20));
     }
     return shapes;
   };
@@ -479,14 +546,14 @@ export async function visionOf(campaign: CampaignRow, scene: SceneRow, viewers: 
     seesToken(t, v) {
       if (v.gm) return true;
       const s = seen.get(v.userId);
-      return !!s && boxSeen(t.x, t.y, t.w * world.grid.size, t.h * world.grid.size, s.eyes, lighting.mode, lamps);
+      return !!s && timed(owner, () => boxSeen(t.x, t.y, t.w * world.grid.size, t.h * world.grid.size, s.eyes, lighting.mode, lamps));
     },
     built(v) {
       const s = seen.get(v.userId);
       // Not worked out for this person: nothing, never everything.
       if (!s) return nothing;
       let b = maps.get(v.userId);
-      if (!b) maps.set(v.userId, (b = builtSeen(world, s.bits, g, s.doors)));
+      if (!b) maps.set(v.userId, (b = timed(owner, () => builtSeen(world, s.bits, g, s.doors))));
       return b;
     },
     view(v) {
@@ -494,12 +561,12 @@ export async function visionOf(campaign: CampaignRow, scene: SceneRow, viewers: 
       if (!s) return null;
       let out = views.get(v.userId);
       if (!out) {
-        out = {
+        out = timed(owner, () => ({
           sceneId: scene.id,
           shapes: shapesOf(s),
           explored: { cell: g.cell, offsetX: g.offsetX, offsetY: g.offsetY, runs: exploredRuns(s.bits, g) },
           glows: lighting.mode === "daylight" ? [] : lamps.filter((l) => !isFogged(fog, l.at) && pointSeen(l.at, s.eyes, lighting.mode, lamps) !== null).map((l) => ({ x: l.at[0], y: l.at[1], radius: l.dim, color: l.color, flicker: world.built.lights?.some((x) => x.id === l.id && x.flicker) ?? false })),
-        };
+        }));
         views.set(v.userId, out);
       }
       return out;
@@ -515,7 +582,7 @@ export async function visionOf(campaign: CampaignRow, scene: SceneRow, viewers: 
     seesWall(w, v) {
       if (v.gm) return true;
       const s = seen.get(v.userId);
-      return !!s && besideWall(w, g.cell / 2).some((q) => pointSeen(q, s.eyes, lighting.mode, lamps) !== null);
+      return !!s && timed(owner, () => (world.doors.get(w.id)?.spots ?? doorSpots(w, g.cell)).some((q) => pointSeen(q, s.eyes, lighting.mode, lamps) !== null));
     },
   };
 }
@@ -543,28 +610,44 @@ export async function forgetExplored(sceneId: string): Promise<void> {
 
 /**
  * May a player's token go this way? Walls and closed doors stop it, and so does leaving the map
- * (which would go round every wall). The answer must not tell what's out of sight: a way through
- * parts of the map they haven't seen has to really lead somewhere, not out and back. Scenes without
+ * (which would go round every wall). The answer must not tell what's out of sight, so the way there
+ * is checked first by what the player already knows: once it goes into parts they haven't seen it
+ * can't come back out, and it can't wander far from where it ends up ("roundabout"). Scenes without
  * lighting never stop a move.
  */
-export async function playerMoveBlocked(campaign: CampaignRow, scene: SceneRow, v: Viewer, points: readonly Point[]): Promise<boolean> {
+export async function playerMoveBlocked(campaign: CampaignRow, scene: SceneRow, v: Viewer, points: readonly Point[]): Promise<"blocked" | "roundabout" | null> {
   const lighting = normalizeLighting(scene.lighting);
-  if (!lighting) return false;
-  if (points.some(([x, y]) => x < 0 || y < 0 || x > scene.widthPx || y > scene.heightPx)) return true;
-  const world = worldOf(scene, lighting.los);
+  if (!lighting) return null;
+  // (Where it stands doesn't count: the game master may have put it past the edge.)
+  if (points.slice(1).some(([x, y]) => x < 0 || y < 0 || x > scene.widthPx || y > scene.heightPx)) return "blocked";
   const vision = await visionOf(campaign, scene, [v]);
-  const step = Math.max(world.grid.size / 2, Math.max(scene.widthPx, scene.heightPx) / 500);
-  const direct = Math.hypot(points.at(-1)![0] - points[0][0], points.at(-1)![1] - points[0][1]);
-  let unknown = 0;
-  for (let i = 1; i < points.length; i++) {
-    const [ax, ay] = points[i - 1];
-    const [bx, by] = points[i];
-    const len = Math.hypot(bx - ax, by - ay);
-    const n = Math.max(1, Math.ceil(len / step));
-    for (let k = 0; k < n; k++) if (!vision.knows([ax + ((bx - ax) * (k + 0.5)) / n, ay + ((by - ay) * (k + 0.5)) / n], v)) unknown += len / n;
-    if (unknown > direct * 1.5 + world.grid.size) return true;
-  }
-  return pathBlocked(world.move, points);
+  return timed(ownerOf(campaign), () => {
+    const world = worldOf(scene, lighting.los);
+    const cell = world.grid.size;
+    const step = Math.max(cell / 2, Math.max(scene.widthPx, scene.heightPx) / 500);
+    const direct = Math.hypot(points.at(-1)![0] - points[0][0], points.at(-1)![1] - points[0][1]);
+    let total = 0;
+    for (let i = 1; i < points.length; i++) total += Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
+    if (total > direct * 3 + cell * 10) return "roundabout";
+    // Where the way last left what they know, and how far it goes from there.
+    let left: Point | null = null;
+    let unknown = 0;
+    for (let i = 1; i < points.length; i++) {
+      const [ax, ay] = points[i - 1];
+      const [bx, by] = points[i];
+      const len = Math.hypot(bx - ax, by - ay);
+      const n = Math.max(1, Math.ceil(len / step));
+      for (let k = 1; k <= n; k++) {
+        const p: Point = [ax + ((bx - ax) * k) / n, ay + ((by - ay) * k) / n];
+        if (!vision.knows(p, v)) {
+          left ??= p;
+          unknown += len / n;
+        } else if (left) return "roundabout";
+      }
+    }
+    if (left && unknown > Math.hypot(points.at(-1)![0] - left[0], points.at(-1)![1] - left[1]) * 1.5 + cell * 2) return "roundabout";
+    return pathBlocked(world.move, points) ? "blocked" : null;
+  });
 }
 
 /** Can someone standing there reach this door (nothing else in between)? */

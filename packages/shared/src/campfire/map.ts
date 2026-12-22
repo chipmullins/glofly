@@ -282,6 +282,21 @@ export function normalizeGrid(raw: unknown): GridSettings {
 }
 
 /** The map builder's data, cleaned up (at most 2,000 pieces in all). Null if it isn't usable. */
+/** Why a map's walls don't fit (null: they do). Saving it anyway would leave holes in the walls. */
+export function tooManyWalls(x: unknown): string | null {
+  const walls = (x as { walls?: unknown } | null)?.walls
+  if (!Array.isArray(walls)) return null
+  let segments = 0
+  let doors = 0
+  for (const w of walls) {
+    const p = (w as { points?: unknown } | null)?.points
+    if (Array.isArray(p)) segments += Math.max(0, p.length - 1)
+    if ((w as { door?: unknown } | null)?.door) doors++
+  }
+  if (walls.length > CAMPFIRE_LIMITS.wallPieces || segments > CAMPFIRE_LIMITS.wallSegments) return `A map can have up to ${CAMPFIRE_LIMITS.wallPieces.toLocaleString('en-US')} walls (${CAMPFIRE_LIMITS.wallSegments.toLocaleString('en-US')} straight pieces). This one has more.`
+  return doors > CAMPFIRE_LIMITS.doors ? `A map can have up to ${CAMPFIRE_LIMITS.doors.toLocaleString('en-US')} doors.` : null
+}
+
 export function normalizeBuilt(raw: unknown): BuiltMap {
   const o = obj(raw)
   let room: number = CAMPFIRE_LIMITS.builtPieces

@@ -461,12 +461,14 @@ wanted in one go"): copy them into `docs/design/campfire/` before building. Size
 ### As built (Dec 22, 2026)
 - **Sight changes when a token is dropped**, not 10 times a second while it's dragged: otherwise a player could drag into
   a dark room, look, and cancel. A player without a token on the map sees what the party sees.
-- **Limits:** 5,000 wall pieces and 8,000 straight wall segments a scene, 200 lights. Each sight and lamp has a work limit
-  (`EYE_WORK`, `LAMP_WORK`, `LAMPS_WORK` in `vision.ts`); past it the rest stays unseen, never the other way round. What
-  apps draw may be simplified on heavy maps; what's sent or not is always exact. One table gets about a seventh of the
-  server's time after a 4-second burst (`myTurn` in the server's `vision.ts`).
+- **Limits:** 5,000 walls, 8,000 straight wall pieces, 1,000 doors and 200 lights a scene; more walls or doors are refused,
+  not dropped. Each sight and lamp has a work limit (`EYE_WORK`, `LAMP_WORK`, `LAMPS_WORK` in `vision.ts`); past it the
+  rest stays unseen. A player looks through 24 creatures at most. What apps draw may be simplified on heavy maps; what's
+  sent or not is always exact. The tables one person made get about a seventh of the server's time after a 4-second burst,
+  all tables together about a third (`inTurn` in the server's `vision.ts`); past that they queue, then get a 429.
 - **Moves** (`playerMoveBlocked`): players can't leave the map, a move back to where the token stands is never checked
-  against walls, and a way through unseen parts has to lead somewhere. The answers can't be used to map the walls.
+  against walls, a way that enters unseen parts can't come back out, and no way may wander far from where it ends. The
+  answers can't be used to map the walls.
 - **Doors** look the way the player last saw them. A secret one stays a wall until they see it open. Using a door needs a
   clear line from that token to it.
 - **Built pieces added to a place a player has explored** reach them at once. Hide the piece first to surprise them.

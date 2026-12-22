@@ -10,6 +10,7 @@ import {
   isColor,
   isMapTheme,
   normalizeBuilt,
+  tooManyWalls,
   carryHidden,
   carryLighting,
   LIGHTING_DEFAULT,
@@ -356,6 +357,8 @@ coreRouter.post("/campaigns/:id/scenes", changeLimiter, async (req, res) => {
   const parsed = sceneInput.extend({ name: cleanText(CAMPFIRE_LIMITS.sceneName, "The name") }).safeParse(req.body);
   if (!parsed.success) return bad(res, firstIssue(parsed.error));
   const d = parsed.data;
+  const tooMany = tooManyWalls(d.built);
+  if (tooMany) return bad(res, tooMany, 413, "too_large");
   if (!(await fileOfKind(t.campaign.id, d.backgroundFileId, "map"))) return bad(res, "Upload that map to this campaign first.");
   if (!(await trackIn(t.campaign.id, d.musicTrackId))) return bad(res, "That track isn't in this campaign.");
   const row = await db.transaction(async (tx) => {
@@ -431,6 +434,8 @@ coreRouter.patch("/scenes/:id", changeLimiter, (req, res, next) => (req.body?.bu
   const parsed = sceneInput.safeParse(req.body);
   if (!parsed.success) return bad(res, firstIssue(parsed.error));
   const d = parsed.data;
+  const tooMany = tooManyWalls(d.built);
+  if (tooMany) return bad(res, tooMany, 413, "too_large");
   if (!(await fileOfKind(t.campaign.id, d.backgroundFileId, "map"))) return bad(res, "Upload that map to this campaign first.");
   if (!(await trackIn(t.campaign.id, d.musicTrackId))) return bad(res, "That track isn't in this campaign.");
   const [row] = await db
@@ -699,7 +704,8 @@ coreRouter.patch("/tokens/:id", changeLimiter, async (req, res) => {
   // Walls and closed doors stop players (apps send the way the token was dragged as its path).
   if (moving && !stays && !t.gm) {
     const middle = (p: { x: number; y: number }) => tokenCenter({ x: p.x, y: p.y, w: token.w, h: token.h }, normalizeGrid(scene.grid));
-    if (await playerMoveBlocked(t.campaign, scene, t, [middle(token), ...way, middle(to)])) return bad(res, "Something's in the way. Go around it.", 403, "blocked");
+    const stop = await playerMoveBlocked(t.campaign, scene, t, [middle(token), ...way, middle(to)]);
+    if (stop) return bad(res, stop === "blocked" ? "Something's in the way. Go around it." : "That's a long way round. Move there in shorter steps.", 403, "blocked");
   }
   // Timers only for conditions the token has.
   if (d.conditionTimers || d.conditions) {

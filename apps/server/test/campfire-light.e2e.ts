@@ -420,6 +420,7 @@ test("initiative rolled for a creature out of sight is only the GM's", { skip },
   const a = await listen(p1);
   await here(p1);
   await call(`/campfire/campaigns/${cid}/combat`, { method: "POST", token: gm.token, body: { op: "start", tokenIds: [tLyra, gob] } });
+  await call(`/campfire/tokens/${gob}`, { method: "PATCH", token: gm.token, body: { controlledBy: [gm.id] } });
   await call(`/campfire/campaigns/${cid}/combat`, { method: "POST", token: gm.token, body: { op: "rollAll" } });
   await wait();
   assert.ok(!JSON.stringify(a.events).includes("Skulk"));
@@ -455,8 +456,45 @@ test("a door on the other side of a wall is out of reach", { skip }, async () =>
   await move(gm, tWren, at(1, 9));
 });
 
-test("a map with more walls than fit is cut to size, and stays quick for everyone else", { skip }, async () => {
-  const wild = Array.from({ length: 400 }, (_, i) => ({ id: `z${i}`, line: true, points: Array.from({ length: 200 }, (_, k) => [(i * 37 + k * 7) % 1400, (i * 53 + ((k * 13) % 90)) % 700]) }));
+test("a secret door's place in the list doesn't tell; closing it unseen changes nothing", { skip }, async () => {
+  const ids = async () => (await table(p1)).scene.built.walls.map((w: any) => w.id);
+  await patchScene({ built: map(), lighting: { mode: "daylight", los: true, remember: true } });
+  await move(gm, tLyra, at(8, 5));
+  const order = walls().map((w) => w.id);
+  const got = await ids();
+  assert.ok(got.includes("sec") && got.includes("door"));
+  assert.deepEqual(got, order.filter((x) => got.includes(x)));
+  await door(gm, "sec", "open");
+  const sec = async () => (await table(p1)).scene.built.walls.find((w: any) => w.id === "sec");
+  const before = await sec();
+  await patchScene({ built: map({ walls: [...walls().map((w: any) => (w.id === "sec" ? { ...w, door: { ...w.door, state: "open" } } : w)), { id: "room", points: [pt(3, 0), pt(3, 10)] }] }) });
+  await move(gm, tLyra, at(1, 2));
+  await door(gm, "sec", "closed");
+  assert.deepEqual(await sec(), before);
+  await patchScene({ built: map() });
+});
+
+test("a door never seen can't be asked about on the way past; a token past the edge can come back", { skip }, async () => {
+  await call(`/campfire/scenes/${sceneId}/forget`, { method: "POST", token: gm.token });
+  const nook = (state: string) => [...walls(), { id: "k1", points: [pt(4, 3), pt(9, 3)] }, { id: "k2", points: [pt(6, 3), pt(6, 0)], door: { state } }, { id: "k3", points: [pt(4, 3), pt(4, 0)] }];
+  const past = async (state: string) => {
+    await patchScene({ built: map({ walls: nook(state) }) });
+    await move(gm, tLyra, at(1, 5));
+    return (await move(p1, tLyra, at(9, 5), [pt(3, 2), pt(5, 1), pt(7, 1), pt(9.5, 2)])).status;
+  };
+  assert.equal(await past("open"), await past("closed"));
+  await patchScene({ built: map() });
+  await move(gm, tLyra, { x: -60, y: 5 * CELL });
+  assert.equal((await move(p1, tLyra, at(1, 5))).status, 200);
+  await move(gm, tLyra, at(8, 4));
+});
+
+test("too many walls or doors are refused; heavy maps stay quick for everyone else", { skip }, async () => {
+  const line = (n: number, i: number) => Array.from({ length: n }, (_, k) => [(i * 37 + k * 7) % 1400, (i * 53 + ((k * 13) % 90)) % 700]);
+  const built = (w: unknown[], lights: unknown[] = []) => ({ floors: [], objects: [], notes: [], walls: w, lights });
+  const save = (b: unknown) => call(`/campfire/scenes/${sceneId}`, { method: "PATCH", token: gm.token, body: { built: b, lighting: { mode: "dark", los: true, remember: true } } });
+  assert.equal((await save(built(Array.from({ length: 41 }, (_, i) => ({ id: `z${i}`, points: line(200, i) }))))).status, 413);
+  assert.equal((await save(built(Array.from({ length: 1001 }, (_, i) => ({ id: `z${i}`, points: line(2, i), door: { state: "closed" } }))))).status, 413);
   const lights = Array.from({ length: 200 }, (_, i) => ({ id: `y${i}`, x: (i * 97) % 1400, y: (i * 61) % 700, bright: 300, dim: 600, color: "#ffb347", flicker: false, on: true }));
   let worst = 0;
   let on = true;
@@ -468,18 +506,17 @@ test("a map with more walls than fit is cut to size, and stays quick for everyon
       await wait(20);
     }
   })();
-  const out = await patchScene({ built: { floors: [], objects: [], notes: [], walls: wild, lights }, lighting: { mode: "dark", los: true, remember: true } });
-  await table(p1);
+  const heavy = await save(built([...Array.from({ length: 35 }, (_, i) => ({ id: `z${i}`, points: line(200, i), line: true })), ...Array.from({ length: 900 }, (_, i) => ({ id: `d${i}`, points: line(2, i), door: { state: "closed" } }))], lights));
+  assert.equal(heavy.status, 200, JSON.stringify(heavy.json).slice(0, 200));
+  await Promise.all(Array.from({ length: 30 }, () => table(p1)));
   on = false;
   await watch;
-  const pieces = out.built.walls.reduce((n: number, w: any) => n + w.points.length - 1, 0);
-  assert.ok(pieces <= 8000, String(pieces));
   assert.ok(worst < 2500, `someone else waited ${worst | 0} ms`);
   await patchScene({ built: map(), lighting: { mode: "daylight", los: true, remember: true } });
 });
 
 test("a big imported map (5,000 walls) saves and loads", { skip }, async () => {
-  const many = Array.from({ length: 5200 }, (_, i) => ({ id: `m${i}`, line: true, points: [[(i % 100) * 14, Math.floor(i / 100) * 13], [(i % 100) * 14 + 7, Math.floor(i / 100) * 13]] }));
+  const many = Array.from({ length: 5000 }, (_, i) => ({ id: `m${i}`, line: true, points: [[(i % 100) * 14, Math.floor(i / 100) * 13], [(i % 100) * 14 + 7, Math.floor(i / 100) * 13]] }));
   const out = await patchScene({ built: { floors: [], walls: many, objects: [], notes: [] } });
   assert.equal(out.built.walls.length, 5000);
   const t0 = Date.now();

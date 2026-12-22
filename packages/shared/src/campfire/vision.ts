@@ -201,7 +201,7 @@ export function pathBlocked(ix: WallIndex, points: readonly Point[]): boolean {
 // ───────────── Sight ─────────────
 
 /** What can be seen from a spot: a star-shaped polygon, its corners in order of angle. */
-export type Sight = { origin: Point; radius: number; points: Point[]; angles: Float64Array }
+export type Sight = { origin: Point; radius: number; points: Point[]; angles: Float64Array; /** Ran out of work: less is seen than there is */ cut?: true }
 
 /** How far a ray goes before a wall (or `max`). */
 function castRay(ix: WallIndex, ox: number, oy: number, dx: number, dy: number, max: number, work: Work): number {
@@ -259,7 +259,7 @@ const ROUND = 72
 
 /** The visibility polygon from a spot, up to `radius` px (Infinity: to the map's edge). */
 export function visibility(origin: Point, ix: WallIndex, radius = Infinity, work: Work = { left: EYE_WORK }): Sight {
-  if (work.left <= 0) return { origin, radius, points: [], angles: new Float64Array(0) }
+  if (work.left <= 0) return { origin, radius, points: [], angles: new Float64Array(0), cut: true }
   const [ox, oy] = origin
   const max = Math.min(radius, Math.hypot(ix.width, ix.height) + 4 * MARGIN)
   const angles: number[] = []
@@ -322,7 +322,7 @@ export function visibility(origin: Point, ix: WallIndex, radius = Infinity, work
     points.push([ox + dx * d, oy + dy * d])
     kept.push(a)
   }
-  return { origin, radius, points, angles: Float64Array.from(kept) }
+  return { origin, radius, points, angles: Float64Array.from(kept), ...(work.left <= 0 ? { cut: true as const } : {}) }
 }
 
 /** Is this point inside a sight polygon? (Found by its angle: a few steps, however many corners.) */
@@ -343,6 +343,8 @@ export function sees(sight: Sight, p: Point): boolean {
   }
   const A = sight.points[(lo - 1 + n) % n]
   const B = sight.points[lo % n]
+  // A corner at the origin itself: sight was cut short there (out of work), so nothing is seen.
+  if ((A[0] === ox && A[1] === oy) || (B[0] === ox && B[1] === oy)) return false
   // On the origin's side of the edge A→B (corners run in order of growing angle).
   return (B[0] - A[0]) * (p[1] - A[1]) - (B[1] - A[1]) * (p[0] - A[0]) >= -1e-6
 }

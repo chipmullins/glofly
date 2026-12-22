@@ -209,3 +209,26 @@ test('a door drawn on a wall cuts the wall, whichever way either was drawn', () 
   const corner = s.cutWalls([{ id: 'r', points: [[0, 0], [200, 0], [200, 200]] }], [200, 50], [200, 100], id)
   assert.deepEqual(corner.map((w) => w.points), [[[0, 0], [200, 0], [200, 50]], [[200, 100], [200, 200]]])
 })
+
+test('sight that runs out of work never shows more than full sight', () => {
+  const walls = Array.from({ length: 400 }, (_, i) => ({ id: `w${i}`, points: [[(i * 137) % 990, (i * 71) % 990], [((i * 137) % 990) + 25, ((i * 71) % 990) + 9]] }))
+  const ix = s.sightIndex(s.wallSegments({ walls }).sight, 1000, 1000)
+  for (const radius of [Infinity, 400]) {
+    const all = { left: 1e9 }
+    const full = s.visibility([503, 497], ix, radius, all)
+    const used = 1e9 - all.left
+    let partly = 0
+    for (const share of [0, 0.3, 0.5, 0.7, 0.85, 0.95]) {
+      const left = Math.floor(used * share)
+      const cut = s.visibility([503, 497], ix, radius, { left })
+      let n = 0
+      for (let x = 5; x < 1000; x += 13) for (let y = 5; y < 1000; y += 13) {
+        if (!s.sees(cut, [x, y])) continue
+        n++
+        assert.ok(s.sees(full, [x, y]), `${x},${y} with ${left}`)
+      }
+      if (cut.cut && n) partly++
+    }
+    assert.ok(partly > 0, 'some were cut part way')
+  }
+})
