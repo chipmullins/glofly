@@ -58,6 +58,8 @@ export function eventText(
       return event.removed ? `${actor} removed the group photo` : `${actor} changed the group photo`
     case 'watch':
       return `${actor} started watching “${event.title}” together`
+    case 'listen':
+      return `${actor} started listening to “${event.title}” together`
     case 'callAdd': {
       const added = listNames(event.userIds.map(who), 4)
       return event.movedTo

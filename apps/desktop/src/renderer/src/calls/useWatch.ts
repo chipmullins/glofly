@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   ServerClock,
+  type QueueChange,
   type WatchControl,
   type WatchState,
   type WatchUpdate
@@ -18,6 +19,9 @@ export type WatchValue = {
   /** Asked the server at least once */
   loaded: boolean
   start: (link: string, control: WatchControl) => Promise<ApiResult<WatchUpdate>>
+  /** Listen together: adds a song (the first one starts the music) */
+  addSong: (link: string) => Promise<ApiResult<WatchUpdate>>
+  queue: (change: QueueChange) => void
   control: (action: WatchControlAction, to?: number) => void
   setControl: (control: WatchControl) => void
   stop: () => void
@@ -119,11 +123,25 @@ export function useWatch(callId: string | null, onProblem: (message: string) => 
     [take]
   )
 
+  const addSong = useCallback(
+    async (link: string) => {
+      const id = callRef.current
+      if (!id) return { ok: false as const, error: 'invalid' as const, message: 'Not in a call.' }
+      const sentAt = Date.now()
+      const r = await window.glofly.watch.addSong(id, link)
+      if (r.ok) take(r.data, sentAt)
+      return r
+    },
+    [take]
+  )
+
   return {
     watch,
     clock,
     loaded,
     start,
+    addSong,
+    queue: (change) => void run((id) => window.glofly.watch.queue(id, change)),
     control: (action, to) => void run((id) => window.glofly.watch.control(id, action, to)),
     setControl: (control) => void run((id) => window.glofly.watch.settings(id, control)),
     stop: () => void run((id) => window.glofly.watch.stop(id)),

@@ -368,6 +368,8 @@ export type ChatEvent =
   | { type: 'photo'; removed: boolean }
   /** Someone started watching a video together in the call (Watch Together) */
   | { type: 'watch'; videoId: string; title: string }
+  /** 1.1 Someone started Listen together in the call */
+  | { type: 'listen'; title: string }
   /**
    * Someone added people to a call (Add people). `names`: their first names then, for
    * older apps' plain text. `movedTo`: in a 1-on-1 chat, the new group the call moved to.

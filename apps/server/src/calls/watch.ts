@@ -3,7 +3,11 @@ import { and, eq, isNotNull, isNull } from "drizzle-orm";
 import {
   canControlWatch,
   defaultWatchTitle,
+  LISTEN_QUEUE_MAX,
+  type ListenTrack,
+  type QueueChange,
   WATCH_KICK_FEATURE,
+  WATCH_LISTEN_FEATURE,
   WATCH_SITES_FEATURE,
   type WatchSite,
   watchEnded,
@@ -39,7 +43,8 @@ const watching = new Map<string, Entry>();
  * Which apps can show a site: YouTube every app (0), Twitch/Vimeo/Dailymotion 0.7.1+ (1, the
  * watchSites feature, ?sites=1), Kick 0.9.3+ (2, watchKick, ?sites=2). Others hear "nothing's on".
  */
-export const siteLevel = (site: WatchSite | undefined): number => (!site || site === "youtube" ? 0 : site === "kick" ? 2 : 1);
+export const siteLevel = (site: WatchSite | undefined): number => (!site || site === "youtube" ? 0 : site === "soundcloud" ? 3 : site === "kick" ? 2 : 1);
+const featureFor = (site: WatchSite | undefined): string => ["", WATCH_SITES_FEATURE, WATCH_KICK_FEATURE, WATCH_LISTEN_FEATURE][siteLevel(site)];
 const oldAppsCanSee = (s: WatchState | null) => !s || siteLevel(s.site) === 0;
 
 export type WatchProblem = { status: number; error: string; message: string };
@@ -73,9 +78,35 @@ async function audienceOf(conversationId: string, callId: string): Promise<{ ids
 function settle(entry: Entry, now = Date.now()): void {
   const s = entry.state;
   if (s.playing && watchEnded(s, now)) {
+    // Listen together: the next song starts by itself.
+    if (s.listen?.queue.length) return playNext(entry, now, s.listen.queue[0].addedBy);
     entry.state = { ...s, playing: false, position: s.durationSec ?? s.position, at: now, last: { userId: s.startedBy, action: "ended" }, seq: s.seq + 1 };
   }
 }
+
+/** The first song waiting becomes the one that plays. */
+function playNext(entry: Entry, now: number, userId: string): void {
+  const s = entry.state;
+  const [track, ...queue] = s.listen?.queue ?? [];
+  if (!track) return;
+  entry.state = songState(s.callId, track, queue, now, { startedBy: s.startedBy, last: { userId, action: "change" }, seq: s.seq + 1 });
+}
+
+const songState = (callId: string, t: ListenTrack, queue: ListenTrack[], now: number, rest: Pick<WatchState, "startedBy" | "last" | "seq">): WatchState => ({
+  callId,
+  site: t.site,
+  videoId: t.videoId,
+  live: false,
+  title: t.title,
+  channel: t.channel,
+  durationSec: null,
+  control: "everyone",
+  playing: true,
+  position: 0,
+  at: now,
+  listen: { addedBy: t.addedBy, queue },
+  ...rest,
+});
 
 /** What's being watched in this call right now (null: nothing). */
 export function watchOf(callId: string): WatchState | null {
@@ -86,9 +117,9 @@ export function watchOf(callId: string): WatchState | null {
 }
 
 /** `level`: which sites the app asking knows (siteLevel); older apps only ever hear about YouTube. */
-export function watchUpdate(callId: string, level: number | boolean = 2): WatchUpdate {
+export function watchUpdate(callId: string, level: number | boolean = 3): WatchUpdate {
   const watch = watchOf(callId);
-  const knows = level === true ? 2 : level === false ? 0 : level;
+  const knows = level === true ? 3 : level === false ? 0 : level;
   return { callId, watch: !watch || knows >= siteLevel(watch.site) ? watch : null, serverNow: Date.now() };
 }
 
@@ -123,14 +154,14 @@ async function announce(callId: string, conversationId: string): Promise<void> {
   }
   // Another site: apps that know it get the video, older ones hear "nothing's on".
   const older: WatchUpdate = { ...payload, watch: null };
-  const feature = siteLevel(payload.watch?.site) === 2 ? WATCH_KICK_FEATURE : WATCH_SITES_FEATURE;
+  const feature = featureFor(payload.watch?.site);
   for (const userId of audience.ids) void emitToUserByFeature(userId, "watch:updated", feature, payload, older, audience.modern);
 }
 
 /** Does everyone else in the call have an app that can show this site? */
 export async function othersNeedUpdate(callId: string, conversationId: string, userId: string, site: WatchSite): Promise<boolean> {
   if (site === "youtube") return false;
-  const feature = siteLevel(site) === 2 ? WATCH_KICK_FEATURE : WATCH_SITES_FEATURE;
+  const feature = featureFor(site);
   const audience = await audienceOf(conversationId, callId);
   for (const id of audience.ids) {
     if (id === userId) continue;
@@ -185,6 +216,64 @@ export async function startWatch(
   watching.set(callId, { state, conversationId });
   await announce(callId, conversationId);
   return { state, first: !old };
+}
+
+/**
+ * Listen together: adds a song. The first one starts playing (in place of a video, if this person
+ * may change it); the rest wait their turn. With nothing left to play, a new song starts at once.
+ */
+export async function addSong(
+  callId: string,
+  conversationId: string,
+  userId: string,
+  song: Pick<ListenTrack, "site" | "videoId" | "title" | "channel">,
+  starterName: (id: string) => Promise<string>,
+): Promise<{ state: WatchState; first: boolean } | WatchProblem> {
+  const now = Date.now();
+  const track: ListenTrack = { ...song, id: randomUUID(), addedBy: userId };
+  const entry = watching.get(callId);
+  if (entry) settle(entry, now);
+  const s = entry?.state;
+  if (entry && s?.listen) {
+    if (s.listen.queue.length >= LISTEN_QUEUE_MAX) return { status: 409, error: "full", message: `Up to ${LISTEN_QUEUE_MAX} songs can wait. Let some play first.` };
+    const over = !s.playing && s.last?.action === "ended";
+    entry.state = { ...s, listen: { ...s.listen, queue: [...s.listen.queue, track] }, seq: s.seq + 1 };
+    if (over) playNext(entry, now, userId);
+    await announce(callId, conversationId);
+    return { state: entry.state, first: false };
+  }
+  if (s && !canControlWatch(s, userId)) return forbidden(ONLY_STARTER(await starterName(s.startedBy)));
+  clearTimeout(entry?.endTimer);
+  const state = songState(callId, track, [], now, { startedBy: userId, last: { userId, action: "start" }, seq: (s?.seq ?? 0) + 1 });
+  watching.set(callId, { state, conversationId });
+  await announce(callId, conversationId);
+  return { state, first: true };
+}
+
+/** Skips to the next song, or plays, moves or removes one that's waiting. */
+export async function changeQueue(callId: string, userId: string, change: QueueChange): Promise<WatchState | WatchProblem> {
+  const entry = watching.get(callId);
+  const now = Date.now();
+  if (entry) settle(entry, now);
+  const s = entry?.state;
+  if (!entry || !s?.listen) return { status: 409, error: "not_listening", message: "Nobody's listening to anything right now." };
+  const queue = [...s.listen.queue];
+  if (change.op === "next") {
+    if (queue.length) playNext(entry, now, userId);
+    // Nothing after it: it stops at its end.
+    else entry.state = { ...s, playing: false, position: s.durationSec ?? watchPositionAt(s, now), at: now, last: { userId, action: "ended" }, seq: s.seq + 1 };
+  } else {
+    const at = queue.findIndex((t) => t.id === change.id);
+    // Someone else just played or removed it: what they see next is right.
+    if (at < 0) return s;
+    const [track] = queue.splice(at, 1);
+    if (change.op === "move") queue.splice(Math.max(0, Math.min(queue.length, change.to)), 0, track);
+    if (change.op === "play") queue.unshift(track);
+    entry.state = { ...s, listen: { ...s.listen, queue }, seq: s.seq + 1 };
+    if (change.op === "play") playNext(entry, now, userId);
+  }
+  await announce(callId, entry.conversationId);
+  return entry.state;
 }
 
 export type ControlAction = "play" | "pause" | "seek" | "back" | "forward";
@@ -333,8 +422,16 @@ function oembedUrl(site: WatchSite, videoId: string): string | null {
     const [id, hash] = videoId.split(":");
     return `https://vimeo.com/api/oembed.json?url=${encodeURIComponent(`https://vimeo.com/${id}${hash ? `/${hash}` : ""}`)}`;
   }
+  if (site === "soundcloud") return `${process.env.SOUNDCLOUD_OEMBED_URL || "https://soundcloud.com/oembed"}?format=json&url=${encodeURIComponent(`https://soundcloud.com/${videoId}`)}`;
   if (site === "dailymotion") return `https://www.dailymotion.com/services/oembed?format=json&url=${encodeURIComponent(`https://www.dailymotion.com/video/${videoId}`)}`;
   return null;
+}
+
+/** SoundCloud's title is "Song by Artist"; the artist is shown on its own. */
+function songTitle(site: WatchSite, body: { title?: unknown; author_name?: unknown }): unknown {
+  const { title, author_name: by } = body;
+  if (site !== "soundcloud" || typeof title !== "string" || typeof by !== "string") return title;
+  return title.endsWith(` by ${by}`) ? title.slice(0, -` by ${by}`.length) : title;
 }
 
 export async function previewVideo(videoId: string, site: WatchSite = "youtube", live = false): Promise<PreviewResult> {
@@ -356,16 +453,16 @@ export async function previewVideo(videoId: string, site: WatchSite = "youtube",
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(4000), redirect: "error" });
     if (res.status === 401 || res.status === 403) {
-      result = { ok: false, status: 422, error: "not_embeddable", message: "That video can't be played outside its site. Try another one." };
+      result = { ok: false, status: 422, error: "not_embeddable", message: site === "soundcloud" ? "That song can't be played outside SoundCloud. Try another one." : "That video can't be played outside its site. Try another one." };
     } else if (res.status === 400 || res.status === 404) {
-      result = { ok: false, status: 404, error: "not_found", message: "Couldn't find that video. Check the link." };
+      result = { ok: false, status: 404, error: "not_found", message: site === "soundcloud" ? "Couldn't find that song. Check the link." : "Couldn't find that video. Check the link." };
     } else if (!res.ok) {
       return { ok: true, preview: fallback }; // a hiccup on their side: don't remember it
     } else {
       const body = (await res.json()) as { title?: unknown; author_name?: unknown };
       result = {
         ok: true,
-        preview: { ...fallback, title: cleanTitle(body.title, name), channel: typeof body.author_name === "string" ? cleanTitle(body.author_name, "") || null : null },
+        preview: { ...fallback, title: cleanTitle(songTitle(site, body), name), channel: typeof body.author_name === "string" ? cleanTitle(body.author_name, "") || null : null },
       };
     }
   } catch {

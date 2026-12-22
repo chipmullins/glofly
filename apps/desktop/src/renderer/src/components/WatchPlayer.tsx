@@ -147,7 +147,14 @@ function Player({
     const start = Math.floor(
       w.playing ? w.position + Math.max(0, clock.now() - w.at) / 1000 : w.position
     )
-    send({ cmd: 'load', videoId: w.videoId, start, play: w.playing, site: w.site ?? 'youtube' })
+    send({
+      cmd: 'load',
+      videoId: w.videoId,
+      start,
+      play: w.playing,
+      site: w.site ?? 'youtube',
+      ...(w.listen ? { volume: volumeRef.current } : {})
+    })
   }
 
   /** One step: line the player up with everyone and say how it's going. */

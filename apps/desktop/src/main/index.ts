@@ -88,6 +88,8 @@ import {
   stayInCall,
   screenSources,
   startCall,
+  listenAdd,
+  listenQueue,
   watchControl,
   watchGet,
   watchPlayerUrl,
@@ -159,7 +161,14 @@ import {
   startGameWatch,
   applyRemoteActivity
 } from './games'
-import { getMyStatus, getSettings, setActivitySharing, setMyStatus, setSettings, startIdleWatch } from './status'
+import {
+  getMyStatus,
+  getSettings,
+  setActivitySharing,
+  setMyStatus,
+  setSettings,
+  startIdleWatch
+} from './status'
 import { isAppsRequest, isConstellationRequest, isToolsRequest, isUserId } from './api'
 import { checkPausedNow, configurePauseChecks, getPaused, getUpdateRequired } from './app-status'
 import { isReportRequest, listNotices, noticeReply, noticeSeen, sendReport } from './safety'
@@ -663,7 +672,10 @@ function registerIpcHandlers(): void {
     const share = typeof c?.share === 'boolean' ? c.share : undefined
     const hide = cleanGameName(c?.hide) ?? undefined
     if (!fromApp(event) || (share === undefined && hide === undefined)) return invalid
-    return setActivitySharing({ ...(share !== undefined ? { share } : {}), ...(hide ? { hide } : {}) })
+    return setActivitySharing({
+      ...(share !== undefined ? { share } : {}),
+      ...(hide ? { hide } : {})
+    })
   })
   ipcMain.handle('status:set', (event, changes: unknown) => {
     const c = changes as {
@@ -846,7 +858,12 @@ function registerIpcHandlers(): void {
   )
   ipcMain.on('campfire:move', (event, tokenId: unknown, x: unknown, y: unknown) => {
     if (!isAppUrl(event.senderFrame?.url ?? '') || !isUserId(tokenId)) return
-    if (typeof x !== 'number' || typeof y !== 'number' || !Number.isFinite(x) || !Number.isFinite(y))
+    if (
+      typeof x !== 'number' ||
+      typeof y !== 'number' ||
+      !Number.isFinite(x) ||
+      !Number.isFinite(y)
+    )
       return
     sendCampfireMove(tokenId, Math.round(x), Math.round(y))
   })
@@ -1248,6 +1265,14 @@ function registerIpcHandlers(): void {
       ? watchStart(id, link, control)
       : invalid
   )
+  ipcMain.handle('watch:add-song', (event, id: unknown, link: unknown) =>
+    fromApp(event) && isUserId(id) && isLink(link) ? listenAdd(id, link) : invalid
+  )
+  ipcMain.handle('watch:queue', (event, id: unknown, change: unknown) =>
+    fromApp(event) && isUserId(id) && !!change && typeof change === 'object'
+      ? listenQueue(id, change)
+      : invalid
+  )
   ipcMain.handle('watch:control', (event, id: unknown, action: unknown, to: unknown) =>
     fromApp(event) &&
     isUserId(id) &&
@@ -1269,7 +1294,7 @@ function registerIpcHandlers(): void {
       fromApp(event) &&
       isUserId(id) &&
       typeof videoId === 'string' &&
-      /^[A-Za-z0-9_:-]{4,40}$/.test(videoId) &&
+      /^[A-Za-z0-9_:/-]{4,210}$/.test(videoId) &&
       isSeconds(duration) &&
       (title === undefined || (typeof title === 'string' && title.length <= 300))
         ? watchReport(id, videoId, duration, title)

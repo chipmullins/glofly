@@ -1,0 +1,395 @@
+/* Listen together (board D_Listen): the music beside everyone in the call. */
+
+.call-body {
+  display: contents;
+}
+.call-body--listen {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  min-width: 0;
+}
+.call-body--listen > .call-media {
+  flex: 1;
+  min-width: 0;
+  align-self: center;
+}
+.call-body--listen > .listen {
+  height: max(var(--area-h), min(620px, 66vh));
+  max-height: none;
+}
+.call-panel--full .call-body--listen {
+  flex: 1;
+  min-height: 0;
+}
+
+.listen {
+  flex: none;
+  width: 340px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--glo-call-tile);
+  color: var(--glo-call-text);
+  overflow: hidden;
+}
+/* The player always stays in view (the sites ask for that); the rest scrolls under it. */
+.listen-rest {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0 -8px -8px;
+  padding: 0 8px 8px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.listen-rest > * {
+  flex: none;
+}
+.listen-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.listen-head h3 {
+  flex: 1;
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: -0.01em;
+}
+.listen-stop {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--glo-call-line);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.listen-stop:hover {
+  background: var(--glo-call-button-hover);
+}
+.listen-player {
+  position: relative;
+  flex: none;
+  /* YouTube asks for at least 200 px each way */
+  height: 200px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #000;
+}
+.listen-player .watch-player {
+  position: absolute;
+  inset: 0;
+}
+.listen-now {
+  display: grid;
+  gap: 3px;
+}
+.listen-now strong {
+  font-size: 16px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.listen-now span,
+.listen-line span,
+.listen-next span,
+.listen-track-main span,
+.listen-said {
+  font-size: 12.5px;
+  color: var(--glo-call-muted);
+}
+.listen-line {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 0;
+  font-variant-numeric: tabular-nums;
+}
+.listen-line .watch-seek {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+.listen-buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+.listen-buttons button {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--glo-call-line);
+  border-radius: 50%;
+  background: var(--glo-call-button);
+  color: var(--glo-call-text);
+  cursor: pointer;
+  transition: transform 0.12s ease-out;
+}
+.listen-buttons button:hover:not(:disabled) {
+  background: var(--glo-call-button-hover);
+}
+.listen-buttons button:active:not(:disabled) {
+  transform: scale(0.94);
+}
+.listen-buttons button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.listen-buttons .listen-play {
+  width: 56px;
+  height: 56px;
+  border: 0;
+  background: var(--glo-orange);
+  color: var(--glo-on-accent);
+  box-shadow: 0 0 22px rgba(var(--glo-accent-rgb), 0.4);
+}
+.listen-buttons .listen-play:hover:not(:disabled) {
+  background: var(--glo-orange);
+  filter: brightness(1.08);
+}
+.listen-said {
+  margin: -4px 0 0;
+  min-height: 1.3em;
+  text-align: center;
+}
+.listen-next {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.listen-next h4 {
+  margin: 0;
+  font-size: 15px;
+}
+.listen-queue {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.listen-track {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 4px 6px 4px 2px;
+  border: 1px solid var(--glo-call-line);
+  border-radius: 12px;
+}
+.listen-track--moving {
+  border-color: var(--glo-orange);
+  opacity: 0.75;
+}
+.listen-track button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.listen-track button:hover {
+  background: var(--glo-call-button-hover);
+}
+.listen-grip {
+  flex: none;
+  width: 32px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  cursor: grab !important;
+  touch-action: none;
+}
+.listen-track-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  padding: 6px;
+  text-align: left;
+}
+.listen-track-main strong,
+.listen-track-main span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.listen-track-main strong {
+  font-size: 14px;
+}
+.listen-remove {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+}
+.listen-add {
+  display: flex;
+  gap: 8px;
+}
+.listen-add input {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border: 1px solid var(--glo-call-line);
+  border-radius: 12px;
+  background: var(--glo-call-bg);
+  color: inherit;
+  font: inherit;
+  font-size: 13.5px;
+}
+.listen-add button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--glo-orange);
+  color: var(--glo-on-accent);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.listen-add button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.listen-problem {
+  margin: -4px 0 0;
+  font-size: 13px;
+  color: var(--glo-call-glow);
+}
+.listen-mine {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--glo-call-line);
+}
+.listen-mute {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.listen-mute:hover {
+  background: var(--glo-call-button-hover);
+}
+.listen .listen-volume {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 9px;
+  padding: 0 0 13px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.listen .listen-volume input {
+  width: 100%;
+}
+.listen-duck {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.listen-duck input {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 42px;
+  height: 24px;
+  margin: 0;
+  border-radius: 12px;
+  background: var(--glo-call-line);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.listen-duck input::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s;
+}
+.listen-duck input:checked {
+  background: var(--glo-orange);
+}
+.listen-duck input:checked::after {
+  transform: translateX(18px);
+}
+.listen :focus-visible {
+  outline: 2px solid var(--glo-call-glow);
+  outline-offset: 2px;
+}
+@media (max-width: 1000px) {
+  .call-body--listen {
+    flex-direction: column;
+    max-height: 72vh;
+    overflow-y: auto;
+  }
+  .call-body--listen > .call-media {
+    flex: none;
+    width: 100%;
+  }
+  .listen,
+  .cx-voice-stage .listen {
+    width: 100%;
+    max-height: none;
+    overflow: visible;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .listen * {
+    transition: none !important;
+  }
+}
+/* A voice nebula: beside the people */
+.cx-voice-listen {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 14px;
+}
+.cx-voice-listen > .cx-voice-stage {
+  flex: 1;
+  min-width: 0;
+}
+@media (max-width: 1000px) {
+  .cx-voice-listen {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+}

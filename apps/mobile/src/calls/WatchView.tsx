@@ -14,13 +14,13 @@ import { kickAudioAfterVideo } from './media'
 const PLAYER = `${SERVER_URL}/watch/player`
 const ALLOWED = [new URL(SERVER_URL).origin, 'https://www.youtube-nocookie.com']
 
-export function WatchView({ watch, style, unmute, onState }: { watch: WatchState; style?: ViewStyle; unmute: number; onState: (s: PlayerState) => void }) {
+export function WatchView({ watch, style, unmute, volume = 100, onState }: { watch: WatchState; style?: ViewStyle; unmute: number; volume?: number; onState: (s: PlayerState) => void }) {
   const web = useRef<WebView>(null)
   const send = (c: PlayerCommand) => {
     const json = JSON.stringify({ glofly: 'watch', ...c })
     web.current?.injectJavaScript(`window.gloflyWatch && window.gloflyWatch(${json}); true;`)
   }
-  const { state, onMessage } = usePlayerSync(watch, send, unmute)
+  const { state, onMessage } = usePlayerSync(watch, send, unmute, volume)
   useEffect(() => onState(state), [state, onState])
   // iPhone safety net: a moment after the video starts, pauses or catches up, check the
   // call's sound is still going (iOS can stop it when the web view's video takes the audio).

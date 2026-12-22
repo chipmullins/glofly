@@ -70,6 +70,7 @@ import type {
   WatchPreview,
   WatchReaction,
   WatchUpdate,
+  QueueChange,
   VoiceInfo,
   YearInGlow,
   Paused
@@ -965,6 +966,9 @@ export type GloflyApi = {
     preview: (link: string) => Promise<ApiResult<WatchPreview>>
     /** Starts (or changes) the video for everyone in the call. */
     start: (callId: string, link: string, control?: WatchControl) => Promise<ApiResult<WatchUpdate>>
+    /** Listen together: add a YouTube or SoundCloud song (the first one starts it) */
+    addSong: (callId: string, link: string) => Promise<ApiResult<WatchUpdate>>
+    queue: (callId: string, change: QueueChange) => Promise<ApiResult<WatchUpdate>>
     /** Play, pause, skip to `to` seconds, or ±10 s, for everyone. */
     control: (
       callId: string,

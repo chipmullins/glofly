@@ -14,6 +14,7 @@ import { BottomSheet, confirm } from '@/ui/dialogs'
 import { Icon } from '@/ui/icons'
 import { CallVideo } from './media'
 import { Button, Field, Text } from '@/ui/kit'
+import { ListenScreen, SongForm } from './ListenMode'
 import { controlWatch, reactWatch, setWatchControl, startWatching, stopWatching, useWatchStore, watchClock } from './watch'
 import { WatchView } from './WatchView'
 import type { PlayerState } from './watchSync'
@@ -34,6 +35,7 @@ async function askStop() {
 // ---------------------------------------------------------------------------------------------
 
 export function StartWatchSheet({ changing, onClose }: { changing: boolean; onClose: () => void }) {
+  const [kind, setKind] = useState<'watch' | 'listen'>('watch')
   const [link, setLink] = useState('')
   const [control, setControl] = useState<WatchControl>('everyone')
   const [found, setFound] = useState<{ id: string; preview: WatchPreview | null; problem: string | null } | null>(null)
@@ -69,9 +71,43 @@ export function StartWatchSheet({ changing, onClose }: { changing: boolean; onCl
   }
 
   const picture = answer?.preview?.thumbnailUrl && /^https:\/\/i\.ytimg\.com\//.test(answer.preview.thumbnailUrl) ? answer.preview.thumbnailUrl : null
+  const choice = changing ? null : (
+    <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 4, padding: 4, borderRadius: 14, backgroundColor: 'rgba(128,100,80,0.16)' }}>
+      {(['watch', 'listen'] as const).map((k) => (
+        <Pressable
+          key={k}
+          accessibilityRole="tab"
+          accessibilityState={{ selected: kind === k }}
+          onPress={() => setKind(k)}
+          style={{ flex: 1, minHeight: 44, borderRadius: 11, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: kind === k ? 'rgba(244,122,31,0.22)' : 'transparent' }}
+        >
+          <Icon name={k === 'watch' ? 'watch' : 'music'} size={18} color={kind === k ? ORANGE : '#9A897C'} />
+          <Text weight={kind === k ? 'bold' : 'regular'}>{k === 'watch' ? 'Watch' : 'Listen'}</Text>
+        </Pressable>
+      ))}
+    </View>
+  )
+  if (kind === 'listen')
+    return (
+      <BottomSheet onClose={onClose}>
+        <View style={{ paddingHorizontal: 20, paddingBottom: 28, gap: 16 }}>
+          {choice}
+          <View style={{ gap: 4 }}>
+            <Text display size={24}>
+              Listen together
+            </Text>
+            <Text tone="muted" size={15}>
+              Everyone in this call hears the same song at the same moment, and anyone can add the next one.
+            </Text>
+          </View>
+          <SongForm first onDone={onClose} />
+        </View>
+      </BottomSheet>
+    )
   return (
     <BottomSheet onClose={onClose}>
       <View style={{ paddingHorizontal: 20, paddingBottom: 28, gap: 16 }}>
+        {choice}
         <View style={{ gap: 4 }}>
           <Text display size={24}>
             {changing ? 'Change the video' : 'Watch together'}
@@ -213,7 +249,7 @@ function Fireflies({ w, h, nameOf }: { w: number; h: number; nameOf: (id: string
 // ---------------------------------------------------------------------------------------------
 // The video, the time line, the buttons
 
-function SeekBar({ position, duration, enabled, onSeek, onRefused }: { position: number; duration: number; enabled: boolean; onSeek: (to: number) => void; onRefused: () => void }) {
+export function SeekBar({ position, duration, enabled, onSeek, onRefused, what = 'video' }: { position: number; duration: number; enabled: boolean; onSeek: (to: number) => void; onRefused: () => void; what?: string }) {
   const [w, setW] = useState(1)
   const [drag, setDrag] = useState<number | null>(null)
   const frac = duration ? Math.min(1, Math.max(0, (drag ?? position) / duration)) : 0
@@ -238,7 +274,7 @@ function SeekBar({ position, duration, enabled, onSeek, onRefused }: { position:
       <View
         accessible
         accessibilityRole="adjustable"
-        accessibilityLabel="Where in the video, for everyone"
+        accessibilityLabel={`Where in the ${what}, for everyone`}
         accessibilityValue={{ text: `${videoTime(position)} of ${duration ? videoTime(duration) : 'unknown'}` }}
         accessibilityActions={enabled ? [{ name: 'increment' }, { name: 'decrement' }] : []}
         onAccessibilityAction={(e) => controlWatch(e.nativeEvent.actionName === 'increment' ? 'forward' : 'back')}
@@ -254,7 +290,7 @@ function SeekBar({ position, duration, enabled, onSeek, onRefused }: { position:
   )
 }
 
-function SyncPill({ state, onLongPress }: { state: PlayerState; onLongPress?: () => void }) {
+export function SyncPill({ state, onLongPress }: { state: PlayerState; onLongPress?: () => void }) {
   if (state.error) return null
   const [label, bg, fg] =
     state.status === 'sync' ? ['In sync', '#1F3A2A', '#6FD39A'] : state.status === 'paused' ? ['Paused', '#3A2A22', '#D9C2B1'] : state.status === 'ended' ? ['Ended', '#3A2A22', '#D9C2B1'] : ['Catching up…', '#3A2C14', '#FFC86A']
@@ -290,7 +326,7 @@ function RoundButton({ icon, label, onPress, disabled, dim, big, text }: { icon:
   )
 }
 
-function useWatchInfo(watch: WatchState) {
+export function useWatchInfo(watch: WatchState) {
   useNow(watch.playing ? 500 : 60_000)
   return { position: watchPositionAt(watch, watchClock.now()), duration: watch.durationSec ?? 0 }
 }
@@ -773,5 +809,6 @@ export function WatchScreen({
 
 /** A voice nebula on a phone: the video and its controls (Change video, Stop watching) inside the voice stage, never sideways. */
 export function WatchPortrait(props: { watch: WatchState; meId: string; people: (id: string) => PublicUser; tiles: Tile[]; conversationId: string }) {
+  if (props.watch.listen) return <ListenScreen {...props} top={0} bottom={0} mode="embedded" />
   return <WatchScreen {...props} top={0} bottom={0} mode="portrait" embedded />
 }

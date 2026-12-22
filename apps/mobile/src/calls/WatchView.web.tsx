@@ -9,10 +9,10 @@ import { usePlayerSync, type PlayerState } from './watchSync'
 const PLAYER = `${SERVER_URL}/watch/player`
 const ORIGIN = new URL(SERVER_URL).origin
 
-export function WatchView({ watch, style, unmute, onState }: { watch: WatchState; style?: ViewStyle; unmute: number; onState: (s: PlayerState) => void }) {
+export function WatchView({ watch, style, unmute, volume = 100, onState }: { watch: WatchState; style?: ViewStyle; unmute: number; volume?: number; onState: (s: PlayerState) => void }) {
   const frame = useRef<HTMLIFrameElement>(null)
   const send = (c: PlayerCommand) => frame.current?.contentWindow?.postMessage({ glofly: 'watch', ...c }, ORIGIN)
-  const { state, onMessage } = usePlayerSync(watch, send, unmute)
+  const { state, onMessage } = usePlayerSync(watch, send, unmute, volume)
   useEffect(() => {
     const on = (e: MessageEvent) => {
       if (e.origin === ORIGIN && e.source === frame.current?.contentWindow) onMessage(e.data as Record<string, unknown>)

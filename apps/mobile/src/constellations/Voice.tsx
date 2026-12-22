@@ -170,7 +170,7 @@ export function VoiceStage({ wide }: { wide?: boolean }) {
   const screenTile = featured(s.tiles).video === 'screen' ? featured(s.tiles).tile : null
   const screen = screenTile?.screen ?? null
   const watch = watchState
-  const canWatchControl = !!watch && canControlWatch(watch, meId)
+  const canWatchControl = !!watch && !watch.listen && canControlWatch(watch, meId)
   const started = s.call.answeredAt ?? s.call.createdAt
   const tiles = s.tiles
   const inner = (wide ? width - 80 - 260 : width) - (wide ? 40 : 24)
@@ -254,7 +254,7 @@ export function VoiceStage({ wide }: { wide?: boolean }) {
         {/* Where the voice plays (speaker, phone, Bluetooth), like the call screen's Audio */}
         <StageButton icon={audio.route ? ROUTE_ICON[audio.route] : 'speaker'} label="Audio" a11y={`Audio: ${audio.route ? ROUTE_LABEL[audio.route] : 'choose where it plays'}`} onPress={() => void audio.pick()} wide={wide} />
         <StageButton icon="screen" label="Share" a11y="Share your screen (coming later on phones)" disabled dashed wide={wide} onPress={() => {}} />
-        <StageButton icon="watch" label="Watch" a11y={watch ? (canWatchControl ? 'Watching together: change the video' : 'Watching together') : 'Watch a video together'} amber onPress={() => (watch ? canWatchControl && setWatchSheet('change') : setWatchSheet('start'))} wide={wide} />
+        <StageButton icon={watch?.listen ? 'music' : 'watch'} label={watch?.listen ? 'Listening' : 'Watch'} a11y={watch?.listen ? 'Listening together' : watch ? (canWatchControl ? 'Watching together: change the video' : 'Watching together') : 'Watch or listen together'} amber onPress={() => (watch ? canWatchControl && setWatchSheet('change') : setWatchSheet('start'))} wide={wide} />
         <StageButton icon="hangup" label="Leave" a11y={`Leave ${voice.nebulaName}`} red onPress={() => void leave()} wide={wide} />
       </View>
 

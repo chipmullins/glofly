@@ -79,6 +79,7 @@ export function connectRealtime(url: string, token: string, onUnauthorized: () =
         'callMove',
         'watchSites',
         'watchKick',
+        'listen',
         'campfire',
         'campfire3'
       ].concat(remoteActivity ? ['activityRemote'] : [])

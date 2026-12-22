@@ -26,7 +26,7 @@ function playerHeaders(res: Response, kind: "html" | "js"): void {
       "style-src 'unsafe-inline'",
       // Twitch, Vimeo and Dailymotion's own embed players too (each driven by its
       // documented postMessage messages; still no script of theirs on this address).
-      "frame-src https://www.youtube-nocookie.com https://player.twitch.tv https://player.vimeo.com https://www.dailymotion.com https://geo.dailymotion.com https://player.kick.com",
+      "frame-src https://www.youtube-nocookie.com https://player.twitch.tv https://player.vimeo.com https://www.dailymotion.com https://geo.dailymotion.com https://player.kick.com https://w.soundcloud.com",
       "img-src 'self' data:",
       "base-uri 'none'",
       "form-action 'none'",
@@ -92,6 +92,8 @@ const PLAYER_JS = String.raw`(function () {
     // Kick's official embed (live channels). No message API: "limited", like Dailymotion.
     kick: { origins: ['https://player.kick.com'], id: /^c:[a-z0-9_-]{2,40}$/, name: 'Kick' }
   };
+  // SoundCloud's own widget (Listen together): JSON {method, value}, times in ms.
+  SITES.soundcloud = { origins: ['https://w.soundcloud.com'], id: /^[a-z0-9_-]{1,60}\/[a-z0-9_-]{1,120}(?:\/s-[A-Za-z0-9]{4,24})?$/, name: 'SoundCloud' };
   var box = document.getElementById('player');
   var frame = null;
   var site = 'youtube';
@@ -167,6 +169,8 @@ const PLAYER_JS = String.raw`(function () {
     var wasLimited = limited;
     limited = false;
     if (wasLimited) { heard = false; }
+    if (firstVolume !== null) doVolume(firstVolume);
+    if (playAfter) { playAfter = false; doPlay(); }
     hello();
   }
   // Sent to each address the player may be on (a redirect can move it); the browser drops a
@@ -193,6 +197,12 @@ const PLAYER_JS = String.raw`(function () {
     if (site === 'dailymotion') {
       // The new player takes only mute / startTime / loop (its own settings decide autoplay).
       return 'https://geo.dailymotion.com/player.html?' + ['video=' + id, 'mute=false', 'startTime=' + s0].join('&');
+    }
+    if (site === 'soundcloud') {
+      return 'https://w.soundcloud.com/player/?' + [
+        'url=' + encodeURIComponent('https://soundcloud.com/' + id), 'auto_play=' + (play ? 'true' : 'false'), 'visual=true',
+        'color=%23f47a1f', 'buying=false', 'sharing=false', 'download=false', 'show_playcount=false', 'show_comments=false', 'hide_related=true', 'single_active=false'
+      ].join('&');
     }
     if (site === 'kick') {
       return 'https://player.kick.com/' + encodeURIComponent(id.slice(2)) + '?' + ['autoplay=' + (play ? 'true' : 'false'), 'muted=false'].join('&');
@@ -226,6 +236,7 @@ const PLAYER_JS = String.raw`(function () {
   }
 
   function yt(func, args) { post(JSON.stringify({ event: 'command', func: func, args: args || [], id: widgetId, channel: 'widget' })); }
+  function sc(method, value) { post(JSON.stringify(value === undefined ? { method: method } : { method: method, value: value })); }
   function vimeo(method, value) { post(JSON.stringify(value === undefined ? { method: method } : { method: method, value: value })); }
   function twitch(name, params) { post({ namespace: 'twitch-embed-player-proxy', eventName: name, params: params === undefined ? null : params }); }
 
@@ -246,13 +257,15 @@ const PLAYER_JS = String.raw`(function () {
 
   function doPlay() {
     if (limited && !apiReady) { if (info.state !== 1) reloadAt(now(), true); return; }
-    if (site === 'vimeo') vimeo('play');
+    if (site === 'soundcloud') sc('play');
+    else if (site === 'vimeo') vimeo('play');
     else if (site === 'twitch') twitch('play');
     else yt('playVideo');
   }
   function doPause() {
     if (limited && !apiReady) { if (info.state === 1) reloadAt(now(), false); return; }
-    if (site === 'vimeo') vimeo('pause');
+    if (site === 'soundcloud') sc('pause');
+    else if (site === 'vimeo') vimeo('pause');
     else if (site === 'twitch') twitch('pause');
     else yt('pauseVideo');
   }
@@ -262,7 +275,8 @@ const PLAYER_JS = String.raw`(function () {
       if (Math.abs(to - now()) >= 3) reloadAt(to, info.state === 1);
       return;
     }
-    if (site === 'vimeo') vimeo('setCurrentTime', to);
+    if (site === 'soundcloud') sc('seekTo', Math.round(to * 1000));
+    else if (site === 'vimeo') vimeo('setCurrentTime', to);
     else if (site === 'twitch') twitch('seek', to);
     else yt('seekTo', [to, true]);
     setTime(to);
@@ -271,12 +285,14 @@ const PLAYER_JS = String.raw`(function () {
     if (limited && !apiReady) return;
     if (typeof vol === 'number') {
       var v = Math.max(0, Math.min(100, Math.round(vol)));
-      if (site === 'vimeo') vimeo('setVolume', v / 100);
+      if (site === 'soundcloud') { scVolume = v; if (!info.muted) sc('setVolume', v); }
+      else if (site === 'vimeo') vimeo('setVolume', v / 100);
       else if (site === 'twitch') twitch('setVolume', v / 100);
       else yt('setVolume', [v]);
     }
     if (muted === true || muted === false) {
-      if (site === 'vimeo') vimeo('setMuted', muted);
+      if (site === 'soundcloud') sc('setVolume', muted ? 0 : scVolume);
+      else if (site === 'vimeo') vimeo('setMuted', muted);
       else if (site === 'twitch') twitch('setMuted', muted);
       else yt(muted ? 'mute' : 'unMute');
       info.muted = muted;
@@ -306,8 +322,14 @@ const PLAYER_JS = String.raw`(function () {
     return false;
   }
 
-  function load(s, id, start, play) {
+  // Listen together gives a volume with each song: it's set before the song starts, so nobody
+  // gets a moment of it at full volume.
+  var firstVolume = null;
+  var playAfter = false;
+  function load(s, id, start, play, volume) {
     if (!SITES[s] || !SITES[s].id.test(id)) return;
+    firstVolume = typeof volume === 'number' && isFinite(volume) ? volume : null;
+    playAfter = firstVolume !== null && play;
     site = s;
     videoId = id;
     heard = false;
@@ -316,12 +338,13 @@ const PLAYER_JS = String.raw`(function () {
     clearTimeout(watchdog);
     clearInterval(listenTimer);
     info = blank(start);
+    scStart = s === 'soundcloud' ? start || 0 : 0;
     diag = { from: '', at: 0, count: 0, listens: 0, reloads: 0, loadedAt: Date.now() };
     if (s === 'twitch' && twitchCantPlayHere()) {
       if (frame) { frame.remove(); frame = null; }
       return tell({ ev: 'error', code: 'twitch-app' });
     }
-    place(start, play);
+    place(start, play && !playAfter);
     if (s === 'dailymotion' || s === 'kick') {
       // No message API: Glofly works it by reloading it (skips, play, pause).
       limited = true;
@@ -422,6 +445,34 @@ const PLAYER_JS = String.raw`(function () {
     else if (ev === 'error') tell({ ev: 'error', code: 5 });
   }
 
+  // SoundCloud says "ready" by itself, then answers the events and questions it's asked about.
+  var scVolume = 100;
+  var scStart = 0;
+  function fromSoundCloud(data) {
+    var m = data.method;
+    var v = data.value;
+    if (m === 'ready') {
+      connected();
+      ['play', 'pause', 'finish', 'playProgress', 'seek', 'error'].forEach(function (e) { sc('addEventListener', e); });
+      sc('getDuration');
+      sc('getCurrentSound');
+      if (scStart > 0) sc('seekTo', Math.round(scStart * 1000));
+      return;
+    }
+    if (m === 'getDuration' && typeof v === 'number' && v > 0) info.duration = v / 1000;
+    else if (m === 'getCurrentSound' && v && typeof v === 'object') {
+      if (typeof v.title === 'string') info.title = v.title.slice(0, 200);
+      if (typeof v.duration === 'number' && v.duration > 0 && !info.duration) info.duration = v.duration / 1000;
+    }
+    var at = v && typeof v === 'object' && typeof v.currentPosition === 'number' ? v.currentPosition / 1000 : null;
+    if (m === 'error') return tell({ ev: 'error', code: 'noload' });
+    if (at !== null && (m === 'playProgress' || m === 'seek' || m === 'pause' || m === 'play')) setTime(at);
+    if (m === 'play') { setState(1); if (!info.duration) sc('getDuration'); report(); }
+    else if (m === 'pause') { setState(info.duration && info.time >= info.duration - 0.5 ? 0 : 2); report(); }
+    else if (m === 'finish') { setState(0); report(); }
+    else if (m === 'playProgress' && info.state !== 1 && info.state !== 0) setState(1);
+  }
+
   var TWITCH_STATES = { Idle: -1, Ready: 5, Buffering: 3, Playing: 1, Paused: 2, Ended: 0 };
   function fromTwitch(data) {
     if (!data || typeof data.namespace !== 'string' || data.namespace.indexOf('twitch-embed') !== 0) return;
@@ -449,7 +500,8 @@ const PLAYER_JS = String.raw`(function () {
       diag.at = Date.now();
       diag.from = data && typeof data === 'object' ? String(data.event || data.eventName || data.method || 'message').slice(0, 24) : 'text';
       if (!data || typeof data !== 'object') return;
-      if (site === 'vimeo') fromVimeo(data);
+      if (site === 'soundcloud') fromSoundCloud(data);
+      else if (site === 'vimeo') fromVimeo(data);
       else if (site === 'twitch') fromTwitch(data);
       else if (site === 'youtube') fromYouTube(data);
       return;
@@ -463,7 +515,7 @@ const PLAYER_JS = String.raw`(function () {
     var to = Number(c.to);
     switch (c.cmd) {
       case 'load':
-        if (typeof c.videoId === 'string') load(typeof c.site === 'string' && SITES[c.site] ? c.site : 'youtube', c.videoId, Number(c.start) || 0, !!c.play);
+        if (typeof c.videoId === 'string') load(typeof c.site === 'string' && SITES[c.site] ? c.site : 'youtube', c.videoId, Number(c.start) || 0, !!c.play, typeof c.volume === 'number' ? c.volume : undefined);
         break;
       case 'play': doPlay(); break;
       case 'pause': doPause(); break;

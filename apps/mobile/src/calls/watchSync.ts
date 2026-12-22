@@ -17,13 +17,15 @@ export type PlayerState = {
 }
 
 /** `send` delivers a command to the player page; feed what it says to `onMessage`. */
-export function usePlayerSync(watch: WatchState, send: (c: PlayerCommand) => void, unmute: number) {
+export function usePlayerSync(watch: WatchState, send: (c: PlayerCommand) => void, unmute: number, volume = 100) {
   const [state, setState] = useState<PlayerState>({ status: 'catching', error: null, muted: false })
   const w = useRef(watch)
   const sendRef = useRef(send)
+  const volumeRef = useRef(volume)
   useEffect(() => {
     w.current = watch
     sendRef.current = send
+    volumeRef.current = volume
   })
   const page = useRef({ loaded: false, ready: false, videoId: null as string | null, reported: null as string | null, error: null as string | null, report: { state: 'unstarted', time: 0, duration: 0, muted: false } as PlayerReport, mem: newSyncMemory(), soundAskedAt: 0, limited: false, diag: null as PlayerDiag | null })
 
@@ -33,7 +35,7 @@ export function usePlayerSync(watch: WatchState, send: (c: PlayerCommand) => voi
     if (!p.loaded || p.videoId === cur.videoId) return
     Object.assign(p, { videoId: cur.videoId, ready: false, error: null, reported: null, limited: false, diag: null, mem: newSyncMemory(), soundAskedAt: 0, report: { state: 'unstarted', time: 0, duration: 0, muted: false } })
     const start = Math.floor(cur.playing ? cur.position + Math.max(0, watchClock.now() - cur.at) / 1000 : cur.position)
-    sendRef.current({ cmd: 'load', videoId: cur.videoId, start, play: cur.playing, site: cur.site ?? 'youtube' })
+    sendRef.current({ cmd: 'load', videoId: cur.videoId, start, play: cur.playing, site: cur.site ?? 'youtube', ...(cur.listen ? { volume: volumeRef.current } : {}) })
   }
 
   const tick = () => {
@@ -54,7 +56,7 @@ export function usePlayerSync(watch: WatchState, send: (c: PlayerCommand) => voi
     const playingNow = p.report.state === 'playing' || status === 'sync'
     if (p.report.muted && !p.mem.mutedForAutoplay && playingNow && Date.now() - p.soundAskedAt > 3000) {
       p.soundAskedAt = Date.now()
-      sendRef.current({ cmd: 'volume', volume: 100, muted: false })
+      sendRef.current({ cmd: 'volume', volume: volumeRef.current, muted: false })
     }
     const muted = p.report.muted
     const limited = p.limited
@@ -73,6 +75,7 @@ export function usePlayerSync(watch: WatchState, send: (c: PlayerCommand) => voi
     } else if (d.ev === 'ready') {
       p.ready = true
       p.limited = d.limited === true
+      if (volumeRef.current !== 100) sendRef.current({ cmd: 'volume', volume: volumeRef.current })
     } else if (d.ev === 'state') {
       const states = ['unstarted', 'ended', 'playing', 'paused', 'buffering', 'cued']
       p.report = {
@@ -110,6 +113,18 @@ export function usePlayerSync(watch: WatchState, send: (c: PlayerCommand) => voi
     page.current.mem.mutedForAutoplay = false
     sendRef.current({ cmd: 'volume', volume: 100, muted: false })
   }, [unmute])
+
+  // Listen together: the music steps back while someone talks, and glides back up.
+  const level = useRef(100)
+  useEffect(() => {
+    const t = setInterval(() => {
+      const off = volume - level.current
+      if (!off) return clearInterval(t)
+      level.current = Math.abs(off) <= 6 ? volume : Math.round(level.current + off * 0.35)
+      if (page.current.ready) sendRef.current({ cmd: 'volume', volume: level.current })
+    }, 60)
+    return () => clearInterval(t)
+  }, [volume])
 
   return { state, onMessage }
 }

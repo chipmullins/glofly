@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { ServerClock, type WatchControl, type WatchReaction, type WatchReactionEvent, type WatchState, type WatchUpdate } from '@glofly/shared'
+import { ServerClock, type QueueChange, type WatchControl, type WatchReaction, type WatchReactionEvent, type WatchState, type WatchUpdate } from '@glofly/shared'
 import * as api from '@/api/glofly'
 import { onLive } from '@/api/realtime'
 import { useStore } from '@/state/store'
@@ -100,6 +100,19 @@ export async function startWatching(link: string, control: WatchControl) {
   }
   return r
 }
+/** Listen together: adds a YouTube or SoundCloud song (the first one starts the music). */
+export async function addSong(link: string) {
+  const id = useWatchStore.getState().callId
+  if (!id) return { ok: false as const, error: 'invalid' as const, message: 'Join the call first.' }
+  const sentAt = Date.now()
+  const r = await api.listenAdd(id, link)
+  if (r.ok) {
+    take(r.data, sentAt)
+    if (r.data.someoneNeedsUpdate) inform('Someone in the call needs to update Glofly to hear this song.')
+  }
+  return r
+}
+export const changeQueue = (change: QueueChange) => void run((id) => api.listenQueue(id, change))
 export const controlWatch = (action: 'play' | 'pause' | 'seek' | 'back' | 'forward', to?: number) => void run((id) => api.watchControl(id, action, to))
 export const setWatchControl = (control: WatchControl) => void run((id) => api.watchSettings(id, control))
 export const stopWatching = () => void run((id) => api.watchStop(id))

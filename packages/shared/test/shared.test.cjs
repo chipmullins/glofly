@@ -1488,3 +1488,22 @@ test('railItems puts a folder where its first constellation is; railOrder flatte
   assert.deepEqual(items.map((i) => (i.kind === 'one' ? i.card.id : 'F:' + i.cards.map((c) => c.id).join(''))), ['a', 'F:db', 'c'])
   assert.deepEqual(s.railOrder(items), ['a', 'd', 'b', 'c'])
 })
+
+test('listen together: song links, what apps accept, and the chat line for older apps', () => {
+  assert.deepEqual(s.listenLinkFrom('https://soundcloud.com/Firefly-Band/rain_on-tin?si=abc&utm=1'), { site: 'soundcloud', videoId: 'firefly-band/rain_on-tin' })
+  assert.deepEqual(s.listenLinkFrom('m.soundcloud.com/a/b/s-AbC12x'), { site: 'soundcloud', videoId: 'a/b/s-AbC12x' })
+  assert.deepEqual(s.listenLinkFrom('https://music.youtube.com/watch?v=dQw4w9WgXcQ&list=x'), { site: 'youtube', videoId: 'dQw4w9WgXcQ' })
+  assert.equal(s.listenLinkFrom('https://soundcloud.com/a/sets/b'), 'set')
+  assert.equal(s.listenLinkFrom('https://soundcloud.com/a'), 'set')
+  assert.equal(s.listenLinkFrom('https://on.soundcloud.com/xYz12'), 'short')
+  for (const bad of ['', 'https://open.spotify.com/track/1', 'https://soundcloud.com.evil.com/a/b', 'https://soundcloud.com/discover', 'https://soundcloud.com/a/b%2F..%2Fc', 'javascript:alert(1)']) assert.equal(s.listenLinkFrom(bad), null, bad)
+  const U = '11111111-1111-4111-8111-111111111111'
+  const state = { callId: U, site: 'soundcloud', videoId: 'a/b', title: 'T', channel: null, durationSec: null, startedBy: U, control: 'everyone', playing: true, position: 0, at: 1, last: null, seq: 1, listen: { addedBy: U, queue: [{ id: U, site: 'youtube', videoId: 'dQw4w9WgXcQ', title: 'x'.repeat(500), channel: 5, addedBy: U }, { id: U, site: 'kick', videoId: 'c:x', title: '', addedBy: U }, null] } }
+  const clean = s.cleanWatchState(state)
+  assert.equal(clean.listen.queue.length, 1, 'odd songs are left out')
+  assert.equal(clean.listen.queue[0].title.length, 120)
+  assert.equal(s.cleanWatchState({ ...state, videoId: 'a/b"><script>' }), null)
+  assert.equal(s.eventField({ type: 'listen', title: 'T' }), 'eventLine5')
+  assert.match(s.legacyEventBody({ type: 'listen', title: 'T' }), /listening to “T”/)
+  assert.deepEqual(s.upgradeEvents({ event: null, body: 'x', eventLine5: { type: 'listen', title: 'T' } }), { event: { type: 'listen', title: 'T' }, body: '' })
+})

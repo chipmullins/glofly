@@ -70,6 +70,7 @@ export type ChatEvent =
   // Someone started watching a video together in the call (calls/watch.ts). 0.2.1–0.4.0
   // apps don't know it either, so it travels as `eventLine2` (packages/shared/src/events.ts).
   | { type: "watch"; videoId: string; title: string }
+  | { type: "listen"; title: string }
   // 0.5.2 Add people: someone added people to a call (calls/add.ts). 0.5.0–0.5.1 apps don't know
   // it, so it travels as `eventLine3`. `names` are for older apps' plain text; `movedTo` (in a
   // 1-on-1 chat) is the new group the call moved to.

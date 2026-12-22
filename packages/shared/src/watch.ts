@@ -24,21 +24,38 @@ export type WatchAction =
  * Where the video comes from. YouTube was the only one before, so a state without `site`
  * is YouTube, and apps older than 0.7.1 are only ever told about YouTube videos.
  */
-export type WatchSite = 'youtube' | 'twitch' | 'vimeo' | 'dailymotion' | 'kick'
-export const WATCH_SITES: readonly WatchSite[] = ['youtube', 'twitch', 'vimeo', 'dailymotion', 'kick']
+export type WatchSite = 'youtube' | 'twitch' | 'vimeo' | 'dailymotion' | 'kick' | 'soundcloud'
+export const WATCH_SITES: readonly WatchSite[] = ['youtube', 'twitch', 'vimeo', 'dailymotion', 'kick', 'soundcloud']
 export const WATCH_SITE_NAMES: Record<WatchSite, string> = {
   youtube: 'YouTube',
   twitch: 'Twitch',
   vimeo: 'Vimeo',
   dailymotion: 'Dailymotion',
-  kick: 'Kick'
+  kick: 'Kick',
+  soundcloud: 'SoundCloud'
 }
 /** The live-connection feature an app sends when it can play Twitch, Vimeo and Dailymotion. */
 export const WATCH_SITES_FEATURE = 'watchSites'
 /** And Kick (apps without it are told "nothing's on" for a Kick stream). */
 export const WATCH_KICK_FEATURE = 'watchKick'
+/** And Listen together with SoundCloud (1.1). A YouTube song shows as a shared video in older apps. */
+export const WATCH_LISTEN_FEATURE = 'listen'
 /** Live-only sites (a channel, no time line). */
 export const isLiveSite = (site: WatchSite | undefined): boolean => site === 'twitch' || site === 'kick'
+
+/** A song waiting its turn in Listen together. */
+export type ListenTrack = {
+  id: string
+  site: 'youtube' | 'soundcloud'
+  videoId: string
+  title: string
+  channel: string | null
+  addedBy: string
+}
+/** Skips to the next song, or plays, moves or removes one that's waiting. */
+export type QueueChange = { op: 'next' } | { op: 'play' | 'remove'; id: string } | { op: 'move'; id: string; to: number }
+/** Songs that can wait at once */
+export const LISTEN_QUEUE_MAX = 100
 
 /** The video a call is watching together. */
 export type WatchState = {
@@ -48,7 +65,7 @@ export type WatchState = {
   /**
    * The video on that site. YouTube: the 11-character id. Twitch: "v123456789" (a past broadcast)
    * or "c:channelname" (a live channel). Vimeo: "123456789" or "123456789:abc123" (unlisted).
-   * Dailymotion: "x8abcd".
+   * Dailymotion: "x8abcd". SoundCloud: "artist/song" (or "artist/song/s-secret", a private link).
    */
   videoId: string
   /** A live stream (Twitch channels): no time line, no skipping, just play and pause */
@@ -67,6 +84,11 @@ export type WatchState = {
   at: number
   /** The latest thing someone did, and who */
   last: { userId: string; action: WatchAction } | null
+  /**
+   * Listen together (1.1): this is a song, with who added it and what plays after it. Anyone in the
+   * call can add, reorder, skip and remove. Older apps don't know this and show a YouTube song as a video.
+   */
+  listen?: { addedBy: string; queue: ListenTrack[] }
   /** Goes up with every change, so an older answer never wins over a newer one */
   seq: number
 }
@@ -166,6 +188,7 @@ const TWITCH_VOD = /^v\d{5,14}$/
 const TWITCH_CHANNEL = /^c:[A-Za-z0-9_]{3,25}$/
 const VIMEO_ID = /^\d{5,12}(?::[0-9a-f]{6,20})?$/
 const DM_ID = /^x[a-z0-9]{4,12}$/i
+const SC_TRACK = /^[a-z0-9_-]{1,60}\/[a-z0-9_-]{1,120}(?:\/s-[A-Za-z0-9]{4,24})?$/
 const KICK_CHANNEL = /^c:[a-z0-9_-]{2,40}$/
 
 /** A valid video id for this site? */
@@ -182,6 +205,8 @@ export function isWatchVideoId(site: WatchSite, id: unknown): id is string {
       return DM_ID.test(id)
     case 'kick':
       return KICK_CHANNEL.test(id)
+    case 'soundcloud':
+      return SC_TRACK.test(id)
   }
   return false
 }
@@ -193,6 +218,7 @@ export const isWatchSite = (v: unknown): v is WatchSite =>
 export function defaultWatchTitle(site: WatchSite = 'youtube', live = false): string {
   if (site === 'twitch') return live ? 'Twitch stream' : 'Twitch video'
   if (site === 'kick') return 'Kick stream'
+  if (site === 'soundcloud') return 'SoundCloud song'
   return `${WATCH_SITE_NAMES[site]} video`
 }
 
@@ -282,6 +308,28 @@ export function watchEnded(watch: WatchState, serverNow: number): boolean {
   return !!watch.durationSec && watchPositionAt(watch, serverNow) >= watch.durationSec - 0.25
 }
 
+/**
+ * A song link for Listen together: any YouTube link, or a SoundCloud song
+ * (soundcloud.com/<artist>/<song>). Null: neither. 'set': a SoundCloud playlist or a profile,
+ * 'short': SoundCloud's share link, which only their site can open.
+ */
+export function listenLinkFrom(input: string): { site: 'youtube' | 'soundcloud'; videoId: string } | 'set' | 'short' | null {
+  const text = input.trim()
+  if (!text || text.length > 500) return null
+  const yt = youTubeIdFrom(text)
+  if (yt) return { site: 'youtube', videoId: yt }
+  const link = splitLink(text)
+  if (!link) return null
+  if (link.host === 'on.soundcloud.com' || link.host === 'soundcloud.app.goo.gl') return 'short'
+  if (link.host !== 'soundcloud.com' && link.host !== 'm.soundcloud.com') return null
+  const [artist, song, secret] = link.parts
+  const own = ['discover', 'stream', 'you', 'search', 'upload', 'charts', 'pages', 'settings', 'messages', 'notifications', 'tags']
+  if (!artist || own.includes(artist.toLowerCase())) return null
+  if (!song || ['sets', 'tracks', 'albums', 'likes', 'reposts', 'popular-tracks', 'followers', 'following'].includes(song.toLowerCase())) return 'set'
+  const id = `${artist}/${song}`.toLowerCase() + (secret && /^s-/.test(secret) ? `/${secret}` : '')
+  return SC_TRACK.test(id) ? { site: 'soundcloud', videoId: id } : null
+}
+
 /** Can this person play, pause and skip? */
 export const canControlWatch = (watch: WatchState, userId: string): boolean =>
   watch.control === 'everyone' || watch.startedBy === userId
@@ -302,6 +350,12 @@ export function videoTime(seconds: number): string {
 export function watchActionText(watch: WatchState, actor: string): string | null {
   const last = watch.last
   if (!last) return null
+  if (watch.listen) {
+    if (last.action === 'start') return `${actor} started the music`
+    if (last.action === 'change') return `${actor} changed the song`
+    if (last.action === 'pause') return `${actor} paused the music`
+    if (last.action === 'ended') return 'The queue is empty'
+  }
   switch (last.action) {
     case 'start':
       return `${actor} started the video`
@@ -363,6 +417,20 @@ const ACTIONS: readonly string[] = ['start', 'change', 'play', 'pause', 'seek', 
 const num = (v: unknown, max: number): number | null =>
   typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= max ? v : null
 
+function cleanTrack(raw: unknown): ListenTrack | null {
+  const t = raw as Record<string, unknown> | null
+  if (!t || typeof t !== 'object' || typeof t.id !== 'string' || !UUID.test(t.id) || typeof t.addedBy !== 'string' || !UUID.test(t.addedBy)) return null
+  if ((t.site !== 'youtube' && t.site !== 'soundcloud') || !isWatchVideoId(t.site, t.videoId)) return null
+  return {
+    id: t.id,
+    site: t.site,
+    videoId: t.videoId,
+    title: typeof t.title === 'string' ? t.title.slice(0, 120) : defaultWatchTitle(t.site),
+    channel: typeof t.channel === 'string' ? t.channel.slice(0, 120) : null,
+    addedBy: t.addedBy
+  }
+}
+
 /** A watch state with just its known fields, or null if anything's off. */
 export function cleanWatchState(raw: unknown): WatchState | null {
   const x = raw as Record<string, unknown> | null
@@ -386,6 +454,11 @@ export function cleanWatchState(raw: unknown): WatchState | null {
   ) {
     return null
   }
+  const rawListen = x.listen as { addedBy?: unknown; queue?: unknown } | null | undefined
+  const listen =
+    rawListen && typeof rawListen === 'object' && typeof rawListen.addedBy === 'string' && UUID.test(rawListen.addedBy) && Array.isArray(rawListen.queue)
+      ? { addedBy: rawListen.addedBy, queue: rawListen.queue.slice(0, LISTEN_QUEUE_MAX).map(cleanTrack).filter((t): t is ListenTrack => !!t) }
+      : null
   const last = x.last as { userId?: unknown; action?: unknown } | null | undefined
   return {
     callId: x.callId,
@@ -404,6 +477,7 @@ export function cleanWatchState(raw: unknown): WatchState | null {
       last && typeof last.userId === 'string' && UUID.test(last.userId) && ACTIONS.includes(last.action as string)
         ? { userId: last.userId, action: last.action as WatchAction }
         : null,
+    ...(listen ? { listen } : {}),
     seq
   }
 }
@@ -450,7 +524,7 @@ export type PlayerReport = {
 
 /** A command for the player page. */
 export type PlayerCommand =
-  | { cmd: 'load'; videoId: string; start: number; play: boolean; site?: WatchSite }
+  | { cmd: 'load'; videoId: string; start: number; play: boolean; site?: WatchSite; volume?: number }
   | { cmd: 'play' }
   | { cmd: 'pause' }
   | { cmd: 'seek'; to: number }
@@ -500,7 +574,7 @@ export function noteWatchChange(mem: SyncMemory, watch: WatchState | null): void
   mem.lastSeekAt = 0
   mem.lastPlayAt = 0
   const a = watch?.last?.action
-  mem.force = !!watch && (a === 'seek' || a === 'back' || a === 'forward' || a === 'play' || a === 'pause' || a === 'ended')
+  mem.force = !!watch && ((a === 'change' && !!watch.listen) || a === 'seek' || a === 'back' || a === 'forward' || a === 'play' || a === 'pause' || a === 'ended')
 }
 
 /** How a player may behave. `neverMute`: a place that always lets videos play with sound (the desktop app). */
@@ -681,7 +755,8 @@ const SITE_NAMES: Record<string, string> = {
   twitch: 'Twitch',
   vimeo: 'Vimeo',
   dailymotion: 'Dailymotion',
-  kick: 'Kick'
+  kick: 'Kick',
+  soundcloud: 'SoundCloud'
 }
 
 /** What to say when the player page reports a problem (codes are YouTube's, or our own words) */
@@ -690,7 +765,9 @@ export function watchErrorText(code: unknown, site: string | undefined): string 
   if (code === 'twitch-app')
     return "Twitch can't play in the desktop app. It plays in the browser version (chat.glofly.app) and on phones."
   if (code === 'noload')
-    return site === 'vimeo'
+    return site === 'soundcloud'
+      ? "SoundCloud didn't load that song. It may be private or blocked where you are."
+      : site === 'vimeo'
       ? "Vimeo didn't load here. Its owner may only allow it on certain websites."
       : `${name} didn't load here.`
   return (

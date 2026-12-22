@@ -311,6 +311,8 @@ const glofly: GloflyApi = {
     preview: (link: string) => ipcRenderer.invoke('watch:preview', link),
     start: (callId: string, link: string, control?: WatchControl) =>
       ipcRenderer.invoke('watch:start', callId, link, control),
+    addSong: (callId: string, link: string) => ipcRenderer.invoke('watch:add-song', callId, link),
+    queue: (callId: string, change: unknown) => ipcRenderer.invoke('watch:queue', callId, change),
     control: (callId: string, action: WatchControlAction, to?: number) =>
       ipcRenderer.invoke('watch:control', callId, action, to),
     settings: (callId: string, control: WatchControl) =>

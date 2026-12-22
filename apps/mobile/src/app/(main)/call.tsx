@@ -23,6 +23,7 @@ import { Button, Text } from '@/ui/kit'
 import { call as callColors, useTheme } from '@/ui/theme'
 import { canControlWatch } from '@glofly/shared'
 import { useWatchStore } from '@/calls/watch'
+import { ListenScreen } from '@/calls/ListenMode'
 import { StartWatchSheet, WatchScreen } from '@/calls/WatchMode'
 import { openCampfireFor, useCampfire } from '@/campfire/store'
 
@@ -122,8 +123,10 @@ export default function CallScreen() {
   const title = chat ? chatTitle(chat) : 'Call'
   const meJoined = !!call?.members.some((m) => m.userId === meId && m.state === 'joined')
   const watch = meJoined ? watchState : null
-  const canWatchControl = !!watch && canControlWatch(watch, meId)
-  const watchingFull = !!watch && landscape && watchFull
+  // Listen together: the music (songs are added on its own screen, so there's no "change video").
+  const music = !!watch?.listen
+  const canWatchControl = !!watch && !music && canControlWatch(watch, meId)
+  const watchingFull = !!watch && !music && landscape && watchFull
   const watchMini = !!watch && !landscape && watchSmall
   // A new video starts big again.
   const watching = !!watch
@@ -232,7 +235,7 @@ export default function CallScreen() {
               {title}
             </Text>
             <Text size={13} weight={watch ? 'bold' : 'regular'} style={{ color: watch ? '#FFB36A' : callColors.muted }}>
-              {watch ? `Watching together · ${joinedCount}` : status}
+              {watch ? `${music ? 'Listening' : 'Watching'} together · ${joinedCount}` : status}
             </Text>
           </Pressable>
           {canWatchControl ? (
@@ -295,11 +298,12 @@ export default function CallScreen() {
           {/* Watch Together: a YouTube video for everyone in the call (lit while watching). */}
           {meJoined && answered ? (
             <CtrlButton
-              icon="watch"
-              label={watch ? (landscape ? 'Watching together: full screen' : watchMini ? 'Watching together: make the video big' : canWatchControl ? 'Watching together: change the video' : 'Watching together') : 'Watch a video together'}
+              icon={music ? 'music' : 'watch'}
+              label={music ? (watchMini ? 'Listening together: open the queue' : 'Listening together: see everyone') : watch ? (landscape ? 'Watching together: full screen' : watchMini ? 'Watching together: make the video big' : canWatchControl ? 'Watching together: change the video' : 'Watching together') : 'Watch or listen together'}
               lit={!!watch}
               onPress={() => {
-                if (watch && landscape) setWatchFull(true)
+                if (music) setWatchSmall(!watchSmall)
+                else if (watch && landscape) setWatchFull(true)
                 else if (watchMini) setWatchSmall(false)
                 else if (watch) {
                   if (canWatchControl) setWatchSheet('change')
@@ -320,7 +324,10 @@ export default function CallScreen() {
 
       {/* One Watch Together player for upright, sideways full screen and sideways with the
           call showing (parked, still playing), so turning the phone doesn't reload the video. */}
-      {watch && call ? (
+      {watch && call && music ? (
+        <ListenScreen watch={watch} meId={meId} people={personOf} tiles={s.tiles} top={landscape ? insets.top : insets.top + 64} bottom={bottomSpace + 6} mode={landscape || watchMini ? 'mini' : 'big'} onMinimize={() => setWatchSmall(true)} onExpand={() => setWatchSmall(false)} />
+      ) : null}
+      {watch && call && !music ? (
         <WatchScreen
           watch={watch}
           meId={meId}

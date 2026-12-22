@@ -394,6 +394,18 @@ export function CallVideo({ track, style, mirror, contain, zOrder, pip, shape }:
  * and only while someone is talking; back to normal when the video stops. Uses calls that are
  * already in the app's LiveKit WebRTC build (no new native code). Android has no ducking here.
  */
+/**
+ * Listen together on iPhone: a page's sound has no volume of its own there, so "Lower while people
+ * talk" is how much iOS itself ducks it during speech (10 the least, 30 the most).
+ */
+export function setListenDucking(on: boolean): void {
+  if (Platform.OS !== 'ios' || !duckingBefore) return
+  try {
+    AudioDeviceModule.setDuckingLevel(on ? 30 : 10)
+  } catch {
+    // an older build without this call
+  }
+}
 let duckingBefore: { level: number; advanced: boolean } | null = null
 export function setWatchDucking(watching: boolean): void {
   if (Platform.OS !== 'ios') return

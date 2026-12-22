@@ -91,7 +91,7 @@ import { bridgedText } from '@glofly/shared/discord'
 import { bridgeAvatarUrl } from '../lib/media'
 import { cfxJoinCodeIn } from '@glofly/shared/games'
 import * as outbox from '../lib/outbox'
-import { ArrowDownIcon, ChevronIcon, MicIcon, WatchIcon } from './icons'
+import { ArrowDownIcon, ChevronIcon, MicIcon, MusicNoteIcon, WatchIcon } from './icons'
 import {
   isMuted,
   mentionQuery,
@@ -478,7 +478,9 @@ export default function ChatView({
   const [deleting, setDeleting] = useState<Message | null>(null)
   // 0.12.0 Clear chat (just for you): the prompt, the Undo note, and when it was cleared.
   const [clearing, setClearing] = useState(false)
-  const [clearUndo, setClearUndo] = useState<{ clearedAt: string; previous: string | null } | null>(null)
+  const [clearUndo, setClearUndo] = useState<{ clearedAt: string; previous: string | null } | null>(
+    null
+  )
   const [clearedAt, setClearedAt] = useState<string | null>(conversation.clearedAt ?? null)
   const [reloadKey, setReloadKey] = useState(0)
   useEffect(() => setClearedAt(conversation.clearedAt ?? null), [conversation.clearedAt])
@@ -1830,13 +1832,17 @@ export default function ChatView({
           )
         }
         // Watch Together started in the call: a line with the Watch icon.
-        if (m.event?.type === 'watch') {
+        if (m.event?.type === 'watch' || m.event?.type === 'listen') {
           return (
             <div key={item.key}>
               {divider}
               <div className="chat-event chat-event--call chat-event--watch" data-message-id={m.id}>
                 <span className="chat-event-icon">
-                  <WatchIcon size={16} />
+                  {m.event.type === 'listen' ? (
+                    <MusicNoteIcon size={16} />
+                  ) : (
+                    <WatchIcon size={16} />
+                  )}
                 </span>
                 <span>
                   <EmojiText text={eventText(m.event, m.senderId, me.id, nameOf)} />
@@ -1957,7 +1963,11 @@ export default function ChatView({
                   // A Discord person, with their Discord picture
                   <span className="avatar message-bridged-face" aria-hidden="true">
                     {m.bridged.avatar ? (
-                      <img className="avatar-photo" src={bridgeAvatarUrl(m.bridged.avatar)} alt="" />
+                      <img
+                        className="avatar-photo"
+                        src={bridgeAvatarUrl(m.bridged.avatar)}
+                        alt=""
+                      />
                     ) : (
                       m.bridged.name.slice(0, 2).toUpperCase()
                     )}
@@ -2630,52 +2640,62 @@ export default function ChatView({
           )}
           {/* A brand-new chat says hi with a wave instead of an empty page */}
           {/* A chat I cleared starts over with a quiet "fresh start" */}
-          {!loading && !hasMore && !nebula && clearedAt && messages.length === 0 && pending.length === 0 && (
-            <EmptyScene
-              kind="hello"
-              title="A fresh start"
-              text={`You cleared this ${isGroup ? 'group' : 'chat'} on ${new Date(clearedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}. ${othersStillSee} every message.`}
-            />
-          )}
-          {!loading && !hasMore && !nebula && !clearedAt && messages.length === 0 && pending.length === 0 && (
-            <EmptyScene
-              kind={partner ? 'hello' : 'group'}
-              title={
-                partner ? (
-                  <>
-                    Say hi to <EmojiText text={partner.displayName.split(/\s+/)[0]} /> 👋
-                  </>
-                ) : (
-                  <>
-                    <EmojiText text={title} /> is all set
-                  </>
-                )
-              }
-              text={
-                partner
-                  ? `This is the start of your messages with @${partner.username}.`
-                  : 'This is the beginning of the group. Say hello to everyone!'
-              }
-            >
-              {conversation.canMessage && (
-                <button
-                  type="button"
-                  className="primary-button"
-                  onClick={() => {
-                    stickToBottom.current = true
-                    outbox.enqueue(conversation.id, {
-                      body: '👋',
-                      replyTo: null,
-                      attachments: [],
-                      lantern: false
-                    })
-                  }}
-                >
-                  Wave 👋
-                </button>
-              )}
-            </EmptyScene>
-          )}
+          {!loading &&
+            !hasMore &&
+            !nebula &&
+            clearedAt &&
+            messages.length === 0 &&
+            pending.length === 0 && (
+              <EmptyScene
+                kind="hello"
+                title="A fresh start"
+                text={`You cleared this ${isGroup ? 'group' : 'chat'} on ${new Date(clearedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}. ${othersStillSee} every message.`}
+              />
+            )}
+          {!loading &&
+            !hasMore &&
+            !nebula &&
+            !clearedAt &&
+            messages.length === 0 &&
+            pending.length === 0 && (
+              <EmptyScene
+                kind={partner ? 'hello' : 'group'}
+                title={
+                  partner ? (
+                    <>
+                      Say hi to <EmojiText text={partner.displayName.split(/\s+/)[0]} /> 👋
+                    </>
+                  ) : (
+                    <>
+                      <EmojiText text={title} /> is all set
+                    </>
+                  )
+                }
+                text={
+                  partner
+                    ? `This is the start of your messages with @${partner.username}.`
+                    : 'This is the beginning of the group. Say hello to everyone!'
+                }
+              >
+                {conversation.canMessage && (
+                  <button
+                    type="button"
+                    className="primary-button"
+                    onClick={() => {
+                      stickToBottom.current = true
+                      outbox.enqueue(conversation.id, {
+                        body: '👋',
+                        replyTo: null,
+                        attachments: [],
+                        lantern: false
+                      })
+                    }}
+                  >
+                    Wave 👋
+                  </button>
+                )}
+              </EmptyScene>
+            )}
           {!loading && !hasMore && !nebula && (messages.length > 0 || pending.length > 0) && (
             <div className="chat-start">
               {partner ? (
@@ -2701,8 +2721,11 @@ export default function ChatView({
                 // Not the real beginning; it's where I cleared it.
                 <p>
                   You cleared this {isGroup ? 'group' : 'chat'} on{' '}
-                  {new Date(clearedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}.
-                  Messages from before are hidden for you.
+                  {new Date(clearedAt).toLocaleDateString(undefined, {
+                    month: 'short',
+                    day: 'numeric'
+                  })}
+                  . Messages from before are hidden for you.
                 </p>
               ) : partner ? (
                 <p>

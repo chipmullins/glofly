@@ -397,6 +397,8 @@ const strokes: Record<string, (fill: string) => React.ReactNode> = {
       <Path d="M8 3a2 2 0 0 0-2 2v13M10 9h4M10 13h4" />
     </>
   ),
+  skipBack: () => <Path d="M18 6v12l-9-6zM6 6v12" />,
+  skipNext: () => <Path d="M6 6v12l9-6zM18 6v12" />,
   music: () => (
     <>
       <Path d="M9 18V5l12-2v13" />

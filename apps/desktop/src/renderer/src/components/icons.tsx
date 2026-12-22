@@ -581,6 +581,33 @@ export function PlayIcon({ size = 20 }: IconProps): React.JSX.Element {
   )
 }
 
+/** Listen together */
+export function MusicNoteIcon(p: IconProps): React.JSX.Element {
+  return (
+    <Svg {...p}>
+      <path d="M9 18V6l11-2v12" />
+      <circle cx="6.5" cy="18" r="2.5" />
+      <circle cx="17.5" cy="16" r="2.5" />
+    </Svg>
+  )
+}
+export function SkipBackIcon(p: IconProps): React.JSX.Element {
+  return (
+    <Svg {...p}>
+      <path d="M18 6v12l-9-6z" />
+      <path d="M6 6v12" />
+    </Svg>
+  )
+}
+export function SkipNextIcon(p: IconProps): React.JSX.Element {
+  return (
+    <Svg {...p}>
+      <path d="M6 6v12l9-6z" />
+      <path d="M18 6v12" />
+    </Svg>
+  )
+}
+
 export function PauseIcon({ size = 20 }: IconProps): React.JSX.Element {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

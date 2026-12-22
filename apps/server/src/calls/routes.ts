@@ -26,6 +26,8 @@ import {
   type CallRow,
 } from "./service";
 import {
+  addSong,
+  changeQueue,
   controlWatch,
   previewVideo,
   othersNeedUpdate,
@@ -38,7 +40,7 @@ import {
   watchUpdate,
   type WatchProblem,
 } from "./watch";
-import { isWatchReaction, VOICE_NEBULA_MAX, watchLinkFrom } from "@glofly/shared";
+import { isWatchReaction, listenLinkFrom, VOICE_NEBULA_MAX, watchLinkFrom } from "@glofly/shared";
 import { isVoiceMuted } from "./voiceMutes";
 
 // Voice and video calls: 1-on-1 and group (up to 25 people).
@@ -66,7 +68,9 @@ import { isVoiceMuted } from "./voiceMutes";
 //   POST   /calls/:id/watch/settings      { control: everyone|starter }  (whoever picked it)
 //   POST   /calls/:id/watch/report        { videoId, durationSec, title? }  a player says how long it is
 //   POST   /calls/:id/watch/react         { reaction }  a firefly over the video
-//   DELETE /calls/:id/watch               stop watching
+//   DELETE /calls/:id/watch               stop watching (or listening)
+//   POST   /calls/:id/listen              { link }  Listen together: add a song (the first one starts it)
+//   POST   /calls/:id/listen/queue        { op: next | play | remove | move, id?, to? }
 
 export const callsRouter = Router();
 callsRouter.use(requireAuth);
@@ -490,7 +494,7 @@ async function callImIn(req: { params: Record<string, unknown> }, res: Response)
 
 /** 0.7.1 apps add ?sites=1: they can show Twitch, Vimeo and Dailymotion, not only YouTube. */
 // 0.9.3 apps add ?sites=2: Kick too.
-const knowsSites = (req: { query: Record<string, unknown> }) => (req.query.sites === "2" ? 2 : req.query.sites === "1" ? 1 : 0);
+const knowsSites = (req: { query: Record<string, unknown> }) => (req.query.sites === "3" ? 3 : req.query.sites === "2" ? 2 : req.query.sites === "1" ? 1 : 0);
 const NOT_A_LINK = "That doesn't look like a YouTube, Twitch, Vimeo or Dailymotion link.";
 
 // GET /calls/watch/preview?link= — what a link is, for the Start dialog.
@@ -578,6 +582,66 @@ callsRouter.post("/:id/watch", watchLimiter, async (req, res) => {
   res.status(201).json({ ...watchUpdate(found.row.id, knowsSites(req)), ...(needsUpdate ? { someoneNeedsUpdate: true } : {}) });
 });
 
+// POST /calls/:id/listen  { link } — Listen together: add a YouTube or SoundCloud song.
+callsRouter.post("/:id/listen", watchLimiter, async (req, res) => {
+  const link = typeof req.body?.link === "string" ? listenLinkFrom(req.body.link) : null;
+  if (!link || typeof link === "string") {
+    const message =
+      link === "set"
+        ? "That's a SoundCloud playlist or profile. Paste the link of one song."
+        : link === "short"
+          ? "Open that SoundCloud link first, then paste the address of the song's page."
+          : "Paste a link to a song on YouTube or SoundCloud.";
+    res.status(400).json({ error: "invalid", message });
+    return;
+  }
+  const found = await callImIn(req, res);
+  if (!found) return;
+  const preview = await previewVideo(link.videoId, link.site);
+  if (!preview.ok) {
+    res.status(preview.status).json({ error: preview.error, message: preview.message });
+    return;
+  }
+  const { title, channel } = preview.preview;
+  const result = await addSong(found.row.id, found.row.conversationId, found.user.id, { ...link, title, channel }, firstNameOf);
+  if (isProblem(result)) {
+    problem(res, result);
+    return;
+  }
+  if (result.first) {
+    try {
+      const line = await db.transaction((tx) => postEvent(tx, found.row.conversationId, found.user.id, { type: "listen", title: result.state.title }));
+      await announce(line, found.chat.memberIds);
+    } catch (err) {
+      console.error("Couldn't post the Listen together line:", err);
+    }
+  }
+  const needsUpdate = await othersNeedUpdate(found.row.id, found.row.conversationId, found.user.id, link.site).catch(() => false);
+  res.status(201).json({ ...watchUpdate(found.row.id, knowsSites(req)), ...(needsUpdate ? { someoneNeedsUpdate: true } : {}) });
+});
+
+const queueChange = z.discriminatedUnion("op", [
+  z.object({ op: z.literal("next") }),
+  z.object({ op: z.enum(["play", "remove"]), id: z.uuid() }),
+  z.object({ op: z.literal("move"), id: z.uuid(), to: z.number().int().min(0).max(100) }),
+]);
+// POST /calls/:id/listen/queue  { op, id?, to? } — skip, or play / move / remove a waiting song.
+callsRouter.post("/:id/listen/queue", watchLimiter, async (req, res) => {
+  const parsed = queueChange.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "invalid", message: "That didn't work. Try again." });
+    return;
+  }
+  const found = await callImIn(req, res);
+  if (!found) return;
+  const result = await changeQueue(found.row.id, found.user.id, parsed.data);
+  if (isProblem(result)) {
+    problem(res, result);
+    return;
+  }
+  res.json(watchUpdate(found.row.id, knowsSites(req)));
+});
+
 // POST /calls/:id/watch/control  { action, to? } — play, pause, skip, ±10 s for everyone.
 callsRouter.post("/:id/watch/control", watchLimiter, async (req, res) => {
   const parsed = z
@@ -621,7 +685,7 @@ callsRouter.post("/:id/watch/settings", watchLimiter, async (req, res) => {
 callsRouter.post("/:id/watch/report", watchLimiter, async (req, res) => {
   const parsed = z
     .object({
-      videoId: z.string().regex(/^[A-Za-z0-9_:-]{4,40}$/),
+      videoId: z.string().regex(/^[A-Za-z0-9_:/-]{4,210}$/),
       durationSec: z.number().finite().positive().max(48 * 3600),
       title: z.string().max(300).optional(),
     })

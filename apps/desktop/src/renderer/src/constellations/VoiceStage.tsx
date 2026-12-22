@@ -8,6 +8,8 @@ import { useCalls } from '../calls/callState'
 import { useWatch } from '../calls/useWatch'
 import { ScreenPicker, TrackVideo } from '../components/CallPanel'
 import { StartWatchDialog, WatchStage } from '../components/WatchTogether'
+import { ListenPanel, StartListenDialog } from '../components/ListenTogether'
+import { MusicNoteIcon } from '../components/icons'
 import { CallAudioPanel, PersonVolumeMenu } from '../components/CallAudio'
 import { AvatarFace } from '../components/Avatar'
 import TileGlow, { FlipBox } from '../components/TileGlow'
@@ -150,7 +152,7 @@ export default function VoiceStage({
   const { room, current } = calls
   void calls.tick // re-render as the room changes
   const [picking, setPicking] = useState(false)
-  const [watchDialog, setWatchDialog] = useState<'start' | 'change' | null>(null)
+  const [watchDialog, setWatchDialog] = useState<'start' | 'change' | 'listen' | null>(null)
   // The call's audio settings (mic, speakers, each person's volume, mute for me), as in a call
   const [audioOpen, setAudioOpen] = useState(false)
   const [volumeFor, setVolumeFor] = useState<{ person: PublicUser; x: number; y: number } | null>(
@@ -167,7 +169,8 @@ export default function VoiceStage({
   }, [])
   const callId = joinedHere ? (current?.call?.id ?? null) : null
   const watchApi = useWatch(callId, calls.showProblem)
-  const watch = playerUrl ? watchApi.watch : null
+  const music = playerUrl && watchApi.watch?.listen ? watchApi.watch : null
+  const watch = playerUrl && !music ? watchApi.watch : null
   const watching = !!watch
   useEffect(() => {
     const el = watchBox.current
@@ -307,7 +310,7 @@ export default function VoiceStage({
             camera: null
           }))
       : []),
-{
+    {
       person: me,
       me: true,
       speaking: local.isSpeaking,
@@ -394,33 +397,44 @@ export default function VoiceStage({
           </button>
         </p>
       )}
-      <div className={media ? 'cx-voice-stage' : 'cx-voice-stage cx-voice-stage--grid'}>
-        {media}
-        <FlipBox
-          flip={flipKey(
-            tiles.map((t) => t.person.id),
-            media ? 'tiles' : 'grid'
-          )}
-          className={media ? 'cx-voice-tiles' : 'cx-voice-grid'}
-          data-count={Math.min(tiles.length, 9)}
-          style={
-            media
-              ? undefined
-              : ({
-                  '--cx-cols': gridColumns(tiles.length),
-                  '--cx-rows': Math.ceil(tiles.length / gridColumns(tiles.length))
-                } as React.CSSProperties)
-          }
-        >
-          {tiles.map((t) => (
-            <TileFace
-              key={t.person.id}
-              tile={t}
-              large={!media}
-              onMenu={t.me ? undefined : (x, y) => setVolumeFor({ person: t.person, x, y })}
-            />
-          ))}
-        </FlipBox>
+      <div className={music ? 'cx-voice-listen' : 'call-body'}>
+        <div className={media ? 'cx-voice-stage' : 'cx-voice-stage cx-voice-stage--grid'}>
+          {media}
+          <FlipBox
+            flip={flipKey(
+              tiles.map((t) => t.person.id),
+              media ? 'tiles' : 'grid'
+            )}
+            className={media ? 'cx-voice-tiles' : 'cx-voice-grid'}
+            data-count={Math.min(tiles.length, 9)}
+            style={
+              media
+                ? undefined
+                : ({
+                    '--cx-cols': gridColumns(tiles.length),
+                    '--cx-rows': Math.ceil(tiles.length / gridColumns(tiles.length))
+                  } as React.CSSProperties)
+            }
+          >
+            {tiles.map((t) => (
+              <TileFace
+                key={t.person.id}
+                tile={t}
+                large={!media}
+                onMenu={t.me ? undefined : (x, y) => setVolumeFor({ person: t.person, x, y })}
+              />
+            ))}
+          </FlipBox>
+        </div>
+        {music && playerUrl && (
+          <ListenPanel
+            me={me}
+            people={tiles.filter((t) => !t.me).map((t) => t.person)}
+            someoneTalks={tiles.some((t) => t.speaking && !t.muted)}
+            api={watchApi}
+            playerUrl={playerUrl}
+          />
+        )}
       </div>
 
       <div role="toolbar" aria-label="Voice controls" className="cx-voice-controls">
@@ -566,6 +580,19 @@ export default function VoiceStage({
             </svg>
           </button>
         )}
+        {playerUrl && (
+          <button
+            type="button"
+            className={music ? 'cx-control cx-control--on' : 'cx-control'}
+            aria-label={music ? 'Stop the music for everyone' : 'Listen to music together'}
+            aria-pressed={!!music}
+            title={music ? 'Listening together (click to stop)' : 'Listen together'}
+            disabled={!ready || (!!watch && !canControl)}
+            onClick={() => (music ? watchApi.stop() : setWatchDialog('listen'))}
+          >
+            <MusicNoteIcon size={22} />
+          </button>
+        )}
         <button type="button" className="cx-leave" onClick={calls.hangUp}>
           <svg
             width="22"
@@ -600,7 +627,14 @@ export default function VoiceStage({
           onClose={() => setVolumeFor(null)}
         />
       )}
-      {watchDialog && (
+      {watchDialog === 'listen' && (
+        <StartListenDialog
+          replacing={!!watch}
+          onAdd={watchApi.addSong}
+          onClose={() => setWatchDialog(null)}
+        />
+      )}
+      {watchDialog && watchDialog !== 'listen' && (
         <StartWatchDialog
           changing={watchDialog === 'change'}
           onStart={async (link, control) => {

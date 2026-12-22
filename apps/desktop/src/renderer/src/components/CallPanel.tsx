@@ -58,10 +58,12 @@ import {
   SwapVideoIcon,
   VideoIcon,
   VideoOffIcon,
+  MusicNoteIcon,
   WatchIcon
 } from './icons'
 import { useWatch } from '../calls/useWatch'
 import { StartWatchDialog, WatchStage } from './WatchTogether'
+import { ListenPanel, StartListenDialog } from './ListenTogether'
 import { canControlWatch } from '@glofly/shared/watch'
 import { isMac, isTouch, isWeb, web } from '../lib/platform'
 import { isBackCamera } from '../lib/cameraFacing'
@@ -1265,7 +1267,7 @@ export default function CallPanel({ me }: { me: SignedInUser }): React.JSX.Eleme
   /** A shared screen's shape, so its box fits it exactly */
   const [screenShape, setScreenShape] = useState({ w: 16, h: 9 })
   /** Watch Together: the Start (or Change video) dialog */
-  const [watchDialog, setWatchDialog] = useState<'start' | 'change' | null>(null)
+  const [watchDialog, setWatchDialog] = useState<'start' | 'change' | 'listen' | null>(null)
   /** The server's video player page */
   const [playerUrl, setPlayerUrl] = useState<string | null>(null)
   useEffect(() => {
@@ -1330,7 +1332,9 @@ export default function CallPanel({ me }: { me: SignedInUser }): React.JSX.Eleme
   const waiting = !call || call.status === 'ringing'
   const inCall = current?.phase === 'connected' || current?.phase === 'reconnecting'
   const watchApi = useWatch(inCall && call ? call.id : null, calls.showProblem)
-  const watch = playerUrl ? watchApi.watch : null
+  // One at a time: a shared video, or Listen together's music beside the call.
+  const music = playerUrl && watchApi.watch?.listen ? watchApi.watch : null
+  const watch = playerUrl && !music ? watchApi.watch : null
 
   // Everyone else to show: in the room, joined (still connecting), or being rung.
   const others: TileInfo[] = []
@@ -1417,7 +1421,8 @@ export default function CallPanel({ me }: { me: SignedInUser }): React.JSX.Eleme
   } else if (screen) {
     layout = 'screen'
   } else if (duo) {
-    layout = prefs.duoLayout
+    // (Full frame puts the buttons on the picture; the music needs its own room.)
+    layout = music && !full ? 'side' : prefs.duoLayout
     if (layout === 'frame') main = others[0]
   } else {
     layout = 'grid'
@@ -1720,6 +1725,12 @@ export default function CallPanel({ me }: { me: SignedInUser }): React.JSX.Eleme
             )}
           </span>
         )}
+        {music && (
+          <span className="call-watching">
+            <MusicNoteIcon size={16} />
+            Listening together
+          </span>
+        )}
         {watch && (
           <span className="call-watching">
             <WatchIcon size={16} />
@@ -1826,28 +1837,40 @@ export default function CallPanel({ me }: { me: SignedInUser }): React.JSX.Eleme
         </p>
       )}
 
-      <div
-        ref={mediaRef}
-        className={`call-media call-media--${layout}`}
-        style={
-          {
-            '--ratio': screenShape.w / screenShape.h,
-            '--cols': grid.cols,
-            '--rows': grid.rows,
-            '--tile-h': grid.height
-          } as React.CSSProperties
-        }
-        onDoubleClick={(e) => {
-          // Double-click a person or the screen for full screen on them; again to come back.
-          const el = e.target as HTMLElement
-          if (el.closest('button') || el.closest('[data-self-pip]')) return
-          if (full) return exitFull()
-          const id = el.closest<HTMLElement>('[data-full]')?.dataset.full
-          enterFull(layout === 'frame' ? null : (id ?? null))
-        }}
-      >
-        {watchStage}
-        {media}
+      <div className={music && !full ? 'call-body call-body--listen' : 'call-body'}>
+        <div
+          ref={mediaRef}
+          className={`call-media call-media--${layout}`}
+          style={
+            {
+              '--ratio': screenShape.w / screenShape.h,
+              '--cols': grid.cols,
+              '--rows': grid.rows,
+              '--tile-h': grid.height
+            } as React.CSSProperties
+          }
+          onDoubleClick={(e) => {
+            // Double-click a person or the screen for full screen on them; again to come back.
+            const el = e.target as HTMLElement
+            if (el.closest('button') || el.closest('[data-self-pip]')) return
+            if (full) return exitFull()
+            const id = el.closest<HTMLElement>('[data-full]')?.dataset.full
+            enterFull(layout === 'frame' ? null : (id ?? null))
+          }}
+        >
+          {watchStage}
+          {media}
+        </div>
+        {music && playerUrl && (
+          <ListenPanel
+            me={me}
+            people={current?.chat.people ?? []}
+            someoneTalks={tiles.some((t) => t.speaking && !t.muted)}
+            api={watchApi}
+            playerUrl={playerUrl}
+            parked={full}
+          />
+        )}
       </div>
 
       <div className="call-controls">
@@ -1919,6 +1942,19 @@ export default function CallPanel({ me }: { me: SignedInUser }): React.JSX.Eleme
             <WatchIcon size={22} />
           </button>
         )}
+        {playerUrl && (
+          <button
+            type="button"
+            className={music ? 'call-button call-button--watching' : 'call-button'}
+            aria-label={music ? 'Listening together: stop the music' : 'Listen to music together'}
+            aria-pressed={!!music}
+            title={music ? 'Listening together (click to stop)' : 'Listen together'}
+            disabled={!ready || !inCall || (!!watch && !canControlWatch(watch, me.id))}
+            onClick={() => (music ? watchApi.stop() : setWatchDialog('listen'))}
+          >
+            <MusicNoteIcon size={22} />
+          </button>
+        )}
         {/* Campfire: the tabletop for a group's call (a group chat's campaigns). */}
         {group && call && (
           <button
@@ -1986,7 +2022,19 @@ export default function CallPanel({ me }: { me: SignedInUser }): React.JSX.Eleme
       {menuAt && (
         <TileViewMenu at={menuAt} items={menuItemsFor(menuAt)} onClose={() => setMenuAt(null)} />
       )}
-      {watchDialog && (
+      {watchDialog === 'listen' && (
+        <StartListenDialog
+          replacing={!!watch}
+          onAdd={async (link) => {
+            const r = await watchApi.addSong(link)
+            if (r.ok && r.data.someoneNeedsUpdate)
+              calls.showProblem('Someone in the call needs to update Glofly to hear this song.')
+            return r
+          }}
+          onClose={() => setWatchDialog(null)}
+        />
+      )}
+      {watchDialog && watchDialog !== 'listen' && (
         <StartWatchDialog
           changing={watchDialog === 'change'}
           onStart={async (link, control) => {
