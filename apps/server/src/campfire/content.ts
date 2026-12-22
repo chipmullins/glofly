@@ -12,6 +12,7 @@ import {
   shortRest,
   type MusicState,
   type RulesSet,
+  type Sheet5e,
 } from "@glofly/shared";
 import { db } from "../db";
 import {
@@ -160,6 +161,26 @@ contentRouter.get("/characters/:id", async (req, res) => {
   if (found) res.json(characterOut(found.row, found.t));
 });
 
+/** What a player may change on a creature they run: what happens to it in play, not what it is. */
+function playedSheet(before: Sheet5e, now: Sheet5e): Sheet5e {
+  const upTo = (n: number, max: number) => Math.min(max, Math.max(0, n));
+  return {
+    ...before,
+    hp: { max: before.hp.max, current: upTo(now.hp.current, before.hp.max), temp: now.hp.temp },
+    hitDice: before.hitDice.map((h, i) => ({ ...h, used: upTo(now.hitDice[i]?.used ?? h.used, h.max) })),
+    spellcasting: {
+      ...before.spellcasting,
+      slots: before.spellcasting.slots.map((s, i) => ({ ...s, used: upTo(now.spellcasting.slots[i]?.used ?? s.used, s.max) })),
+      pact: before.spellcasting.pact && { ...before.spellcasting.pact, used: upTo(now.spellcasting.pact?.used ?? before.spellcasting.pact.used, before.spellcasting.pact.max) },
+    },
+    resources: before.resources.map((r) => ({ ...r, used: upTo(now.resources.find((x) => x.id === r.id)?.used ?? r.used, r.max) })),
+    deathSaves: now.deathSaves,
+    conditions: now.conditions,
+    exhaustion: now.exhaustion,
+    concentration: now.concentration,
+  };
+}
+
 contentRouter.patch("/characters/:id", changeLimiter, async (req, res) => {
   const found = await characterTable(res, req.params.id, { write: true });
   if (!found) return;
@@ -174,7 +195,8 @@ contentRouter.patch("/characters/:id", changeLimiter, async (req, res) => {
   if (d.ownerId && !(await inHome(t.campaign, [d.ownerId])).length) return bad(res, "They can't be at this table.");
   const before = normalizeSheet(row.sheet);
   let sheet = d.sheet !== undefined ? normalizeSheet(d.sheet) : undefined;
-  if (sheet && !t.gm) {
+  if (sheet && !t.gm && row.kind === "npc") sheet = playedSheet(before, sheet);
+  else if (sheet && !t.gm) {
     // A locked sheet keeps its HP max and AC (and players never lock or unlock it).
     sheet.locked = before.locked;
     if (before.locked) {
@@ -207,6 +229,12 @@ contentRouter.delete("/characters/:id", changeLimiter, async (req, res) => {
   const found = await characterTable(res, req.params.id, { write: true });
   if (!found) return;
   if (!found.mine) return bad(res, "That character isn't yours.", 403);
+  if (!found.t.gm && found.row.kind !== "pc") {
+    // A summoned creature goes away, off the map too. One the game master lent is still theirs.
+    if (!found.row.companionOf) return bad(res, "Your game master lent you that one. Only they can delete it.", 403);
+    await sendAway(found.t.campaign, [found.row]);
+    return res.json({ ok: true });
+  }
   await sendAway(found.t.campaign, await companionsOf(found.row.id));
   await db.delete(campfireCharacters).where(eq(campfireCharacters.id, found.row.id));
   await emitCharacter(found.t.campaign, found.row.id, { kind: found.row.kind, ownerId: found.row.ownerId });
@@ -236,6 +264,23 @@ const rawFor = Object.fromEntries(
 ) as unknown as Record<"map" | "token" | "portrait" | "handout" | "audio", express.RequestHandler>;
 const PLAYER_KINDS = ["portrait", "token"];
 
+// Up to 25 MB each is held in memory while it's checked, so only a few of a backup's files at a time
+// (apps send them one by one).
+const RESTORES_EACH = 2;
+const RESTORES_ALL = 6;
+const restoring = new Map<string, number>();
+function restoreSlot(userId: string, res: Response): boolean {
+  const mine = restoring.get(userId) ?? 0;
+  if (mine >= RESTORES_EACH || [...restoring.values()].reduce((a, b) => a + b, 0) >= RESTORES_ALL) return false;
+  restoring.set(userId, mine + 1);
+  res.once("close", () => {
+    const left = (restoring.get(userId) ?? 1) - 1;
+    if (left > 0) restoring.set(userId, left);
+    else restoring.delete(userId);
+  });
+  return true;
+}
+
 contentRouter.post(
   "/campaigns/:id/files",
   // Restoring a backup sends all its pictures and music at once.
@@ -248,6 +293,7 @@ contentRouter.post(
     if (!isFileKind(kind)) return bad(res, "Say what the file is for (map, token, portrait, handout or audio).");
     if (!t.gm && !PLAYER_KINDS.includes(kind)) return bad(res, "Only the game master can upload that.", 403);
     if (req.query.restore === "1" && (!t.gm || t.campaign.createdBy !== t.userId || !(await isEmpty(t.campaign.id)))) return bad(res, "Backups go into a new campaign, so nothing here gets overwritten.", 409);
+    if (req.query.restore === "1" && !restoreSlot(t.userId, res)) return bad(res, "Glofly is busy with other backups. Try again in a moment.", 503, "busy");
     res.locals.campfireTable = t;
     res.locals.campfireKind = kind;
     next();

@@ -37,7 +37,7 @@ import { PAUSED, pausedFor, setReaction } from "./roundB";
 import { runAttack, serverRoll, sheetOf, sortEntries, visibilityFor } from "./play";
 import { broadcast, charactersInfo, emitCharacter, emitCombat, emitToken, sceneRow, tokensOf, tokensWithScenes } from "./state";
 import { characterOut, controls, shownName, tokenOut, tokenVisible, type CharacterInfo, type CharacterRow, type SceneRow, type TokenRow } from "./view";
-import { clearBetween, gmsOf, openBetween, visionOf } from "./vision";
+import { gmsOf, linesOn, visionOf } from "./vision";
 import { isSrdSlug, monsterBySlug, searchMonsters } from "./srd";
 
 // Campfire 1.1: who's at the table, creatures players run beside their characters, and
@@ -173,7 +173,7 @@ companionRouter.get("/campaigns/:id/companions/choices", readLimiter, async (req
 });
 
 /** The free spot nearest a creature that it could step to (its own spot when there's none). */
-function spotBeside(scene: SceneRow, who: TokenRow, cells: number, taken: readonly TokenRow[]): { x: number; y: number } {
+function spotBeside(campaign: CampaignRow, scene: SceneRow, who: TokenRow, cells: number, taken: readonly TokenRow[]): { x: number; y: number } {
   const g = normalizeGrid(scene.grid);
   const s = g.size;
   const from = tokenCenter(who, g);
@@ -188,7 +188,8 @@ function spotBeside(scene: SceneRow, who: TokenRow, cells: number, taken: readon
     }
   spots.sort((a, b) => a.far - b.far);
   const free = (p: { x: number; y: number }) => !taken.some((k) => k.layer !== "map" && p.x < k.x + k.w * s - 2 && p.x + cells * s > k.x + 2 && p.y < k.y + k.h * s - 2 && p.y + cells * s > k.y + 2);
-  const found = spots.find((p) => free(p) && openBetween(scene, from, tokenCenter({ x: p.x, y: p.y, w: cells, h: cells }, g)));
+  const lines = linesOn(campaign, scene);
+  const found = lines.counted(() => spots.find((p) => free(p) && lines.open(from, tokenCenter({ x: p.x, y: p.y, w: cells, h: cells }, g))));
   return found ? { x: found.x, y: found.y } : { x: who.x, y: who.y };
 }
 
@@ -213,6 +214,16 @@ companionRouter.post("/campaigns/:id/companions", changeLimiter, async (req, res
   const master = here.find((k) => k.characterId === pc.id && k.layer !== "gm");
   if (!scene || !master) return bad(res, `${pc.name} isn't on the map yet.`, 409);
   if (here.length >= CAMPFIRE_LIMITS.tokensPerScene) return bad(res, `A scene can have up to ${CAMPFIRE_LIMITS.tokensPerScene} tokens.`, 409);
+  // Where a player's lands says nothing about creatures they can't see. (Worked out before anything's
+  // saved: a busy server may refuse it.)
+  let known = here;
+  if (!t.gm) {
+    const vision = await visionOf(t.campaign, scene, [t], { mayRefuse: true });
+    const chars = await charactersInfo(t.campaign.id);
+    known = here.filter((k) => tokenVisible(k, scene, t, chars, vision));
+  }
+  const cells = sizeCells(block.sheet.size);
+  const spot = spotBeside(t.campaign, scene, master, cells, known);
   let crowded = false;
   const row = await addCharacter(
     t.campaign,
@@ -224,18 +235,10 @@ companionRouter.post("/campaigns/:id/companions", changeLimiter, async (req, res
     },
   );
   if (!row) return bad(res, crowded ? `${pc.name} can have up to ${COMPANIONS_EACH} creatures at once. Send one away first.` : TOO_MANY, 409);
-  // Where a player's lands says nothing about creatures they can't see.
-  const chars = await charactersInfo(t.campaign.id);
-  let known = here;
-  if (!t.gm) {
-    const vision = await visionOf(t.campaign, scene, [t], { mayRefuse: true });
-    known = here.filter((k) => tokenVisible(k, scene, t, chars, vision));
-  }
-  const cells = sizeCells(block.sheet.size);
   const hp: TokenBar = { value: block.sheet.hp.current, max: block.sheet.hp.max, color: "#e0193a", show: "all" };
   const [token] = await db
     .insert(campfireTokens)
-    .values({ sceneId: scene.id, layer: "tokens", characterId: row.id, name: row.name, imageFileId: row.portraitFileId, ...spotBeside(scene, master, cells, known), w: cells, h: cells, bars: [hp, null, null], controlledBy: pc.ownerId ? [pc.ownerId] : [], z: master.z })
+    .values({ sceneId: scene.id, layer: "tokens", characterId: row.id, name: row.name, imageFileId: row.portraitFileId, ...spot, w: cells, h: cells, bars: [hp, null, null], controlledBy: pc.ownerId ? [pc.ownerId] : [], z: master.z })
     .returning();
   await emitCharacter(t.campaign, row.id);
   await emitToken(t.campaign, scene, null, token);
@@ -319,14 +322,24 @@ companionRouter.post("/campaigns/:id/companions/hand", changeLimiter, async (req
   const [found] = await tokensWithScenes([tokenId]);
   if (!found || found.scene.campaignId !== t.campaign.id) return notFound(res);
   if (userId && !(await tableFor(t.campaign, userId))) return bad(res, "They aren't at this table.");
-  const [ch] = found.token.characterId ? await db.select().from(campfireCharacters).where(eq(campfireCharacters.id, found.token.characterId)) : [];
+  let [ch] = found.token.characterId ? await db.select().from(campfireCharacters).where(eq(campfireCharacters.id, found.token.characterId)) : [];
   if (ch?.kind === "pc") return bad(res, "That's someone's character. Change its player on its sheet.", 409);
+  // Two guards sharing one stat block: only this one changes hands, so it gets a stat block of its own.
+  let shared = false;
+  if (ch && userId) {
+    const twins = await db.select({ id: campfireTokens.id }).from(campfireTokens).where(eq(campfireTokens.characterId, ch.id)).limit(2);
+    if ((shared = twins.length > 1)) {
+      const own = await addCharacter(t.campaign, { ownerId: null, kind: "npc", name: ch.name, sheet: ch.sheet, srdMonster: ch.srdMonster, portraitFileId: ch.portraitFileId });
+      if (!own) return bad(res, TOO_MANY, 409);
+      ch = own;
+    }
+  }
   if (ch) {
     // It keeps following the character of whoever runs it; back with the GM it's an NPC like any other.
     const [pc] = userId ? await db.select({ id: campfireCharacters.id }).from(campfireCharacters).where(and(eq(campfireCharacters.campaignId, t.campaign.id), eq(campfireCharacters.ownerId, userId), eq(campfireCharacters.kind, "pc"))).orderBy(asc(campfireCharacters.createdAt)).limit(1) : [];
     await db.update(campfireCharacters).set({ ownerId: userId, companionOf: ch.companionOf && pc ? pc.id : null, sheet: { ...normalizeSheet(ch.sheet), locked: !!userId }, updatedAt: new Date() }).where(eq(campfireCharacters.id, ch.id));
   }
-  const [row] = await db.update(campfireTokens).set({ controlledBy: userId ? [userId] : [], ...(userId && found.token.layer === "gm" ? { layer: "tokens" } : {}), updatedAt: new Date() }).where(eq(campfireTokens.id, tokenId)).returning();
+  const [row] = await db.update(campfireTokens).set({ controlledBy: userId ? [userId] : [], ...(shared && ch ? { characterId: ch.id } : {}), ...(userId && found.token.layer === "gm" ? { layer: "tokens" } : {}), updatedAt: new Date() }).where(eq(campfireTokens.id, tokenId)).returning();
   // Whoever ran it stops having its sheet, whoever runs it now gets it.
   if (ch) {
     if (ch.ownerId && ch.ownerId !== userId) await broadcast(t.campaign, "campfire:character", (v) => (v.gm ? null : { op: "delete", characterId: ch.id }), [ch.ownerId]);
@@ -363,6 +376,9 @@ export async function watchForOpportunities(campaignId: string, scene: SceneRow,
   const half: Point = [(after.w * g.size) / 2, (after.h * g.size) / 2];
   // The way comes as the middle of the token; reach is counted from its corner.
   const corners: Point[] = [[before.x, before.y], ...way.map(([x, y]): Point => [x - half[0], y - half[1]]), [after.x, after.y]];
+  // (A game master's path isn't checked for length when it's sent. Thinned out, it still ends where it does.)
+  const every = Math.ceil(corners.length / 50);
+  const walked = corners.filter((_, i) => i % every === 0 || i === corners.length - 1);
   const waiting = new Map(combat.entries.filter((e) => e.tokenId !== after.id && !e.reacted).map((e) => [e.tokenId, e]));
   const others = (await tokensOf(scene.id)).filter((k) => waiting.has(k.id) && k.layer !== "map");
   if (!others.length) return;
@@ -371,6 +387,7 @@ export async function watchForOpportunities(campaignId: string, scene: SceneRow,
   const party = (k: TokenRow) => chars.get(k.characterId ?? "")?.kind === "pc" || runners(k, chars).some((u) => !gms.has(u));
   const side = party(after);
   const here = new Set(presentAt(campaign.id));
+  const lines = linesOn(campaign, scene);
   const mover = { x: before.x, y: before.y, w: after.w, h: after.h, elevation: after.elevation };
   for (const k of others) {
     if (party(k) === side || !canReact(waiting.get(k.id), k.conditions) || k.conditions.some((c) => DEAF.includes(c))) continue;
@@ -378,7 +395,9 @@ export async function watchForOpportunities(campaignId: string, scene: SceneRow,
     if (sheet && sheet.hp.max > 0 && sheet.hp.current <= 0) continue;
     const reach = reachOf(sheet);
     const from = tokenCenter(k, g);
-    const left = leavesReach(mover, corners, k, reach, g, (x, y) => clearBetween(scene, from, [x + half[0], y + half[1]]));
+    const left = lines.counted(() => leavesReach(mover, walked, k, reach, g, (x, y) => lines.clear(from, [x + half[0], y + half[1]])));
+    // Let everyone else's work in between: a hundred creatures may be watching.
+    await new Promise((r) => setImmediate(r));
     if (!left) continue;
     // Whoever runs it, if they're here and saw the creature; otherwise the game masters.
     const last = { ...before, x: Math.round(left[0]), y: Math.round(left[1]) };
@@ -391,7 +410,9 @@ export async function watchForOpportunities(campaignId: string, scene: SceneRow,
     } else for (const userId of await gmsHere(campaign, here)) to.push({ userId, name: after.name });
     if (!to.length) continue;
     const id = randomUUID();
-    if (held.size > 2000) for (const [key, h] of held) if (h.until < Date.now()) held.delete(key);
+    // A new chance for a creature replaces its older ones.
+    for (const [key, h] of held) if (h.until < Date.now() || h.reactor === k.id) held.delete(key);
+    if (held.size >= 5000) held.delete(held.keys().next().value!);
     held.set(id, { campaignId: campaign.id, reactor: k.id, mover: after.id, to: to.map((p) => p.userId), until: Date.now() + OPPORTUNITY_MS });
     for (const p of to) {
       const opportunity: Opportunity = { id, reactorTokenId: k.id, reactorName: k.name, moverTokenId: after.id, moverName: p.name, reach, attacks: meleeAttacks(sheet).slice(0, 8).map((a) => ({ id: a.id, name: a.name })) };
@@ -426,8 +447,9 @@ companionRouter.post("/campaigns/:id/opportunity/:opp", changeLimiter, async (re
   if (!canReact(entry, reactor.conditions)) return bad(res, `${reactor.name} has already used its reaction.`, 409);
   const attack = meleeAttacks(await sheetOf(reactor)).find((a) => a.id === attackId);
   if (!attack) return bad(res, "That attack isn't on its sheet.");
-  held.delete(key);
-  const used = await setReaction(t, reactor.id, true);
+  // Sent twice at once, only the first one counts.
+  if (!held.delete(key)) return notFound(res, "That moment has passed.");
+  const used = await setReaction(t, reactor.id, true, { spend: true });
   if ("error" in used) return bad(res, used.error, used.status ?? 409);
   // To hit and damage come from the sheet; a GM's hidden creature rolls for the GM only.
   const out = await runAttack(t, { attackerTokenId: h.reactor, targetTokenId: h.mover, attack: { id: attack.id, name: attack.name, toHit: "1d20", damage: "1", damageType: attack.damageType, kind: "melee" }, advantage: advantage ?? null, ...(reactor.layer === "gm" ? { visibility: "gm" as const } : {}) }, [], { seen: true });

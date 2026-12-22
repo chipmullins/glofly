@@ -111,26 +111,30 @@ export async function restoreBackup(
     await cf.del(`/campfire/campaigns/${id}`)
     return message
   }
-  const now: Record<string, string> = {}
-  let missing = 0
-  onProgress(0, backup.files.length)
-  for (const [i, f] of backup.files.entries()) {
-    const data = files.get(f.id)
-    if (data) {
-      const r = await window.glofly.campfire.upload(
-        id,
-        f.kind as CampfireFileKind,
-        data.slice().buffer,
-        String(f.mime),
-        true
-      )
-      if (r.ok) now[f.id] = r.data.id
-      else if (r.error === 'invalid') missing++
-      else return undo(r.message)
-    } else missing++
-    onProgress(i + 1, backup.files.length)
+  try {
+    const now: Record<string, string> = {}
+    let missing = 0
+    onProgress(0, backup.files.length)
+    for (const [i, f] of backup.files.entries()) {
+      const data = files.get(f.id)
+      if (data) {
+        const r = await window.glofly.campfire.upload(
+          id,
+          f.kind as CampfireFileKind,
+          data.slice().buffer,
+          String(f.mime),
+          true
+        )
+        if (r.ok) now[f.id] = r.data.id
+        else if (r.error === 'invalid') missing++
+        else return undo(r.message)
+      } else missing++
+      onProgress(i + 1, backup.files.length)
+    }
+    const r = await cf.post(`/campfire/campaigns/${id}/restore`, { backup, files: now })
+    if (!r.ok) return undo(r.message)
+    return { id, missing }
+  } catch {
+    return undo('That backup couldn’t be restored. It may be damaged.')
   }
-  const r = await cf.post(`/campfire/campaigns/${id}/restore`, { backup, files: now })
-  if (!r.ok) return undo(r.message)
-  return { id, missing }
 }

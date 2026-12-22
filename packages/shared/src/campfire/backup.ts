@@ -65,5 +65,7 @@ export const backupFileName = (name: string, day: string): string =>
 /** A quick look before anything is uploaded (the server checks the rest). */
 export function looksLikeBackup(x: unknown): x is CampaignBackup {
   const o = x as Partial<CampaignBackup> | null
-  return !!o && typeof o === 'object' && o.glofly === 'campaign' && typeof o.version === 'number' && typeof o.name === 'string' && ['files', 'scenes', 'characters'].every((k) => Array.isArray((o as Record<string, unknown>)[k]))
+  if (!o || typeof o !== 'object' || o.glofly !== 'campaign' || typeof o.version !== 'number' || typeof o.name !== 'string') return false
+  const things = (l: unknown): boolean => Array.isArray(l) && l.every((v) => !!v && typeof v === 'object' && typeof (v as { id?: unknown }).id === 'string')
+  return things(o.files) && things(o.scenes) && things(o.characters)
 }

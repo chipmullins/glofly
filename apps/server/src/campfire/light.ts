@@ -308,11 +308,11 @@ lightRouter.post("/scenes/:id/reveal-room", roomLimiter, async (req, res) => {
   const members = await db.select({ userId: campfireMembers.userId }).from(campfireMembers).where(eq(campfireMembers.campaignId, t.campaign.id));
   const players: string[] = [];
   for (const m of members) if ((await tableFor(t.campaign, m.userId))?.role === "player") players.push(m.userId);
-  const room = await revealRoom(t.campaign, scene, [parsed.data.x, parsed.data.y], players);
+  const room = await revealRoom(t.campaign, scene, [parsed.data.x, parsed.data.y], players, (n) => !fog.enabled || (fog.revealed.length + n <= CAMPFIRE_LIMITS.fogShapes && fogPointCount(fog) + n * 2 <= CAMPFIRE_LIMITS.fogPoints));
   if (!room) return bad(res, "That isn't closed in by walls, so it isn't a room. Reveal area can uncover any part of the map.", 409);
+  if (room === "full") return bad(res, "This scene's fog has too many pieces. Reset the fog and reveal it again.", 409);
   let row: SceneRow = scene;
   if (fog.enabled) {
-    if (fog.revealed.length + room.rects.length > CAMPFIRE_LIMITS.fogShapes || fogPointCount(fog) + room.rects.length * 2 > CAMPFIRE_LIMITS.fogPoints) return bad(res, "This scene's fog has too many pieces. Reset the fog and reveal it again.", 409);
     const id = Date.now().toString(36);
     fog.revealed.push(...room.rects.map((points, i) => ({ id: `r${id}${i}`, kind: "rect" as const, points })));
     [row] = await db.update(campfireScenes).set({ fog, updatedAt: new Date() }).where(eq(campfireScenes.id, scene.id)).returning();

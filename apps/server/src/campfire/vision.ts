@@ -711,22 +711,29 @@ export function reachesDoor(scene: SceneRow, from: Point, door: BuiltWall): bool
   return besideWall(door, world.grid.size / 4).some((p) => !crossesWall(world.move, from, p));
 }
 
-/** Nothing that blocks sight stands between two spots (closed doors and walls do). */
-export function clearBetween(scene: SceneRow, a: Point, b: Point): boolean {
-  if (!normalizeLighting(scene.lighting)) return true;
-  return !crossesWall(worldOf(scene, true).sight, a, b);
-}
-/** Nothing stops walking straight from one spot to the other. */
-export function openBetween(scene: SceneRow, a: Point, b: Point): boolean {
-  return !crossesWall(worldOf(scene, true).move, a, b);
+/**
+ * Straight lines on a map, for work that asks about many: `clear` (nothing blocks sight; closed doors
+ * and walls do) and `open` (nothing stops walking it). Get it once and keep it: finding the map is the
+ * slow part. Wrap the work in `counted`, so it comes out of the table's share of the server's time.
+ */
+export function linesOn(campaign: CampaignRow, scene: SceneRow): { clear: (a: Point, b: Point) => boolean; open: (a: Point, b: Point) => boolean; counted: <T>(work: () => T) => T } {
+  const owner = ownerOf(campaign);
+  const world = timed(owner, () => worldOf(scene, true));
+  const lit = !!normalizeLighting(scene.lighting);
+  return {
+    clear: (a, b) => !lit || !crossesWall(world.sight, a, b),
+    open: (a, b) => !crossesWall(world.move, a, b),
+    counted: (work) => timed(owner, work),
+  };
 }
 
 /**
  * "Reveal a room": the squares around a spot that walls and doors (open ones too) close in, marked
  * as explored for these players. Null: it runs to the edge of the map, so it isn't a room.
- * `rects` cover the same squares, for a scene that also has painted fog.
+ * `rects` cover the same squares, for a scene that also has painted fog; when they don't `fit` there,
+ * nothing is saved ("full").
  */
-export async function revealRoom(campaign: CampaignRow, scene: SceneRow, at: Point, userIds: string[]): Promise<{ rects: [Point, Point][] } | null> {
+export async function revealRoom(campaign: CampaignRow, scene: SceneRow, at: Point, userIds: string[], fit: (pieces: number) => boolean): Promise<{ rects: [Point, Point][] } | "full" | null> {
   const lighting = normalizeLighting(scene.lighting);
   const world = worldOf(scene, true);
   const g = exploredGrid(scene.widthPx, scene.heightPx, world.grid);
@@ -756,15 +763,21 @@ export async function revealRoom(campaign: CampaignRow, scene: SceneRow, at: Poi
   if (!inside) return null;
   // Rows of squares, joined downwards while they line up.
   const rects: { c0: number; c1: number; r0: number; r1: number }[] = [];
+  const newest = new Map<string, (typeof rects)[number]>();
   for (let r = 0; r < g.rows; r++)
     for (let c = 0; c < g.cols; c++) {
       if (!inside[r * g.cols + c]) continue;
       const c0 = c;
       while (c + 1 < g.cols && inside[r * g.cols + c + 1]) c++;
-      const above = rects.find((x) => x.c0 === c0 && x.c1 === c && x.r1 === r - 1);
-      if (above) above.r1 = r;
-      else rects.push({ c0, c1: c, r0: r, r1: r });
+      const above = newest.get(`${c0}:${c}`);
+      if (above?.r1 === r - 1) above.r1 = r;
+      else {
+        const x = { c0, c1: c, r0: r, r1: r };
+        rects.push(x);
+        newest.set(`${c0}:${c}`, x);
+      }
     }
+  if (!fit(rects.length)) return "full";
   if (lighting?.remember) {
     const since = forgotten.get(scene.id) ?? 0;
     const missing = userIds.filter((u) => !memories.has(memoryKey(scene.id, u)));

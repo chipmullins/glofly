@@ -321,7 +321,11 @@ export async function startTurn(campaign: CampaignRow, combat: CombatState): Pro
 }
 
 /** A creature's reaction, used or given back (whoever runs it, or a GM). */
-export async function setReaction(t: Table, tokenId: string, used: boolean): Promise<{ error: string; status?: number } | { combat: CombatState }> {
+/**
+ * `spend`: only when it's still there to use (two attacks sent at once don't both get it). Players may
+ * give their own reaction back: a wrong click shouldn't need the game master.
+ */
+export async function setReaction(t: Table, tokenId: string, used: boolean, opts: { spend?: boolean } = {}): Promise<{ error: string; status?: number } | { combat: CombatState }> {
   const [found] = await tokensWithScenes([tokenId]);
   if (!found || found.scene.campaignId !== t.campaign.id) return { error: "That token isn't in the turn order.", status: 404 };
   if (!t.gm && !controls(found.token, t.userId, await charactersInfo(t.campaign.id))) return { error: "That token isn't yours.", status: 403 };
@@ -329,11 +333,13 @@ export async function setReaction(t: Table, tokenId: string, used: boolean): Pro
     const [c] = await tx.select().from(campfireCampaigns).where(eq(campfireCampaigns.id, t.campaign.id)).for("update");
     const at = c?.combat?.entries.findIndex((e) => e.tokenId === tokenId) ?? -1;
     if (!c?.combat || at < 0) return null;
+    if (opts.spend && c.combat.entries[at].reacted) return "spent" as const;
     const entries = c.combat.entries.map((e, i) => (i === at ? { ...e, reacted: used } : e));
     const [row] = await tx.update(campfireCampaigns).set({ combat: { ...c.combat, entries } }).where(eq(campfireCampaigns.id, c.id)).returning();
     return row;
   });
   if (!row) return { error: "That token isn't in the turn order.", status: 404 };
+  if (row === "spent") return { error: "It has already used its reaction.", status: 409 };
   await emitCombat(row);
   return { combat: row.combat! };
 }

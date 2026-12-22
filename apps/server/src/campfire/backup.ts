@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import express, { Router } from "express";
 import { z } from "zod";
-import { and, asc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, isNull, ne, sql } from "drizzle-orm";
 import {
   BACKUP_JSON_BYTES,
   BACKUP_VERSION,
@@ -101,6 +101,9 @@ const tokenBackup = (k: TokenRow): BackupToken => ({
 /** Everything in a campaign. `fresh`: the adventure without the party (nobody's characters, sessions, loot or notes on what happened). */
 export async function collectBackup(c: CampaignRow, fresh = false): Promise<CampaignBackup> {
   const of = eq;
+  // Someone taken off the table doesn't get a seat, a character or a handout in the copy.
+  const off = new Set((await db.select({ userId: campfireMembers.userId }).from(campfireMembers).where(and(eq(campfireMembers.campaignId, c.id), isNotNull(campfireMembers.removedAt)))).map((m) => m.userId));
+  const still = (l: string[]) => l.filter((u) => !off.has(u));
   const characters = (await db.select().from(campfireCharacters).where(of(campfireCharacters.campaignId, c.id)).orderBy(asc(campfireCharacters.createdAt))).filter((ch) => !fresh || (ch.kind !== "pc" && !ch.ownerId));
   const kept = new Set(characters.map((ch) => ch.id));
   const scenes: BackupScene[] = [];
@@ -120,7 +123,7 @@ export async function collectBackup(c: CampaignRow, fresh = false): Promise<Camp
       fog: fresh ? { ...normalizeFog(s.fog), revealed: [] } : normalizeFog(s.fog),
       lighting: normalizeLighting(s.lighting),
       musicTrackId: s.musicTrackId,
-      tokens: tokens.map(tokenBackup),
+      tokens: tokens.map((k) => ({ ...tokenBackup(k), controlledBy: still(k.controlledBy) })),
     });
   }
   const homebrew = await db.select().from(campfireHomebrew).where(of(campfireHomebrew.campaignId, c.id)).orderBy(asc(campfireHomebrew.createdAt));
@@ -157,10 +160,10 @@ export async function collectBackup(c: CampaignRow, fresh = false): Promise<Camp
     activeSceneId: c.activeSceneId,
     files: files.map((f) => ({ id: f.id, kind: f.kind as CampaignBackup["files"][number]["kind"], mime: f.mime, bytes: f.bytes })),
     scenes,
-    characters: characters.map((x) => ({ id: x.id, ownerId: x.ownerId, companionOf: x.companionOf, kind: x.kind === "pc" ? "pc" : "npc", name: x.name, portraitFileId: x.portraitFileId, sheet: normalizeSheet(x.sheet), ddbUrl: x.ddbUrl, srdMonster: x.srdMonster })),
+    characters: characters.map((x) => ({ id: x.id, ownerId: x.ownerId && off.has(x.ownerId) ? null : x.ownerId, companionOf: x.companionOf, kind: x.kind === "pc" ? "pc" : "npc", name: x.name, portraitFileId: x.portraitFileId, sheet: normalizeSheet(x.sheet), ddbUrl: x.ddbUrl, srdMonster: x.srdMonster })),
     homebrew: homebrew.map((h) => ({ id: h.id, kind: h.kind as HomebrewKind, name: h.name, data: h.data, shared: h.shared })),
     tables: tables.map((x) => ({ id: x.id, name: x.name, dice: x.dice, rows: x.rows, shared: x.shared })),
-    handouts: handouts.map((h) => ({ title: h.title, body: h.body, imageFileId: h.imageFileId, shared: fresh ? "gm" : (h.shared as "all" | "gm" | "some"), sharedWith: fresh ? [] : h.sharedWith })),
+    handouts: handouts.map((h) => ({ title: h.title, body: h.body, imageFileId: h.imageFileId, shared: fresh ? "gm" : (h.shared as "all" | "gm" | "some"), sharedWith: fresh ? [] : still(h.sharedWith) })),
     tracks: tracks.map((x) => ({ id: x.id, fileId: x.fileId, title: x.title })),
     sounds: sounds.map((x) => ({ fileId: x.fileId, name: x.name })),
     sessions: sessions.map((s) => ({ number: s.number, title: s.title, startsAt: s.startsAt?.toISOString() ?? null, recap: s.recap, posted: !!s.recapPostedAt, before: s.before, stats: s.stats })),
@@ -270,6 +273,13 @@ const SHEET_BYTES = 128 * 1024;
 
 /** Problems that would only show halfway through saving, found first. */
 function problemIn(b: BackupIn): string | null {
+  const damaged = "That backup can't be read. It may be damaged.";
+  for (const l of [b.scenes, b.characters, b.homebrew, b.tables, b.tracks]) if (new Set(l.map((x) => x.id)).size < l.length) return damaged;
+  try {
+    JSON.stringify(b);
+  } catch {
+    return damaged; // Nested so deep it can't be written down again.
+  }
   for (const s of b.scenes) {
     const walls = tooManyWalls(s.built);
     if (walls) return `${s.name || "A scene"}: ${walls}`;
@@ -479,6 +489,9 @@ backupRouter.post("/campaigns/:id/duplicate", makeLimiter, async (req, res) => {
       .values({ name: parsed.data.name, constellationId: c.constellationId, homeConversationId: c.homeConversationId, conversationId: c.conversationId, createdBy: t.userId, settings: { ...DEFAULT_CAMPAIGN_SETTINGS } })
       .returning();
     await tx.insert(campfireMembers).values({ campaignId: rows[0].id, userId: t.userId, role: "gm" });
+    // Whoever was taken off this table stays off the copy.
+    const off = await tx.select().from(campfireMembers).where(and(eq(campfireMembers.campaignId, c.id), isNotNull(campfireMembers.removedAt), ne(campfireMembers.userId, t.userId)));
+    if (off.length) await tx.insert(campfireMembers).values(off.map((m) => ({ campaignId: rows[0].id, userId: m.userId, role: m.role, removedAt: m.removedAt, removedBy: m.removedBy }))).onConflictDoNothing();
     return rows;
   });
   if (!row) return bad(res, `A place can have up to ${CAMPFIRE_LIMITS.campaignsPerHome} campaigns.`, 409);

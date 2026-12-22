@@ -333,3 +333,72 @@ test("reveal a room: every player keeps it, nobody gets what's past its doors", 
   await call(`/scenes/${s}`, gm, "PATCH", { lighting: { mode: "dark", los: true, remember: false } });
   assert.equal((await reveal(gm, 400, 400)).status, 409);
 });
+
+test("a lent creature: only its own token changes hands, and what it is stays the game master's", { skip }, async () => {
+  await call(`/campaigns/${cid}/scenes/${scene}/activate`, gm, "POST");
+  const near = await make({ srdMonster: "guard", x: 6 * C, y: 8 * C });
+  const far = await make({ characterId: near.characterId, x: 12 * C, y: 1 * C });
+  assert.equal(far.characterId, near.characterId, "two tokens, one stat block");
+  const r = await call(`/campaigns/${cid}/companions/hand`, gm, "POST", { tokenId: near.id, userId: p1.id });
+  assert.equal(r.status, 200, JSON.stringify(r.json));
+  assert.notEqual(r.json.characterId, far.characterId, "it has its own now");
+  assert.equal((await put(p1, near.id, 6, 9)).status, 200);
+  assert.ok((await put(p1, far.id, 12, 2)).status >= 400, "the other guard isn't theirs");
+  const lent = (await call(`/characters/${r.json.characterId}`, p1)).json;
+  const cheat = structuredClone(lent.sheet);
+  cheat.abilities.str = 30;
+  cheat.attacks = [{ ...attack("x", "Doom"), damage: "20d12", bonus: 40 }];
+  cheat.hp = { current: 3, max: 900, temp: 0 };
+  cheat.conditions = ["prone"];
+  const after = (await call(`/characters/${lent.id}`, p1, "PATCH", { sheet: cheat })).json.sheet;
+  assert.deepEqual([after.abilities.str, after.attacks, after.hp.max], [lent.sheet.abilities.str, lent.sheet.attacks, lent.sheet.hp.max]);
+  assert.deepEqual([after.hp.current, after.conditions], [3, ["prone"]]);
+  assert.equal((await call(`/characters/${lent.id}`, p1, "DELETE")).status, 403);
+  assert.equal((await call(`/characters/${lent.id}`, gm)).status, 200, "still there");
+  for (const k of [near, far]) await call(`/tokens/${k.id}`, gm, "DELETE");
+});
+
+test("one reaction, however many times the answer is sent", { skip }, async () => {
+  const got = await listen(p1);
+  const foe = await make({ srdMonster: "guard", x: 6 * C, y: 5 * C });
+  await put(gm, tok1, 5, 5);
+  const start = await combat(gm, { op: "start", tokenIds: [foe.id, tok1] });
+  assert.equal(start.status, 200, JSON.stringify(start.json));
+  let c = start.json.combat;
+  for (let i = 0; i < 6 && (c.rolling || c.entries[c.turn].tokenId !== foe.id); i++) {
+    if (c.entries.some((e: any) => e.init === null)) for (const [who, id] of [[p1, tok1], [gm, foe.id]] as const) await combat(who, { op: "roll", tokenId: id });
+    c = (await combat(gm, { op: "next" })).json.combat;
+  }
+  await put(gm, foe.id, 10, 5);
+  await wait(600);
+  const o = got.filter((g) => g.name === "campfire:opportunity").at(-1)?.d.opportunity;
+  assert.ok(o, "she's asked");
+  const said = await Promise.all([1, 2, 3].map(() => call(`/campaigns/${cid}/opportunity/${o.id}`, p1, "POST", { attackId: "a1" })));
+  assert.equal(said.filter((r) => r.status === 200).length, 1, said.map((r) => r.status).join());
+  await combat(gm, { op: "end" });
+  await call(`/tokens/${foe.id}`, gm, "DELETE");
+});
+
+test("someone taken off the table isn't in its copy", { skip }, async () => {
+  assert.ok((await call(`/campaigns/${cid}/members/${p2.id}/remove`, gm, "POST", { removed: true })).status < 300);
+  const copy = await call(`/campaigns/${cid}/duplicate`, gm, "POST", { name: "Without Wren" });
+  assert.equal(copy.status, 201, JSON.stringify(copy.json));
+  assert.equal((await call(`/campaigns/${copy.json.id}`, p2)).status, 404);
+  assert.equal((await call(`/campaigns/${copy.json.id}`, gm)).json.characters.find((c: any) => c.name === "Wren").ownerId, gm.id);
+  await call(`/campaigns/${cid}/members/${p2.id}/remove`, gm, "POST", { removed: false });
+});
+
+test("damaged backups are refused, and a flood of its files too", { skip }, async () => {
+  const backup = (await call(`/campaigns/${cid}/backup`, gm)).json;
+  const to = (await call("/campaigns", gm, "POST", { home: { kind: "chat", id: group }, name: "Broken" })).json.id;
+  const twice = structuredClone(backup);
+  twice.characters.push(twice.characters[0]);
+  assert.equal((await call(`/campaigns/${to}/restore`, gm, "POST", { backup: twice, files: {} })).status, 413);
+  const deep = JSON.stringify({ backup, files: {} }).replace('"progress":null', `"progress":${"[".repeat(50_000)}${"]".repeat(50_000)}`);
+  const r = await fetch(`${URL_}/campfire/campaigns/${to}/restore`, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${gm.token}` }, body: deep });
+  assert.ok(r.status >= 400 && r.status < 500, String(r.status));
+  const png = await sharp(randomBytes(900 * 900 * 3), { raw: { width: 900, height: 900, channels: 3 } }).png().toBuffer();
+  const many = await Promise.all(Array.from({ length: 12 }, () => call(`/campaigns/${to}/files?kind=map&restore=1`, gm, "POST", png)));
+  assert.ok(many.some((x) => x.status === 201) && many.some((x) => x.status === 503), many.map((x) => x.status).join());
+  assert.equal((await call(`/campaigns/${to}/files?kind=map&restore=1`, gm, "POST", png)).status, 201, "one at a time goes on");
+});

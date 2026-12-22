@@ -540,7 +540,8 @@ function Build({
         <ul className="cfa-sofar">
           {pick.species && (
             <li>
-              ✓ <b>{pick.species.name}</b> ·{' '}
+              ✓ <b>{pick.species.name}</b>
+              {pick.species.traits.length > 0 && ' · '}
               {pick.species.traits
                 .slice(0, 3)
                 .map((x) => x.name)
