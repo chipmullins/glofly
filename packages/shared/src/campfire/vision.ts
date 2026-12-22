@@ -3,7 +3,7 @@
 // checks moves against walls with the same math.
 
 import { hexCenter, pieceHidden } from './map'
-import { LIGHTING_DEFAULT, type BuiltLight, type BuiltMap, type GridSettings, type Point, type SceneLighting, type TokenLight, type TokenVision } from './types'
+import { LIGHTING_DEFAULT, type BuiltLight, type BuiltMap, type BuiltWall, type GridSettings, type Point, type SceneLighting, type TokenLight, type TokenVision } from './types'
 
 // ───────────── Walls ─────────────
 
@@ -467,6 +467,49 @@ export function exploredRuns(bits: Uint8Array, g: ExploredGrid): [number, number
 }
 
 // ───────────── Doors ─────────────
+
+/**
+ * Makes room for a door or window from a to b: walls running along that line lose that stretch
+ * (a door drawn on a wall would otherwise open onto the wall). Doors and windows aren't cut.
+ */
+export function cutWalls(walls: readonly BuiltWall[], a: Point, b: Point, newId: () => string): BuiltWall[] {
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1])
+  if (!len) return [...walls]
+  const [ux, uy] = [(b[0] - a[0]) / len, (b[1] - a[1]) / len]
+  const along = (p: Point): number => (p[0] - a[0]) * ux + (p[1] - a[1]) * uy
+  const off = (p: Point): number => Math.abs((p[0] - a[0]) * uy - (p[1] - a[1]) * ux)
+  const out: BuiltWall[] = []
+  for (const w of walls) {
+    if (w.door || w.kind === 'window') {
+      out.push(w)
+      continue
+    }
+    const parts: Point[][] = [[w.points[0]]]
+    let cut = false
+    for (let i = 1; i < w.points.length; i++) {
+      const p = w.points[i - 1]
+      const q = w.points[i]
+      const [tp, tq] = [along(p), along(q)]
+      const [lo, hi] = [Math.max(0, Math.min(tp, tq)), Math.min(len, Math.max(tp, tq))]
+      if (off(p) > 2 || off(q) > 2 || hi - lo < 1) {
+        parts[parts.length - 1].push(q)
+        continue
+      }
+      cut = true
+      const [first, last] = tp < tq ? [lo, hi] : [hi, lo]
+      const at = (t: number): Point => [Math.round((a[0] + ux * t) * 10) / 10, Math.round((a[1] + uy * t) * 10) / 10]
+      parts[parts.length - 1].push(at(first))
+      parts.push([at(last), q])
+    }
+    if (!cut) {
+      out.push(w)
+      continue
+    }
+    const kept = parts.map((pts) => pts.filter((p, i) => !i || Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) >= 1)).filter((pts) => pts.length > 1)
+    kept.forEach((points, i) => out.push({ ...w, id: i ? newId() : w.id, points }))
+  }
+  return out
+}
 
 /** Feet from a token's nearest edge to a door (its nearest point). */
 export function doorDistanceFt(box: { x: number; y: number; w: number; h: number }, door: readonly Point[], g: Pick<GridSettings, 'size' | 'feet'>): number {

@@ -186,11 +186,11 @@ test("live: opening the door shows the goblin, closing it takes it away, and its
   assert.ok(old.of("campfire:fog").at(-1).tokens.some((x: any) => x.id === gob), "older apps hear it as fog");
   // It steps out of sight: a delete; and back: it's there again.
   a.clear();
-  await move(gm, gob, at(18, 9));
+  await move(gm, gob, at(11, 9));
   await wait();
   assert.deepEqual(a.of("campfire:token").map((e: any) => e.op), ["delete"]);
   a.clear();
-  await move(gm, gob, at(19, 9));
+  await move(gm, gob, at(12, 9));
   await wait();
   assert.ok(!JSON.stringify(a.events).includes(gob));
   await move(gm, gob, at(13, 4));

@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Room } from 'livekit-client'
-import { isFullCharacter, type TableState, type Token } from '@glofly/shared/campfire/types'
+import {
+  isFullCharacter,
+  type Scene,
+  type SceneVisionView,
+  type TableState,
+  type Token
+} from '@glofly/shared/campfire/types'
 import { moveBudget, reachOf, speedFor } from '@glofly/shared/campfire/roundB'
 import { cf, fileUrl } from './api'
 import type { LiveFx } from './useTable'
@@ -182,4 +188,33 @@ export function useWhisperKey(
     }
   }, [room, to, campaignId, say])
   return held
+}
+
+/** The map as one player sees it, for the game master (asked for again whenever the table changes). */
+export type ViewAs = { scene: Scene; tokens: Token[]; vision: SceneVisionView | null }
+export function useViewAs(
+  t: TableState,
+  userId: string | null,
+  say: (m: string) => void
+): ViewAs | null {
+  const [got, setGot] = useState<{ key: string; view: ViewAs } | null>(null)
+  const sceneId = t.scene?.id ?? null
+  const { tokens, scene, characters } = t
+  useEffect(() => {
+    if (!userId || !sceneId) return
+    let live = true
+    // A drag changes the tokens many times a second: ask once it settles.
+    const timer = window.setTimeout(() => {
+      void cf.get<ViewAs>(`/campfire/scenes/${sceneId}/view-as/${userId}`).then((r) => {
+        if (!live) return
+        if (r.ok) setGot({ key: `${sceneId}:${userId}`, view: r.data })
+        else say(r.message)
+      })
+    }, 200)
+    return () => {
+      live = false
+      window.clearTimeout(timer)
+    }
+  }, [userId, sceneId, tokens, scene, characters, say])
+  return got && got.key === `${sceneId}:${userId}` ? got.view : null
 }

@@ -54,7 +54,7 @@ export function connectRealtime(onUnauthorized: () => void): void {
     auth: {
       version: VERSION,
       platform: 'web',
-      features: ['constellations', 'callMove', 'watchSites', 'watchKick', 'campfire']
+      features: ['constellations', 'callMove', 'watchSites', 'watchKick', 'campfire', 'campfire3']
     },
     transports: ['websocket'],
     withCredentials: true,

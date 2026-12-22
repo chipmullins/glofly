@@ -193,3 +193,19 @@ test('an older app saving a map keeps its lights, wall kinds and door settings',
   assert.deepEqual(out.walls[1].door, { state: 'closed', secret: true })
   assert.equal(out.lights.length, 1)
 })
+
+test('a door drawn on a wall cuts the wall, whichever way either was drawn', () => {
+  let n = 0
+  const id = () => `n${++n}`
+  for (const [x1, x2] of [[0, 1000], [1000, 0]])
+    for (const [a, b] of [[[400, 500], [450, 500]], [[450, 500], [400, 500]]]) {
+      const out = s.cutWalls([wall(x1, 500, x2, 500), wall(0, 300, 1000, 300)], a, b, id)
+      assert.equal(out.length, 3)
+      const walls = [...out, wall(...a, ...b, { door: { state: 'open' } })]
+      const v = s.visibility([425, 600], index(walls))
+      assert.ok(s.sees(v, [425, 400]))
+      assert.ok(!s.sees(v, [100, 400]))
+    }
+  const corner = s.cutWalls([{ id: 'r', points: [[0, 0], [200, 0], [200, 200]] }], [200, 50], [200, 100], id)
+  assert.deepEqual(corner.map((w) => w.points), [[[0, 0], [200, 0], [200, 50]], [[200, 100], [200, 200]]])
+})

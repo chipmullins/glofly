@@ -61,6 +61,15 @@ const pts = (p: [number, number][]): string => p.map((x) => `${x[0]},${x[1]}`).j
 
 function Wall({ wall, color }: { wall: BuiltWall; color: string }): React.JSX.Element {
   const door = wall.door
+  if (!door && wall.kind === 'window') {
+    return (
+      <g data-piece={`walls:${wall.id}`}>
+        <polyline points={pts(wall.points)} fill="none" stroke="rgba(0,0,0,0.6)" strokeWidth={12} />
+        <polyline points={pts(wall.points)} fill="none" stroke={color} strokeWidth={9} />
+        <polyline points={pts(wall.points)} fill="none" stroke="#bfe9ff" strokeWidth={4} />
+      </g>
+    )
+  }
   if (!door) {
     return (
       <g data-piece={`walls:${wall.id}`}>
@@ -370,25 +379,28 @@ function BuiltLayer({
           </g>
         ))}
       {layers.walls &&
-        built.walls.map((w) => (
-          <g key={w.id} opacity={dim(w)}>
-            <Hidden
-              on={hid(w)}
-              outline={
-                <polyline
-                  points={pts(w.points)}
-                  fill="none"
-                  stroke="#ffb347"
-                  strokeWidth={2}
-                  strokeDasharray="6 5"
-                  pointerEvents="none"
-                />
-              }
-            >
-              <Wall wall={w} color={wall} />
-            </Hidden>
-          </g>
-        ))}
+        built.walls.map((w) =>
+          // Lines from the walls tool (over a picture) and invisible walls aren't drawn as walls.
+          w.line || w.kind === 'invisible' ? null : (
+            <g key={w.id} opacity={dim(w)}>
+              <Hidden
+                on={hid(w)}
+                outline={
+                  <polyline
+                    points={pts(w.points)}
+                    fill="none"
+                    stroke="#ffb347"
+                    strokeWidth={2}
+                    strokeDasharray="6 5"
+                    pointerEvents="none"
+                  />
+                }
+              >
+                <Wall wall={w} color={wall} />
+              </Hidden>
+            </g>
+          )
+        )}
       {showNotes &&
         layers.notes &&
         built.notes.map((n) => (

@@ -18,6 +18,12 @@ const PATHS: Record<string, React.ReactNode> = {
       <circle cx="12" cy="12" r="8" />
     </>
   ),
+  walls: (
+    <>
+      <path d="M3 21V9l9-6 9 6v12" />
+      <path d="M12 12c2 2 2.5 3 2.5 4.5a2.5 2.5 0 0 1-5 0C9.5 15 11 14.500 12 12z" />
+    </>
+  ),
   fog: (
     <>
       <circle cx="12" cy="12" r="9" />

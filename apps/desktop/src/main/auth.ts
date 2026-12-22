@@ -44,7 +44,7 @@ function serverUrl(setting: string | undefined): string {
 export const VERSION_HEADER = {
   'X-Glofly-Version': app.getVersion(),
   // This app knows threads and forum nebulas; round 2 (stages, announcements); Campfire
-  'X-Glofly-Features': 'threads, round2, campfire, campfire2'
+  'X-Glofly-Features': 'threads, round2, campfire, campfire2, campfire3'
 }
 
 // Shown in Settings → Account → Where you're signed in, only to you: "Windows · DESKTOP-4KQ2".

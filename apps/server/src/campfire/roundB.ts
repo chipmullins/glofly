@@ -242,8 +242,10 @@ export async function moveCheck(
   const settings = settingsOf(t.campaign.settings);
   const margin = (grid as { size: number }).size * 2;
   const onMap = (p: Point) => p[0] >= -margin && p[1] >= -margin && p[0] <= scene.widthPx + margin && p[1] <= scene.heightPx + margin;
+  // The way a drag went can have many points; a counted move has the few turns its player added.
+  if (path.length > 50) return { cost: Number.MAX_SAFE_INTEGER, left: 0, budget: 0, enforce: !t.gm, error: t.gm ? null : "That path has too many turns." };
   if (!path.every(onMap)) return { cost: Number.MAX_SAFE_INTEGER, left: 0, budget: 0, enforce: !t.gm, error: t.gm ? null : "That path leaves the map." };
-  const cost = pathCost([centre(from), ...path.slice(0, 50), centre(to)], grid, terrain, settings.diagonal ?? "5");
+  const cost = pathCost([centre(from), ...path, centre(to)], grid, terrain, settings.diagonal ?? "5");
   const budget = moveBudget(speedFor(await sheetFor(token), token.conditions), !!entry.dashed);
   const left = budget - (entry.moved ?? 0);
   const enforce = !t.gm && !!settings.moveOnTurn;

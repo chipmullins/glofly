@@ -555,7 +555,7 @@ const tokenInput = z.object({
   vision: z.unknown().transform(normalizeTokenVision).optional(),
   conditionTimers: z.record(z.string().max(40), z.number().int().min(1).max(100)).optional(),
   /** The turns of a planned move (start and end are the token's), for movement on a turn */
-  path: z.array(z.tuple([coord, coord])).max(50).optional(),
+  path: z.array(z.tuple([coord, coord])).max(200).optional(),
 });
 
 const hpBar = (current: number, max: number): TokenBar => ({ value: current, max, color: "#e0193a", show: "all" });

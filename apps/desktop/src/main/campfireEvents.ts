@@ -12,6 +12,8 @@ export const CAMPFIRE_EVENT_NAMES = [
   'campfire:token',
   'campfire:scene',
   'campfire:fog',
+  'campfire:vision',
+  'campfire:requests',
   'campfire:roll',
   'campfire:pending',
   'campfire:hit',
@@ -76,8 +78,10 @@ export function isCampfirePath(method: unknown, path: unknown, body: unknown): b
   if (method === 'GET' && /^\/campfire\/files\//.test(path)) return false
   if (body === undefined || body === null) return true
   try {
-    // Built maps and sheets are bigger than chat requests (the server takes up to 512 KB).
-    return typeof body === 'object' && JSON.stringify(body).length <= 520_000
+    // Built maps and sheets are bigger than chat requests (the server takes up to 512 KB, and
+    // 2 MB for a scene: imported maps have thousands of walls).
+    const max = /^\/campfire\/(scenes|campaigns)\//.test(path) ? 2_000_000 : 520_000
+    return typeof body === 'object' && JSON.stringify(body).length <= max
   } catch {
     return false
   }

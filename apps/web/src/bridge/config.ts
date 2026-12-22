@@ -9,7 +9,7 @@ export const APP_HEADERS: Record<string, string> = {
   'X-Glofly-Version': VERSION,
   'X-Glofly-Platform': 'web',
   // This app knows threads and forum nebulas; round 2 (stages, announcements); Campfire
-  'X-Glofly-Features': 'threads, round2, campfire, campfire2'
+  'X-Glofly-Features': 'threads, round2, campfire, campfire2, campfire3'
 }
 
 /** "Chrome", "Safari", "Edge"… for Settings → Account → Where you're signed in. */

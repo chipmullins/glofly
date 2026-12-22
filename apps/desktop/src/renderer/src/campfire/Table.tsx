@@ -36,6 +36,9 @@ import { HowCampfireWorks, Tour } from './Tour'
 import { tourSeen } from './tourState'
 import { PracticeTable } from './Practice'
 import HiddenMenu from './HiddenMenu'
+import LightPanel from './LightPanel'
+import DoorCard from './DoorCard'
+import { WallsBar, WallsLayer, type NewLight, type Picked, type WallMode } from './WallsTool'
 import { normalizeGrid } from '@glofly/shared/campfire/map'
 import { checkRange, reachOfAttack, reachText, type ArmedAttack } from './attackFlow'
 import { GmScreenPanel, GroupBar, MovementBar, SoundsPanel, TableBanners } from './TableB'
@@ -45,6 +48,7 @@ import {
   reachFor,
   useSoundPlayer,
   useSpeakingTokens,
+  useViewAs,
   useWhisperKey
 } from './tableHooks'
 import { FlameIcon, Icon } from './icons'
@@ -138,6 +142,20 @@ function TableReady({
   const [message, setMessage] = useState<string | null>(null)
   const [builder, setBuilder] = useState<{ sceneId: string | null } | null>(null)
   const [asPlayer, setAsPlayer] = useState(false)
+  // 1.1: walls and lights, doors, and the map as one player sees it
+  const [wallMode, setWallMode] = useState<WallMode>('wall')
+  const [picked, setPicked] = useState<Picked>(null)
+  const [newLight, setNewLight] = useState<NewLight>({
+    bright: 20,
+    dim: 40,
+    color: '#ffb347',
+    flicker: true
+  })
+  const [doorId, setDoorId] = useState<string | null>(null)
+  const [seeAs, setSeeAs] = useState<string | null>(null)
+  const [sightOf, setSightOf] = useState<string | null>(null)
+  const lit = !!t.scene?.lighting
+  const mapSave = useRef<number | null>(null)
   const [sheetId, setSheetId] = useState<string | null>(null)
   const [statBlock, setStatBlock] = useState<StatBlockFor | null>(null)
   const [templateFt, setTemplateFt] = useState(20)
@@ -156,6 +174,7 @@ function TableReady({
     if (msgTimer.current) window.clearTimeout(msgTimer.current)
     msgTimer.current = window.setTimeout(() => setMessage(null), 4500)
   }, [])
+  const viewAs = useViewAs(t, isGm && lit ? (asPlayer ? seeAs : sightOf) : null, say)
   const whispering = useWhisperKey(t.campaign.id, isGm ? calls.room : null, whisperTo, say)
   const { op: combatOp } = useCombat2(ctl, t.campaign.id, say)
 
@@ -456,6 +475,24 @@ function TableReady({
     ctl.reload()
   }
 
+  // The walls tool: shown at once, saved together a moment later.
+  const changeMap = (built: Scene['built']): void => {
+    if (!scene) return
+    ctl.update((s) => (s.scene?.id === scene.id ? { ...s, scene: { ...s.scene, built } } : s))
+    if (mapSave.current) window.clearTimeout(mapSave.current)
+    mapSave.current = window.setTimeout(() => {
+      mapSave.current = null
+      void cf.patch<Scene>(`/campfire/scenes/${scene.id}`, { built }).then((r) => {
+        if (!r.ok) {
+          say(r.message)
+          ctl.reload()
+        }
+      })
+    }, 500)
+  }
+  const doorWall = doorId ? scene?.built.walls.find((w) => w.id === doorId) : undefined
+  const seePeople = t.members.filter((m) => m.role === 'player')
+
   if (builder && isGm) {
     return (
       <CfContext.Provider value={cfv}>
@@ -474,6 +511,7 @@ function TableReady({
     { id: 'measure', label: 'Measure', icon: 'measure' },
     { id: 'ping', label: 'Ping', icon: 'ping' },
     { id: 'fog', label: 'Fog of war', icon: 'fog', gm: true },
+    { id: 'walls', label: 'Walls and lights', icon: 'walls', gm: true },
     { id: 'draw', label: 'Map builder', icon: 'draw', gm: true },
     { id: 'template', label: 'Spell templates', icon: 'template' },
     { id: 'scenes', label: 'Maps and scenes', icon: 'image', gm: true },
@@ -484,6 +522,7 @@ function TableReady({
     ? [
         { id: 'turn', label: 'Turn order' },
         { id: 'gm', label: 'GM screen' },
+        { id: 'light', label: t.requests?.length ? `Lighting (${t.requests.length})` : 'Lighting' },
         { id: 'rolls', label: 'Rolls' },
         { id: 'sheet', label: 'Sheet' },
         { id: 'handouts', label: 'Handouts' },
@@ -509,6 +548,23 @@ function TableReady({
       <HandoutsPanel />
     ) : tab === 'music' ? (
       <MusicPanel />
+    ) : tab === 'light' && scene ? (
+      <LightPanel
+        scene={scene}
+        picked={picked}
+        setPicked={setPicked}
+        onMap={changeMap}
+        patchScene={patchScene}
+        mode={tool === 'walls' ? wallMode : null}
+        setMode={(m) => {
+          setTool('walls')
+          setWallMode(m)
+        }}
+        newLight={newLight}
+        setNewLight={setNewLight}
+        sightOf={sightOf}
+        setSightOf={setSightOf}
+      />
     ) : tab === 'gm' ? (
       <GmScreenPanel
         onWhere={() => {
@@ -646,7 +702,10 @@ function TableReady({
                       if (r.id === 'draw' || r.id === 'scenes')
                         setBuilder({ sceneId: scene?.id ?? null })
                       else if (r.id === 'music') setTab('music')
-                      else setTool(r.id)
+                      else {
+                        setTool(r.id)
+                        if (r.id === 'walls') setTab('light')
+                      }
                     }}
                   >
                     <Icon name={r.icon} size={20} />
@@ -778,10 +837,29 @@ function TableReady({
                   type="button"
                   className={asPlayer ? 'cf-ghost cf-ghost--on' : 'cf-ghost'}
                   aria-pressed={asPlayer}
-                  onClick={() => setAsPlayer((v) => !v)}
+                  onClick={() => {
+                    setAsPlayer((v) => !v)
+                    if (tool === 'walls') setTool('select')
+                    if (!seeAs) setSeeAs(seePeople[0]?.userId ?? null)
+                  }}
                 >
                   {asPlayer ? 'Back to GM view' : 'See as a player'}
                 </button>
+              )}
+              {isGm && asPlayer && lit && seePeople.length > 0 && (
+                <label className="cf-topfield">
+                  Seeing as
+                  <select value={seeAs ?? ''} onChange={(e) => setSeeAs(e.target.value)}>
+                    {seePeople.map((m) => (
+                      <option key={m.userId} value={m.userId}>
+                        {t.characters.find((c) => c.kind === 'pc' && c.ownerId === m.userId)
+                          ?.name ??
+                          m.user?.displayName ??
+                          'Someone'}
+                      </option>
+                    ))}
+                  </select>
+                </label>
               )}
               {myTurn && (
                 <button
@@ -803,6 +881,9 @@ function TableReady({
                 </button>
               )}
             </div>
+            {tool === 'walls' && isGm && scene && (
+              <WallsBar mode={wallMode} setMode={setWallMode} onDone={() => setTool('select')} />
+            )}
             {tool === 'fog' && isGm && scene && (
               <div className="cf-fogbar" role="toolbar" aria-label="Fog of war">
                 <span className="cf-sub">
@@ -871,8 +952,30 @@ function TableReady({
             )}
             {scene ? (
               <MapView
-                scene={scene}
-                tokens={t.tokens}
+                scene={asPlayer && viewAs ? viewAs.scene : scene}
+                tokens={asPlayer && viewAs ? viewAs.tokens : t.tokens}
+                vision={isGm ? (asPlayer ? viewAs?.vision : null) : t.vision}
+                sight={asPlayer ? null : viewAs?.vision}
+                onDoor={asPlayer ? undefined : setDoorId}
+                overlay={
+                  isGm && tool === 'walls' && !asPlayer
+                    ? ({ z, toWorld }) => (
+                        <WallsLayer
+                          scene={scene}
+                          z={z}
+                          toWorld={toWorld}
+                          mode={wallMode}
+                          picked={picked}
+                          onPick={(what) => {
+                            setPicked(what)
+                            if (what) setTab('light')
+                          }}
+                          newLight={newLight}
+                          onChange={changeMap}
+                        />
+                      )
+                    : undefined
+                }
                 isGm={isGm}
                 asPlayer={asPlayer}
                 isParty={(tk) =>
@@ -974,6 +1077,9 @@ function TableReady({
                 centerRef={centerRef}
               >
                 <RollCardOverlay />
+                {doorWall && tool === 'select' && (
+                  <DoorCard scene={scene} wall={doorWall} onClose={() => setDoorId(null)} />
+                )}
                 {movement && tool === 'select' && <MovementBar />}
                 {isGm && multi.length > 1 && <GroupBar ids={multi} onClear={() => setMulti([])} />}
                 <TableBanners

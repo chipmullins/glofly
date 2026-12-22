@@ -1,12 +1,13 @@
 import type { DiagonalRule } from '@glofly/shared/campfire/map'
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { Point, Scene, Token, TokenBar } from '@glofly/shared/campfire/types'
+import type { Point, Scene, SceneVisionView, Token, TokenBar } from '@glofly/shared/campfire/types'
 import {
   pieceHidden,
   shownToPlayers,
   simplifyLasso,
   tokenCenter
 } from '@glofly/shared/campfire/map'
+import { cellMiddle } from '@glofly/shared/campfire/vision'
 import { pathCost } from '@glofly/shared/campfire/roundB'
 import { checkRange, type AttackReach } from './attackFlow'
 import BuiltLayer, { BuiltDefs } from './BuiltLayer'
@@ -21,6 +22,7 @@ import {
   usePanZoom
 } from './geometry'
 import { fileUrl, reducedMotion } from './api'
+import { DoorHandles, GmShade, PlayerDark, SightOutline } from './VisionLayer'
 import type { HitFx, PingFx } from './useTable'
 
 // The table's map: an SVG with pan and zoom (wheel, drag, pinch), the grid, the background picture
@@ -28,7 +30,7 @@ import type { HitFx, PingFx } from './useTable'
 // ruler, pings, fog (hatched for GMs, black for players), and the Round board's hit animations
 // (bump / arrow / spell, shake, flash, the floating number, the bar dropping).
 
-export type Tool = 'select' | 'measure' | 'ping' | 'fog' | 'template'
+export type Tool = 'walls' | 'select' | 'measure' | 'ping' | 'fog' | 'template'
 /** How the GM draws fog: a box, freehand (lasso), or by clicking corners */
 export type FogBrush = 'box' | 'lasso' | 'points'
 
@@ -81,6 +83,13 @@ type Props = {
   /** Tokens picked together (Shift-click or Shift-drag a box) */
   multi?: ReadonlySet<string>
   onMulti?: (ids: string[]) => void
+  /** 1.1: what a player sees (their own, or a game master's "See as"); draws the dark */
+  vision?: SceneVisionView | null
+  /** Outlined in blue: what one character sees (Lighting tab) */
+  sight?: SceneVisionView | null
+  onDoor?: (id: string) => void
+  /** Drawn last, in map coordinates (the walls tool) */
+  overlay?: (api: { z: number; toWorld: (x: number, y: number) => Point }) => React.ReactNode
   /** The game master moved everyone's view here */
   focus?: { x: number; y: number; key: number } | null
 }
@@ -95,6 +104,8 @@ type Drag = {
   x0: number
   y0: number
   path: Point[]
+  /** The squares it was dragged through (walls are checked along the way it went) */
+  trail: Point[]
 }
 type Pop = { id: number; x: number; y: number; text: string; color: string; big?: boolean }
 type Shot = { id: number; kind: 'arrow' | 'flame'; from: Point; to: Point }
@@ -383,6 +394,15 @@ function TokenGlyph({
   )
 }
 
+/** A path without the points in the middle of its straight parts. */
+function straighten(pts: Point[]): Point[] {
+  return pts.filter((q, i) => {
+    const a = pts[i - 1]
+    const b = pts[i + 1]
+    return !a || !b || (q[0] - a[0]) * (b[1] - a[1]) !== (q[1] - a[1]) * (b[0] - a[0])
+  })
+}
+
 const Token_ = memo(TokenGlyph)
 
 function MapView(p: Props): React.JSX.Element {
@@ -662,6 +682,8 @@ function MapView(p: Props): React.JSX.Element {
     }
     if (e.button !== 0) return
     const at = worldOf(e)
+    const door = (e.target as Element).closest?.('[data-door]')?.getAttribute('data-door')
+    if (door && p.onDoor && p.tool === 'select') return p.onDoor(door)
     // Alt-click (or the ping tool) pings; a long press does on touch.
     if (e.altKey || p.tool === 'ping') {
       p.onPing(Math.round(at[0]), Math.round(at[1]))
@@ -707,7 +729,8 @@ function MapView(p: Props): React.JSX.Element {
           moved: false,
           x0: tk.x,
           y0: tk.y,
-          path: []
+          path: [],
+          trail: [tokenCenter(tk, g)]
         })
       else p.onLocked?.(tk)
       if (p.multi?.size && !p.multi.has(tk.id)) p.onMulti?.([])
@@ -809,6 +832,13 @@ function MapView(p: Props): React.JSX.Element {
       const x = Math.round(at[0] - drag.dx)
       const y = Math.round(at[1] - drag.dy)
       nextDrag.current = { x, y }
+      const tk = byId.get(drag.id)
+      if (tk && scene.lighting) {
+        const c = cellMiddle(tokenCenter({ ...tk, x, y }, g), g)
+        const last = drag.trail[drag.trail.length - 1]
+        // Kept on the drag itself: it's read once, when the token is dropped.
+        if (last[0] !== c[0] || last[1] !== c[1]) drag.trail.push(c)
+      }
       livePos.current = { id: drag.id, x, y }
       scheduleFrame()
       const now = performance.now()
@@ -888,7 +918,10 @@ function MapView(p: Props): React.JSX.Element {
         livePos.current = null
         nextDrag.current = null
         dragStateAt.current = 0
-        p.onDrop(tk.id, x, y, drag.path.length ? drag.path : undefined)
+        // On its turn the path is the one shown (Space adds a turn); otherwise the way it was dragged.
+        const counted = p.movement?.tokenId === tk.id
+        const way = counted ? drag.path : straighten(drag.trail.slice(1, -1))
+        p.onDrop(tk.id, x, y, way.length ? way : undefined)
         // Shown where it was dropped until the server's answer arrives.
         setDrag({ ...drag, x, y, moved: false })
         window.setTimeout(() => setDrag((d) => (d && d.id === tk.id && !d.moved ? null : d)), 600)
@@ -930,6 +963,13 @@ function MapView(p: Props): React.JSX.Element {
     if (!tk) return
     if (p.onOpen && p.canOpen?.(tk)) p.onOpen(tk.id)
     else p.onTarget(p.targetId === tk.id ? null : tk.id)
+  }
+
+  const doorKey = (e: React.KeyboardEvent): void => {
+    const id = (e.target as Element).closest?.('[data-door]')?.getAttribute('data-door')
+    if (!id || (e.key !== 'Enter' && e.key !== ' ')) return
+    e.preventDefault()
+    p.onDoor?.(id)
   }
 
   const onTokenKey = (t: Token) => (e: React.KeyboardEvent) => {
@@ -1000,6 +1040,7 @@ function MapView(p: Props): React.JSX.Element {
         onPointerCancel={onPointerUp}
         onLostPointerCapture={onLostCapture}
         onDoubleClick={onDoubleClick}
+        onKeyDown={doorKey}
         onContextMenu={(e) => e.preventDefault()}
       >
         <defs>
@@ -1215,6 +1256,12 @@ function MapView(p: Props): React.JSX.Element {
               )
             })()}
           {g.opacity > 0 && <rect width={W} height={H} fill="url(#cf-grid)" pointerEvents="none" />}
+          {p.vision ? (
+            <PlayerDark view={p.vision} />
+          ) : isGm && !p.asPlayer && scene.lighting ? (
+            <GmShade scene={scene} tokens={p.tokens} />
+          ) : null}
+          {p.sight && !p.asPlayer && <SightOutline view={p.sight} z={view.z} />}
           {sorted.map((t0) => {
             const t = tokenShown(t0)
             return (
@@ -1244,6 +1291,10 @@ function MapView(p: Props): React.JSX.Element {
               />
             )
           })}
+          {/* Over the tokens: someone standing at a door would cover its handle */}
+          {p.onDoor && scene.lighting && p.tool !== 'walls' && (
+            <DoorHandles scene={scene} z={view.z} gm={isGm && !p.asPlayer} grid={g} />
+          )}
           {scene.fog.enabled && (
             <rect
               x={asPlayer ? -BIG : 0}
@@ -1420,6 +1471,7 @@ function MapView(p: Props): React.JSX.Element {
               {x.text}
             </text>
           ))}
+          {p.overlay?.({ z: view.z, toWorld })}
         </g>
       </svg>
       <div className="cf-zoom" role="group" aria-label="Zoom">

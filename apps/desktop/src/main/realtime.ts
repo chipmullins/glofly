@@ -60,7 +60,9 @@ export function cleanAnnouncement(a: unknown): Announcement | null {
 
 let remoteActivity: ((change: { share?: unknown; hide?: unknown }) => void) | null = null
 /** Who applies a "Show what I'm playing" change sent from your phone (set at start). */
-export function onRemoteActivity(handler: (change: { share?: unknown; hide?: unknown }) => void): void {
+export function onRemoteActivity(
+  handler: (change: { share?: unknown; hide?: unknown }) => void
+): void {
   remoteActivity = handler
 }
 
@@ -72,9 +74,14 @@ export function connectRealtime(url: string, token: string, onUnauthorized: () =
       token,
       version: app.getVersion(),
       // activityRemote = your phone can change "Show what I'm playing" here (Windows only)
-      features: ['constellations', 'callMove', 'watchSites', 'watchKick', 'campfire'].concat(
-        remoteActivity ? ['activityRemote'] : []
-      )
+      features: [
+        'constellations',
+        'callMove',
+        'watchSites',
+        'watchKick',
+        'campfire',
+        'campfire3'
+      ].concat(remoteActivity ? ['activityRemote'] : [])
     },
     transports: ['websocket'],
     reconnectionDelayMax: 10_000 // keeps retrying if the connection drops
@@ -175,7 +182,8 @@ export function connectRealtime(url: string, token: string, onUnauthorized: () =
   })
   // A new Discord channel auto-bridge couldn't match (only to people who manage the bridge).
   socket.on('discord:newChannel', (p) => {
-    if (typeof p?.constellationId === 'string') forward({ type: 'discord:newChannel', constellationId: p.constellationId })
+    if (typeof p?.constellationId === 'string')
+      forward({ type: 'discord:newChannel', constellationId: p.constellationId })
   })
   socket.on('conversation:unread', (p) => {
     if (typeof p?.conversationId === 'string' && typeof p?.lastReadAt === 'string')
