@@ -512,6 +512,13 @@
       "when": 1797921318515,
       "tag": "0072_campfire_light",
       "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1797969458771,
+      "tag": "0073_campfire_table",
+      "breakpoints": true
     }
   ]
 }

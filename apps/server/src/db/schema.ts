@@ -2656,6 +2656,7 @@ export const campfireMembers = pgTable(
     joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
     // The game master removed them from this table (they can't open it until let back in).
     removedAt: timestamp("removed_at", { withTimezone: true }),
+    removedBy: uuid("removed_by").references(() => users.id, { onDelete: "set null" }),
   },
   (t) => [primaryKey({ columns: [t.campaignId, t.userId] }), index("campfire_members_user_idx").on(t.userId)],
 );
@@ -2701,10 +2702,12 @@ export const campfireCharacters = pgTable(
     sheet: jsonb("sheet").$type<Sheet5e>().notNull(),
     ddbUrl: text("ddb_url"),
     srdMonster: text("srd_monster"),
+    // A familiar or summon: the character it follows. It goes when they do.
+    companionOf: uuid("companion_of").references((): AnyPgColumn => campfireCharacters.id, { onDelete: "cascade" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("campfire_characters_campaign_idx").on(t.campaignId)],
+  (t) => [index("campfire_characters_campaign_idx").on(t.campaignId), index("campfire_characters_companion_idx").on(t.companionOf)],
 );
 
 export const campfireTokens = pgTable(

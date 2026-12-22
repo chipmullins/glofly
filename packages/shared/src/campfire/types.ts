@@ -270,6 +270,8 @@ export type CharacterPublic = {
   kind: CharacterKind
   name: string
   portraitFileId: string | null
+  /** 1.1: the character this creature follows (a familiar, a summon) */
+  companionOf?: string | null
   ddbUrl: string | null
   summary: {
     race: string
@@ -316,6 +318,10 @@ export type CampaignSettings = {
   tokensLocked?: boolean
   /** Round C. Players see what their own characters see, or what the whole party sees */
   partyVision?: 'own' | 'party'
+  /** Who can bring in creatures to run (unset: players can call familiars) */
+  summons?: 'familiars' | 'any' | 'gm'
+  /** Glofly watches for opportunity attacks (unset: yes) */
+  opportunityAttacks?: boolean
 }
 export const DEFAULT_CAMPAIGN_SETTINGS: CampaignSettings = { gmApprovesDamage: true, showMonsterHp: 'bloodied', diceVisibility: 'all' }
 
@@ -643,6 +649,9 @@ export type CombatEntry = {
   dashed?: boolean
   lastMove?: { x: number; y: number; cost: number } | null
   legendaryUsed?: number
+  /** 1.1: its reaction is used until its next turn; it disengaged this turn (nobody gets an opportunity attack) */
+  reacted?: boolean
+  disengaged?: boolean
   /** A player's token (they roll their own initiative) */
   player?: boolean
 }

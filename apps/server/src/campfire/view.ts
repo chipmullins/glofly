@@ -226,6 +226,7 @@ export function characterOut(row: CharacterRow, viewer: Viewer): CharacterView |
     kind: row.kind as "pc" | "npc",
     name: row.name,
     portraitFileId: row.portraitFileId,
+    ...(row.companionOf ? { companionOf: row.companionOf } : {}),
     ddbUrl: row.ddbUrl,
     summary: {
       race: sheet.race,
@@ -315,7 +316,7 @@ export function combatOut(combat: CombatState | null, viewer: Viewer, visible: M
   const entries = combat.entries
     .filter((e) => !e.hidden && visible.has(e.tokenId))
     // Players get the turn's movement (for the ring), not the GM's bookkeeping.
-    .map((e) => ({ tokenId: e.tokenId, name: visible.get(e.tokenId) ?? "", init: e.init, dex: e.dex, hidden: e.hidden, ...(e.player ? { player: true } : {}), ...(e.moved ? { moved: e.moved } : {}), ...(e.dashed ? { dashed: true } : {}), ...(e.lastMove ? { lastMove: { x: 0, y: 0, cost: e.lastMove.cost } } : {}) }));
+    .map((e) => ({ tokenId: e.tokenId, name: visible.get(e.tokenId) ?? "", init: e.init, dex: e.dex, hidden: e.hidden, ...(e.player ? { player: true } : {}), ...(e.moved ? { moved: e.moved } : {}), ...(e.dashed ? { dashed: true } : {}), ...(e.reacted ? { reacted: true } : {}), ...(e.disengaged ? { disengaged: true } : {}), ...(e.lastMove ? { lastMove: { x: 0, y: 0, cost: e.lastMove.cost } } : {}) }));
   const turn = entries.findIndex((e) => e.tokenId === current);
   return { round: combat.round, turn, entries, current: turn >= 0 ? current : null, ...(combat.rolling ? { rolling: true } : {}) };
 }

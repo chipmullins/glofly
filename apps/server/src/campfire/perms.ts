@@ -46,6 +46,8 @@ export const settingsOf = (raw: unknown): CampaignSettings => {
     ...(s.moveOnTurn === true ? { moveOnTurn: true } : {}),
     ...(s.leveling === "xp" ? { leveling: "xp" as const } : {}),
     ...(s.diagonal === "5-10" ? { diagonal: "5-10" as const } : {}),
+    ...(s.summons === "any" || s.summons === "gm" ? { summons: s.summons } : {}),
+    ...(s.opportunityAttacks === false ? { opportunityAttacks: false } : {}),
     ...(s.tokensLocked === true ? { tokensLocked: true } : {}),
     ...(s.partyVision === "party" ? { partyVision: "party" as const } : {}),
   };

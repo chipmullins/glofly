@@ -32,6 +32,8 @@ import { visionOf } from "./vision";
 import { characterOut, handoutOut, handoutSummary, handoutVisible, tokenVisible, trackOut, type HandoutRow } from "./view";
 import { fileOut, isFileKind, maxBytesFor, overviewStorageKey, removeStored, saveUpload, storedKeys, tilesOf, tileStorageKey, UploadProblem, type FileRow } from "./files";
 import { syncTokensFromSheet } from "./sync";
+import { isEmpty } from "./backup";
+import { companionsOf, sendAway } from "./companions";
 import { builderData, isSrdSlug, monsterBySlug, searchItems, searchMonsters, searchSpells, spellBySlug } from "./srd";
 
 // Campfire content: character sheets, uploaded files, handouts, the jukebox and the SRD
@@ -49,6 +51,7 @@ export const contentRouter = Router();
 
 const changeLimiter = limiter("campfire:content", 300, 60 * 1000, "That's a lot of changes. Wait a moment and try again.");
 const uploadLimiter = limiter("campfire:upload", 30, 10 * 60 * 1000, "That's a lot of uploads. Wait a few minutes and try again.");
+const restoreLimiter = limiter("campfire:restorefiles", 1000, 60 * 60 * 1000, "That's a lot of uploads. Try again later.");
 const srdLimiter = limiter("campfire:srd", 120, 60 * 1000, "That's a lot of searching. Try again in a minute.");
 
 /** The biggest a sheet may be (stored as JSON). */
@@ -70,7 +73,7 @@ const portraitFor = async (t: Table, fileId: string): Promise<FileRow | null> =>
 };
 
 /** A D&D Beyond character link (opened in the browser; nothing is imported). */
-const ddbUrl = z
+export const ddbUrl = z
   .string()
   .max(300)
   .refine((s) => {
@@ -204,6 +207,7 @@ contentRouter.delete("/characters/:id", changeLimiter, async (req, res) => {
   const found = await characterTable(res, req.params.id, { write: true });
   if (!found) return;
   if (!found.mine) return bad(res, "That character isn't yours.", 403);
+  await sendAway(found.t.campaign, await companionsOf(found.row.id));
   await db.delete(campfireCharacters).where(eq(campfireCharacters.id, found.row.id));
   await emitCharacter(found.t.campaign, found.row.id, { kind: found.row.kind, ownerId: found.row.ownerId });
   res.json({ ok: true });
@@ -234,7 +238,8 @@ const PLAYER_KINDS = ["portrait", "token"];
 
 contentRouter.post(
   "/campaigns/:id/files",
-  uploadLimiter,
+  // Restoring a backup sends all its pictures and music at once.
+  (req, res, next) => (req.query.restore === "1" ? restoreLimiter : uploadLimiter)(req, res, next),
   // Checked before the body is read, so nobody can make the server read 25 MB they can't send.
   async (req, res, next) => {
     const t = await tableOr(res, req.params.id, { write: true });
@@ -242,6 +247,7 @@ contentRouter.post(
     const kind = req.query.kind;
     if (!isFileKind(kind)) return bad(res, "Say what the file is for (map, token, portrait, handout or audio).");
     if (!t.gm && !PLAYER_KINDS.includes(kind)) return bad(res, "Only the game master can upload that.", 403);
+    if (req.query.restore === "1" && (!t.gm || t.campaign.createdBy !== t.userId || !(await isEmpty(t.campaign.id)))) return bad(res, "Backups go into a new campaign, so nothing here gets overwritten.", 409);
     res.locals.campfireTable = t;
     res.locals.campfireKind = kind;
     next();

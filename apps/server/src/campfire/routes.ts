@@ -24,7 +24,6 @@ import {
   normalizeGrid,
   normalizeSheet,
   sizeCells,
-  rulesOf,
   totalLevel,
   type CampaignCharacterCard,
   type CampaignSettings,
@@ -50,9 +49,10 @@ import { bad, cleanText, firstIssue, idParam, limiter, me, notFound, slot, table
 import { broadcast, charactersInfo, emitFog, emitScene, emitToken, forgetAudience, forgetSent, membersOf, sceneRow, tableState, tokensOf } from "./state";
 import { campaignOut, controls, sceneOut, tokenOut, tokenVisible, type SceneRow, type TokenRow } from "./view";
 import { playerMoveBlocked, visionOf } from "./vision";
-import { monsterBySlug, isSrdSlug } from "./srd";
+import { isSrdSlug } from "./srd";
 import { removeStored, storedKeys } from "./files";
 import { syncSheetFromToken } from "./sync";
+import { statBlock, watchForOpportunities, type Block } from "./companions";
 import { moveCheck, noteMove, PAUSED, pausedFor } from "./roundB";
 import { cachedTable, forgetCachedTable } from "./tableCache";
 import { emitCombat } from "./state";
@@ -173,7 +173,7 @@ coreRouter.get("/campaigns/:id", readLimiter, async (req, res) => {
   res.json(await tableState(t));
 });
 
-const settingsInput = z
+export const settingsInput = z
   .object({
     gmApprovesDamage: z.boolean().optional(),
     showMonsterHp: z.enum(["bloodied", "exact", "none"]).optional(),
@@ -185,6 +185,8 @@ const settingsInput = z
     partyVision: z.enum(["own", "party"]).optional(),
     leveling: z.enum(["milestone", "xp"]).optional(),
     diagonal: z.enum(["5", "5-10"]).optional(),
+    summons: z.enum(["familiars", "any", "gm"]).optional(),
+    opportunityAttacks: z.boolean().optional(),
   })
   .strict();
 
@@ -553,6 +555,8 @@ const tokenInput = z.object({
   controlledBy: uuidList(20).optional(),
   z: z.number().int().min(-10_000).max(10_000).optional(),
   srdMonster: z.string().refine(isSrdSlug).optional(),
+  /** A monster from the campaign's homebrew (1.1) */
+  homebrewId: z.uuid().optional(),
   // Round B
   elevation: z.number().int().min(-1000).max(10_000).optional(),
   locked: z.boolean().optional(),
@@ -578,6 +582,7 @@ coreRouter.post("/scenes/:id/tokens", changeLimiter, async (req, res) => {
   if (d.controlledBy?.length && (await inHome(t.campaign, d.controlledBy)).length !== d.controlledBy.length) return bad(res, "Only people at this table can control tokens.");
   let characterId = d.characterId ?? null;
   let name = d.name ?? "";
+  let imageFileId = d.imageFileId ?? null;
   let bars = d.bars ?? [null, null, null];
   let size = { w: d.w ?? 1, h: d.h ?? 1 };
   if (characterId) {
@@ -587,20 +592,21 @@ coreRouter.post("/scenes/:id/tokens", changeLimiter, async (req, res) => {
     name ||= ch.name;
     if (!d.bars) bars = [hpBar(sheet.hp.current, sheet.hp.max), null, null];
     if (d.w === undefined && d.h === undefined) size = { w: sizeCells(sheet.size), h: sizeCells(sheet.size) };
-  } else if (d.srdMonster) {
-    // A monster from the compendium: its stat block becomes an NPC, ready to roll.
-    const monster = monsterBySlug(d.srdMonster, rulesOf(t.campaign.settings as { rules?: unknown }));
-    if (!monster) return bad(res, "That monster isn't in the compendium.");
+  } else if (d.srdMonster || d.homebrewId) {
+    // A monster from the compendium or the campaign's homebrew: its stat block becomes an NPC, ready to roll.
+    const monster: Block | null = await statBlock(t.campaign, d.homebrewId ? { homebrewId: d.homebrewId } : { slug: d.srdMonster });
+    if (!monster) return bad(res, d.homebrewId ? "That monster isn't in this campaign's homebrew anymore." : "That monster isn't in the compendium.");
     const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(campfireCharacters).where(eq(campfireCharacters.campaignId, t.campaign.id));
     if (n >= CAMPFIRE_LIMITS.characters) return bad(res, `A campaign can have up to ${CAMPFIRE_LIMITS.characters} characters.`, 409);
     const [ch] = await db
       .insert(campfireCharacters)
-      .values({ campaignId: t.campaign.id, ownerId: null, kind: "npc", name: monster.name, sheet: monster.sheet, srdMonster: monster.slug })
+      .values({ campaignId: t.campaign.id, ownerId: null, kind: "npc", name: monster.name, sheet: monster.sheet, srdMonster: monster.srdMonster, portraitFileId: monster.portraitFileId })
       .returning();
     characterId = ch.id;
     name ||= monster.name;
     if (!d.bars) bars = [hpBar(monster.sheet.hp.current, monster.sheet.hp.max), null, null];
-    if (d.w === undefined && d.h === undefined) size = { w: sizeCells(monster.size), h: sizeCells(monster.size) };
+    imageFileId ??= monster.portraitFileId;
+    if (d.w === undefined && d.h === undefined) size = { w: sizeCells(monster.sheet.size), h: sizeCells(monster.sheet.size) };
   }
   const row = await db.transaction(async (tx) => {
     await tx.select({ id: campfireScenes.id }).from(campfireScenes).where(eq(campfireScenes.id, scene.id)).for("update");
@@ -613,7 +619,7 @@ coreRouter.post("/scenes/:id/tokens", changeLimiter, async (req, res) => {
         layer: d.layer ?? "tokens",
         characterId,
         name: name || "Token",
-        imageFileId: d.imageFileId ?? null,
+        imageFileId,
         x: d.x!,
         y: d.y!,
         w: size.w,
@@ -662,7 +668,7 @@ coreRouter.patch("/tokens/:id", changeLimiter, async (req, res) => {
   const found = await tokenTable(res, req.params.id, { write: true });
   if (!found) return;
   const { t, scene, token, chars } = found;
-  const parsed = tokenInput.omit({ srdMonster: true }).strict().safeParse(req.body);
+  const parsed = tokenInput.omit({ srdMonster: true, homebrewId: true }).strict().safeParse(req.body);
   if (!parsed.success) return bad(res, firstIssue(parsed.error));
   const { path, ...d } = parsed.data;
   const moving = d.x !== undefined || d.y !== undefined;
@@ -728,6 +734,8 @@ coreRouter.patch("/tokens/:id", changeLimiter, async (req, res) => {
     .returning();
   if (d.bars && row.characterId) await syncSheetFromToken(t, row, !t.gm);
   await emitToken(t.campaign, scene, token, row);
+  // Leaving someone's reach on its own turn: whoever runs them may get an opportunity attack.
+  if (moving && !stays) watchForOpportunities(t.campaign.id, scene, token, row, way).catch((err) => console.error("Opportunity attacks:", err));
   res.json(tokenOut(row, t, chars, settingsOf(t.campaign.settings)));
 });
 

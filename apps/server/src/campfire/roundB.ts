@@ -117,7 +117,7 @@ roundBRouter.post("/campaigns/:id/members/:userId/remove", changeLimiter, async 
   if (parsed.data.removed) sendCampfire(who.data, t.campaign.id, "campfire:removed", { userId: who.data });
   await db
     .update(campfireMembers)
-    .set({ removedAt: parsed.data.removed ? new Date() : null })
+    .set(parsed.data.removed ? { removedAt: new Date(), removedBy: t.userId } : { removedAt: null, removedBy: null })
     .where(and(eq(campfireMembers.campaignId, t.campaign.id), eq(campfireMembers.userId, who.data)));
   forgetAudience(t.campaign.id);
   forgetCachedTable(t.campaign.id, who.data);
@@ -293,7 +293,7 @@ export async function startTurn(campaign: CampaignRow, combat: CombatState): Pro
   if (!entry) return combat;
   const [found] = await tokensWithScenes([entry.tokenId]);
   const entries = [...combat.entries] as Entry[];
-  entries[combat.turn] = { ...entry, moved: 0, dashed: false, lastMove: null, legendaryUsed: 0, anchor: found ? { x: found.token.x, y: found.token.y } : null };
+  entries[combat.turn] = { ...entry, moved: 0, dashed: false, lastMove: null, legendaryUsed: 0, reacted: false, disengaged: false, anchor: found ? { x: found.token.x, y: found.token.y } : null };
   if (found && Object.keys(found.token.conditionTimers ?? {}).length) {
     const tick = tickConditions(found.token.conditions, found.token.conditionTimers ?? {});
     const [row] = await db
@@ -320,8 +320,26 @@ export async function startTurn(campaign: CampaignRow, combat: CombatState): Pro
   return { ...combat, entries };
 }
 
-/** Dash / Undo last move for the token taking its turn (its controller or a GM). */
-export async function turnMoveOp(t: Table, op: "dash" | "undoMove"): Promise<{ error: string; status?: number } | { combat: CombatState }> {
+/** A creature's reaction, used or given back (whoever runs it, or a GM). */
+export async function setReaction(t: Table, tokenId: string, used: boolean): Promise<{ error: string; status?: number } | { combat: CombatState }> {
+  const [found] = await tokensWithScenes([tokenId]);
+  if (!found || found.scene.campaignId !== t.campaign.id) return { error: "That token isn't in the turn order.", status: 404 };
+  if (!t.gm && !controls(found.token, t.userId, await charactersInfo(t.campaign.id))) return { error: "That token isn't yours.", status: 403 };
+  const row = await db.transaction(async (tx) => {
+    const [c] = await tx.select().from(campfireCampaigns).where(eq(campfireCampaigns.id, t.campaign.id)).for("update");
+    const at = c?.combat?.entries.findIndex((e) => e.tokenId === tokenId) ?? -1;
+    if (!c?.combat || at < 0) return null;
+    const entries = c.combat.entries.map((e, i) => (i === at ? { ...e, reacted: used } : e));
+    const [row] = await tx.update(campfireCampaigns).set({ combat: { ...c.combat, entries } }).where(eq(campfireCampaigns.id, c.id)).returning();
+    return row;
+  });
+  if (!row) return { error: "That token isn't in the turn order.", status: 404 };
+  await emitCombat(row);
+  return { combat: row.combat! };
+}
+
+/** Dash / Disengage / Undo last move for the token taking its turn (its controller or a GM). */
+export async function turnMoveOp(t: Table, op: "dash" | "undoMove" | "disengage"): Promise<{ error: string; status?: number } | { combat: CombatState }> {
   const first = t.campaign.combat?.entries[t.campaign.combat.turn] as Entry | undefined;
   if (!first) return { error: "Start combat first.", status: 409 };
   const [found] = await tokensWithScenes([first.tokenId]);
@@ -341,6 +359,9 @@ export async function turnMoveOp(t: Table, op: "dash" | "undoMove"): Promise<{ e
     if (op === "dash") {
       if (entry.dashed) return { error: "Already dashing this turn." } as const;
       entries[combat.turn] = { ...entry, dashed: true };
+    } else if (op === "disengage") {
+      if (entry.disengaged) return { error: "Already disengaged this turn." } as const;
+      entries[combat.turn] = { ...entry, disengaged: true };
     } else {
       const last = entry.lastMove;
       if (!last) return { error: "Nothing to undo this turn." } as const;

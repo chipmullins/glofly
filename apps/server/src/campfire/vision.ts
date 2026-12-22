@@ -710,3 +710,13 @@ export function reachesDoor(scene: SceneRow, from: Point, door: BuiltWall): bool
   // (Spots 2 px off the door: the door itself is never crossed on the near side.)
   return besideWall(door, world.grid.size / 4).some((p) => !crossesWall(world.move, from, p));
 }
+
+/** Nothing that blocks sight stands between two spots (closed doors and walls do). */
+export function clearBetween(scene: SceneRow, a: Point, b: Point): boolean {
+  if (!normalizeLighting(scene.lighting)) return true;
+  return !crossesWall(worldOf(scene, true).sight, a, b);
+}
+/** Nothing stops walking straight from one spot to the other. */
+export function openBetween(scene: SceneRow, a: Point, b: Point): boolean {
+  return !crossesWall(worldOf(scene, true).move, a, b);
+}

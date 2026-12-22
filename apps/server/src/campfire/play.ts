@@ -38,7 +38,7 @@ import { bad, firstIssue, idParam, limiter, notFound, recordRoll, rollSlot, serv
 import { charactersInfo, emitCharacter, emitCombat, emitPending, rollsFor, tokensWithScenes, visibleTokenIdsFor } from "./state";
 import { applyHeal, applyHit, emitHit, hitForTable, syncTokensFromSheet } from "./sync";
 import { tokenTable } from "./routes";
-import { startTurn, turnMoveOp } from "./roundB";
+import { startTurn, setReaction, turnMoveOp } from "./roundB";
 import { campaignRow } from "./perms";
 import { presentAt } from "./live";
 import { gmsOf, visionOf } from "./vision";
@@ -141,7 +141,7 @@ const attackInput = z.object({
 });
 
 /** The tokens of an attack, on one scene of this campaign, that this person may use / aim at. */
-async function attackTokens(t: Table, attackerId: string, targetIds: string[]) {
+async function attackTokens(t: Table, attackerId: string, targetIds: string[], seen = false) {
   const rows = await tokensWithScenes([attackerId, ...targetIds]);
   const attacker = rows.find((r) => r.token.id === attackerId);
   const targets = targetIds.map((id) => rows.find((r) => r.token.id === id));
@@ -149,8 +149,8 @@ async function attackTokens(t: Table, attackerId: string, targetIds: string[]) {
   const chars = await charactersInfo(t.campaign.id);
   if (!t.gm) {
     if (attacker.scene.id !== t.campaign.activeSceneId || !controls(attacker.token, t.userId, chars)) return "notYours" as const;
-    const vision = await visionOf(t.campaign, attacker.scene, [t], { mayRefuse: true });
-    if (targets.some((x) => !tokenVisible(x!.token, x!.scene, t, chars, vision))) return null;
+    const vision = seen ? null : await visionOf(t.campaign, attacker.scene, [t], { mayRefuse: true });
+    if (vision && targets.some((x) => !tokenVisible(x!.token, x!.scene, t, chars, vision))) return null;
   }
   return { attacker: attacker.token, targets: targets.map((x) => x!.token) };
 }
@@ -179,10 +179,13 @@ async function damageOrPending(t: Table, hit: Parameters<typeof applyHit>[1]): P
 }
 
 type AttackAsk = z.infer<typeof attackInput>;
-/** One attack: to hit, then damage (macros add dice to it), recorded and shown to the table. */
-export async function runAttack(t: Table, d: AttackAsk, extraDamage: { dice: string; label: string }[] = []): Promise<{ status: number; message: string; error?: string } | AttackResult> {
+/**
+ * One attack: to hit, then damage (macros add dice to it), recorded and shown to the table.
+ * `seen`: they saw the target when it mattered (an opportunity attack as it slips out of sight).
+ */
+export async function runAttack(t: Table, d: AttackAsk, extraDamage: { dice: string; label: string }[] = [], opts: { seen?: boolean } = {}): Promise<{ status: number; message: string; error?: string } | AttackResult> {
   const no = (message: string, status = 400, error?: string) => ({ status, message, error });
-  const tokens = await attackTokens(t, d.attackerTokenId, [d.targetTokenId]);
+  const tokens = await attackTokens(t, d.attackerTokenId, [d.targetTokenId], opts.seen);
   if (tokens === "notYours") return no("That token isn't yours to attack with.", 403);
   if (!tokens) return no("Those tokens aren't on the map together.", 404);
   if (!(await rollSlot(t.userId))) return no(TOO_MANY_ROLLS, 429, "too_many_requests");
@@ -423,12 +426,15 @@ const combatInput = z.discriminatedUnion("op", [
   // Round B
   z.object({ op: z.literal("dash") }),
   z.object({ op: z.literal("undoMove") }),
+  // 1.1: Disengage (whoever's turn it is), and a creature's reaction used or given back
+  z.object({ op: z.literal("disengage") }),
+  z.object({ op: z.literal("reaction"), tokenId: z.uuid(), used: z.boolean() }),
   z.object({ op: z.literal("legendary"), tokenId: z.uuid(), cost: z.number().int().min(1).max(3) }),
 ]);
 
 /** Highest initiative first; ties by Dexterity, then by the random tie-break rolled with it. */
 const tieBreaks = new Map<string, number>();
-function sortEntries(entries: CombatEntry[]): CombatEntry[] {
+export function sortEntries(entries: CombatEntry[]): CombatEntry[] {
   return [...entries].sort(
     (a, b) => (b.init ?? -Infinity) - (a.init ?? -Infinity) || b.dex - a.dex || (tieBreaks.get(b.tokenId) ?? 0) - (tieBreaks.get(a.tokenId) ?? 0),
   );
@@ -447,10 +453,10 @@ playRouter.post("/campaigns/:id/combat", actLimiter, async (req, res) => {
   if (!parsed.success) return bad(res, firstIssue(parsed.error));
   const d = parsed.data;
   // Players may only roll initiative for their own token, and end their own turn ("End my turn").
-  if (!t.gm && d.op !== "roll" && d.op !== "next" && d.op !== "dash" && d.op !== "undoMove") return bad(res, "Only the game master runs the turn order.", 403);
+  if (!t.gm && d.op !== "roll" && d.op !== "next" && d.op !== "dash" && d.op !== "undoMove" && d.op !== "disengage" && d.op !== "reaction") return bad(res, "Only the game master runs the turn order.", 403);
   // Dash and Undo last move change the turn's movement, not the order.
-  if (d.op === "dash" || d.op === "undoMove") {
-    const out = await turnMoveOp(t, d.op);
+  if (d.op === "dash" || d.op === "undoMove" || d.op === "disengage" || d.op === "reaction") {
+    const out = d.op === "reaction" ? await setReaction(t, d.tokenId, d.used) : await turnMoveOp(t, d.op);
     if ("error" in out) return bad(res, out.error, out.status ?? 409);
     return res.json({ combat: combatOut(out.combat, t, (await visibleTokenIdsFor((await campaignRow(t.campaign.id)) ?? t.campaign, [t]))(t)) });
   }
