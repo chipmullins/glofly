@@ -42,13 +42,13 @@ Everything is TypeScript. The server and all of the apps share one package of ty
 
 | Part | Tech | Why |
 |---|---|---|
-| **Server** | Node.js, Express 5, Socket.IO | One language with every app, and Socket.IO handles real-time delivery and reconnects. |
-| **Database** | PostgreSQL + Drizzle ORM, Redis | Postgres transactions keep messages consistent. Drizzle keeps queries typed and safe from SQL injection. Redis tracks who's online. |
-| **Calls** | LiveKit (WebRTC) | LiveKit Cloud keeps costs low today, and it's open source, so it can move onto my own servers later without changing the apps. |
-| **Desktop** | Electron + React + Vite | One codebase for Windows and Mac, with auto-updates on every launch. |
-| **Web** | The desktop screens in the browser | People can try Glofly without installing anything, with no second app to maintain. |
-| **Phones** | React Native (Expo), plus Swift and Kotlin | One codebase for iPhone and Android, and most fixes reach everyone the same day as over-the-air updates. Native code only where it has to be: push, call ringing and audio. |
-| **Hosting** | AWS (EC2, RDS, S3), Docker Compose, Caddy | One small server, a managed database with backups, and free automatic HTTPS. |
+| Server | Node.js, Express 5, Socket.IO | I already knew TypeScript, and using it on the server too means every app shares the same types. Socket.IO's reconnect handling saved me from writing my own. |
+| Database | PostgreSQL + Drizzle ORM, Redis | Messages, memberships and permissions are relational, so Postgres was the obvious fit. Drizzle gives typed queries and plain SQL migration files I can read. Redis holds what changes every few seconds: who's online, rate limits. |
+| Calls | LiveKit (WebRTC) | Writing my own media server wasn't realistic. LiveKit Cloud's free tier covered testing, and it's open source, so I can host it myself later without changing the apps. |
+| Desktop | Electron + React + Vite | Electron uses more memory than a native app, but one codebase for Windows and Mac was worth it as one person. |
+| Web | The desktop screens in the browser | Same React code as desktop, so the web version costs very little to keep up. The few differences (cookie sign-in, touch layouts) sit behind one `isWeb` check. |
+| Phones | React Native (Expo), plus Swift and Kotlin | Most fixes ship over the air without waiting on store review. Lock-screen call ringing and some audio needed native code, and those changes still need a store build. |
+| Hosting | AWS (EC2, RDS, S3), Docker Compose, Caddy | I already had an AWS account. One EC2 server keeps costs down, RDS handles database backups, and I picked Caddy so I'd never renew an HTTPS certificate by hand. |
 
 ## How it works
 
