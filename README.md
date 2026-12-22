@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://glofly.app"><b>glofly.app</b></a> ·
-  <a href="https://chat.glofly.app"><b>Open in the browser</b></a> ·
+  <a href="https://chat.glofly.app/?demo=github"><b>Try the demo</b></a> ·
   <a href="#how-it-works"><b>How it works</b></a>
 </p>
 
@@ -18,9 +18,9 @@
 
 ## Why I built this
 
-I wanted the features Discord charges for, free, for my friends and me. We also play D&D, and the group wanted one place to chat and run the game instead of a chat app in one window and a tabletop site in another. So I built Glofly: a messenger with chats, calls and communities, plus Campfire, a 5e tabletop you can open during a call.
+Part of it was practical. My family is spread out across iPhones, Android phones and computers, so FaceTime never worked for everyone. My friends also wanted one place to chat, hang out and run our 5e game, without a chat app in one window and a tabletop site in another.
 
-It's also the project I've wanted to build for a long time. A messenger touches almost every hard problem I wanted to learn: real-time delivery, voice and video, five platforms talking to one server, security, and shipping updates without breaking the versions people already have installed.
+The other part is that I've always wanted to know how real-time apps actually work. A message showing up instantly, or someone going from Online to Away, looks simple. Behind it are questions like: what happens when the Wi-Fi drops halfway through sending, how do three of your devices agree on what's unread, and how does a new server keep working with the app someone installed last month? Glofly is how I learned the answers, by building all of it: chats, calls, communities, and Campfire, a 5e tabletop you can open during a call.
 
 <p align="center">
   <img src="docs/screenshots/chat.png" alt="Chatting one-on-one in Glofly">
@@ -31,10 +31,10 @@ It's also the project I've wanted to build for a long time. A messenger touches 
 
 - **Chats.** One-on-one and group chats with replies, reactions, photos, files, voice messages, GIFs, polls, formatting, search and "send later."
 - **Calls.** Voice and video calls with up to 25 people, screen sharing with computer sound, and ringing on the lock screen for phones.
-- **Watch Together.** YouTube, Twitch, Vimeo and Kick kept in sync for everyone in a call.
+- **Watch Together.** YouTube, Twitch, Vimeo, Dailymotion and Kick kept in sync for everyone in a call.
 - **Constellations.** Communities of up to 25,000 members with roles, text, voice, forum, stage and announcement channels, folders, moderation tools and custom emoji.
-- **Campfire.** A 5e tabletop inside calls: maps with fog of war, tokens, a character builder, shared dice and initiative. *(In testing.)*
-- **Connections.** A two-way Discord bridge (messages and who's in voice), Steam for "what I'm playing" and game time, Twitch and Kick live alerts, a bot API, and "Sign in with Glofly," which my roommate expense app, Gloslate, uses for its accounts.
+- **Campfire.** A 5e tabletop inside calls: maps with fog of war, tokens, a character builder, shared dice and initiative.
+- **Connections.** A two-way Discord bridge (messages, voice messages and who's in voice), Steam for "what I'm playing" and game time, live alerts from Twitch, Kick and YouTube, a bot API, and "Sign in with Glofly," which my roommate expense app, Gloslate, uses for its accounts.
 
 ## Tech stack
 
@@ -67,7 +67,7 @@ flowchart LR
 
 ### How a few key pieces work
 
-**Signing in.** Passwords are hashed with Argon2id, and two-step sign-in by email or text and QR-code sign-in are both available. Each sign-in creates a random session token. The server stores only a SHA-256 hash of it, so a database leak doesn't hand out working sessions. Desktop and phones keep the token in the operating system's secure storage. The browser version uses an httpOnly cookie with CSRF protection.
+**Signing in.** Passwords are hashed with Argon2id, and two-step sign-in (an emailed code) and QR-code sign-in from your phone are both available. Each sign-in creates a random session token. The server stores only a SHA-256 hash of it, so a database leak doesn't hand out working sessions. Desktop and phones keep the token in the operating system's secure storage. The browser version uses an httpOnly cookie with CSRF protection.
 
 **Permissions.** The server never trusts the app about who you are or what you can see. Every request is identified from its session, and every read or write checks membership on the server. Asking for a chat you're not in gets "not found," so changing an ID in a request reveals nothing.
 
@@ -87,7 +87,7 @@ Admin tools aren't hidden pages in the main app. They're two separate apps, Glof
 
 - **What it does.** Account support, moderation and reports, a live dashboard of usage and costs, error reports from every app, uptime tracking, and push alerts to my phone if the server goes down.
 - **Emergency controls.** "Pause Glofly" for maintenance, "Lockdown" to stop new joins and posts during an attack, and "End all calls."
-- **Security.** Every admin sign-in needs a password plus an authenticator code, sessions are short and limited to approved networks, and the iPhone signs every request with a key that never leaves the phone.
+- **Security.** Every admin sign-in needs a password plus an authenticator code, and sessions are short. Control only works from my home network or from devices I've approved: my iPhone and my other computers sign every request with a key that never leaves the device, so a stolen password alone gets nowhere.
 - **Audit log.** Every admin action is recorded, and the database itself refuses to change or delete those records.
 
 ## Problems I ran into
@@ -118,19 +118,19 @@ Constellations can post a card when a streamer goes live, and the card includes 
 
 - **No end-to-end encryption.** Messages are encrypted in transit and the server enforces who can read what, but the server can technically read them. Adding it would mean rethinking search, link previews and moderation.
 - **One server.** The API, Redis and the web app run on a single EC2 instance (the database is on RDS). If that box goes down, Glofly goes down until it's back. Fine at this size, but it's the first thing to change if usage grows.
-- **Windows builds aren't code-signed yet**, so new users see a SmartScreen warning the first time they install.
-- **Campfire is still in testing**, and some connections (Twitch, Kick, parts of the Discord bridge) have mostly been tested against stand-in servers rather than heavy real-world use.
+- **Windows code signing is still being set up**, so until the first signed build, new users see a SmartScreen warning the first time they install.
+- **Some connections** (Twitch, Kick, parts of the Discord bridge) have mostly been tested against stand-in servers rather than heavy real-world use.
 - **Two-step sign-in by text is built but switched off** until there's a paid sending number. Email codes work today.
 
 ## What I'd do differently
 
 - **Set up code signing on day one.** Windows auto-updates are tied to the publisher's signature, so switching from unsigned to signed later is more work than starting signed.
 - **Design call layouts around container size from the start**, instead of finding out on a big monitor that window-based sizing breaks.
-- **Slow down on features sooner.** I built a lot quickly. A few weeks of only fixing and testing earlier would have caught issues before users did.
+- **Plan for apps that update at different times from day one.** Desktop, web and phones never all update together, so every server change has to keep working with last month's apps. I ended up with rules for it (migrations only add things, and new kinds of messages fall back to plain text on older apps), but I put them in place after the first few releases instead of before.
 
 ## Run it locally
 
-Requires Node.js 22 and Docker.
+Requires Node.js 24 and Docker.
 
 ```bash
 npm install
@@ -161,7 +161,7 @@ site/              The glofly.app website
 
 ## Status
 
-Glofly is live, with a small group of users, mostly friends and people they've invited, and my D&D group plays in Campfire. I built it solo, starting in October 2026: I designed every screen, chose the architecture, wrote the specs, tested on real devices and ran every release. Next is a 1.0 release: a feature freeze, signed Windows builds and real-world testing.
+Glofly is live, with a small group of users, mostly friends and people they've invited, and my friends run their 5e game in Campfire. I built it solo, starting in October 2026: I designed every screen, chose the architecture, wrote the specs, tested on real devices and ran every release. Version 1.0 shipped in December 2026. Next up: signed Windows builds, custom map imports for Campfire, and more real-world testing of the integrations.
 
 ## Credits
 
