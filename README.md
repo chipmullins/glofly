@@ -18,7 +18,7 @@
 
 ## Why I built this
 
-Part of it was practical. My family is spread out across iPhones, Android phones and computers, so FaceTime never worked for everyone. My friends also wanted one place to chat, hang out and run our 5e game, without a chat app in one window and a tabletop site in another.
+Part of it was practical. My family is spread out across iPhones, Android phones and computers, so FaceTime never worked for everyone. My friends also wanted one place to chat, hang out and run their 5e campaigns, without a chat app in one window and a tabletop site in another.
 
 The other part is that I've always wanted to know how real-time apps actually work. A message showing up instantly, or someone going from Online to Away, looks simple. Behind it are questions like: what happens when the Wi-Fi drops halfway through sending, how do three of your devices agree on what's unread, and how does a new server keep working with the app someone installed last month? Glofly is how I learned the answers, by building all of it: chats, calls, communities, and Campfire, a 5e tabletop you can open during a call.
 
@@ -161,7 +161,7 @@ site/              The glofly.app website
 
 ## Status
 
-Glofly is live, with a small group of users, mostly friends and people they've invited, and my friends run their 5e game in Campfire. I built it solo, starting in October 2026: I designed every screen, chose the architecture, wrote the specs, tested on real devices and ran every release. Version 1.0 shipped in December 2026. Next up: signed Windows builds, custom map imports for Campfire, and more real-world testing of the integrations.
+Glofly is live, with a small group of users, mostly friends and people they've invited, and a few groups of friends run their 5e campaigns in Campfire. I built it solo, starting in October 2026: I designed every screen, chose the architecture, wrote the specs, tested on real devices and ran every release. Version 1.0 shipped in December 2026. Next up: signed Windows builds, custom map imports for Campfire, and more real-world testing of the integrations.
 
 ## Credits
 
