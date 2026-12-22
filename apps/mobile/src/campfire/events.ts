@@ -12,6 +12,9 @@ export const CAMPFIRE_EVENTS: readonly CampfireEventName[] = [
   'campfire:token',
   'campfire:scene',
   'campfire:fog',
+  // 1.1: what I see changed; locked-door requests
+  'campfire:vision',
+  'campfire:requests',
   'campfire:roll',
   'campfire:pending',
   'campfire:hit',

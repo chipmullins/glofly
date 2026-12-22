@@ -72,7 +72,7 @@ function connect() {
     path,
     // features: what this app knows beyond its version (0.5.2: a call can move to a new group;
     // Constellations, whose live events only go to apps that say so; Nov 2026: Campfire).
-    auth: { token, version: APP_VERSION, platform: PLATFORM, features: ['callMove', 'constellations', 'watchSites', 'watchKick', 'campfire'] },
+    auth: { token, version: APP_VERSION, platform: PLATFORM, features: ['callMove', 'constellations', 'watchSites', 'watchKick', 'campfire', 'campfire3'] },
     transports: ['websocket'],
     reconnectionDelayMax: 10_000,
     // A fresh connection every time instead of socket.io's cached one, which could still be

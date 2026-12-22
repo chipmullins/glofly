@@ -13,6 +13,7 @@ import { campfireApi, fileSource } from './api'
 import { rollAtTable } from './actions'
 import { storeToken } from './store'
 import { Bar, FireButton } from './ui'
+import { TorchRow } from './Vision'
 import { MovementRow } from './BoardB'
 import { useMovement } from './roundB'
 import { useSession } from '@/state/session'
@@ -246,6 +247,7 @@ export function TableSheet({
           {character && attacks.length ? null : !character && !gm ? (
             <FireButton label="Make your character" icon="plus" onPress={() => router.push({ pathname: '/campfire/character/[id]', params: { id: 'new', campaign: campaignId } })} />
           ) : null}
+          <TorchRow campaignId={campaignId} table={table} character={character} token={token} />
           <View style={{ flexDirection: 'row', gap: 6 }}>
             {DICE.map((d) => (
               <FireButton

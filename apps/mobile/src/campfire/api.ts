@@ -47,6 +47,10 @@ export const campfireApi = {
   skipPending: (pendingId: string) => request<unknown>('POST', `/campfire/pending/${enc(pendingId)}/skip`, {}),
   combat: (id: string, body: { op: 'roll'; tokenId: string } | { op: 'next' } | { op: 'dash' } | { op: 'undoMove' }) =>
     request<{ combat: CombatView | null }>('POST', `/campfire/campaigns/${enc(id)}/combat`, body),
+  door: (sceneId: string, wallId: string, state: 'open' | 'closed' | 'locked') => request<{ ok: true }>('POST', `/campfire/scenes/${enc(sceneId)}/doors/${enc(wallId)}`, { state }),
+  askDoor: (sceneId: string, wallId: string, tokenId: string, kind: 'pick' | 'force') => request<unknown>('POST', `/campfire/scenes/${enc(sceneId)}/doors/${enc(wallId)}/request`, { tokenId, kind }),
+  rollRequest: (requestId: string) => request<{ roll: Roll }>('POST', `/campfire/requests/${enc(requestId)}/roll`, {}),
+  tokenLight: (tokenId: string, preset: string | null) => request<Token>('POST', `/campfire/tokens/${enc(tokenId)}/light`, { preset }),
   pause: (id: string, on: boolean) => request<{ live: TableLive }>('POST', `/campfire/campaigns/${enc(id)}/pause`, { on }),
   spotlight: (id: string, userId: string | null) => request<{ live: TableLive }>('POST', `/campfire/campaigns/${enc(id)}/spotlight`, { userId }),
   character: (cid: string) => request<CharacterView>('GET', `/campfire/characters/${enc(cid)}`),

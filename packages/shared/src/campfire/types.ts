@@ -779,10 +779,10 @@ export type CampfireEvents = {
   /** The campaign hub changed (sessions, RSVPs, quests, journal, loot, homebrew) */
   'campfire:hub': CampfireEventBase & { reason: string }
   'campfire:token': CampfireEventBase & ({ op: 'upsert'; token: Token } | { op: 'delete'; tokenId: string; sceneId: string })
-  'campfire:scene': CampfireEventBase & { op: 'upsert' | 'activate' | 'delete'; scene: Scene | null; sceneId: string; scenes: SceneSummary[]; tokens?: Token[] }
-  'campfire:fog': CampfireEventBase & { sceneId: string; fog: FogState; built: BuiltMap; tokens: Token[] }
+  'campfire:scene': CampfireEventBase & { op: 'upsert' | 'activate' | 'delete'; scene: Scene | null; sceneId: string; scenes: SceneSummary[]; tokens?: Token[]; vision?: SceneVisionView | null }
+  'campfire:fog': CampfireEventBase & { sceneId: string; fog: FogState; built: BuiltMap; tokens: Token[]; lighting?: SceneLighting | null; vision?: SceneVisionView | null }
   /** What I can see changed: the shapes to draw, the tokens I see now, and newly discovered map pieces */
-  'campfire:vision': CampfireEventBase & { sceneId: string; vision: SceneVisionView | null; tokens: Token[]; built: BuiltMap }
+  'campfire:vision': CampfireEventBase & { sceneId: string; vision: SceneVisionView | null; tokens: Token[]; built: BuiltMap; replace: boolean }
   /** GMs: locked-door requests. Players: their own (once the GM sets a DC, they may roll) */
   'campfire:requests': CampfireEventBase & { requests: DoorRequest[] }
   'campfire:roll': CampfireEventBase & { roll: Roll }

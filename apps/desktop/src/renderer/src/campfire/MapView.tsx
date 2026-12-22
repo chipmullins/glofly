@@ -7,7 +7,7 @@ import {
   simplifyLasso,
   tokenCenter
 } from '@glofly/shared/campfire/map'
-import { cellMiddle } from '@glofly/shared/campfire/vision'
+import { cellMiddle, straightPath } from '@glofly/shared/campfire/vision'
 import { pathCost } from '@glofly/shared/campfire/roundB'
 import { checkRange, type AttackReach } from './attackFlow'
 import BuiltLayer, { BuiltDefs } from './BuiltLayer'
@@ -392,15 +392,6 @@ function TokenGlyph({
       </g>
     </g>
   )
-}
-
-/** A path without the points in the middle of its straight parts. */
-function straighten(pts: Point[]): Point[] {
-  return pts.filter((q, i) => {
-    const a = pts[i - 1]
-    const b = pts[i + 1]
-    return !a || !b || (q[0] - a[0]) * (b[1] - a[1]) !== (q[1] - a[1]) * (b[0] - a[0])
-  })
 }
 
 const Token_ = memo(TokenGlyph)
@@ -920,7 +911,7 @@ function MapView(p: Props): React.JSX.Element {
         dragStateAt.current = 0
         // On its turn the path is the one shown (Space adds a turn); otherwise the way it was dragged.
         const counted = p.movement?.tokenId === tk.id
-        const way = counted ? drag.path : straighten(drag.trail.slice(1, -1))
+        const way = counted ? drag.path : straightPath(drag.trail.slice(1, -1))
         p.onDrop(tk.id, x, y, way.length ? way : undefined)
         // Shown where it was dropped until the server's answer arrives.
         setDrag({ ...drag, x, y, moved: false })

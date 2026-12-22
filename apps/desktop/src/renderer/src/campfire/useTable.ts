@@ -20,6 +20,7 @@ import type {
   SceneVisionView
 } from '@glofly/shared/campfire/types'
 import type { CampfireWireEvent } from '../../../main/campfireEvents'
+import { addPieces } from '@glofly/shared/campfire/vision'
 import { cf } from './api'
 
 // One table's state for this person: loaded from GET /campfire/campaigns/:id, then kept current
@@ -58,22 +59,6 @@ const NO_FX: LiveFx = { focus: null, sound: null, whisper: null, notice: null }
 /** The view that came with an event (events without one leave it as it is). */
 const visionOf = (d: Record<string, unknown>): { vision?: SceneVisionView | null } =>
   'vision' in d ? { vision: d.vision as SceneVisionView | null } : {}
-
-/** Newly discovered map pieces, and doors that changed, added to what's there. */
-export function addPieces(had: BuiltMap, more: BuiltMap): BuiltMap {
-  const join = <T extends { id: string }>(a: T[], b: T[] | undefined): T[] => {
-    if (!b?.length) return a
-    const next = new Map(b.map((x) => [x.id, x]))
-    return [...a.map((x) => next.get(x.id) ?? x), ...b.filter((x) => !a.some((y) => y.id === x.id))]
-  }
-  return {
-    ...had,
-    floors: join(had.floors, more.floors),
-    walls: join(had.walls, more.walls),
-    objects: join(had.objects, more.objects),
-    ...(more.terrain?.length ? { terrain: join(had.terrain ?? [], more.terrain) } : {})
-  }
-}
 
 const ROLLS_KEPT = 2000
 

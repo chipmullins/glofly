@@ -5,7 +5,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming, Easing, runOnJS
 import Svg, { Circle, Defs, G, Line, Mask, Path, Pattern, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg'
 import { Image } from 'expo-image'
 import type { ArmedAttack, BuiltMap, BuiltTerrain, PieceShown, CharacterView, FogState, GridSettings, MapTheme, Point, Scene, TableState, Token } from '@glofly/shared'
-import { gridFeet, nearestHexCenter, pieceHidden } from '@glofly/shared'
+import { cellMiddle, gridFeet, nearestHexCenter, pieceHidden, straightPath } from '@glofly/shared'
 import { sendLive } from '@/api/realtime'
 import { Text } from '@/ui/kit'
 import { Icon } from '@/ui/icons'
@@ -16,6 +16,8 @@ import { barFraction, centerOf, controls, hpColor, initialOf, tokenColors, token
 import { HitLayer, useTokenFx } from './HitFx'
 import { centerAt, costOf, mayDrag, setPlan, useFx, useMovePlan, useMovement, useSpeakingTokens, type Movement, type MovePlan } from './roundB'
 import type { CampfireColors } from '@/ui/theme'
+import { DarkLayer, DoorHandles } from './Vision'
+import { inform } from '@/ui/dialogs'
 
 // The table's map: the scene drawn in SVG (a built map or an uploaded picture, the
 // grid, auras, fog), tokens on top, pan and pinch to look around, drag your own token (snaps to
@@ -41,7 +43,7 @@ const OBJECT: Record<string, string> = {
 
 /** A drag: where the finger has the token (x, y), where the drag began (startX/Y), where the token
  * really stands (originX/Y: a planned move starts from its end) and the corners picked on the way. */
-type Drag = { id: string; x: number; y: number; startX: number; startY: number; originX: number; originY: number; path: Point[] }
+type Drag = { id: string; x: number; y: number; startX: number; startY: number; originX: number; originY: number; path: Point[]; trail: Point[] }
 
 export function CampfireMap({
   campaignId,
@@ -49,6 +51,7 @@ export function CampfireMap({
   meId,
   targetId,
   onTarget,
+  onDoor,
   aim = null,
   bottomInset,
   rightInset = 0,
@@ -58,6 +61,7 @@ export function CampfireMap({
   meId: string
   targetId: string | null
   onTarget: (tokenId: string | null) => void
+  onDoor?: (wallId: string) => void
   /** An attack waiting for its target: its reach is drawn around the attacker */
   aim?: ArmedAttack | null
   /** How much of the map the bottom sheet covers (the view centers above it) */
@@ -267,6 +271,8 @@ export function CampfireMap({
       originX: t.x,
       originY: t.y,
       path: pl ? [...pl.path, centerAt(t, pl.x, pl.y, latest.current.scene?.grid.size ?? c0)] : [],
+      // The squares it's dragged through: walls are checked along the way it went
+      trail: [],
     }
     setDrag(dragRef.current)
   }, [tokenDrag])
@@ -277,6 +283,13 @@ export function CampfireMap({
       const s = sc.value || 1
       const x = Math.round(d.startX + dx / s)
       const y = Math.round(d.startY + dy / s)
+      const at = latest.current
+      const tk = at.scene?.lighting ? at.tokens.find((k) => k.id === id) : undefined
+      if (tk && at.scene) {
+        const c = cellMiddle(centerAt(tk, x, y, at.scene.grid.size), at.scene.grid)
+        const last = d.trail[d.trail.length - 1]
+        if (!last || last[0] !== c[0] || last[1] !== c[1]) d.trail.push(c)
+      }
       dragRef.current = { ...d, x, y }
       setDrag(dragRef.current)
       if (linger.current) clearTimeout(linger.current)
@@ -320,7 +333,8 @@ export function CampfireMap({
       }
       haptic.select()
       patchTable(campaignId, (tb) => ({ tokens: tb.tokens.map((k) => (k.id === id ? { ...k, x: cx, y: cy } : k)) }))
-      void campfireApi.moveToken(id, cx, cy).then((r) => {
+      void campfireApi.moveToken(id, cx, cy, straightPath(d.trail).slice(0, 200)).then((r) => {
+        if (!r.ok && sc0.lighting) void inform('Can’t move there', r.message)
         // Refused (not yours any more, too fast): put it back where it was.
         if (!r.ok) patchTable(campaignId, (tb) => ({ tokens: tb.tokens.map((k) => (k.id === id ? { ...k, x: d.startX, y: d.startY } : k)) }))
       })
@@ -368,6 +382,7 @@ export function CampfireMap({
             <SceneArt scene={scene} />
             {scene.built?.terrain?.length ? <TerrainLayer terrain={scene.built.terrain} w={W} h={H} fire={fire} /> : null}
             <FogLayer fog={scene.fog} w={W} h={H} gm={gm} fire={fire} />
+            {table.vision ? <DarkLayer view={table.vision} w={W} h={H} /> : null}
             <AuraLayer tokens={table.tokens} cell={cell} feet={scene.grid.feet} w={W} h={H} />
             {aim ? <AimLayer aim={aim} tokens={table.tokens} cell={cell} feet={scene.grid.feet} w={W} h={H} fire={fire} /> : null}
             {tokens.map((t) => (
@@ -395,6 +410,7 @@ export function CampfireMap({
                 onTap={(id) => onTarget(aim ? id : id === targetId ? null : id)}
               />
             ))}
+            {onDoor && scene.lighting ? <DoorHandles scene={scene} zoom={zoom} onDoor={onDoor} /> : null}
             {mv && mvToken ? <MoveLayer mv={mv} token={mvToken} cell={cell} feet={scene.grid.feet} live={live} over={!!liveCost && liveCost.cost > mv.left} zoom={zoom} w={W} h={H} /> : null}
             {drag && draggingToken && !live ? (
               <Measure
@@ -567,7 +583,8 @@ function Built({ built }: { built: BuiltMap }) {
         )
       })}
       {built.walls.map((w) =>
-        w.door ? (
+        // Lines drawn over a picture, and invisible walls, aren't drawn as walls
+        w.kind === 'invisible' || (w.line && !w.door) ? null : w.door ? (
           <Polyline
             key={w.id}
             opacity={fade(w)}
@@ -579,7 +596,7 @@ function Built({ built }: { built: BuiltMap }) {
             strokeLinecap="round"
           />
         ) : (
-          <Polyline key={w.id} opacity={fade(w)} points={w.points.map((p) => p.join(',')).join(' ')} fill="none" stroke="#2B221D" strokeWidth={9} strokeLinecap="round" strokeLinejoin="round" />
+          <Polyline key={w.id} opacity={fade(w)} points={w.points.map((p) => p.join(',')).join(' ')} fill="none" stroke={w.kind === 'window' ? '#7FB4C9' : '#2B221D'} strokeWidth={9} strokeLinecap="round" strokeLinejoin="round" />
         ),
       )}
     </G>

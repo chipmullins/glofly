@@ -20,6 +20,7 @@ import { useTableMusic } from '@/campfire/music'
 import { myCharacter, myToken, useFire } from '@/campfire/lib'
 import { PhoneTour, useTourOnce } from '@/campfire/PhoneTour'
 import { PausedCover, TableCards } from '@/campfire/BoardB'
+import { DoorCard } from '@/campfire/Vision'
 import { startAttack } from '@/campfire/actions'
 import { inform } from '@/ui/dialogs'
 
@@ -93,6 +94,7 @@ function Table({ id }: { id: string }) {
     if (target && table && !table.tokens.some((t) => t.id === target)) setTarget(null)
     if (armed && table && !table.tokens.some((t) => t.id === armed.attackerId)) setArmed(null)
   }, [table, target, armed])
+  const [doorId, setDoorId] = useState<string | null>(null)
   // New handouts get a dot on their button until the panel is opened.
   useEffect(() => {
     if (table && seenHandouts === null) setSeenHandouts(table.handouts.length)
@@ -206,14 +208,14 @@ function Table({ id }: { id: string }) {
 
       <View style={{ flex: 1, flexDirection: wide ? 'row' : 'column', gap: wide ? 12 : 0, paddingHorizontal: 12, paddingBottom: wide ? insets.bottom + 12 : 0 }}>
         <View style={{ flex: 1 }}>
-          <CampfireMap campaignId={id} table={table} meId={meId} targetId={target} onTarget={tapToken} aim={armed} bottomInset={wide ? 0 : Math.max(0, sheetH - 12)} rightInset={64} />
+          <CampfireMap campaignId={id} table={table} meId={meId} targetId={target} onTarget={tapToken} onDoor={setDoorId} aim={armed} bottomInset={wide ? 0 : Math.max(0, sheetH - 12)} rightInset={64} />
           <View pointerEvents="box-none" style={{ position: 'absolute', left: 10, right: 64, top: 10, gap: 8 }}>
             {pending ? <PendingBox table={table} pending={pending} /> : null}
             <RollToast campaignId={id} table={table} meId={meId} />
           </View>
           <PausedCover table={table} bottomInset={wide ? 0 : Math.max(0, sheetH - 12)} />
           <View pointerEvents="box-none" style={{ position: 'absolute', left: 10, right: 10, bottom: (wide ? 0 : Math.max(0, sheetH - 12)) + 10 }}>
-            <TableCards campaignId={id} table={table} meId={meId} />
+            {doorId ? <DoorCard table={table} wallId={doorId} meId={meId} onClose={() => setDoorId(null)} /> : <TableCards campaignId={id} table={table} meId={meId} />}
           </View>
           <View style={{ position: 'absolute', right: 10, top: 10, gap: 8 }}>
             <MapButton icon="order" label="Turn order" lit={!!table.combat} onPress={() => setPanel('order')} />

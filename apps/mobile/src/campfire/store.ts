@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { router } from 'expo-router'
 import type { CampfireEvents, CharacterView, HitEvent, Roll, TableState, Token } from '@glofly/shared'
+import { addPieces } from '@glofly/shared'
 import { onLive } from '@/api/realtime'
 import { campfireApi } from './api'
 import { isCampfireEvent, type CampfireEventName } from './events'
@@ -176,19 +177,27 @@ function apply<K extends CampfireEventName>(name: K, p: CampfireEvents[K]) {
           return {
             scenes: e.scenes,
             campaign: { ...t.campaign, activeSceneId: e.sceneId },
-            ...(follow ? { scene: e.scene, tokens: e.tokens ?? [] } : {}),
+            ...(follow ? { scene: e.scene, tokens: e.tokens ?? [], vision: e.vision ?? null } : {}),
           }
         }
         if (e.op === 'delete') return { scenes: e.scenes, ...(t.scene?.id === e.sceneId ? { scene: null, tokens: [] } : {}) }
-        return { scenes: e.scenes, ...(e.scene && t.scene?.id === e.scene.id ? { scene: e.scene, ...(e.tokens ? { tokens: e.tokens } : {}) } : {}) }
+        return { scenes: e.scenes, ...(e.scene && t.scene?.id === e.scene.id ? { scene: e.scene, ...(e.tokens ? { tokens: e.tokens } : {}), ...(e.vision !== undefined ? { vision: e.vision } : {}) } : {}) }
       })
       return
     }
     case 'campfire:fog': {
       const e = p as CampfireEvents['campfire:fog']
-      patchTable(id, (t) => (t.scene?.id === e.sceneId ? { scene: { ...t.scene, fog: e.fog, built: e.built }, tokens: e.tokens } : null))
+      patchTable(id, (t) => (t.scene?.id === e.sceneId ? { scene: { ...t.scene, fog: e.fog, built: e.built, ...(e.lighting !== undefined ? { lighting: e.lighting } : {}) }, tokens: e.tokens, ...(e.vision !== undefined ? { vision: e.vision } : {}) } : null))
       return
     }
+    case 'campfire:vision': {
+      const e = p as CampfireEvents['campfire:vision']
+      patchTable(id, (t) => (t.scene?.id === e.sceneId ? { scene: { ...t.scene, built: e.replace ? e.built : addPieces(t.scene.built, e.built) }, vision: e.vision, tokens: e.tokens } : null))
+      return
+    }
+    case 'campfire:requests':
+      patchTable(id, () => ({ requests: (p as CampfireEvents['campfire:requests']).requests }))
+      return
     case 'campfire:roll': {
       const e = p as CampfireEvents['campfire:roll']
       patchTable(id, (t) => ({ rolls: [e.roll, ...t.rolls.filter((r) => r.id !== e.roll.id)].slice(0, 2000) }))

@@ -6,6 +6,7 @@ import {
   DOOR_REACH_FT,
   doorDistanceFt,
   LIGHT_PRESETS,
+  lightsOn,
   normalizeBuilt,
   normalizeGrid,
   normalizeSheet,
@@ -236,17 +237,6 @@ lightRouter.delete("/requests/:id", actLimiter, async (req, res) => {
 
 // ───────────── Carried lights ─────────────
 
-/** Does this sheet have what makes this light? (Torches and lanterns in the inventory, the Light spell known.) */
-export function carries(sheet: Sheet5e, preset: (typeof LIGHT_PRESETS)[number]["id"]): boolean {
-  const item = (re: RegExp) => sheet.inventory.some((i) => i.qty > 0 && re.test(i.name));
-  if (preset === "candle") return item(/candle/i);
-  if (preset === "torch") return item(/torch/i);
-  if (preset === "lamp") return item(/^(?!.*lantern).*lamp/i);
-  if (preset === "lantern") return item(/lantern/i);
-  if (preset === "magic") return sheet.spellcasting.spells.some((s) => /^(light|continual flame)$/i.test(s.name.trim()));
-  return false;
-}
-
 lightRouter.post("/tokens/:id/light", actLimiter, async (req, res) => {
   const found = await tokenTable(res, req.params.id, { write: true, play: true });
   if (!found) return;
@@ -259,7 +249,7 @@ lightRouter.post("/tokens/:id/light", actLimiter, async (req, res) => {
     if (token.light?.from === "gm") return bad(res, "The game master set this light.", 403);
     if (preset) {
       const [ch] = token.characterId ? await db.select({ sheet: campfireCharacters.sheet }).from(campfireCharacters).where(eq(campfireCharacters.id, token.characterId)) : [];
-      if (!ch || !carries(normalizeSheet(ch.sheet), preset.id)) return bad(res, `There's no ${preset.name.toLowerCase()} on this character's sheet.`, 403);
+      if (!ch || !lightsOn(normalizeSheet(ch.sheet)).includes(preset.id)) return bad(res, `There's no ${preset.name.toLowerCase()} on this character's sheet.`, 403);
     }
   }
   const light = preset ? { bright: preset.bright, dim: preset.dim, color: preset.color, from: t.gm ? ("gm" as const) : ("sheet" as const) } : null;

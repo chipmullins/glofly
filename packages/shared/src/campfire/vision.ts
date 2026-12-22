@@ -3,7 +3,7 @@
 // checks moves against walls with the same math.
 
 import { hexCenter, pieceHidden } from './map'
-import { LIGHTING_DEFAULT, type BuiltLight, type BuiltMap, type BuiltWall, type GridSettings, type Point, type SceneLighting, type TokenLight, type TokenVision } from './types'
+import { LIGHTING_DEFAULT, type BuiltLight, type BuiltMap, type BuiltWall, type GridSettings, type Point, type SceneLighting, type Sheet5e, type TokenLight, type TokenVision } from './types'
 
 // ───────────── Walls ─────────────
 
@@ -532,6 +532,44 @@ export function doorDistanceFt(box: { x: number; y: number; w: number; h: number
  * edge, so an empty square in between (5 ft) is already too far.
  */
 export const DOOR_REACH_FT = 2.5
+
+/** A path without the points in the middle of its straight parts. */
+export function straightPath(pts: readonly Point[]): Point[] {
+  return pts.filter((q, i) => {
+    const a = pts[i - 1]
+    const b = pts[i + 1]
+    return !a || !b || (q[0] - a[0]) * (b[1] - a[1]) !== (q[1] - a[1]) * (b[0] - a[0])
+  })
+}
+
+/** Newly discovered map pieces, and doors that changed, added to what an app already has. */
+export function addPieces(had: BuiltMap, more: BuiltMap): BuiltMap {
+  const join = <T extends { id: string }>(a: T[], b: T[] | undefined): T[] => {
+    if (!b?.length) return a
+    const next = new Map(b.map((x) => [x.id, x]))
+    const known = new Set(a.map((x) => x.id))
+    return [...a.map((x) => next.get(x.id) ?? x), ...b.filter((x) => !known.has(x.id))]
+  }
+  return {
+    ...had,
+    floors: join(had.floors, more.floors),
+    walls: join(had.walls, more.walls),
+    objects: join(had.objects, more.objects),
+    ...(more.terrain?.length ? { terrain: join(had.terrain ?? [], more.terrain) } : {})
+  }
+}
+
+/** Which lights a character can make: torches and lanterns they carry, the Light spell they know. */
+export function lightsOn(sheet: Pick<Sheet5e, 'inventory' | 'spellcasting'>): (typeof LIGHT_PRESETS)[number]['id'][] {
+  const item = (re: RegExp): boolean => sheet.inventory.some((i) => i.qty > 0 && re.test(i.name))
+  const out: (typeof LIGHT_PRESETS)[number]['id'][] = []
+  if (item(/torch/i)) out.push('torch')
+  if (item(/lantern/i)) out.push('lantern')
+  if (item(/^(?!.*lantern).*lamp/i)) out.push('lamp')
+  if (item(/candle/i)) out.push('candle')
+  if (sheet.spellcasting.spells.some((s) => /^(light|continual flame)$/i.test(s.name.trim()))) out.push('magic')
+  return out
+}
 
 // ───────────── Cleaning up ─────────────
 
