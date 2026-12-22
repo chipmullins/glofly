@@ -12,7 +12,7 @@
   "scripts": {
     "build": "node build.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "node --test test/shared.test.cjs"
+    "test": "node --test test/shared.test.cjs test/vision.test.cjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",

@@ -314,6 +314,8 @@ export type CampaignSettings = {
   diagonal?: '5' | '5-10'
   /** Every token stays where it is (players can't move any) */
   tokensLocked?: boolean
+  /** Round C. Players see what their own characters see, or what the whole party sees */
+  partyVision?: 'own' | 'party'
 }
 export const DEFAULT_CAMPAIGN_SETTINGS: CampaignSettings = { gmApprovesDamage: true, showMonsterHp: 'bloodied', diceVisibility: 'all' }
 
@@ -378,7 +380,17 @@ export type Point = [number, number]
 export type PieceShown = { hidden?: true; layer?: string }
 export type BuiltFloor = { id: string; points: Point[]; material: string } & PieceShown
 export type DoorState = 'open' | 'closed' | 'locked'
-export type BuiltWall = { id: string; points: Point[]; door?: { state: DoorState } } & PieceShown
+/**
+ * `kind`: a window stops movement but not sight, an invisible wall stops only movement.
+ * `line`: drawn with the walls tool over a map picture. It works like a wall but isn't drawn as one,
+ * so players' apps never get it (they do get its doors).
+ * A secret door goes to players as a plain wall. `playersOpen`: players next to it may open and close it.
+ */
+export type WallKind = 'wall' | 'window' | 'invisible'
+export type BuiltDoor = { state: DoorState; secret?: true; playersOpen?: true }
+export type BuiltWall = { id: string; points: Point[]; door?: BuiltDoor; kind?: WallKind; line?: true } & PieceShown
+/** A light on the map: bright and dim reach in feet (dim is from the middle, as 5e counts it). */
+export type BuiltLight = { id: string; x: number; y: number; bright: number; dim: number; color: string; flicker: boolean; on: boolean } & PieceShown
 export type BuiltObject = { id: string; kind: string; x: number; y: number; w: number; h: number; rotation: number } & PieceShown
 export type BuiltNote = { id: string; x: number; y: number; text: string } & PieceShown
 /** Painted terrain (movement costs double in it) */
@@ -392,6 +404,8 @@ export type BuiltMap = {
   objects: BuiltObject[]
   notes: BuiltNote[]
   terrain?: BuiltTerrain[]
+  /** GM-only: players get the light itself (campfire:vision), not the lamps */
+  lights?: BuiltLight[]
   /** GM-only (players get none) */
   layers?: MapLayer[]
 }
@@ -403,6 +417,13 @@ export type BuiltMap = {
  */
 export type FogShape = { id: string; kind: 'rect' | 'poly'; points: Point[]; mode?: 'reveal' | 'hide' }
 export type FogState = { enabled: boolean; revealed: FogShape[] }
+
+/**
+ * Lighting (Round C). Null on a scene: only the fog the game master paints, as before.
+ * `los`: walls stop sight. `remember`: places a player has seen stay on their map, dimmed.
+ */
+export type SceneLighting = { mode: 'daylight' | 'dim' | 'dark'; los: boolean; remember: boolean }
+export const LIGHTING_DEFAULT: SceneLighting = { mode: 'daylight', los: true, remember: true }
 
 export type SceneSummary = { id: string; name: string; position: number; active: boolean }
 
@@ -420,6 +441,18 @@ export type Scene = {
   fog: FogState
   musicTrackId: string | null
   updatedAt: string
+  lighting?: SceneLighting | null
+}
+
+/** A shape apps draw: outlines in map px (even-odd: an outline inside another is a hole). */
+export type VisionArea = Point[][]
+/** What one viewer sees right now. Apps only draw it; nothing outside it was sent. */
+export type SceneVisionView = {
+  sceneId: string
+  /** Lit brightly, dimly, and seen only with darkvision or blindsight (drawn gray). A brighter area wins. */
+  shapes: { bright: VisionArea; dim: VisionArea; dark: VisionArea }
+  /** Remembered squares, as [row, first column, how many] */
+  explored: { cell: number; offsetX: number; offsetY: number; runs: [number, number, number][] }
 }
 
 // ───────────── Tokens ─────────────
@@ -432,6 +465,10 @@ export type BarShow = 'all' | 'owner' | 'gm'
  */
 export type TokenBar = { value: number | null; max: number | null; color: string; show: BarShow; state?: 'healthy' | 'bloodied' | 'defeated' }
 export type TokenAura = { radiusFt: number; color: string }
+/** A light the token carries, in feet ('sheet': its player lit it; 'gm': the game master set it) */
+export type TokenLight = { bright: number; dim: number; color: string; from: 'sheet' | 'gm' }
+/** Feet of each sense */
+export type TokenVision = { darkvision: number; blindsight: number; truesight: number }
 
 export type Token = {
   id: string
@@ -461,6 +498,9 @@ export type Token = {
   locked?: boolean
   /** Rounds left on timed conditions (condition → rounds) */
   conditionTimers?: Record<string, number>
+  light?: TokenLight | null
+  /** GMs only: senses set by hand instead of read from the sheet */
+  vision?: TokenVision | null
 }
 
 // ───────────── Dice and rolls ─────────────
@@ -633,6 +673,10 @@ export type TableState = {
   members: CampaignMember[]
   scenes: SceneSummary[]
   scene: Scene | null
+  /** Null: the scene has no lighting, or the viewer is a GM (who sees everything) */
+  vision?: SceneVisionView | null
+  /** GMs only: players asking to pick or force a locked door */
+  requests?: DoorRequest[]
   tokens: Token[]
   characters: CharacterView[]
   combat: CombatView | null
@@ -675,6 +719,11 @@ export type SrdSpell = SrdSpellSummary & {
 export const CAMPFIRE_FEATURE = 'campfire'
 /** Apps that keep built pieces' hidden marks and map layers when they save a map. */
 export const CAMPFIRE_HIDE_FEATURE = 'campfire2'
+/** Round C apps: lighting, line-of-sight walls, doors, macros and tables. */
+export const CAMPFIRE_LIGHT_FEATURE = 'campfire3'
+
+/** A player at a locked door, asking the game master. */
+export type DoorRequest = { id: string; campaignId: string; sceneId: string; tokenId: string; wallId: string; kind: 'pick' | 'force'; dc: number | null; total: number | null; createdBy: string; createdAt: string }
 
 /** Every event carries these; a gap in `seq` means "load the table again". */
 export type CampfireEventBase = { campaignId: string; seq: number }
@@ -687,6 +736,10 @@ export type CampfireEvents = {
   'campfire:token': CampfireEventBase & ({ op: 'upsert'; token: Token } | { op: 'delete'; tokenId: string; sceneId: string })
   'campfire:scene': CampfireEventBase & { op: 'upsert' | 'activate' | 'delete'; scene: Scene | null; sceneId: string; scenes: SceneSummary[]; tokens?: Token[] }
   'campfire:fog': CampfireEventBase & { sceneId: string; fog: FogState; built: BuiltMap; tokens: Token[] }
+  /** What I can see changed: the shapes to draw, the tokens I see now, and newly discovered map pieces */
+  'campfire:vision': CampfireEventBase & { sceneId: string; vision: SceneVisionView | null; tokens: Token[]; built: BuiltMap }
+  /** GMs: locked-door requests. Players: their own (once the GM sets a DC, they may roll) */
+  'campfire:requests': CampfireEventBase & { requests: DoorRequest[] }
   'campfire:roll': CampfireEventBase & { roll: Roll }
   'campfire:pending': CampfireEventBase & { pending: PendingDamage[] }
   'campfire:hit': CampfireEventBase & HitEvent
@@ -739,6 +792,9 @@ export const CAMPFIRE_LIMITS = {
   /** 0.11.2 */
   mapLayers: 20,
   mapLayerName: 40,
+  /** Round C: walls (of the map's pieces) and lights */
+  wallPieces: 5000,
+  lights: 200,
   noteText: 1000,
   rollsKept: 2000,
   rollsPerMinute: 60,

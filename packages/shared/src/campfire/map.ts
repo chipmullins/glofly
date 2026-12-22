@@ -1,7 +1,7 @@
 // Campfire maps: fog of war geometry and cleaning up scene data (grid, built map, fog). The server
 // uses this to decide what players may receive; the apps use it to draw the same fog.
 
-import { CAMPFIRE_LIMITS, MAP_THEMES, type BuiltMap, type FogShape, type FogState, type GridSettings, type MapLayer, type MapTheme, type PieceShown, type Point } from './types'
+import { CAMPFIRE_LIMITS, MAP_THEMES, type BuiltMap, type BuiltWall, type FogShape, type FogState, type GridSettings, type MapLayer, type MapTheme, type PieceShown, type Point } from './types'
 
 export const DEFAULT_GRID: GridSettings = { type: 'square', size: 70, feet: 5, color: '#000000', opacity: 0.25, offsetX: 0, offsetY: 0 }
 export const EMPTY_BUILT: BuiltMap = { floors: [], walls: [], objects: [], notes: [] }
@@ -144,6 +144,20 @@ export function pieceHidden(piece: PieceShown, layers: readonly MapLayer[] | und
 }
 
 /**
+ * A wall as players may know it: a secret door is just a wall; invisible walls, and walls that are
+ * only lines over a picture, aren't sent at all (their ordinary doors are).
+ */
+export function wallForPlayer(w: BuiltWall): BuiltWall | null {
+  const secret = !!w.door?.secret && w.door.state !== 'open'
+  if (w.kind === 'invisible' && !w.door) return null
+  if (w.line && (!w.door || secret)) return null
+  if (!w.door) return w
+  const { door, ...rest } = w
+  if (secret) return { id: rest.id, points: rest.points }
+  return { ...rest, door: { state: door.state, ...(door.playersOpen ? { playersOpen: true as const } : {}) } }
+}
+
+/**
  * The built map without anything the game master hid (pieces, or pieces on hidden layers),
  * without the layer list and without the hidden/layer marks. What a player may know of it, before fog.
  */
@@ -158,7 +172,7 @@ export function shownToPlayers(built: BuiltMap): BuiltMap {
       })
   return {
     floors: keep(built.floors),
-    walls: keep(built.walls),
+    walls: keep(built.walls).map(wallForPlayer).filter((w): w is BuiltWall => !!w),
     objects: keep(built.objects),
     notes: [],
     ...(built.terrain?.length ? { terrain: keep(built.terrain) } : {})
@@ -183,6 +197,28 @@ export function carryHidden(before: BuiltMap, after: BuiltMap): BuiltMap {
     notes: put(after.notes),
     ...(after.terrain ? { terrain: put(after.terrain) } : {}),
     ...(before.layers?.length ? { layers: before.layers } : {})
+  }
+}
+
+/**
+ * An app from before lights and door settings saves a map without them. Keep what the game master
+ * had: the lights, and each wall's (by id) kind and door settings.
+ */
+export function carryLighting(before: BuiltMap, after: BuiltMap): BuiltMap {
+  const had = new Map(before.walls.map((w) => [w.id, w]))
+  return {
+    ...after,
+    walls: after.walls.map((w) => {
+      const b = had.get(w.id)
+      if (!b) return w
+      return {
+        ...w,
+        ...(b.kind ? { kind: b.kind } : {}),
+        ...(b.line ? { line: true as const } : {}),
+        ...(w.door ? { door: { ...w.door, ...(b.door?.secret ? { secret: true as const } : {}), ...(b.door?.playersOpen ? { playersOpen: true as const } : {}) } } : {})
+      }
+    }),
+    ...(before.lights?.length ? { lights: before.lights } : {})
   }
 }
 
@@ -263,15 +299,16 @@ export function normalizeBuilt(raw: unknown): BuiltMap {
     const layer = id(v.layer)
     return { ...(v.hidden === true ? { hidden: true as const } : {}), ...(layer && layers.some((l) => l.id === layer) ? { layer } : {}) }
   }
-  const take = <T>(x: unknown, each: (v: Record<string, unknown>, i: number) => T | null): T[] => {
+  // Walls and lights have limits of their own (imported maps bring thousands of walls).
+  const take = <T>(x: unknown, each: (v: Record<string, unknown>, i: number) => T | null, own?: number): T[] => {
     if (!Array.isArray(x)) return []
     const out: T[] = []
     for (const [i, v] of x.entries()) {
-      if (room <= 0) break
+      if (own === undefined ? room <= 0 : out.length >= own) break
       const c = each(obj(v), i)
       if (c) {
         out.push(c)
-        room--
+        if (own === undefined) room--
       }
     }
     return out
@@ -286,8 +323,16 @@ export function normalizeBuilt(raw: unknown): BuiltMap {
       if (!pts) return null
       const door = obj(v.door)
       const state = door.state === 'open' || door.state === 'closed' || door.state === 'locked' ? door.state : null
-      return { id: id(v.id) ?? `w${i}`, points: pts, ...(v.door && state ? { door: { state } } : {}), ...shown(v) }
-    }),
+      const kind = v.kind === 'window' || v.kind === 'invisible' ? v.kind : null
+      return {
+        id: id(v.id) ?? `w${i}`,
+        points: pts,
+        ...(v.door && state ? { door: { state, ...(door.secret === true ? { secret: true as const } : {}), ...(door.playersOpen === true ? { playersOpen: true as const } : {}) } } : {}),
+        ...(kind ? { kind } : {}),
+        ...(v.line === true ? { line: true as const } : {}),
+        ...shown(v)
+      }
+    }, CAMPFIRE_LIMITS.wallPieces),
     objects: take(o.objects, (v, i) => {
       const x = coord(v.x)
       const y = coord(v.y)
@@ -310,6 +355,20 @@ export function normalizeBuilt(raw: unknown): BuiltMap {
             const kind = v.kind === 'water' ? 'water' : v.kind === 'difficult' ? 'difficult' : null
             return pts && kind ? { id: id(v.id) ?? `t${i}`, kind, points: pts, ...shown(v) } : null
           })
+        }
+      : {}),
+    ...(Array.isArray(o.lights) && o.lights.length
+      ? {
+          lights: take(o.lights, (v, i) => {
+            const x = coord(v.x)
+            const y = coord(v.y)
+            if (x === null || y === null) return null
+            const ft = (n: unknown, max: number) => (typeof n === 'number' && Number.isFinite(n) ? Math.min(max, Math.max(0, Math.round(n))) : 0)
+            const bright = ft(v.bright, 300)
+            const dim = Math.max(bright, ft(v.dim, 600))
+            if (!dim) return null
+            return { id: id(v.id) ?? `l${i}`, x, y, bright, dim, color: isColor(v.color) ? v.color.slice(0, 7) : '#ffb347', flicker: v.flicker === true, on: v.on !== false, ...shown(v) }
+          }, CAMPFIRE_LIMITS.lights)
         }
       : {}),
     ...(layers.length ? { layers } : {})
