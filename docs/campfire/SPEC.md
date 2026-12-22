@@ -500,3 +500,9 @@ wanted in one go"): copy them into `docs/design/campfire/` before building. Size
 - **Phones:** the GM screen (Fight, Table, Monsters), the sound board and tracks, familiars, the strike card, Disengage.
   A monster the game master runs from a phone rolls for game masters only. Drawing maps, walls and fog, imports, table
   editing and backups stay on computers.
+- **After the security review** (12 findings, all fixed, tests in `campfire-table.e2e.ts`): players change only what happens
+  to a creature in play (HP, conditions, slots), never its numbers; handing over one of several tokens that share a stat
+  block gives it its own; people taken off a table stay off its copies; a reaction is spent once however often it's sent;
+  a backup's files go up two at a time a person; line checks find the map once and count toward the table's server time.
+- **On purpose:** players can give their own reaction back (a wrong click). Someone taken off the table leaves their
+  character and familiars on the map until a game master removes them, so they're there if they're let back.
