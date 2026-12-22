@@ -40,6 +40,7 @@ import LightPanel from './LightPanel'
 import DoorCard from './DoorCard'
 import { QuickBar } from './QuickBar'
 import TablesPanel from './TablesPanel'
+import ImportMap from './ImportMap'
 import { WallsBar, WallsLayer, type NewLight, type Picked, type WallMode } from './WallsTool'
 import { normalizeGrid } from '@glofly/shared/campfire/map'
 import { checkRange, reachOfAttack, reachText, type ArmedAttack } from './attackFlow'
@@ -154,6 +155,7 @@ function TableReady({
     flicker: true
   })
   const [doorId, setDoorId] = useState<string | null>(null)
+  const [importing, setImporting] = useState(false)
   const [seeAs, setSeeAs] = useState<string | null>(null)
   const [sightOf, setSightOf] = useState<string | null>(null)
   const lit = !!t.scene?.lighting
@@ -1157,7 +1159,11 @@ function TableReady({
                       >
                         Build a map
                       </button>
+                      <button type="button" className="cf-ghost" onClick={() => setImporting(true)}>
+                        Import one with walls
+                      </button>
                     </div>
+                    {importing && <ImportMap onClose={() => setImporting(false)} />}
                   </div>
                 ) : (
                   <p className="cf-hint">Waiting for the game master to set out a map.</p>

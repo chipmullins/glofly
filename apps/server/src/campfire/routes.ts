@@ -50,7 +50,7 @@ import { broadcast, charactersInfo, emitFog, emitScene, emitToken, forgetAudienc
 import { campaignOut, controls, sceneOut, tokenOut, tokenVisible, type SceneRow, type TokenRow } from "./view";
 import { moveBlocked, visionOf } from "./vision";
 import { monsterBySlug, isSrdSlug } from "./srd";
-import { removeStored } from "./files";
+import { removeStored, storedKeys } from "./files";
 import { syncSheetFromToken } from "./sync";
 import { moveCheck, noteMove, PAUSED, pausedFor } from "./roundB";
 import { cachedTable, forgetCachedTable } from "./tableCache";
@@ -219,8 +219,8 @@ coreRouter.delete("/campaigns/:id", changeLimiter, async (req, res) => {
 
 /** Removes a deleted campaign for good: its files from storage, then everything else (cascade). */
 export async function purgeCampaign(campaignId: string): Promise<void> {
-  const files = await db.select({ key: campfireFiles.storageKey }).from(campfireFiles).where(eq(campfireFiles.campaignId, campaignId));
-  await removeStored(files.map((f) => f.key));
+  const files = await db.select({ storageKey: campfireFiles.storageKey, tiles: campfireFiles.tiles }).from(campfireFiles).where(eq(campfireFiles.campaignId, campaignId));
+  await removeStored(files.flatMap(storedKeys));
   await db.delete(campfireCampaigns).where(eq(campfireCampaigns.id, campaignId));
 }
 

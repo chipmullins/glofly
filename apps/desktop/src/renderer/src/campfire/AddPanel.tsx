@@ -4,6 +4,7 @@ import { type SrdMonsterSummary, type Token } from '@glofly/shared/campfire/type
 import { crLabel } from '@glofly/shared/campfire/rules5e'
 import { cf, IMAGE_ACCEPT, pickFile, uploadFile } from './api'
 import { useCf } from './ctx'
+import ImportMap from './ImportMap'
 import { usePlace, usePlaceHidden } from './place'
 
 // GM: put things on the map: characters' tokens, a token from a picture, and monsters from the
@@ -12,6 +13,7 @@ import { usePlace, usePlaceHidden } from './place'
 export function AddPanel(): React.JSX.Element {
   const { t, say, openStatBlock } = useCf()
   const [q, setQ] = useState('')
+  const [importing, setImporting] = useState(false)
   const [list, setList] = useState<SrdMonsterSummary[]>([])
   const [hidden, setHidden] = usePlaceHidden()
   const rules = rulesOf(t.campaign.settings)
@@ -68,6 +70,12 @@ export function AddPanel(): React.JSX.Element {
           <li className="cf-hint">Players make their characters in the Sheet tab.</li>
         )}
       </ul>
+
+      <h3 className="cf-h3">A map with walls</h3>
+      <button type="button" className="cf-ghost" onClick={() => setImporting(true)}>
+        Import a map (.dd2vtt, .uvtt)
+      </button>
+      {importing && <ImportMap onClose={() => setImporting(false)} />}
 
       <h3 className="cf-h3">A token from a picture</h3>
       <button

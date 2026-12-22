@@ -32,6 +32,7 @@ import {
 } from './pieces'
 import BuiltLayer, { BuiltDefs, ObjectShape, type BuiltLayers } from './BuiltLayer'
 import { cf, fileUrl, IMAGE_ACCEPT, pickFile, pieceId, uploadFile } from './api'
+import ImportMap from './ImportMap'
 import { useCf } from './ctx'
 import { hexPattern, MATERIALS, OBJECTS, Pinch, snapCorner, THEMES, usePanZoom } from './geometry'
 import { Icon } from './icons'
@@ -103,6 +104,7 @@ export default function Builder({
   const [preview, setPreview] = useState(false)
   const [startFogged, setStartFogged] = useState(false)
   const [hiddenMonsters, setHiddenMonsters] = usePlaceHidden()
+  const [importing, setImporting] = useState(false)
   const [saving, setSaving] = useState(false)
 
   const load = useCallback(
@@ -959,6 +961,10 @@ export default function Builder({
               <button type="button" className="cf-dashed" onClick={() => void newScene()}>
                 + New scene
               </button>
+              <button type="button" className="cf-dashed" onClick={() => setImporting(true)}>
+                Import a map with walls
+              </button>
+              {importing && <ImportMap onClose={() => setImporting(false)} />}
               {scene && !t.scenes.find((s) => s.id === scene.id)?.active && (
                 <button
                   type="button"

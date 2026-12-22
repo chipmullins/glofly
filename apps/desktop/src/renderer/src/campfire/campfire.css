@@ -2796,3 +2796,20 @@ input.cf-ml-name {
   margin: 0;
   color: #ffb3a8;
 }
+.cf-import-map {
+  width: 100%;
+  max-height: 44vh;
+  border-radius: 12px;
+  background: #0d0908;
+}
+.cf-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+}
+.cf-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: #f47a1f;
+}

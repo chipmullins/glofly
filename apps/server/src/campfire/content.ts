@@ -1,5 +1,5 @@
 import { isSoundFile } from "./roundB";
-import express, { Router } from "express";
+import express, { Router, type Request, type Response } from "express";
 import { z } from "zod";
 import { and, asc, eq, sql } from "drizzle-orm";
 import {
@@ -30,7 +30,7 @@ import { bad, cleanText, firstIssue, idParam, limiter, notFound, tableOr, uuidLi
 import { broadcast, charactersInfo, emitCharacter, sceneRow } from "./state";
 import { visionOf } from "./vision";
 import { characterOut, handoutOut, handoutSummary, handoutVisible, tokenVisible, trackOut, type HandoutRow } from "./view";
-import { fileOut, isFileKind, maxBytesFor, removeStored, saveUpload, UploadProblem, type FileRow } from "./files";
+import { fileOut, isFileKind, maxBytesFor, overviewStorageKey, removeStored, saveUpload, storedKeys, tilesOf, tileStorageKey, UploadProblem, type FileRow } from "./files";
 import { syncTokensFromSheet } from "./sync";
 import { builderData, isSrdSlug, monsterBySlug, searchItems, searchMonsters, searchSpells, spellBySlug } from "./srd";
 
@@ -324,6 +324,39 @@ contentRouter.get("/files/:id", fileLimiter, async (req, res) => {
   sendStream(file.stream, res);
 });
 
+/** A big map for a phone: how it's cut (null: use the picture itself), its overview and its tiles. */
+async function mapFile(req: Request, res: Response): Promise<FileRow | null> {
+  const id = idParam.safeParse(req.params.id);
+  const [f] = id.success ? await db.select().from(campfireFiles).where(eq(campfireFiles.id, id.data)) : [];
+  if (!f || f.kind !== "map") {
+    res.status(404).end();
+    return null;
+  }
+  const t = await tableOr(res, f.campaignId);
+  if (!t) return null;
+  if (!t.gm && !(await playerMayHave(t, f))) {
+    res.status(404).end();
+    return null;
+  }
+  return f;
+}
+contentRouter.get("/files/:id/tiles", fileLimiter, async (req, res) => {
+  const f = await mapFile(req, res);
+  if (f) res.json({ tiles: await tilesOf(f) });
+});
+contentRouter.get("/files/:id/tiles/:name", fileLimiter, async (req, res) => {
+  const f = await mapFile(req, res);
+  if (!f) return;
+  const m = /^(\d{1,2})-(\d{1,2})$/.exec(String(req.params.name));
+  const key = req.params.name === "overview" ? overviewStorageKey(f) : m ? tileStorageKey(f, Number(m[1]), Number(m[2])) : null;
+  const file = key ? await storage.get(key) : null;
+  if (!file) return res.status(404).end();
+  res.setHeader("Content-Type", "image/webp");
+  res.setHeader("Cache-Control", "private, max-age=86400");
+  res.setHeader("Content-Length", String(file.size));
+  sendStream(file.stream, res);
+});
+
 contentRouter.delete("/files/:id", changeLimiter, async (req, res) => {
   const id = idParam.safeParse(req.params.id);
   const [f] = id.success ? await db.select().from(campfireFiles).where(eq(campfireFiles.id, id.data)) : [];
@@ -332,8 +365,8 @@ contentRouter.delete("/files/:id", changeLimiter, async (req, res) => {
   if (!t) return;
   if (!t.gm && f.uploadedBy !== t.userId) return bad(res, "Only the game master can delete that.", 403);
   // Scenes, tokens, sheets and handouts using it let go of it (the database sets them to none).
-  await db.delete(campfireFiles).where(eq(campfireFiles.id, f.id));
-  await removeStored([f.storageKey]);
+  const [gone] = await db.delete(campfireFiles).where(eq(campfireFiles.id, f.id)).returning();
+  await removeStored(storedKeys(gone ?? f));
   await broadcast(t.campaign, "campfire:state", () => ({ reason: "file" }));
   res.json({ ok: true });
 });

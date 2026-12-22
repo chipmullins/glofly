@@ -665,7 +665,7 @@ export type Track = { id: string; campaignId: string; fileId: string; title: str
 export type MusicState = { trackId: string; playing: boolean; startedAt: number; position: number; loop: boolean; volume: number }
 
 /** A big map cut into squares for phones: they show the small overview first, then the tiles on screen. */
-export type MapTiles = { size: number; cols: number; rows: number }
+export type MapTiles = { size: number; cols: number; rows: number; width: number; height: number; bytes: number }
 
 // ───────────── Macros and rollable tables ─────────────
 

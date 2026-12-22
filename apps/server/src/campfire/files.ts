@@ -1,11 +1,11 @@
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
 import { and, eq, sql } from "drizzle-orm";
-import { CAMPFIRE_LIMITS, type CampfireFile, type CampfireFileKind } from "@glofly/shared";
+import { CAMPFIRE_LIMITS, type CampfireFile, type CampfireFileKind, type MapTiles } from "@glofly/shared";
 import { db } from "../db";
 import { campfireCampaigns, campfireFiles } from "../db/schema";
 import { storage } from "../storage";
@@ -172,7 +172,7 @@ export async function saveUpload(campaignId: string, uploaderId: string, kind: C
   const file = await db.transaction(async (tx) => {
     await tx.select({ id: campfireCampaigns.id }).from(campfireCampaigns).where(eq(campfireCampaigns.id, campaignId)).for("update");
     const [{ total }] = await tx
-      .select({ total: sql<number>`coalesce(sum(${campfireFiles.bytes}), 0)::bigint` })
+      .select({ total: sql<number>`coalesce(sum(${campfireFiles.bytes} + coalesce((${campfireFiles.tiles}->>'bytes')::bigint, 0)), 0)::bigint` })
       .from(campfireFiles)
       .where(eq(campfireFiles.campaignId, campaignId));
     if (Number(total) + processed.data.length > CAMPFIRE_LIMITS.campaignBytes) {
@@ -193,6 +193,85 @@ export async function saveUpload(campaignId: string, uploaderId: string, kind: C
   return file;
 }
 
+// ───────────── Map tiles (phones) ─────────────
+//
+// A big map is cut into 1024 px squares and a small overview, so a phone only decodes the part it's
+// showing. Made once, the first time a phone asks; kept next to the map and removed with it.
+
+const TILE = 1024;
+const OVERVIEW = 2048;
+const tileKey = (f: Pick<FileRow, "storageKey">, name: string) => f.storageKey.replace(/\.[a-z0-9]+$/, `-${name}.webp`);
+export const tileStorageKey = (f: FileRow, col: number, row: number): string | null =>
+  f.tiles && Number.isInteger(col) && Number.isInteger(row) && col >= 0 && row >= 0 && col < f.tiles.cols && row < f.tiles.rows ? tileKey(f, `t${col}-${row}`) : null;
+export const overviewStorageKey = (f: FileRow): string | null => (f.tiles ? tileKey(f, "overview") : null);
+
+/** Every stored object that belongs to a file. */
+export function storedKeys(f: Pick<FileRow, "storageKey" | "tiles">): string[] {
+  const out = [f.storageKey];
+  if (f.tiles) {
+    out.push(tileKey(f, "overview"));
+    for (let r = 0; r < f.tiles.rows; r++) for (let c = 0; c < f.tiles.cols; c++) out.push(tileKey(f, `t${c}-${r}`));
+  }
+  return out;
+}
+
+const cutting = new Map<string, Promise<MapTiles | null>>();
+let queue: Promise<unknown> = Promise.resolve();
+/** A map's tiles, cut now if they aren't yet (one map at a time). Null: small enough without. */
+export function tilesOf(f: FileRow): Promise<MapTiles | null> {
+  if (f.tiles) return Promise.resolve(f.tiles);
+  if (f.kind !== "map" || Math.max(f.width ?? 0, f.height ?? 0) <= OVERVIEW) return Promise.resolve(null);
+  let job = cutting.get(f.id);
+  if (!job) {
+    job = queue.catch(() => undefined).then(() => cutTiles(f));
+    queue = job;
+    cutting.set(f.id, job);
+    void job.catch(() => undefined).then(() => cutting.delete(f.id));
+  }
+  return job;
+}
+
+async function cutTiles(f: FileRow): Promise<MapTiles | null> {
+  const [now] = await db.select({ tiles: campfireFiles.tiles }).from(campfireFiles).where(eq(campfireFiles.id, f.id));
+  if (!now) return null;
+  if (now.tiles) return now.tiles;
+  const stored = await storage.get(f.storageKey);
+  if (!stored) return null;
+  const chunks: Buffer[] = [];
+  for await (const c of stored.stream) chunks.push(c as Buffer);
+  const data = Buffer.concat(chunks);
+  const limit = { limitInputPixels: CAMPFIRE_LIMITS.mapSide * CAMPFIRE_LIMITS.mapSide };
+  const width = f.width!;
+  const height = f.height!;
+  const tiles: MapTiles = { size: TILE, cols: Math.ceil(width / TILE), rows: Math.ceil(height / TILE), width, height, bytes: 0 };
+  const dir = await mkdtemp(join(tmpdir(), "glofly-tiles-"));
+  const put: string[] = [];
+  try {
+    await sharp(data, limit).webp({ quality: 82 }).tile({ size: TILE, overlap: 0, depth: "one", layout: "dz", skipBlanks: -1 }).toFile(join(dir, "m.dz"));
+    const [level] = await readdir(join(dir, "m_files"));
+    const save = async (name: string, body: Buffer) => {
+      const key = tileKey(f, name);
+      put.push(key);
+      tiles.bytes += body.length;
+      await storage.put(key, body, "image/webp");
+    };
+    for (let r = 0; r < tiles.rows; r++) for (let c = 0; c < tiles.cols; c++) await save(`t${c}-${r}`, await readFile(join(dir, "m_files", level, `${c}_${r}.webp`)));
+    await save("overview", await sharp(data, limit).resize(OVERVIEW, OVERVIEW, { fit: "inside" }).webp({ quality: 78 }).toBuffer());
+    const [row] = await db.update(campfireFiles).set({ tiles }).where(eq(campfireFiles.id, f.id)).returning({ id: campfireFiles.id });
+    // Deleted while it was being cut: nothing would ever remove these otherwise.
+    if (!row) {
+      await removeStored(put);
+      return null;
+    }
+    return tiles;
+  } catch (err) {
+    await removeStored(put);
+    throw err;
+  } finally {
+    await rm(dir, { recursive: true, force: true }).catch(() => undefined);
+  }
+}
+
 export async function removeStored(keys: string[]): Promise<void> {
   for (const key of keys) await storage.remove(key).catch((err) => console.error("Couldn't remove a Campfire file", err));
 }
@@ -202,6 +281,6 @@ export async function removeStored(keys: string[]): Promise<void> {
  * stored files here). Campaigns whose group goes too are removed by the cleanup sweep.
  */
 export async function campfireFilesOfLeaver(userId: string): Promise<string[]> {
-  const mine = await db.select({ key: campfireFiles.storageKey }).from(campfireFiles).where(eq(campfireFiles.uploadedBy, userId));
-  return mine.map((r) => r.key);
+  const mine = await db.select({ storageKey: campfireFiles.storageKey, tiles: campfireFiles.tiles }).from(campfireFiles).where(eq(campfireFiles.uploadedBy, userId));
+  return mine.flatMap(storedKeys);
 }
