@@ -47,6 +47,7 @@ export const settingsOf = (raw: unknown): CampaignSettings => {
     ...(s.leveling === "xp" ? { leveling: "xp" as const } : {}),
     ...(s.diagonal === "5-10" ? { diagonal: "5-10" as const } : {}),
     ...(s.tokensLocked === true ? { tokensLocked: true } : {}),
+    ...(s.partyVision === "party" ? { partyVision: "party" as const } : {}),
   };
 };
 

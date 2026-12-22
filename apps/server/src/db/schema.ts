@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import {
   type AnyPgColumn,
   boolean,
+  customType,
   date,
   index,
   integer,
@@ -33,6 +34,12 @@ import type {
   ConstellationFolder,
   GridSettings,
   LiveCard,
+  MacroStep,
+  MapTiles,
+  SceneLighting,
+  TableRow,
+  TokenLight,
+  TokenVision,
   MusicState,
   OnboardingSettings,
   RollResult,
@@ -40,6 +47,9 @@ import type {
   TokenAura,
   TokenBar,
 } from "@glofly/shared";
+
+/** Raw bytes (Campfire's explored squares). */
+const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
 
 export const userStatus = pgEnum("user_status", ["online", "away", "dnd", "invisible"]);
 // Who can send someone friend requests (Settings → General → Privacy).
@@ -2665,6 +2675,8 @@ export const campfireScenes = pgTable(
     theme: text("theme").notNull().default("stone"),
     built: jsonb("built").$type<BuiltMap>().notNull(),
     fog: jsonb("fog").$type<FogState>().notNull(),
+    // Lighting and line of sight. Null: a scene from before 1.1 (only the painted fog).
+    lighting: jsonb("lighting").$type<SceneLighting>(),
     musicTrackId: uuid("music_track_id").references((): AnyPgColumn => campfireTracks.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
@@ -2721,6 +2733,9 @@ export const campfireTokens = pgTable(
     elevation: integer("elevation").notNull().default(0),
     locked: boolean("locked").notNull().default(false),
     conditionTimers: jsonb("condition_timers").$type<Record<string, number>>().notNull().default({}),
+    // A light it carries, and senses the game master set by hand (null: read from its sheet).
+    light: jsonb("light").$type<TokenLight>(),
+    vision: jsonb("vision").$type<TokenVision>(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -2906,6 +2921,8 @@ export const campfireFiles = pgTable(
     height: integer("height"),
     // Music: its length (from ffprobe when it was uploaded)
     durationSec: integer("duration_sec"),
+    // Maps: cut into tiles for phones (null: not cut yet, or small enough not to need it).
+    tiles: jsonb("tiles").$type<MapTiles>(),
     // A deleted account's uploads go with it (the storage files too: campfire/files.ts).
     uploadedBy: uuid("uploaded_by").references(() => users.id, { onDelete: "cascade" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -2931,6 +2948,101 @@ export const campfireTracks = pgTable(
 );
 
 // The game master's own sound board clips (uploaded audio, 15 s at most).
+// ───────────── Campfire 1.1: explored areas, door requests, macros, rollable tables ─────────────
+
+/** What each player has seen of a scene: a bit per square, and each door as they last saw it. Written only by the server. */
+export const campfireExplored = pgTable(
+  "campfire_explored",
+  {
+    sceneId: uuid("scene_id")
+      .notNull()
+      .references(() => campfireScenes.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    // The squares it was kept in ("70:30:20:0:0"): a different grid starts afresh.
+    grid: text("grid").notNull(),
+    bits: bytea("bits").notNull(),
+    doors: jsonb("doors").$type<Record<string, string>>().notNull().default({}),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.sceneId, t.userId] }), index("campfire_explored_user_idx").on(t.userId)],
+);
+
+/** A player asking to pick or force a locked door. */
+export const campfireRequests = pgTable(
+  "campfire_requests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    campaignId: uuid("campaign_id")
+      .notNull()
+      .references(() => campfireCampaigns.id, { onDelete: "cascade" }),
+    sceneId: uuid("scene_id")
+      .notNull()
+      .references(() => campfireScenes.id, { onDelete: "cascade" }),
+    tokenId: uuid("token_id")
+      .notNull()
+      .references(() => campfireTokens.id, { onDelete: "cascade" }),
+    wallId: text("wall_id").notNull(),
+    // "pick" | "force"
+    kind: text("kind").notNull(),
+    // Set by the game master; the total once the player has rolled.
+    dc: integer("dc"),
+    total: integer("total"),
+    createdBy: uuid("created_by")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("campfire_requests_campaign_idx").on(t.campaignId), uniqueIndex("campfire_requests_one_idx").on(t.tokenId, t.wallId)],
+);
+
+/** A person's saved rolls: steps, never scripts. */
+export const campfireMacros = pgTable(
+  "campfire_macros",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    campaignId: uuid("campaign_id")
+      .notNull()
+      .references(() => campfireCampaigns.id, { onDelete: "cascade" }),
+    ownerId: uuid("owner_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    characterId: uuid("character_id").references(() => campfireCharacters.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    icon: text("icon").notNull().default("dice"),
+    steps: jsonb("steps").$type<MacroStep[]>().notNull(),
+    message: text("message").notNull().default(""),
+    // "all" | "gm"
+    visibility: text("visibility").notNull().default("all"),
+    pinned: boolean("pinned").notNull().default(true),
+    position: integer("position").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("campfire_macros_owner_idx").on(t.campaignId, t.ownerId)],
+);
+
+/** Rollable tables ("Crypt encounters"). */
+export const campfireTables = pgTable(
+  "campfire_tables",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    campaignId: uuid("campaign_id")
+      .notNull()
+      .references(() => campfireCampaigns.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    dice: text("dice").notNull(),
+    rows: jsonb("rows").$type<TableRow[]>().notNull(),
+    // Players may see and roll it
+    shared: boolean("shared").notNull().default(false),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("campfire_tables_campaign_idx").on(t.campaignId)],
+);
+
 export const campfireSounds = pgTable(
   "campfire_sounds",
   {

@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, type Request } from "express";
 import { z } from "zod";
 import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import {
@@ -11,6 +11,13 @@ import {
   isMapTheme,
   normalizeBuilt,
   carryHidden,
+  carryLighting,
+  LIGHTING_DEFAULT,
+  normalizeLighting,
+  normalizeTokenLight,
+  normalizeTokenVision,
+  tokenCenter,
+  type BuiltMap,
   normalizeTimers,
   normalizeFog,
   normalizeGrid,
@@ -36,11 +43,12 @@ import {
 } from "../db/schema";
 import { isInCall, peopleInCall, reload as callRow } from "../calls/service";
 import { onSocketEvent } from "../realtime";
-import { forgetCampaign, knowsHiding, leaveTable, notePresence, openCallOf, presentAt, sendCampfire, setOpenCall } from "./live";
+import { forgetCampaign, knowsHiding, knowsLighting, leaveTable, notePresence, openCallOf, presentAt, sendCampfire, setOpenCall } from "./live";
 import { campaignRow, ensureMember, homeFor, inHome, rolesAt, settingsOf, tableFor, type CampaignRow, type Table } from "./perms";
 import { bad, cleanText, firstIssue, idParam, limiter, me, notFound, slot, tableOr, uuidList } from "./http";
-import { broadcast, charactersInfo, emitFog, emitScene, emitToken, forgetAudience, membersOf, sceneRow, tableState, tokensOf } from "./state";
+import { broadcast, charactersInfo, emitFog, emitScene, emitToken, forgetAudience, forgetSent, membersOf, sceneRow, tableState, tokensOf } from "./state";
 import { campaignOut, controls, sceneOut, tokenOut, tokenVisible, type SceneRow, type TokenRow } from "./view";
+import { moveBlocked, visionOf } from "./vision";
 import { monsterBySlug, isSrdSlug } from "./srd";
 import { removeStored } from "./files";
 import { syncSheetFromToken } from "./sync";
@@ -172,6 +180,7 @@ const settingsInput = z
     rules: z.enum(["2014", "2024"]).optional(),
     moveOnTurn: z.boolean().optional(),
     tokensLocked: z.boolean().optional(),
+    partyVision: z.enum(["own", "party"]).optional(),
     leveling: z.enum(["milestone", "xp"]).optional(),
     diagonal: z.enum(["5", "5-10"]).optional(),
   })
@@ -334,6 +343,7 @@ const sceneInput = z.object({
   theme: z.string().refine(isMapTheme, "Pick a map theme.").optional(),
   built: z.unknown().optional(),
   fog: z.unknown().optional(),
+  lighting: z.unknown().optional(),
   backgroundFileId: z.uuid().nullable().optional(),
   musicTrackId: z.uuid().nullable().optional(),
   position: z.number().int().min(0).max(1000).optional(),
@@ -363,6 +373,8 @@ coreRouter.post("/campaigns/:id/scenes", changeLimiter, async (req, res) => {
         theme: d.theme ?? "stone",
         built: d.built === undefined ? EMPTY_BUILT : normalizeBuilt(d.built),
         fog: normalizeFog(d.fog),
+        // New scenes start in daylight with walls stopping sight (from apps that have the tools for it).
+        lighting: d.lighting !== undefined ? normalizeLighting(d.lighting) : knowsLighting(req) ? LIGHTING_DEFAULT : null,
         backgroundFileId: d.backgroundFileId ?? null,
         musicTrackId: d.musicTrackId ?? null,
       })
@@ -373,11 +385,11 @@ coreRouter.post("/campaigns/:id/scenes", changeLimiter, async (req, res) => {
   });
   if (!row) return bad(res, `A campaign can have up to ${CAMPFIRE_LIMITS.scenesPerCampaign} scenes.`, 409);
   await emitScene(t.campaign, t.campaign.activeSceneId ? "upsert" : "activate", row.id);
-  res.status(201).json(sceneOut(row, t));
+  res.status(201).json(sceneOut(row, t, await visionOf(t.campaign, row, [t])));
 });
 
 /** A scene and the table it belongs to (players: only the active scene). */
-async function sceneTable(res: Parameters<typeof tableOr>[0], sceneId: unknown, opts: { write?: boolean; gm?: boolean } = {}) {
+export async function sceneTable(res: Parameters<typeof tableOr>[0], sceneId: unknown, opts: { write?: boolean; gm?: boolean } = {}) {
   const id = idParam.safeParse(sceneId);
   const scene = id.success ? await sceneRow(id.data) : null;
   if (!scene) {
@@ -399,9 +411,17 @@ coreRouter.get("/scenes/:id", async (req, res) => {
   const { t, scene } = found;
   const chars = await charactersInfo(t.campaign.id);
   const settings = settingsOf(t.campaign.settings);
-  const tokens = (await tokensOf(scene.id)).filter((tk) => tokenVisible(tk, scene, t, chars)).map((tk) => tokenOut(tk, t, chars, settings));
-  res.json({ scene: sceneOut(scene, t), tokens });
+  const vision = await visionOf(t.campaign, scene, [t]);
+  if (!t.gm) forgetSent(scene.id, t.userId);
+  const tokens = (await tokensOf(scene.id)).filter((tk) => tokenVisible(tk, scene, t, chars, vision)).map((tk) => tokenOut(tk, t, chars, settings));
+  res.json({ scene: sceneOut(scene, t, vision), tokens, vision: vision.view(t) });
 });
+
+/** A map as an app saved it, keeping what that app doesn't know about (hidden pieces, lights, door settings). */
+function fromApp(req: Request, before: BuiltMap, after: BuiltMap): BuiltMap {
+  const map = knowsHiding(req) ? after : carryHidden(before, after);
+  return knowsLighting(req) ? map : carryLighting(before, map);
+}
 
 coreRouter.patch("/scenes/:id", changeLimiter, (req, res, next) => (req.body?.built !== undefined || req.body?.fog !== undefined ? mapLimiter(req, res, next) : next()), async (req, res) => {
   const found = await sceneTable(res, req.params.id, { gm: true });
@@ -422,9 +442,10 @@ coreRouter.patch("/scenes/:id", changeLimiter, (req, res, next) => (req.body?.bu
       ...(d.theme !== undefined ? { theme: d.theme } : {}),
       // An app from before hidden pieces would unhide them by saving; keep the GM's marks.
       ...(d.built !== undefined
-        ? { built: knowsHiding(req) ? normalizeBuilt(d.built) : carryHidden(normalizeBuilt(scene.built), normalizeBuilt(d.built)) }
+        ? { built: fromApp(req, normalizeBuilt(scene.built), normalizeBuilt(d.built)) }
         : {}),
       ...(d.fog !== undefined ? { fog: normalizeFog(d.fog) } : {}),
+      ...(d.lighting !== undefined ? { lighting: normalizeLighting(d.lighting) } : {}),
       ...(d.backgroundFileId !== undefined ? { backgroundFileId: d.backgroundFileId } : {}),
       ...(d.musicTrackId !== undefined ? { musicTrackId: d.musicTrackId } : {}),
       ...(d.position !== undefined ? { position: d.position } : {}),
@@ -434,8 +455,8 @@ coreRouter.patch("/scenes/:id", changeLimiter, (req, res, next) => (req.body?.bu
     .returning();
   await emitScene(t.campaign, "upsert", row.id);
   // What players can see may have changed: they get the fog, map pieces and tokens again.
-  if (d.fog !== undefined || d.built !== undefined || d.grid !== undefined) await emitFog(t.campaign, row);
-  res.json(sceneOut(row, t));
+  if (d.fog !== undefined || d.built !== undefined || d.grid !== undefined || d.lighting !== undefined || (row.lighting && (d.widthPx !== undefined || d.heightPx !== undefined))) await emitFog(t.campaign, row);
+  res.json(sceneOut(row, t, await visionOf(t.campaign, row, [t])));
 });
 
 coreRouter.delete("/scenes/:id", changeLimiter, async (req, res) => {
@@ -529,6 +550,9 @@ const tokenInput = z.object({
   // Round B
   elevation: z.number().int().min(-1000).max(10_000).optional(),
   locked: z.boolean().optional(),
+  // 1.1
+  light: z.unknown().transform(normalizeTokenLight).optional(),
+  vision: z.unknown().transform(normalizeTokenVision).optional(),
   conditionTimers: z.record(z.string().max(40), z.number().int().min(1).max(100)).optional(),
   /** The turns of a planned move (start and end are the token's), for movement on a turn */
   path: z.array(z.tuple([coord, coord])).max(50).optional(),
@@ -595,6 +619,8 @@ coreRouter.post("/scenes/:id/tokens", changeLimiter, async (req, res) => {
         showName: d.showName ?? true,
         controlledBy: d.controlledBy ?? [],
         z: d.z ?? 0,
+        light: d.light ?? null,
+        vision: d.vision ?? null,
       })
       .returning();
     return row;
@@ -616,7 +642,7 @@ export async function tokenTable(res: Parameters<typeof tableOr>[0], tokenId: un
   const t = await tableOr(res, scene.campaignId, opts);
   if (!t) return null;
   const chars = await charactersInfo(t.campaign.id);
-  if (!t.gm && (scene.id !== t.campaign.activeSceneId || !tokenVisible(token, scene, t, chars))) {
+  if (!t.gm && (scene.id !== t.campaign.activeSceneId || !tokenVisible(token, scene, t, chars, await visionOf(t.campaign, scene, [t])))) {
     notFound(res);
     return null;
   }
@@ -664,6 +690,11 @@ coreRouter.patch("/tokens/:id", async (req, res) => {
   // A move during its turn counts against its speed (refused past it for players when the
   // table moves on turns). Live drags may already have moved it: the count starts from the turn's anchor.
   const to = { x: d.x ?? token.x, y: d.y ?? token.y };
+  // Walls and closed doors stop players (apps send the way the token was dragged as its path).
+  if (moving && !t.gm) {
+    const middle = (p: { x: number; y: number }) => tokenCenter({ x: p.x, y: p.y, w: token.w, h: token.h }, normalizeGrid(scene.grid));
+    if (moveBlocked(scene, [middle(token), ...(path ?? []), middle(to)])) return bad(res, "Something's in the way. Go around it.", 403, "blocked");
+  }
   const check = moving ? await moveCheck(t, token, scene, to, path ?? []) : null;
   if (check?.error) return bad(res, check.error, 403, "too_far");
   // Timers only for conditions the token has.
@@ -746,7 +777,7 @@ export async function socketMove(userId: string, payload: unknown): Promise<void
   const t = await cachedTable(scene.campaignId, userId);
   if (!t || t.readOnly) return;
   const chars = await charactersInfo(t.campaign.id);
-  if (!t.gm && (scene.id !== t.campaign.activeSceneId || !controls(token, userId, chars) || !tokenVisible(token, scene, t, chars))) return;
+  if (!t.gm && (scene.id !== t.campaign.activeSceneId || !controls(token, userId, chars) || token.layer === "gm")) return;
   // The cached table can be 5 s old: the turn order, pause and locks are read fresh.
   if (!t.gm) {
     if (token.locked) return;

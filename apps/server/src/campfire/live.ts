@@ -1,5 +1,5 @@
 import type { Request } from "express";
-import { CAMPFIRE_FEATURE, CAMPFIRE_HIDE_FEATURE, type CampaignRole } from "@glofly/shared";
+import { CAMPFIRE_FEATURE, CAMPFIRE_HIDE_FEATURE, CAMPFIRE_LIGHT_FEATURE, type CampaignRole } from "@glofly/shared";
 import { emitToCampfire } from "../realtime";
 
 // Campfire's live side: who is at each table, which call a table is lit in, and the per-person
@@ -19,6 +19,10 @@ export const knowsCampfire = (req: Request): boolean =>
 export const knowsHiding = (req: Request): boolean =>
   new RegExp(`(^|[\\s,])${CAMPFIRE_HIDE_FEATURE}($|[\\s,])`).test(String(req.headers["x-glofly-features"] ?? ""));
 
+/** 1.1 apps: lighting, walls and doors (older ones save maps without them). */
+export const knowsLighting = (req: Request): boolean =>
+  new RegExp(`(^|[\\s,])${CAMPFIRE_LIGHT_FEATURE}($|[\\s,])`).test(String(req.headers["x-glofly-features"] ?? ""));
+
 const seqs = new Map<string, number>();
 const seqKey = (campaignId: string, userId: string) => `${campaignId}:${userId}`;
 
@@ -31,6 +35,18 @@ export function sendCampfire(userId: string, campaignId: string, event: string, 
   const seq = (seqs.get(key) ?? 0) + 1;
   seqs.set(key, seq);
   emitToCampfire(userId, event, { ...payload, campaignId, seq });
+}
+
+/**
+ * The same, for an event only 1.1 apps know: older apps get `older` in its place, with the same
+ * number, so neither sees a gap.
+ */
+export function sendCampfireLight(userId: string, campaignId: string, event: string, payload: Record<string, unknown>, older: { event: string; payload: Record<string, unknown> }): void {
+  const key = seqKey(campaignId, userId);
+  const seq = (seqs.get(key) ?? 0) + 1;
+  seqs.set(key, seq);
+  emitToCampfire(userId, event, { ...payload, campaignId, seq }, "light");
+  emitToCampfire(userId, older.event, { ...older.payload, campaignId, seq }, "older");
 }
 
 // ───────────── Who's at the table ─────────────

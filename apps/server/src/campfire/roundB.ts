@@ -26,8 +26,9 @@ import { liveOf } from "./liveState";
 export { liveOf };
 import { inHome, recordedGms, settingsOf, tableFor, type CampaignRow, type Table } from "./perms";
 import { bad, cleanText, firstIssue, idParam, limiter, notFound, tableOr } from "./http";
-import { broadcast, charactersInfo, emitCombat, emitToken, forgetAudience, membersOf, tokensWithScenes } from "./state";
-import { builtForPlayers, controls, fogOf, shownName, tokenVisible, type SceneRow, type TokenRow } from "./view";
+import { visionOf } from "./vision";
+import { audienceOf, broadcast, charactersInfo, emitCombat, emitToken, forgetAudience, membersOf, tokensWithScenes } from "./state";
+import { builtFor, controls, shownName, tokenVisible, type SceneRow, type TokenRow } from "./view";
 
 // Campfire Round B: movement on your turn (speed, Dash, difficult terrain, undo), the
 // game master's table controls (pause, spotlight, move everyone's view, remove someone), voice
@@ -237,7 +238,7 @@ export async function moveCheck(
   const centre = (p: { x: number; y: number }): Point => tokenCenter({ ...size, x: p.x, y: p.y }, grid);
   // Players' moves price only the ground they can see (difficult ground under fog counts as plain,
   // so a refusal can't map it), and turns must lie on the map.
-  const terrain = (t.gm ? normalizeBuilt(scene.built) : builtForPlayers(scene, fogOf(scene), grid)).terrain ?? [];
+  const terrain = (t.gm ? normalizeBuilt(scene.built) : builtFor(scene, t, await visionOf(t.campaign, scene, [t]))).terrain ?? [];
   const settings = settingsOf(t.campaign.settings);
   const margin = (grid as { size: number }).size * 2;
   const onMap = (p: Point) => p[0] >= -margin && p[1] >= -margin && p[0] <= scene.widthPx + margin && p[1] <= scene.heightPx + margin;
@@ -302,10 +303,12 @@ export async function startTurn(campaign: CampaignRow, combat: CombatState): Pro
       await emitToken(campaign, found.scene, found.token, row);
       if (tick.ended.length) {
         const chars = await charactersInfo(campaign.id);
+        const viewers = await audienceOf(campaign);
+        const vision = await visionOf(campaign, found.scene, viewers);
         const ended = tick.ended.map((c) => c[0].toUpperCase() + c.slice(1)).join(", ");
         // Only people who can see the token (and its place in the order) hear about it, by the name they see.
         await broadcast(campaign, "campfire:notice", (v) => {
-          if (!v.gm && (entry.hidden || !tokenVisible(row, found.scene, v, chars))) return null;
+          if (!v.gm && (entry.hidden || !tokenVisible(row, found.scene, v, chars, vision))) return null;
           const name = shownName(row, v, chars);
           return { text: name ? `${ended} ended on ${name}` : `${ended} ended` };
         });

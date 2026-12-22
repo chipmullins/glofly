@@ -28,6 +28,7 @@ import { sendStream, storage } from "../storage";
 import { inHome, type Table } from "./perms";
 import { bad, cleanText, firstIssue, idParam, limiter, notFound, tableOr, uuidList } from "./http";
 import { broadcast, charactersInfo, emitCharacter, sceneRow } from "./state";
+import { visionOf } from "./vision";
 import { characterOut, handoutOut, handoutSummary, handoutVisible, tokenVisible, trackOut, type HandoutRow } from "./view";
 import { fileOut, isFileKind, maxBytesFor, removeStored, saveUpload, UploadProblem, type FileRow } from "./files";
 import { syncTokensFromSheet } from "./sync";
@@ -284,7 +285,8 @@ async function playerMayHave(t: Table, f: FileRow): Promise<boolean> {
   const tokens = await db.select().from(campfireTokens).where(and(eq(campfireTokens.sceneId, active), eq(campfireTokens.imageFileId, f.id)));
   if (!scene || !tokens.length) return false;
   const chars = await charactersInfo(t.campaign.id);
-  return tokens.some((tk) => tokenVisible(tk, scene, t, chars));
+  const vision = await visionOf(t.campaign, scene, [t]);
+  return tokens.some((tk) => tokenVisible(tk, scene, t, chars, vision));
 }
 
 const fileLimiter = limiter("campfire:files", 600, 60 * 1000, "That's a lot of files. Wait a moment.");

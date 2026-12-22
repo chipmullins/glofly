@@ -453,6 +453,8 @@ export type SceneVisionView = {
   shapes: { bright: VisionArea; dim: VisionArea; dark: VisionArea }
   /** Remembered squares, as [row, first column, how many] */
   explored: { cell: number; offsetX: number; offsetY: number; runs: [number, number, number][] }
+  /** Lights in view, for their color and flicker (never ones the viewer can't see) */
+  glows: { x: number; y: number; radius: number; color: string; flicker: boolean }[]
 }
 
 // ───────────── Tokens ─────────────
@@ -662,6 +664,49 @@ export type Track = { id: string; campaignId: string; fileId: string; title: str
 /** Synced by server time: when playing, the track is at `position + (serverNow - startedAt) / 1000`. */
 export type MusicState = { trackId: string; playing: boolean; startedAt: number; position: number; loop: boolean; volume: number }
 
+/** A big map cut into squares for phones: they show the small overview first, then the tiles on screen. */
+export type MapTiles = { size: number; cols: number; rows: number }
+
+// ───────────── Macros and rollable tables ─────────────
+
+/** One step of a macro. Values from the sheet are written @str … @cha, @prof, @level, @spellmod, @spelldc. */
+export type MacroStep =
+  | { kind: 'attack'; attackId: string }
+  /** Extra damage dice added when the attack before it hits ("1d6 sneak attack") */
+  | { kind: 'damage'; dice: string; label: string }
+  | { kind: 'roll'; dice: string; label: string }
+  | { kind: 'check'; skill: SkillId | Ability }
+  | { kind: 'save'; ability: Ability }
+  | { kind: 'spell'; name: string; level: number }
+export type Macro = {
+  id: string
+  campaignId: string
+  characterId: string | null
+  name: string
+  icon: string
+  steps: MacroStep[]
+  message: string
+  visibility: 'all' | 'gm'
+  pinned: boolean
+  position: number
+}
+
+export type TableRow = {
+  min: number
+  max: number
+  /** Dice inside [[1d4]] are rolled */
+  text: string
+  /** Place this many of a compendium or homebrew monster */
+  monster?: { slug: string; name: string; count: string }
+  /** Then roll another of the campaign's tables */
+  table?: string
+}
+export type RollTable = { id: string; campaignId: string; name: string; dice: string; rows: TableRow[]; shared: boolean; updatedAt: string }
+/** One roll on a table, and on any tables it led to. */
+export type TableRollResult = {
+  steps: { tableId: string; table: string; dice: string; total: number; text: string; monster?: { slug: string; name: string; count: number } }[]
+}
+
 // ───────────── The table ─────────────
 
 /** GET /campfire/campaigns/:id: everything this viewer may see. */
@@ -795,6 +840,10 @@ export const CAMPFIRE_LIMITS = {
   /** Round C: walls (of the map's pieces) and lights */
   wallPieces: 5000,
   lights: 200,
+  macros: 100,
+  macroSteps: 10,
+  tables: 200,
+  tableRows: 200,
   noteText: 1000,
   rollsKept: 2000,
   rollsPerMinute: 60,

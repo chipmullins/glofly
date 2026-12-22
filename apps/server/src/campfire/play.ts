@@ -37,6 +37,7 @@ import { tokenTable } from "./routes";
 import { startTurn, turnMoveOp } from "./roundB";
 import { campaignRow } from "./perms";
 import { presentAt } from "./live";
+import { visionOf } from "./vision";
 import { combatOut, controls, pendingOut, rollOut, tokenVisible, type CharacterRow, type TokenRow } from "./view";
 
 // Campfire play: rolls, the hit flow (attack → hit or miss → damage → GM approves → applied),
@@ -142,7 +143,8 @@ async function attackTokens(t: Table, attackerId: string, targetIds: string[]) {
   const chars = await charactersInfo(t.campaign.id);
   if (!t.gm) {
     if (attacker.scene.id !== t.campaign.activeSceneId || !controls(attacker.token, t.userId, chars)) return "notYours" as const;
-    if (targets.some((x) => !tokenVisible(x!.token, x!.scene, t, chars))) return null;
+    const vision = await visionOf(t.campaign, attacker.scene, [t]);
+    if (targets.some((x) => !tokenVisible(x!.token, x!.scene, t, chars, vision))) return null;
   }
   return { attacker: attacker.token, targets: targets.map((x) => x!.token) };
 }
@@ -434,7 +436,7 @@ playRouter.post("/campaigns/:id/combat", actLimiter, async (req, res) => {
   if (d.op === "dash" || d.op === "undoMove") {
     const out = await turnMoveOp(t, d.op);
     if ("error" in out) return bad(res, out.error, out.status ?? 409);
-    return res.json({ combat: combatOut(out.combat, t, (await visibleTokenIdsFor((await campaignRow(t.campaign.id)) ?? t.campaign))(t)) });
+    return res.json({ combat: combatOut(out.combat, t, (await visibleTokenIdsFor((await campaignRow(t.campaign.id)) ?? t.campaign, [t]))(t)) });
   }
   const current = t.campaign.combat;
   if (!current && d.op !== "start") return bad(res, "Start combat first.", 409);
@@ -596,6 +598,6 @@ playRouter.post("/campaigns/:id/combat", actLimiter, async (req, res) => {
   if (combat && turnMoved && combat.entries.length) combat = await startTurn(t.campaign, combat);
   const [row] = await db.update(campfireCampaigns).set({ combat, updatedAt: new Date() }).where(eq(campfireCampaigns.id, t.campaign.id)).returning();
   await emitCombat(row);
-  res.json({ combat: combatOut(row.combat, t, (await visibleTokenIdsFor(row))(t)) });
+  res.json({ combat: combatOut(row.combat, t, (await visibleTokenIdsFor(row, [t]))(t)) });
 });
 

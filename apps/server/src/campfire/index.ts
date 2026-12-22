@@ -7,6 +7,7 @@ import { playRouter } from "./play";
 import { contentRouter } from "./content";
 import { hubRouter } from "./hub";
 import { roundBRouter } from "./roundB";
+import { lightRouter } from "./light";
 import { sweepPresence } from "./live";
 import { campaignRow } from "./perms";
 import { broadcast, forgetAudience } from "./state";
@@ -17,8 +18,11 @@ import { presentAt } from "./live";
 
 export const campfireRouter = Router();
 campfireRouter.use(requireAuth);
+// Maps with thousands of walls (imports) need more room; the parser below then leaves them alone.
+const mapJson = express.json({ limit: "2mb" });
+campfireRouter.use((req, res, next) => (/^\/(scenes\/[^/]+|campaigns\/[^/]+\/scenes)\/?$/.test(req.path) && (req.method === "PATCH" || req.method === "POST") ? mapJson(req, res, next) : next()));
 campfireRouter.use(express.json({ limit: "512kb" }));
-campfireRouter.use(coreRouter, playRouter, contentRouter, hubRouter, roundBRouter);
+campfireRouter.use(coreRouter, playRouter, contentRouter, hubRouter, roundBRouter, lightRouter);
 // 1.0.2 Try a round (demo tables only): here too, so the apps reach it through Campfire's own door.
 campfireRouter.post("/demo-round", ...demoRoundRoute);
 campfireRouter.post("/demo-try", ...demoTryRoute);

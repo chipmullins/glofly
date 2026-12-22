@@ -505,6 +505,13 @@
       "when": 1797892601305,
       "tag": "0071_control_analytics",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1797921318515,
+      "tag": "0072_campfire_light",
+      "breakpoints": true
     }
   ]
 }

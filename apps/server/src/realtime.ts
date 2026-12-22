@@ -48,6 +48,8 @@ const userRoom = (userId: string) => `user:${userId}`;
 const modernRoom = (userId: string) => `user2:${userId}`;
 // Campfire: devices whose app sends the `campfire` feature. Tabletop events only go here.
 const campfireRoom = (userId: string) => `campfire:${userId}`;
+/** Those of them that know 1.1's lighting (`campfire3`). */
+const campfireLightRoom = (userId: string) => `campfire3:${userId}`;
 
 /** Live-connection events other parts of the server listen for (Campfire's token dragging). */
 type SocketHandler = (me: { id: string; displayName: string }, payload: unknown) => void;
@@ -128,6 +130,7 @@ export function startRealtime(httpServer: HttpServer): void {
     if (socket.data.constellations) void socket.join(modernRoom(me.id));
     const features = socket.data.features as string[];
     if (features.includes("campfire")) void socket.join(campfireRoom(me.id));
+    if (features.includes("campfire") && features.includes("campfire3")) void socket.join(campfireLightRoom(me.id));
     for (const { event, handler, needs } of socketHandlers) {
       if (needs && !features.includes(needs)) continue;
       socket.on(event, (payload: unknown) => {
@@ -346,8 +349,9 @@ export function emitToUser(userId: string, event: string, payload: unknown, mode
 }
 
 /** Campfire: an event for the person's devices whose app knows Campfire (feature `campfire`). */
-export function emitToCampfire(userId: string, event: string, payload: unknown): void {
-  io?.to(campfireRoom(userId)).emit(event, withNicknames(payload, userId, cachedNicknames(userId)));
+export function emitToCampfire(userId: string, event: string, payload: unknown, only?: "light" | "older"): void {
+  const to = only === "light" ? io?.to(campfireLightRoom(userId)) : only === "older" ? io?.to(campfireRoom(userId)).except(campfireLightRoom(userId)) : io?.to(campfireRoom(userId));
+  to?.emit(event, withNicknames(payload, userId, cachedNicknames(userId)));
 }
 
 /**

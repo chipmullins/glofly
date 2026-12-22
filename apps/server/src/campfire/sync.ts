@@ -19,7 +19,8 @@ import {
 import { db } from "../db";
 import { campfireCharacters, campfireTokens } from "../db/schema";
 import { settingsOf, type CampaignRow, type Table } from "./perms";
-import { broadcast, charactersInfo, emitCharacter, emitToken, sceneRow, tokensWithScenes } from "./state";
+import { visionOf, type SceneVision } from "./vision";
+import { audienceOf, broadcast, charactersInfo, emitCharacter, emitToken, sceneRow, tokensWithScenes } from "./state";
 import { controls, tokenVisible, type CharacterInfo, type CharacterRow, type SceneRow, type TokenRow, type Viewer } from "./view";
 
 // HP kept in step between sheets and tokens (a token's bar 0 is HP), and the hit flow's last
@@ -140,25 +141,27 @@ export async function applyHit(campaign: CampaignRow, hit: HitInput): Promise<Hi
   return event;
 }
 
-type HitTokens = { target: { token: TokenRow; scene: SceneRow } | undefined; attacker: { token: TokenRow; scene: SceneRow } | undefined; chars: CharacterInfo };
+type HitTokens = { target: { token: TokenRow; scene: SceneRow } | undefined; attacker: { token: TokenRow; scene: SceneRow } | undefined; chars: CharacterInfo; vision: SceneVision | null };
 
-async function hitTokens(campaign: CampaignRow, event: HitEvent): Promise<HitTokens> {
+async function hitTokens(campaign: CampaignRow, event: HitEvent, viewers: readonly Viewer[]): Promise<HitTokens> {
   const ids = [event.targetTokenId, ...(event.attackerTokenId ? [event.attackerTokenId] : [])];
   const rows = await tokensWithScenes(ids);
+  const target = rows.find((r) => r.token.id === event.targetTokenId);
   return {
-    target: rows.find((r) => r.token.id === event.targetTokenId),
+    target,
     attacker: rows.find((r) => r.token.id === event.attackerTokenId),
     chars: await charactersInfo(campaign.id),
+    vision: target ? await visionOf(campaign, target.scene, viewers) : null,
   };
 }
 
 /** A hit as this viewer may see it (null: they can't see the target). */
-function hitFor(campaign: CampaignRow, event: HitEvent, v: Viewer, { target, attacker, chars }: HitTokens): HitEvent | null {
-  if (!target) return null;
+function hitFor(campaign: CampaignRow, event: HitEvent, v: Viewer, { target, attacker, chars, vision }: HitTokens): HitEvent | null {
+  if (!target || !vision) return null;
   if (!v.gm && target.scene.id !== campaign.activeSceneId) return null;
-  if (!tokenVisible(target.token, target.scene, v, chars)) return null;
+  if (!tokenVisible(target.token, target.scene, v, chars, vision)) return null;
   const { concentrationDc: dc, ...rest } = event;
-  const seesAttacker = !!attacker && tokenVisible(attacker.token, attacker.scene, v, chars);
+  const seesAttacker = !!attacker && attacker.scene.id === target.scene.id && tokenVisible(attacker.token, attacker.scene, v, chars, vision);
   // The concentration prompt is for whoever plays the target, and the GMs.
   const theirs = v.gm || controls(target.token, v.userId, chars);
   // A monster's exact HP may be hidden from players (campaign setting): then so is the number,
@@ -178,12 +181,14 @@ function hitFor(campaign: CampaignRow, event: HitEvent, v: Viewer, { target, att
 /** A hit for the person who caused it (their answer is filtered like the live event). */
 export async function hitForTable(t: Table, event: HitEvent | null): Promise<HitEvent | null> {
   if (!event || t.gm) return event;
-  return hitFor(t.campaign, event, { userId: t.userId, gm: false }, await hitTokens(t.campaign, event));
+  const me = { userId: t.userId, gm: false };
+  return hitFor(t.campaign, event, me, await hitTokens(t.campaign, event, [me]));
 }
 
 /** `campfire:hit` to everyone who can see the target (attackers they can't see become null). */
 export async function emitHit(campaign: CampaignRow, event: HitEvent): Promise<void> {
-  const tokens = await hitTokens(campaign, event);
+  const viewers = await audienceOf(campaign);
+  const tokens = await hitTokens(campaign, event, viewers);
   if (!tokens.target) return;
   await broadcast(campaign, "campfire:hit", (v) => hitFor(campaign, event, v, tokens));
 }

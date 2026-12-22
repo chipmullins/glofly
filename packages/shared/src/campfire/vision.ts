@@ -484,8 +484,11 @@ export function doorDistanceFt(box: { x: number; y: number; w: number; h: number
   return best / pxPerFoot(g)
 }
 
-/** How near a character must be to use a door, in feet. */
-export const DOOR_REACH_FT = 5
+/**
+ * Using a door takes standing in the square next to it ("within 5 feet"). Measured from the token's
+ * edge, so an empty square in between (5 ft) is already too far.
+ */
+export const DOOR_REACH_FT = 2.5
 
 // ───────────── Cleaning up ─────────────
 

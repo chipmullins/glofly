@@ -8,6 +8,7 @@ import {
   normalizeBuilt,
   normalizeFog,
   normalizeGrid,
+  normalizeLighting,
   normalizeSheet,
   tokenCenter,
   totalLevel,
@@ -39,6 +40,7 @@ import type {
 } from "../db/schema";
 import { settingsOf, type CampaignRow } from "./perms";
 import { openCallOf } from "./live";
+import type { SceneVision } from "./vision";
 
 // What each viewer may see. EVERY response and live event about a table goes through here:
 // players never receive hidden tokens (GM layer, centre under fog unless it's theirs), GM notes,
@@ -93,9 +95,18 @@ export function fogOf(row: Pick<SceneRow, "fog">): FogState {
   if (!fog) fogs.set(raw, (fog = normalizeFog(raw)));
   return fog;
 }
+/** A scene's built map as this player may have it: what they've discovered (lit scenes), then the painted fog. */
+export function builtFor(row: SceneRow, viewer: Viewer, vision: SceneVision): BuiltMap {
+  const fog = fogOf(row);
+  const grid = normalizeGrid(row.grid);
+  if (!vision.lighting) return builtForPlayers(row, fog, grid);
+  const built = vision.built(viewer);
+  return fog.enabled ? builtForPlayer(built, fog, Math.max(10, grid.size / 2)) : built;
+}
+
 // Keyed by what it's worked out from, so every event about one change shares it.
 const playerBuilt = new Map<string, BuiltMap>();
-export function builtForPlayers(row: SceneRow, fog: FogState, grid: { size: number }): BuiltMap {
+function builtForPlayers(row: SceneRow, fog: FogState, grid: { size: number }): BuiltMap {
   const key = createHash("sha256").update(JSON.stringify([row.id, row.fog, row.built, row.grid])).digest("base64url");
   let built = playerBuilt.get(key);
   if (!built) {
@@ -106,10 +117,11 @@ export function builtForPlayers(row: SceneRow, fog: FogState, grid: { size: numb
   return built;
 }
 
-export function sceneOut(row: SceneRow, viewer: Viewer): Scene {
+export function sceneOut(row: SceneRow, viewer: Viewer, vision: SceneVision): Scene {
+  if (vision.sceneId !== row.id) throw new Error("Vision for another scene");
   const grid = normalizeGrid(row.grid);
   const fog = fogOf(row);
-  const built = viewer.gm ? normalizeBuilt(row.built) : builtForPlayers(row, fog, grid);
+  const built = viewer.gm ? normalizeBuilt(row.built) : builtFor(row, viewer, vision);
   return {
     id: row.id,
     campaignId: row.campaignId,
@@ -124,6 +136,7 @@ export function sceneOut(row: SceneRow, viewer: Viewer): Scene {
     fog,
     musicTrackId: row.musicTrackId,
     updatedAt: iso(row.updatedAt),
+    lighting: normalizeLighting(row.lighting),
   };
 }
 
@@ -136,11 +149,12 @@ export function controls(t: Pick<TokenRow, "controlledBy" | "characterId">, user
 }
 
 /** Can this viewer see the token at all? */
-export function tokenVisible(t: TokenRow, scene: Pick<SceneRow, "fog" | "grid">, viewer: Viewer, chars: CharacterInfo): boolean {
+export function tokenVisible(t: TokenRow, scene: Pick<SceneRow, "id" | "fog" | "grid">, viewer: Viewer, chars: CharacterInfo, vision: SceneVision): boolean {
+  if (vision.sceneId !== scene.id) throw new Error("Vision for another scene");
   if (viewer.gm) return true;
   if (t.layer === "gm") return false;
   if (controls(t, viewer.userId, chars)) return true;
-  return !isFogged(fogOf(scene), tokenCenter(t, normalizeGrid(scene.grid)));
+  return !isFogged(fogOf(scene), tokenCenter(t, normalizeGrid(scene.grid))) && vision.seesToken(t, viewer);
 }
 
 function barFor(bar: TokenBar | null, index: number, isNpc: boolean, mine: boolean, settings: CampaignSettings): TokenBar | null {
@@ -193,6 +207,8 @@ export function tokenOut(t: TokenRow, viewer: Viewer, chars: CharacterInfo, sett
     elevation: t.elevation,
     locked: t.locked,
     ...(viewer.gm || mine ? { conditionTimers: t.conditionTimers ?? {} } : {}),
+    ...(t.light ? { light: t.light } : {}),
+    ...(viewer.gm && t.vision ? { vision: t.vision } : {}),
   };
 }
 
