@@ -80,6 +80,7 @@ import {
   attachmentSummary,
   type GameState, type MessageButton, type ForwardedFrom, type LiveCard, type EmojiRef, type Crosspost, type BridgedFrom, type ChatRoll, isCustomReaction } from "@glofly/shared";
 import { chatRollFor } from "../campfire/chatRoll";
+import { chatTableFor } from "../campfire/quick";
 import { toolHook } from "../toolHooks";
 import { nebulaBusy } from "../constellations/busy";
 import { groupPhotoKey, PHOTO_UPLOAD_MAX, squarePhoto } from "../profile/photo";
@@ -1600,7 +1601,7 @@ conversationsRouter.post("/:id/messages", sendLimiter, async (req, res) => {
     gif = found;
   }
   // Campfire: "/roll 1d20+5" is rolled here (not with files or a GIF); the body becomes the result.
-  const rolled = gif || attachmentIds.length ? null : await chatRollFor(body.data, me(res));
+  const rolled = gif || attachmentIds.length ? null : ((await chatRollFor(body.data, me(res))) ?? (await chatTableFor(body.data, id.data, me(res))));
   if (rolled && "status" in rolled) {
     res.status(rolled.status).json({ error: rolled.error, message: rolled.message });
     return;

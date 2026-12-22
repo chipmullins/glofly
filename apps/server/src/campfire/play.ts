@@ -12,6 +12,7 @@ import {
   normalizeSheet,
   parseDice,
   rollDice,
+  splitRollLabel,
   saveBonus,
   unfairToHit,
   withBonus,
@@ -60,7 +61,7 @@ const actLimiter = limiter("campfire:act", 300, 60 * 1000, "That's a lot at once
 const viz = z.enum(["all", "gm", "whisper"]);
 
 /** Players' rolls go only to GMs when the campaign says so. */
-const visibilityFor = (t: Table, wanted: RollVisibility): RollVisibility => (!t.gm && settingsOf(t.campaign.settings).diceVisibility === "gm" ? "gm" : wanted);
+export const visibilityFor = (t: Table, wanted: RollVisibility): RollVisibility => (!t.gm && settingsOf(t.campaign.settings).diceVisibility === "gm" ? "gm" : wanted);
 
 async function characterIn(campaignId: string, id: string): Promise<CharacterRow | null> {
   const [row] = await db.select().from(campfireCharacters).where(and(eq(campfireCharacters.id, id), eq(campfireCharacters.campaignId, campaignId)));
@@ -68,7 +69,7 @@ async function characterIn(campaignId: string, id: string): Promise<CharacterRow
 }
 
 /** Rolls an expression on the server (the label may be given separately). */
-function serverRoll(expression: string, label?: string | null) {
+export function serverRoll(expression: string, label?: string | null) {
   const p = parseDice(expression);
   if (!p.ok) return p;
   const result = rollDice(p.expr, serverRng);
@@ -102,7 +103,9 @@ playRouter.post("/campaigns/:id/rolls", async (req, res) => {
     whisperTo = await inHome(t.campaign, (d.whisperTo ?? []).filter((id) => id !== t.userId));
     if (!whisperTo.length) return bad(res, "Pick who to whisper to.");
   }
-  const rolled = serverRoll(d.expression, d.label?.trim() || null);
+  // "1d20+2 Perception": what follows the roll is its label.
+  const typed = splitRollLabel(d.expression);
+  const rolled = serverRoll(typed.expression, d.label?.trim() || typed.label);
   if (!rolled.ok) return bad(res, rolled.error);
   const roll = await recordRoll(t.campaign, { userId: t.userId, characterId: d.characterId ?? null, result: rolled.result, visibility: visibilityFor(t, d.visibility), whisperTo });
   res.status(201).json(roll);
@@ -172,16 +175,14 @@ async function damageOrPending(t: Table, hit: Parameters<typeof applyHit>[1]): P
   return { pending: null, applied: await applyHit(t.campaign, hit) };
 }
 
-playRouter.post("/campaigns/:id/attack", actLimiter, async (req, res) => {
-  const t = await tableOr(res, req.params.id, { write: true, play: true });
-  if (!t) return;
-  const parsed = attackInput.safeParse(req.body);
-  if (!parsed.success) return bad(res, firstIssue(parsed.error));
-  const d = parsed.data;
+type AttackAsk = z.infer<typeof attackInput>;
+/** One attack: to hit, then damage (macros add dice to it), recorded and shown to the table. */
+export async function runAttack(t: Table, d: AttackAsk, extraDamage: { dice: string; label: string }[] = []): Promise<{ status: number; message: string; error?: string } | AttackResult> {
+  const no = (message: string, status = 400, error?: string) => ({ status, message, error });
   const tokens = await attackTokens(t, d.attackerTokenId, [d.targetTokenId]);
-  if (tokens === "notYours") return bad(res, "That token isn't yours to attack with.", 403);
-  if (!tokens) return notFound(res, "Those tokens aren't on the map together.");
-  if (!(await rollSlot(t.userId))) return bad(res, TOO_MANY_ROLLS, 429, "too_many_requests");
+  if (tokens === "notYours") return no("That token isn't yours to attack with.", 403);
+  if (!tokens) return no("Those tokens aren't on the map together.", 404);
+  if (!(await rollSlot(t.userId))) return no(TOO_MANY_ROLLS, 429, "too_many_requests");
   const attackerSheet = await sheetOf(tokens.attacker);
   // An attack from the attacker's own sheet is worked out here; otherwise what the app sent.
   const fromSheet = d.attack.id ? attackerSheet?.attacks.find((a) => a.id === d.attack.id) : undefined;
@@ -190,18 +191,20 @@ playRouter.post("/campaigns/:id/attack", actLimiter, async (req, res) => {
   const kind = fromSheet?.kind ?? d.attack.kind;
   const type = fromSheet?.damageType ?? d.attack.damageType;
   const toHit = serverRoll(withAdvantage(exprs.toHit, d.advantage), `${name}: to hit`);
-  if (!toHit.ok) return bad(res, `To hit: ${toHit.error}`);
-  if (toHit.result.natural === null) return bad(res, "An attack roll needs a d20, like 1d20+5.");
+  if (!toHit.ok) return no(`To hit: ${toHit.error}`);
+  if (toHit.result.natural === null) return no("An attack roll needs a d20, like 1d20+5.");
   // Players' d20s are rolled plainly (no clamps or rerolls until a 20): always critting, or rolling
   // a chosen number to find a monster's AC, isn't possible.
   if (!t.gm) {
     const parsedToHit = parseDice(withAdvantage(exprs.toHit, d.advantage));
     const unfair = parsedToHit.ok ? unfairToHit(parsedToHit.expr) : null;
-    if (unfair) return bad(res, `To hit: ${unfair}`);
+    if (unfair) return no(`To hit: ${unfair}`);
   }
-  const damageCheck = parseDice(exprs.damage);
-  if (!damageCheck.ok) return bad(res, `Damage: ${damageCheck.error}`);
-  const visibility: RollVisibility = t.gm ? (d.visibility ?? "all") : visibilityFor(t, "all");
+  // Added dice are doubled by a critical hit like the weapon's own.
+  const damage = [exprs.damage, ...extraDamage.map((x) => `(${x.dice})${x.label ? `[${x.label.replace(/[[\]]/g, "")}]` : ""}`)].join(" + ");
+  const damageCheck = parseDice(damage);
+  if (!damageCheck.ok) return no(`Damage: ${damageCheck.error}`);
+  const visibility: RollVisibility = visibilityFor(t, d.visibility ?? "all");
   const targetSheet = await sheetOf(tokens.targets[0]);
   const ac = targetSheet?.ac ?? 10;
   const crit = toHit.result.crit;
@@ -211,14 +214,24 @@ playRouter.post("/campaigns/:id/attack", actLimiter, async (req, res) => {
   let outcome: { pending: PendingDamage | null; applied: HitEvent | null } = { pending: null, applied: null };
   if (hit) {
     // A critical hit rolls the damage dice twice.
-    const dmg = serverRoll(crit ? critDice(exprs.damage) : exprs.damage, `${name}: damage${crit ? " (critical)" : ""}`);
-    if (!dmg.ok) return bad(res, `Damage: ${dmg.error}`);
+    const dmg = serverRoll(crit ? critDice(damage) : damage, `${name}: damage${crit ? " (critical)" : ""}`);
+    if (!dmg.ok) return no(`Damage: ${dmg.error}`);
     damageRoll = await recordRoll(t.campaign, { userId: t.userId, characterId: tokens.attacker.characterId, result: dmg.result, visibility });
     outcome = await damageOrPending(t, { attackerTokenId: tokens.attacker.id, targetTokenId: tokens.targets[0].id, amount: Math.max(0, dmg.result.total), damageType: type, kind, crit });
   } else {
     await emitHit(t.campaign, { attackerTokenId: tokens.attacker.id, targetTokenId: tokens.targets[0].id, amount: 0, kind, crit: false, defeated: false, bloodied: false, miss: true });
   }
   const out: AttackResult = { hit, crit, toHit: toHitRoll, damage: damageRoll, pending: outcome.pending, applied: await hitForTable(t, outcome.applied) };
+  return out;
+}
+
+playRouter.post("/campaigns/:id/attack", actLimiter, async (req, res) => {
+  const t = await tableOr(res, req.params.id, { write: true, play: true });
+  if (!t) return;
+  const parsed = attackInput.safeParse(req.body);
+  if (!parsed.success) return bad(res, firstIssue(parsed.error));
+  const out = await runAttack(t, parsed.data);
+  if ("status" in out) return bad(res, out.message, out.status, out.error);
   res.json(out);
 });
 
