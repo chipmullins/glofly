@@ -21,7 +21,7 @@ import { myCharacter, myToken, useFire } from '@/campfire/lib'
 import { PhoneTour, useTourOnce } from '@/campfire/PhoneTour'
 import { PausedCover, TableCards } from '@/campfire/BoardB'
 import { DoorCard } from '@/campfire/Vision'
-import { startAttack } from '@/campfire/actions'
+import { startAttack, type Adv } from '@/campfire/actions'
 import { inform } from '@/ui/dialogs'
 
 // Campfire's table on a phone: the map on top, your turn, HP,
@@ -132,10 +132,10 @@ function Table({ id }: { id: string }) {
   const grid = table.scene?.grid ?? { size: 70, feet: 5 }
   const say = (title: string, text: string) => void inform(title, text)
 
-  const attack = async (a: SheetAttack) => {
+  const attack = async (a: SheetAttack, adv: Adv) => {
     if (!character) return
     const picked = target ? (table.tokens.find((t) => t.id === target) ?? null) : null
-    setArmed(await startAttack(id, character, a, token, picked, grid, say))
+    setArmed(await startAttack(id, character, a, token, picked, grid, say, adv))
   }
   // A tap on the map: with an attack waiting, it picks what to attack (in range only).
   const tapToken = (tokenId: string | null) => {
@@ -163,6 +163,7 @@ function Table({ id }: { id: string }) {
       targetId={target}
       armed={armed}
       onAttack={attack}
+      onArm={setArmed}
       onCancelAttack={() => setArmed(null)}
       collapsed={collapsed && !wide}
       onToggle={() => setCollapsed((c) => !c)}

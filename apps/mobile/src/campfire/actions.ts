@@ -1,8 +1,15 @@
-import { ammoStack, attackExpressions, checkRange, isFullCharacter, needsBothHands, reachOfAttack, type ArmedAttack, type Character, type GridSettings, type RollVisibility, type SheetAttack, type Token } from '@glofly/shared'
+import { ammoStack, attackExpressions, checkRange, isFullCharacter, needsBothHands, reachOfAttack, type ArmedAttack, type Character, type GridSettings, type Macro, type RollVisibility, type SheetAttack, type Token } from '@glofly/shared'
 import { inform } from '@/ui/dialogs'
 import { haptic } from '@/constellations/motion'
 import { campfireApi } from './api'
 import { upsertCharacter } from './store'
+
+/** The next roll: twice, keeping the higher or the lower */
+export type Adv = 'adv' | 'dis' | null
+/** Who attacks, whom, and on what grid */
+export type AttackAt = { attacker: Token | null; target: Token | null; grid: Pick<GridSettings, 'size' | 'feet'> }
+/** Past normal range is disadvantage; with advantage they cancel out. */
+const withRange = (adv: Adv, far: boolean): Adv => (far ? (adv === 'adv' ? null : 'dis') : adv)
 
 // Rolling at the table: every die is rolled on the server (everyone sees the same number).
 
@@ -21,7 +28,7 @@ export async function rollAtTable(campaignId: string, expression: string, opts: 
  * AC (players learn hit or miss, never the AC) and then the damage. Without one, it's two plain
  * rolls (to hit, then damage) for the table to see.
  */
-export async function takeAction(campaignId: string, ch: Character, attack: SheetAttack, attacker: Token | null, targetId: string | null): Promise<void> {
+export async function takeAction(campaignId: string, ch: Character, attack: SheetAttack, attacker: Token | null, targetId: string | null, adv: Adv = null): Promise<void> {
   const ex = attackExpressions(ch.sheet, attack)
   if (attacker && targetId && targetId !== attacker.id) {
     haptic.medium()
@@ -29,11 +36,12 @@ export async function takeAction(campaignId: string, ch: Character, attack: Shee
       attackerTokenId: attacker.id,
       targetTokenId: targetId,
       attack: { id: attack.id, name: attack.name, toHit: ex.toHit, damage: ex.damage, damageType: attack.damageType, kind: attack.kind },
+      ...(adv ? { advantage: adv } : {}),
     })
     if (!r.ok) void inform("Couldn't attack", r.message)
     return
   }
-  if (!(await rollAtTable(campaignId, ex.toHit, { label: `${attack.name}: to hit`, characterId: ch.id }))) return
+  if (!(await rollAtTable(campaignId, adv ? ex.toHit.replace('1d20', adv === 'adv' ? '2d20kh1' : '2d20kl1') : ex.toHit, { label: `${attack.name}: to hit`, characterId: ch.id }))) return
   await rollAtTable(campaignId, ex.damage, { label: `${attack.name}: damage`, characterId: ch.id })
 }
 
@@ -52,6 +60,7 @@ export async function startAttack(
   target: Token | null,
   grid: Pick<GridSettings, 'size' | 'feet'>,
   say: (title: string, text: string) => void,
+  adv: Adv = null,
 ): Promise<ArmedAttack | null> {
   const sheet = isFullCharacter(ch) && ch.kind !== 'npc' ? ch.sheet : null
   const label = attack.name.replace(/ \(two hands\)$/, '')
@@ -65,17 +74,18 @@ export async function startAttack(
     return null
   }
   if (!attacker) {
-    await takeAction(campaignId, ch, attack, null, null)
+    await takeAction(campaignId, ch, attack, null, null, adv)
     return null
   }
   const ex = attackExpressions(ch.sheet, attack)
   const fire = async (t: Token, dis: boolean): Promise<void> => {
     haptic.medium()
+    const how = withRange(adv, dis)
     const r = await campfireApi.attack(campaignId, {
       attackerTokenId: attacker.id,
       targetTokenId: t.id,
       attack: { id: attack.id, name: attack.name, toHit: ex.toHit, damage: ex.damage, damageType: attack.damageType, kind: attack.kind },
-      ...(dis ? { advantage: 'dis' as const } : {}),
+      ...(how ? { advantage: how } : {}),
     })
     if (!r.ok) return void inform("Couldn't attack", r.message)
     if (!ammo) return
@@ -102,4 +112,37 @@ export async function startAttack(
   }
   haptic.light()
   return { attackerId: attacker.id, name: label, reach, fire }
+}
+
+/**
+ * A macro made on a computer. One with an attack waits for its target like any attack (and checks
+ * the range); the rest run at once.
+ */
+export async function startMacro(m: Macro, ch: Character, at: AttackAt, adv: Adv, say: (title: string, text: string) => void): Promise<ArmedAttack | null> {
+  const run = async (target: Token | null, how: Adv): Promise<void> => {
+    haptic.medium()
+    const r = await campfireApi.runMacro(m.id, { attackerTokenId: at.attacker?.id ?? null, targetTokenId: target?.id ?? null, advantage: how })
+    if (!r.ok) say("Couldn't run that", r.message)
+    else if (r.data.problem) say(m.name, r.data.problem)
+  }
+  const step = m.steps.find((x) => x.kind === 'attack')
+  const attack = step ? ch.sheet.attacks.find((a) => a.id === step.attackId) : undefined
+  if (!attack) {
+    await run(at.target, adv)
+    return null
+  }
+  const { attacker, target, grid } = at
+  if (!attacker) {
+    say(m.name, `${ch.name} isn't on the map yet.`)
+    return null
+  }
+  const reach = reachOfAttack(attack)
+  if (target && target.id !== attacker.id) {
+    const c = checkRange(reach, attacker, target, grid, m.name)
+    if (c.ok) await run(target, withRange(adv, c.dis))
+    else say('Out of range', c.why.replace(/^Out of range: /, ''))
+    return null
+  }
+  haptic.light()
+  return { attackerId: attacker.id, name: m.name, reach, fire: (t, dis) => run(t, withRange(adv, dis)) }
 }

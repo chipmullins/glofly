@@ -1,16 +1,17 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Platform, Pressable, View, type LayoutChangeEvent } from 'react-native'
+import { PixelRatio, Platform, Pressable, View, type LayoutChangeEvent } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
-import Animated, { useAnimatedStyle, useSharedValue, withTiming, Easing, runOnJS } from 'react-native-reanimated'
-import Svg, { Circle, Defs, G, Line, Mask, Path, Pattern, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg'
+import Animated, { useAnimatedStyle, useAnimatedReaction, useSharedValue, withTiming, Easing, runOnJS, type SharedValue } from 'react-native-reanimated'
+import { Circle, Defs, G, Line, Mask, Path, Pattern, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg'
+import { MapSvg } from './MapSvg'
 import { Image } from 'expo-image'
-import type { ArmedAttack, BuiltMap, BuiltTerrain, PieceShown, CharacterView, FogState, GridSettings, MapTheme, Point, Scene, TableState, Token } from '@glofly/shared'
+import type { ArmedAttack, BuiltMap, BuiltTerrain, PieceShown, CharacterView, FogState, MapTiles, GridSettings, MapTheme, Point, Scene, TableState, Token } from '@glofly/shared'
 import { cellMiddle, gridFeet, nearestHexCenter, pieceHidden, straightPath } from '@glofly/shared'
 import { sendLive } from '@/api/realtime'
 import { Text } from '@/ui/kit'
 import { Icon } from '@/ui/icons'
 import { haptic } from '@/constellations/motion'
-import { campfireApi, fileSource } from './api'
+import { campfireApi, fileSource, tileSource } from './api'
 import { patchTable, useCampfire, type Ping } from './store'
 import { barFraction, centerOf, controls, hpColor, initialOf, tokenColors, tokenName, useFire, useStill } from './lib'
 import { HitLayer, useTokenFx } from './HitFx'
@@ -229,6 +230,7 @@ export function CampfireMap({
     return Gesture.Simultaneous(pinch, Gesture.Race(pan, press, tap))
   }, [box.w, box.h, W, H, minScale, maxScale, tx, ty, sc, ping, onTarget, tokenDrag])
 
+  const view = useMemo(() => ({ tx, ty, sc, w: box.w, h: box.h }), [tx, ty, sc, box.w, box.h])
   const world = useAnimatedStyle(() => ({ transform: [{ translateX: tx.value }, { translateY: ty.value }, { scale: sc.value }] }))
 
   // Dragging my token: moves go out over the live connection (throttled), the drop snaps and saves.
@@ -379,7 +381,7 @@ export function CampfireMap({
       <GestureDetector gesture={mapGesture}>
         <View style={{ flex: 1 }} collapsable={false}>
           <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: W, height: H, transformOrigin: '0 0' }, world]}>
-            <SceneArt scene={scene} />
+            <SceneArt scene={scene} view={view} />
             {scene.built?.terrain?.length ? <TerrainLayer terrain={scene.built.terrain} w={W} h={H} fire={fire} /> : null}
             <FogLayer fog={scene.fog} w={W} h={H} gm={gm} fire={fire} />
             {table.vision ? <DarkLayer view={table.vision} w={W} h={H} /> : null}
@@ -525,7 +527,70 @@ export function snap(grid: GridSettings, t: Pick<Token, 'w' | 'h'>, x: number, y
 /** Feet between two points: by cells moved (squares: a diagonal is one; hexes: steps), like desktop. */
 export const feetBetween = (a: [number, number], b: [number, number], grid: GridSettings): number => gridFeet(a, b, grid)
 
-const SceneArt = memo(function SceneArt({ scene }: { scene: Scene }) {
+type MapViewport = { tx: SharedValue<number>; ty: SharedValue<number>; sc: SharedValue<number>; w: number; h: number }
+
+/**
+ * The scene's picture. Big maps come as a small overview plus only the tiles on screen (decoding a
+ * whole 8000 px map can run a phone out of memory); small ones are the picture itself.
+ */
+function MapPicture({ fileId, W, H, view }: { fileId: string; W: number; H: number; view: MapViewport }) {
+  const [cut, setCut] = useState<{ id: string; tiles: MapTiles | null } | null>(null)
+  useEffect(() => {
+    let gone = false
+    // Not known (an older server, or it couldn't be cut): the picture itself, like before.
+    void campfireApi.mapTiles(fileId).then((r) => !gone && setCut({ id: fileId, tiles: r.ok ? r.data.tiles : null }))
+    return () => {
+      gone = true
+    }
+  }, [fileId])
+  if (!cut || cut.id !== fileId) return null
+  const all = { position: 'absolute' as const, left: 0, top: 0, width: W, height: H }
+  if (!cut.tiles) return <Image source={fileSource(fileId)} style={all} contentFit="fill" cachePolicy="disk" accessibilityIgnoresInvertColors />
+  return (
+    <>
+      <Image source={tileSource(fileId, 'overview')} style={all} contentFit="fill" cachePolicy="disk" accessibilityIgnoresInvertColors />
+      <Tiles key={fileId} fileId={fileId} tiles={cut.tiles} W={W} H={H} view={view} />
+    </>
+  )
+}
+
+function Tiles({ fileId, tiles, W, H, view }: { fileId: string; tiles: MapTiles; W: number; H: number; view: MapViewport }) {
+  const [range, setRange] = useState('')
+  // A tile's size in scene units (the picture is stretched over the scene).
+  const tw = (tiles.size * W) / tiles.width
+  const th = (tiles.size * H) / tiles.height
+  // Zoomed out far enough, the overview is already as sharp as the screen.
+  const sharpAt = 2048 / Math.max(W, H) / PixelRatio.get()
+  const { tx, ty, sc, w, h } = view
+  const { cols, rows } = tiles
+  useAnimatedReaction(
+    () => {
+      if (!w || sc.value <= sharpAt) return ''
+      const c0 = Math.max(0, Math.floor(-tx.value / sc.value / tw))
+      const r0 = Math.max(0, Math.floor(-ty.value / sc.value / th))
+      const c1 = Math.min(cols - 1, Math.floor((w - tx.value) / sc.value / tw))
+      const r1 = Math.min(rows - 1, Math.floor((h - ty.value) / sc.value / th))
+      return c1 < c0 || r1 < r0 ? '' : `${c0} ${r0} ${c1} ${r1}`
+    },
+    (now, before) => {
+      if (now !== before) runOnJS(setRange)(now)
+    },
+    [w, h, sharpAt, tw, th, cols, rows],
+  )
+  if (!range) return null
+  const [c0, r0, c1, r1] = range.split(' ').map(Number)
+  const out = []
+  for (let r = r0; r <= r1; r++)
+    for (let c = c0; c <= c1; c++) {
+      const width = Math.min(tw, W - c * tw)
+      const height = Math.min(th, H - r * th)
+      // (Half a unit over the next one, so no seam shows between them.)
+      out.push(<Image key={`${c}-${r}`} source={tileSource(fileId, `${c}-${r}`)} style={{ position: 'absolute', left: c * tw, top: r * th, width: width + (c < cols - 1 ? 0.5 : 0), height: height + (r < rows - 1 ? 0.5 : 0) }} contentFit="fill" cachePolicy="disk" accessibilityIgnoresInvertColors />)
+    }
+  return <>{out}</>
+}
+
+const SceneArt = memo(function SceneArt({ scene, view }: { scene: Scene; view: MapViewport }) {
   const W = scene.widthPx
   const H = scene.heightPx
   const g = scene.grid
@@ -533,15 +598,9 @@ const SceneArt = memo(function SceneArt({ scene }: { scene: Scene }) {
     <>
       <View style={{ position: 'absolute', left: 0, top: 0, width: W, height: H, backgroundColor: THEME_BG[scene.theme] ?? THEME_BG.stone }} />
       {scene.backgroundFileId ? (
-        <Image
-          source={fileSource(scene.backgroundFileId)}
-          style={{ position: 'absolute', left: 0, top: 0, width: W, height: H }}
-          contentFit="fill"
-          cachePolicy="disk"
-          accessibilityIgnoresInvertColors
-        />
+        <MapPicture fileId={scene.backgroundFileId} W={W} H={H} view={view} />
       ) : null}
-      <Svg width={W} height={H} style={{ position: 'absolute', left: 0, top: 0 }}>
+      <MapSvg w={W} h={H}>
         <Defs>
           {g.type === 'square' ? (
             <Pattern id="cf-grid" patternUnits="userSpaceOnUse" x={g.offsetX} y={g.offsetY} width={g.size} height={g.size}>
@@ -551,7 +610,7 @@ const SceneArt = memo(function SceneArt({ scene }: { scene: Scene }) {
         </Defs>
         <Built built={scene.built} />
         {g.opacity > 0 ? g.type === 'square' ? <Rect x={0} y={0} width={W} height={H} fill="url(#cf-grid)" /> : <HexGrid grid={g} w={W} h={H} /> : null}
-      </Svg>
+      </MapSvg>
     </>
   )
 })
@@ -631,7 +690,7 @@ function HexGrid({ grid, w, h }: { grid: GridSettings; w: number; h: number }) {
 const FogLayer = memo(function FogLayer({ fog, w, h, gm, fire }: { fog: FogState; w: number; h: number; gm: boolean; fire: CampfireColors }) {
   if (!fog.enabled) return null
   return (
-    <Svg width={w} height={h} style={{ position: 'absolute', left: 0, top: 0 }} pointerEvents="none">
+    <MapSvg w={w} h={h}>
       <Defs>
         <Mask id="cf-fog" maskUnits="userSpaceOnUse" x={0} y={0} width={w} height={h}>
           <Rect x={0} y={0} width={w} height={h} fill="#fff" />
@@ -652,7 +711,7 @@ const FogLayer = memo(function FogLayer({ fog, w, h, gm, fire }: { fog: FogState
         ) : null}
       </Defs>
       <Rect x={0} y={0} width={w} height={h} fill={gm ? 'url(#cf-hatch)' : fire.fog} mask="url(#cf-fog)" />
-    </Svg>
+    </MapSvg>
   )
 })
 
@@ -660,13 +719,13 @@ function AuraLayer({ tokens, cell, feet, w, h }: { tokens: Token[]; cell: number
   const auras = tokens.filter((t) => t.aura && t.aura.radiusFt > 0)
   if (!auras.length) return null
   return (
-    <Svg width={w} height={h} style={{ position: 'absolute', left: 0, top: 0 }} pointerEvents="none">
+    <MapSvg w={w} h={h}>
       {auras.map((t) => {
         const [cx, cy] = centerOf(t, cell)
         const r = (t.aura!.radiusFt / Math.max(1, feet)) * cell + (t.w * cell) / 2
         return <Circle key={t.id} cx={cx} cy={cy} r={r} fill={t.aura!.color} fillOpacity={0.18} stroke={t.aura!.color} strokeOpacity={0.6} strokeWidth={2} />
       })}
-    </Svg>
+    </MapSvg>
   )
 }
 
@@ -680,18 +739,18 @@ function AimLayer({ aim, tokens, cell, feet, w, h, fire }: { aim: ArmedAttack; t
   const r = aim.reach
   const shown = (v: number | null): v is number => v !== null && Number.isFinite(v) && v > 0
   return (
-    <Svg width={w} height={h} style={{ position: 'absolute', left: 0, top: 0 }} pointerEvents="none">
+    <MapSvg w={w} h={h}>
       {shown(r.long) && r.long !== r.normal ? <Circle cx={cx} cy={cy} r={ring(r.long)} fill="none" stroke={fire.amber} strokeOpacity={0.35} strokeWidth={3} strokeDasharray="6 10" /> : null}
       {shown(r.normal) ? <Circle cx={cx} cy={cy} r={ring(r.normal)} fill={fire.amber} fillOpacity={0.06} stroke={fire.amber} strokeOpacity={0.8} strokeWidth={3} strokeDasharray="14 10" /> : null}
       {shown(r.melee) ? <Circle cx={cx} cy={cy} r={ring(r.melee)} fill={fire.red} fillOpacity={0.08} stroke={fire.red} strokeOpacity={0.8} strokeWidth={3} /> : null}
-    </Svg>
+    </MapSvg>
   )
 }
 
 /** Difficult ground and water from the map builder: hatched, like desktop's terrain tool. */
 function TerrainLayer({ terrain, w, h, fire }: { terrain: BuiltTerrain[]; w: number; h: number; fire: CampfireColors }) {
   return (
-    <Svg width={w} height={h} style={{ position: 'absolute', left: 0, top: 0 }} pointerEvents="none">
+    <MapSvg w={w} h={h}>
       <Defs>
         <Pattern id="cf-mud" width={14} height={14} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <Rect width={14} height={14} fill="rgba(140,96,52,0.28)" />
@@ -713,7 +772,7 @@ function TerrainLayer({ terrain, w, h, fire }: { terrain: BuiltTerrain[]; w: num
           strokeDasharray="8 6"
         />
       ))}
-    </Svg>
+    </MapSvg>
   )
 }
 
@@ -746,7 +805,7 @@ function MoveLayer({
   const pts: Point[] = live ? [[cx, cy], ...live.path, centerAt(token, live.to[0], live.to[1], cell)] : []
   const color = over ? fire.red : fire.amber
   return (
-    <Svg width={w} height={h} style={{ position: 'absolute', left: 0, top: 0 }} pointerEvents="none">
+    <MapSvg w={w} h={h}>
       {mv.left > 0 ? <Circle cx={cx} cy={cy} r={px(mv.left)} fill="rgba(87,194,122,0.06)" stroke={fire.green} strokeWidth={2.5 * z} strokeDasharray={`${10 * z} ${7 * z}`} /> : null}
       {!mv.dashed ? <Circle cx={cx} cy={cy} r={px(mv.left + mv.speed)} fill="none" stroke={fire.amber} strokeOpacity={0.4} strokeWidth={1.5 * z} strokeDasharray={`${4 * z} ${8 * z}`} /> : null}
       {live ? (
@@ -759,7 +818,7 @@ function MoveLayer({
           <Circle cx={pts[pts.length - 1][0]} cy={pts[pts.length - 1][1]} r={7 * z} fill={color} />
         </>
       ) : null}
-    </Svg>
+    </MapSvg>
   )
 }
 
@@ -768,13 +827,13 @@ function Measure({ from, to, grid, zoom, w, h }: { from: [number, number]; to: [
   const ft = feetBetween(from, to, grid)
   const z = 1 / Math.max(0.05, zoom)
   return (
-    <Svg width={w} height={h} style={{ position: 'absolute', left: 0, top: 0 }} pointerEvents="none">
+    <MapSvg w={w} h={h}>
       <Line x1={from[0]} y1={from[1]} x2={to[0]} y2={to[1]} stroke={fire.amber} strokeWidth={3 * z} strokeDasharray={`${10 * z} ${6 * z}`} />
       <Rect x={to[0] + 14 * z} y={to[1] - 30 * z} width={54 * z} height={22 * z} rx={8 * z} fill={fire.amber} />
       <SvgText x={to[0] + 41 * z} y={to[1] - 14 * z} fontSize={12 * z} fontFamily="Outfit_700Bold" fontWeight="700" fill={fire.accentInk} textAnchor="middle">
         {ft} ft
       </SvgText>
-    </Svg>
+    </MapSvg>
   )
 }
 

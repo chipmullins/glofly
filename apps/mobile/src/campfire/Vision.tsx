@@ -1,6 +1,7 @@
 import { memo, useMemo } from 'react'
 import { Pressable, View } from 'react-native'
 import Svg, { Circle, Defs, Mask, Path, RadialGradient, Rect, Stop } from 'react-native-svg'
+import { MapSvg } from './MapSvg'
 import { DOOR_REACH_FT, doorDistanceFt, LIGHT_PRESETS, lightsOn, type Character, type Scene, type SceneVisionView, type TableState, type Token, type VisionArea } from '@glofly/shared'
 import { Text } from '@/ui/kit'
 import { Icon } from '@/ui/icons'
@@ -28,7 +29,7 @@ export const DarkLayer = memo(function DarkLayer({ view, w, h }: { view: SceneVi
     }
   }, [view])
   return (
-    <Svg width={w} height={h} style={{ position: 'absolute', left: 0, top: 0 }} pointerEvents="none">
+    <MapSvg w={w} h={h}>
       <Defs>
         {/* White is black on the map, black is clear, gray in between */}
         <Mask id="cf-dark" maskUnits="userSpaceOnUse" x={0} y={0} width={w} height={h}>
@@ -50,7 +51,7 @@ export const DarkLayer = memo(function DarkLayer({ view, w, h }: { view: SceneVi
         <Circle key={i} cx={g.x} cy={g.y} r={g.radius} fill={`url(#cf-glow${i})`} />
       ))}
       <Rect x={0} y={0} width={w} height={h} fill="#050407" mask="url(#cf-dark)" />
-    </Svg>
+    </MapSvg>
   )
 })
 

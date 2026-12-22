@@ -10,7 +10,8 @@ import { Icon } from '@/ui/icons'
 import { inform } from '@/ui/dialogs'
 import { haptic } from '@/constellations/motion'
 import { campfireApi, fileSource } from './api'
-import { rollAtTable } from './actions'
+import { rollAtTable, type Adv } from './actions'
+import { QuickRolls } from './QuickRolls'
 import { storeToken } from './store'
 import { Bar, FireButton } from './ui'
 import { TorchRow } from './Vision'
@@ -34,6 +35,7 @@ export function TableSheet({
   targetId,
   armed,
   onAttack,
+  onArm,
   onCancelAttack,
   collapsed,
   onToggle,
@@ -47,7 +49,8 @@ export function TableSheet({
   targetId: string | null
   /** An attack waiting for its target (tap a creature on the map) */
   armed: ArmedAttack | null
-  onAttack: (a: SheetAttack) => Promise<void>
+  onAttack: (a: SheetAttack, adv: Adv) => Promise<void>
+  onArm: (a: ArmedAttack | null) => void
   onCancelAttack: () => void
   collapsed: boolean
   onToggle: () => void
@@ -57,6 +60,13 @@ export function TableSheet({
   const fire = useFire()
   const still = useStill()
   const [busy, setBusy] = useState<string | null>(null)
+  const [adv, setAdv] = useState<Adv>(null)
+  /** How the attack that's waiting for its target will be rolled */
+  const [armedHow, setArmedHow] = useState<Adv>(null)
+  const settle = () => {
+    setArmedHow(adv)
+    setAdv(null)
+  }
   const combat = table.combat
   const myTurn = !!combat && !!token && combat.current === token.id
   const currentToken = combat?.current ? table.tokens.find((t) => t.id === combat.current) : undefined
@@ -169,7 +179,7 @@ export function TableSheet({
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(239,90,74,0.55)', backgroundColor: 'rgba(239,90,74,0.12)' }}>
           <Icon name="target" size={18} color={fire.red} />
           <Text size={14} weight="bold" numberOfLines={2} style={{ flex: 1, color: fire.ink }} accessibilityLiveRegion="polite">
-            {armed.name}: tap a creature on the map
+            {`${armed.name}${armedHow ? (armedHow === 'adv' ? ' with advantage' : ' with disadvantage') : ''}: tap a creature on the map`}
           </Text>
           <FireButton label="Cancel" height={36} size={13} onPress={onCancelAttack} />
         </View>
@@ -188,7 +198,7 @@ export function TableSheet({
                     accessibilityLabel={`${a.name}, ${signed(toHit)} to hit, ${a.damage} ${a.damageType}${ammo ? `, ${ammo.qty} ${ammo.name.toLowerCase()} left` : ''}${target ? `. Attack ${tokenName(target)}` : token ? '. Then tap who to attack' : '. Roll it'}`}
                     accessibilityState={{ selected: armed?.name === a.name.replace(/ \(two hands\)$/, '') }}
                     disabled={busy !== null}
-                    onPress={() => void run(a.id, () => onAttack(a))}
+                    onPress={() => void run(a.id, () => onAttack(a, adv).finally(settle))}
                     style={({ pressed }) => ({
                       minHeight: 44,
                       flexDirection: 'row',
@@ -246,6 +256,9 @@ export function TableSheet({
           ) : null}
           {character && attacks.length ? null : !character && !gm ? (
             <FireButton label="Make your character" icon="plus" onPress={() => router.push({ pathname: '/campfire/character/[id]', params: { id: 'new', campaign: campaignId } })} />
+          ) : null}
+          {character && table.scene && !paused ? (
+            <QuickRolls campaignId={campaignId} character={character} at={{ attacker: token, target: target ?? null, grid: table.scene.grid }} adv={adv} onAdv={setAdv} onRolled={settle} onArm={onArm} />
           ) : null}
           <TorchRow campaignId={campaignId} table={table} character={character} token={token} />
           <View style={{ flexDirection: 'row', gap: 6 }}>

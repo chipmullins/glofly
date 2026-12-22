@@ -11,6 +11,8 @@ import type {
   CharacterView,
   CombatView,
   Handout,
+  Macro,
+  MapTiles,
   RollVisibility,
   Roll,
   Sheet5e,
@@ -66,6 +68,11 @@ export const campfireApi = {
   srdSpells: (q: string) => request<{ spells: SrdSpellSummary[] }>('GET', `/campfire/srd/spells?q=${enc(q)}`),
   srdSpell: (slug: string) => request<SrdSpell>('GET', `/campfire/srd/spells/${enc(slug)}`),
   handout: (id: string, handoutId: string) => request<Handout>('GET', `/campfire/campaigns/${enc(id)}/handouts/${enc(handoutId)}`),
+  macros: (id: string) => request<{ macros: Macro[] }>('GET', `/campfire/campaigns/${enc(id)}/macros`),
+  runMacro: (macroId: string, body: { attackerTokenId: string | null; targetTokenId: string | null; advantage: 'adv' | 'dis' | null }) =>
+    request<{ message: string | null; problem: string | null }>('POST', `/campfire/macros/${enc(macroId)}/run`, body),
+  /** How a big map is cut for phones (null: use the picture itself) */
+  mapTiles: (fileId: string) => request<{ tiles: MapTiles | null }>('GET', `/campfire/files/${enc(fileId)}/tiles`),
   uploadFile: (id: string, kind: CampfireFileKind, file: Upload, onProgress?: (f: number) => void) =>
     upload<CampfireFile>('POST', `/campfire/campaigns/${enc(id)}/files?kind=${kind}`, file, onProgress),
 }
@@ -73,5 +80,6 @@ export const campfireApi = {
 /** A Campfire file (map, portrait, token picture, handout picture, music) with the session's headers. */
 export const fileUrl = (fileId: string) => url(`/campfire/files/${enc(fileId)}`)
 export const fileSource = (fileId: string) => ({ uri: fileUrl(fileId), headers: authHeaders(), cacheKey: `cf-${fileId}` })
+export const tileSource = (fileId: string, name: string) => ({ uri: url(`/campfire/files/${enc(fileId)}/tiles/${name}`), headers: authHeaders(), cacheKey: `cf-${fileId}-${name}` })
 
 export type { ApiResult }
