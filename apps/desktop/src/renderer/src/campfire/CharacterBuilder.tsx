@@ -7,12 +7,13 @@ import {
   type SheetSpell,
   type SkillId,
   type SrdSpellSummary
-} from '@glofly/shared/campfire/types'
+  , type Sheet5e } from "@glofly/shared/campfire/types"
 import { abilityMod, SKILLS } from '@glofly/shared/campfire/rules5e'
 import {
   POINT_BUY_BUDGET,
   POINT_BUY_COST,
   RULES_LABEL,
+  carryingCapacity,
   STANDARD_ARRAY,
   pointBuySpent,
   roll4d6,
@@ -33,7 +34,8 @@ import {
 import { withHomebrew, type Homebrew } from '@glofly/shared/campfire/hub'
 import {
   emptyGear,
-  gearFor,
+  forgetBackgroundGear,
+  gearWithBackground,
   pickChoices,
   pickKeys,
   coinText,
@@ -300,7 +302,10 @@ function Build({
       on = false
     }
   }, [rules])
-  const classGear = pick.cls && items?.length !== 0 ? gearFor(rules, pick.cls.id) : null
+  const withBg =
+    pick.cls && items?.length !== 0 ? gearWithBackground(rules, pick.cls.id, d.backgroundId) : null
+  const classGear = withBg?.gear ?? null
+  const bgGold = withBg?.ownGold ? 0 : (pick.bg?.gold ?? 0)
   const gearOut = classGear && items ? resolveGear(classGear, d.gear, items) : null
   const choices: BuildChoices = {
     rules,
@@ -319,6 +324,7 @@ function Build({
     spells: d.spells,
     equipment: classGear ? (gearOut?.equipment ?? []) : d.equipment,
     gold: gearOut?.gold ?? 0,
+    backgroundGold: bgGold,
     alignment: d.alignment
   }
   const scores = finalScores(data, choices)
@@ -453,7 +459,9 @@ function Build({
               <StartingGear
                 gear={classGear}
                 className={pick.cls?.name ?? ''}
-                bgGold={pick.bg?.gold ?? 0}
+                background={pick.bg?.name ?? ''}
+                bgGold={bgGold}
+                sheet={sheet}
                 items={items}
                 sel={d.gear}
                 out={gearOut!}
@@ -794,6 +802,9 @@ function BackgroundStep({ data, d, set }: StepProps): React.JSX.Element {
             onClick={() =>
               set({
                 backgroundId: b.id,
+                ...(b.id === d.backgroundId
+                  ? {}
+                  : { gear: forgetBackgroundGear(data.rules, d.classId, d.gear) }),
                 bonus: b.abilities?.length === 3 ? { [b.abilities[0]]: 2, [b.abilities[1]]: 1 } : {}
               })
             }
@@ -1365,7 +1376,8 @@ const PICK_LABEL: Record<GearPick['from'], string> = {
   'martial-melee': 'a martial melee weapon',
   'holy-symbol': 'a holy symbol',
   'arcane-focus': 'an arcane focus',
-  'druidic-focus': 'a druidic focus'
+  'druidic-focus': 'a druidic focus',
+  'gaming-set': 'a gaming set'
 }
 
 /** The "Choose a martial weapon" dropdowns of an option (or the class's own picks). */
@@ -1412,7 +1424,9 @@ function GearPicks({
 function StartingGear({
   gear,
   className,
+  background,
   bgGold,
+  sheet,
   items,
   sel,
   out,
@@ -1420,7 +1434,9 @@ function StartingGear({
 }: {
   gear: ClassGear
   className: string
+  background: string
   bgGold: number
+  sheet: Sheet5e | null
   items: RulesItem[]
   sel: GearSelection
   out: ResolvedGear
@@ -1448,7 +1464,9 @@ function StartingGear({
       <h2>Starting equipment</h2>
       <p className="cfa-lead">
         What a new {className.toLowerCase() || 'adventurer'} starts with.
-        {gear.choices.length > 1
+        {gear.choices.some((c) => c.from)
+          ? ' Your class and your background each give you a package, or gold to buy your own.'
+          : gear.choices.length > 1
           ? ' Choose one option on each line.'
           : ' Take the gear, or the gold to buy your own.'}{' '}
         Armor sets your armor class; weapons show up in Actions with their numbers worked out.
@@ -1466,6 +1484,25 @@ function StartingGear({
         ) : (
           <span className="cf-sub">Nothing yet. Choose below.</span>
         )}
+        {sheet && (
+          <dl className="cfa-gear-start">
+            <div>
+              <dt>Armor class</dt>
+              <dd>{sheet.ac}</dd>
+            </div>
+            <div>
+              <dt>Attacks</dt>
+              <dd>{sheet.attacks.map((a) => a.name).join(', ') || 'None yet'}</dd>
+            </div>
+            <div>
+              <dt>Weight</dt>
+              <dd>
+                {Math.round(sheet.inventory.reduce((n, i) => n + (i.weight ?? 0) * i.qty, 0))} of{' '}
+                {carryingCapacity(sheet.abilities.str, sheet.size)} lb
+              </dd>
+            </div>
+          </dl>
+        )}
         <span className="cf-sub">
           Gold: {coinText(out.gold + bgGold)}
           {bgGold ? ` (${bgGold} from your background)` : ''}
@@ -1474,10 +1511,16 @@ function StartingGear({
       </div>
       {gear.choices.map((c, ci) => (
         <div key={ci} className="cfa-gear-line">
-          {gear.choices.length > 1 && (
-            <h3>
-              Choose one ({ci + 1} of {gear.choices.length})
+          {c.from ? (
+            <h3 className="cfa-gear-from">
+              {c.from === 'class' ? `From your class: ${className}` : `From your background: ${background}`}
             </h3>
+          ) : (
+            gear.choices.length > 1 && (
+              <h3>
+                Choose one ({ci + 1} of {gear.choices.length})
+              </h3>
+            )
           )}
           <div className="cfa-grid">
             {c.options.map((o, oi) => {
@@ -1513,7 +1556,7 @@ function StartingGear({
       ))}
       {always && (
         <div className="cfa-box">
-          <b>Every {className.toLowerCase()} also gets</b>
+          <b>You also get</b>
           {gear.always.length > 0 && (
             <span className="cf-sub">{gear.always.map((x) => name(x.id, x.qty)).join(', ')}</span>
           )}

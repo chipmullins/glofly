@@ -45,6 +45,8 @@ export type BuildChoices = {
   equipment: (RulesItem & { qty?: number })[]
   /** Gold from the class's starting equipment (on top of the background's) */
   gold?: number
+  /** The background's own gold (unset: what the rules say; 0 when it's part of `gold`) */
+  backgroundGold?: number
   alignment?: string
 }
 
@@ -237,7 +239,7 @@ export function buildSheet(data: BuilderRules, c: BuildChoices, feats: BuilderFe
   if (armor) sheet.acNote = armor.name
   // Class gold can carry silver and copper left from the starting-gear shop.
   const left = Math.max(0, Math.round((c.gold ?? 0) * 100))
-  sheet.coins = { cp: left % 10, sp: Math.floor((left % 100) / 10), ep: 0, gp: (bg?.gold ?? 0) + Math.floor(left / 100), pp: 0 }
+  sheet.coins = { cp: left % 10, sp: Math.floor((left % 100) / 10), ep: 0, gp: (c.backgroundGold ?? bg?.gold ?? 0) + Math.floor(left / 100), pp: 0 }
   sheet.build = {
     species: c.speciesId,
     ...(c.subId ? { sub: c.subId } : {}),

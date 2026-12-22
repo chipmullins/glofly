@@ -2,6 +2,10 @@ import { Router } from "express";
 import { z } from "zod";
 import { and, eq, sql } from "drizzle-orm";
 import {
+  CAMPFIRE_LIMITS,
+  fogPointCount,
+  normalizeFog,
+  normalizeLighting,
   tokenCenter,
   abilityMod,
   DOOR_REACH_FT,
@@ -24,13 +28,13 @@ import {
   type Sheet5e,
 } from "@glofly/shared";
 import { db } from "../db";
-import { campfireCharacters, campfireRequests, campfireScenes, campfireTokens } from "../db/schema";
+import { campfireCharacters, campfireMembers, campfireRequests, campfireScenes, campfireTokens } from "../db/schema";
 import { bad, firstIssue, idParam, limiter, notFound, recordRoll, rollSlot, serverRng, tableOr, TOO_MANY_ROLLS } from "./http";
 import { broadcast, charactersInfo, emitFog, emitRequests, emitToken, refreshSight, requestsOf, tokensOf } from "./state";
 import { sceneTable, tokenTable } from "./routes";
 import { controls, sceneOut, tokenOut, tokenVisible, type SceneRow, type TokenRow, type Viewer } from "./view";
 import { settingsOf, tableFor, type Table } from "./perms";
-import { forgetExplored, reachesDoor, visionOf } from "./vision";
+import { forgetExplored, reachesDoor, revealRoom, visionOf } from "./vision";
 
 // Campfire 1.1: doors, lights and "See as a player". What anyone sees is worked out in vision.ts.
 //
@@ -40,6 +44,7 @@ import { forgetExplored, reachesDoor, visionOf } from "./vision";
 //   POST   /campfire/scenes/:id/lights/:lightId         { on }             (GM)
 //   POST   /campfire/tokens/:id/light                   { preset | null }  a carried light, from what's on the sheet
 //   GET    /campfire/scenes/:id/view-as/:userId         what a player sees (GM; explores nothing for them)
+//   POST   /campfire/scenes/:id/reveal-room { x, y }     the room around a spot, for every player (GM)
 //   POST   /campfire/scenes/:id/forget                  everyone's explored areas start afresh (GM)
 
 export const lightRouter = Router();
@@ -285,5 +290,34 @@ lightRouter.post("/scenes/:id/forget", actLimiter, async (req, res) => {
   await emitFog(found.t.campaign, found.scene);
   await broadcast(found.t.campaign, "campfire:notice", (v) => (v.gm ? { text: "Explored areas forgotten" } : null));
   await refreshSight(found.t.campaign);
+  res.json({ ok: true });
+});
+
+const roomLimiter = limiter("campfire:room", 20, 60 * 1000, "That's a lot of rooms at once. Wait a moment.");
+lightRouter.post("/scenes/:id/reveal-room", roomLimiter, async (req, res) => {
+  const found = await sceneTable(res, req.params.id, { gm: true });
+  if (!found) return;
+  const { t, scene } = found;
+  const spot = z.number().finite().min(-100_000).max(100_000);
+  const parsed = z.object({ x: spot, y: spot }).strict().safeParse(req.body);
+  if (!parsed.success) return bad(res, "Click inside the room.");
+  const lighting = normalizeLighting(scene.lighting);
+  const fog = normalizeFog(scene.fog);
+  if (lighting && !lighting.remember && !fog.enabled) return bad(res, "Turn on “Remember explored areas” first, so players keep the room on their map.", 409);
+  if (!lighting && !fog.enabled) return bad(res, "Players already see this whole map.", 409);
+  const members = await db.select({ userId: campfireMembers.userId }).from(campfireMembers).where(eq(campfireMembers.campaignId, t.campaign.id));
+  const players: string[] = [];
+  for (const m of members) if ((await tableFor(t.campaign, m.userId))?.role === "player") players.push(m.userId);
+  const room = await revealRoom(t.campaign, scene, [parsed.data.x, parsed.data.y], players);
+  if (!room) return bad(res, "That isn't closed in by walls, so it isn't a room. Reveal area can uncover any part of the map.", 409);
+  let row: SceneRow = scene;
+  if (fog.enabled) {
+    if (fog.revealed.length + room.rects.length > CAMPFIRE_LIMITS.fogShapes || fogPointCount(fog) + room.rects.length * 2 > CAMPFIRE_LIMITS.fogPoints) return bad(res, "This scene's fog has too many pieces. Reset the fog and reveal it again.", 409);
+    const id = Date.now().toString(36);
+    fog.revealed.push(...room.rects.map((points, i) => ({ id: `r${id}${i}`, kind: "rect" as const, points })));
+    [row] = await db.update(campfireScenes).set({ fog, updatedAt: new Date() }).where(eq(campfireScenes.id, scene.id)).returning();
+  }
+  await emitFog(t.campaign, row);
+  await refreshSight(t.campaign);
   res.json({ ok: true });
 });

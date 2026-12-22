@@ -1507,3 +1507,44 @@ test('listen together: song links, what apps accept, and the chat line for older
   assert.match(s.legacyEventBody({ type: 'listen', title: 'T' }), /listening to “T”/)
   assert.deepEqual(s.upgradeEvents({ event: null, body: 'x', eventLine5: { type: 'listen', title: 'T' } }), { event: { type: 'listen', title: 'T' }, body: '' })
 })
+
+test('starting gear: the background gives its own package, and its gold is never given twice', () => {
+  const item = (id, extra = {}) => ({ id, name: id, kind: 'gear', cost: 1, weight: 1, ...extra })
+  const got = s.gearWithBackground('2024', 'fighter', 'soldier')
+  assert.equal(got.ownGold, true)
+  assert.deepEqual(got.gear.choices.map((c) => c.from), ['class', 'background'])
+  const items = [...s.gearItemIds(got.gear), 'dragonchess', 'playing-cards'].map((id) => item(id))
+  const sel = { options: [0, 0], picks: {}, bought: [] }
+  assert.match(s.resolveGear(got.gear, sel, items).open, /Choose/)
+  sel.picks['c1.0.0'] = 'dragonchess'
+  const out = s.resolveGear(got.gear, sel, items)
+  assert.equal(out.open, null)
+  assert.ok(out.equipment.some((x) => x.id === 'spear') && out.equipment.some((x) => x.id === 'dragonchess'))
+  assert.equal(out.gold, got.gear.choices[0].options[0].gold + 14)
+  // Both in gold: one purse for the shop.
+  const goldOnly = got.gear.choices[0].options.length - 1
+  assert.equal(s.resolveGear(got.gear, { options: [goldOnly, 1], picks: {}, bought: [] }, items).budget, got.gear.choices[0].options[goldOnly].gold + 50)
+  assert.deepEqual(s.forgetBackgroundGear('2024', 'fighter', { options: [0, 1], picks: { 'c1.0.0': 'x', 'c0.0.0': 'y' }, bought: ['z'] }), { options: [0], picks: { 'c0.0.0': 'y' }, bought: [] })
+  assert.equal(s.gearWithBackground('2024', 'fighter', 'homebrew-thing').ownGold, false)
+  assert.equal(s.gearWithBackground('2014', 'cleric', 'acolyte').gear.alwaysPicks.length, 2)
+  assert.equal(s.gearWithBackground('2014', 'nobody', 'acolyte'), null)
+})
+
+test('opportunity attacks: leaving reach, not moving within it, passing by, or changing height', () => {
+  const g = { ...s.DEFAULT_GRID, size: 70, feet: 5 }
+  const box = (x, y, w = 1) => ({ x: x * 70, y: y * 70, w, h: w })
+  assert.equal(s.boxFeet(box(0, 0), box(1, 1), g), 5)
+  assert.equal(s.boxFeet(box(0, 0), box(2, 0), g), 10)
+  assert.equal(s.boxFeet(box(0, 0, 2), box(2, 0), g), 5, 'a large creature reaches from its edge')
+  assert.equal(s.boxFeet(box(0, 0), { ...box(1, 0), elevation: 30 }, g), 30)
+  const way = (...p) => p.map(([x, y]) => [x * 70, y * 70])
+  const goblin = box(5, 5)
+  assert.ok(s.leavesReach(box(5, 4), way([5, 4], [5, 2]), goblin, 5, g))
+  assert.equal(s.leavesReach(box(5, 4), way([5, 4], [6, 4]), goblin, 5, g), null, 'around it, still in reach')
+  assert.equal(s.leavesReach(box(5, 1), way([5, 1], [5, 4]), goblin, 5, g), null, 'walking up to it')
+  assert.ok(s.leavesReach(box(1, 4), way([1, 4], [9, 4]), goblin, 5, g), 'past it')
+  assert.equal(s.leavesReach(box(5, 4), way([5, 4], [5, 3]), goblin, 10, g), null, 'longer reach')
+  assert.equal(s.canReact({}, ['prone']), true)
+  assert.equal(s.canReact({}, ['stunned']), false)
+  assert.equal(s.canReact({ reacted: true }, []), false)
+})

@@ -313,3 +313,23 @@ test("a copy of a campaign, whole or without the party", { skip }, async () => {
   assert.deepEqual(f.characters.filter((c: any) => c.kind === "pc" || c.ownerId), []);
   assert.ok(f.tokens.some((k: any) => k.name === "Ogre") && !f.tokens.some((k: any) => k.name === "Lyra" || k.name === "Pip"));
 });
+
+test("reveal a room: every player keeps it, nobody gets what's past its doors", { skip }, async () => {
+  const room = [[210, 210], [630, 210], [630, 630], [210, 630]];
+  const wall = (id: string, a: number[], b: number[], door?: object) => ({ id, points: [a, b], thickness: 8, kind: "wall", ...(door ? { door } : {}) });
+  const built = { floors: [], objects: [], notes: [], lights: [], walls: [wall("a", room[0], room[1]), wall("b", room[1], room[2]), wall("c", room[2], room[3], { state: "open" }), wall("d", room[3], room[0])] };
+  const s = (await call(`/campaigns/${cid}/scenes`, gm, "POST", { name: "Room", widthPx: 1400, heightPx: 1400, built, lighting: { mode: "dark", los: true, remember: true } })).json.id;
+  const reveal = (who: Who, x: number, y: number) => call(`/scenes/${s}/reveal-room`, who, "POST", { x, y });
+  assert.equal((await reveal(p1, 400, 400)).status, 403);
+  assert.equal((await reveal(gm, 1000, 1000)).status, 409, "outdoors isn't a room");
+  assert.equal((await reveal(gm, 400, 400)).status, 200);
+  await call(`/campaigns/${cid}/scenes/${s}/activate`, gm, "POST");
+  for (const p of [p1, p2]) {
+    const v = (await call(`/campaigns/${cid}`, p)).json;
+    const squares = v.vision.explored.runs ?? v.vision.explored;
+    assert.ok(JSON.stringify(squares).length > 10, "they have it");
+    assert.equal(v.scene.built.walls.length, 4);
+  }
+  await call(`/scenes/${s}`, gm, "PATCH", { lighting: { mode: "dark", los: true, remember: false } });
+  assert.equal((await reveal(gm, 400, 400)).status, 409);
+});

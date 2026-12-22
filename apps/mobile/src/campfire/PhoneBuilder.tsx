@@ -12,6 +12,7 @@ import {
   asiLevels,
   backgroundBonusOk,
   blankSheet,
+  carryingCapacity,
   buildSheet,
   finalScores,
   normalizeSheet,
@@ -27,12 +28,14 @@ import {
   type BuilderRules,
   type RulesItem,
   type RulesSet,
+  type Sheet5e,
   type SheetSpell,
   type SkillId,
   type SrdSpellSummary,
   type TableState,
   emptyGear,
-  gearFor,
+  forgetBackgroundGear,
+  gearWithBackground,
   pickChoices,
   pickKeys,
   coinText,
@@ -389,7 +392,9 @@ function Builder({ campaignId, rules, startLevel, onBack }: { campaignId: string
     return feat ? { kind: 'feat', featId: feat } : { kind: 'asi', plus: d.asi[i] ?? {} }
   })
   // Each class starts with its own gear (SRD), not the whole armory.
-  const classGear = pick.cls && items?.length !== 0 ? gearFor(rules, pick.cls.id) : null
+  const withBg = pick.cls && items?.length !== 0 ? gearWithBackground(rules, pick.cls.id, d.backgroundId) : null
+  const classGear = withBg?.gear ?? null
+  const bgGold = withBg?.ownGold ? 0 : (pick.bg?.gold ?? 0)
   const gearOut = classGear && items ? resolveGear(classGear, d.gear, items) : null
   const choices: BuildChoices = {
     rules,
@@ -408,6 +413,7 @@ function Builder({ campaignId, rules, startLevel, onBack }: { campaignId: string
     spells: d.spells,
     equipment: classGear ? (gearOut?.equipment ?? []) : d.equipment,
     gold: gearOut?.gold ?? 0,
+    backgroundGold: bgGold,
   }
   const scores = finalScores(data, choices)
   const sum = (p: Partial<Record<Ability, number>>) => Object.values(p).reduce((n: number, v) => n + (v ?? 0), 0)
@@ -597,7 +603,7 @@ function Builder({ campaignId, rules, startLevel, onBack }: { campaignId: string
               text={b.feat ? `Feat: ${b.feat.name}` : b.feature?.name}
               tag={b.homebrew ? 'Your game master’s' : undefined}
               on={d.backgroundId === b.id}
-              onPress={() => set({ backgroundId: b.id, bonus: {} })}
+              onPress={() => set({ backgroundId: b.id, bonus: {}, ...(b.id === d.backgroundId ? {} : { gear: forgetBackgroundGear(rules, d.classId, d.gear) }) })}
             >
               {b.abilities?.length ? (
                 <>
@@ -789,7 +795,7 @@ function Builder({ campaignId, rules, startLevel, onBack }: { campaignId: string
         )
       ) : step === 5 ? (
         classGear && items && gearOut ? (
-          <StartingGear gear={classGear} className={pick.cls?.name ?? ''} bgGold={pick.bg?.gold ?? 0} items={items} sel={d.gear} out={gearOut} onChange={(gear) => set({ gear })} />
+          <StartingGear gear={classGear} className={pick.cls?.name ?? ''} background={pick.bg?.name ?? ''} bgGold={bgGold} sheet={pick.cls ? buildSheet(data, choices) : null} items={items} sel={d.gear} out={gearOut} onChange={(gear) => set({ gear })} />
         ) : (
           <Equipment rules={rules} chosen={d.equipment} onChange={(equipment) => set({ equipment })} />
         )
@@ -840,6 +846,7 @@ const PICK_LABEL: Record<GearPick['from'], string> = {
   'holy-symbol': 'a holy symbol',
   'arcane-focus': 'an arcane focus',
   'druidic-focus': 'a druidic focus',
+  'gaming-set': 'a gaming set',
 }
 const costText = (gp: number) => (gp >= 1 ? `${Math.round(gp * 100) / 100} gp` : gp >= 0.1 ? `${Math.round(gp * 10)} sp` : `${Math.round(gp * 100)} cp`)
 
@@ -866,7 +873,9 @@ function GearPicks({ prefix, picks, items, sel, onChange }: { prefix: string; pi
 function StartingGear({
   gear,
   className,
+  background,
   bgGold,
+  sheet,
   items,
   sel,
   out,
@@ -874,7 +883,9 @@ function StartingGear({
 }: {
   gear: ClassGear
   className: string
+  background: string
   bgGold: number
+  sheet: Sheet5e | null
   items: RulesItem[]
   sel: GearSelection
   out: ResolvedGear
@@ -907,7 +918,7 @@ function StartingGear({
   return (
     <>
       <Text size={14} style={{ color: fire.muted }}>
-        What a new {className.toLowerCase() || 'adventurer'} starts with. {gear.choices.length > 1 ? 'Choose one option on each line.' : 'Take the gear, or the gold to buy your own.'}
+        What a new {className.toLowerCase() || 'adventurer'} starts with. {gear.choices.some((c) => c.from) ? 'Your class and your background each give you a package, or gold to buy your own.' : gear.choices.length > 1 ? 'Choose one option on each line.' : 'Take the gear, or the gold to buy your own.'}
       </Text>
       <View
         style={{
@@ -924,6 +935,11 @@ function StartingGear({
         <Text size={13} style={{ color: out.equipment.length ? fire.green : fire.muted }}>
           {out.equipment.length ? out.equipment.map((it) => `✓ ${name(it.id, it.qty)}`).join('   ') : 'Nothing yet. Choose below.'}
         </Text>
+        {sheet ? (
+          <Text size={13} style={{ color: fire.ink }}>
+            Armor class {sheet.ac} · {sheet.attacks.map((a) => a.name).join(', ') || 'no weapons yet'} · {Math.round(sheet.inventory.reduce((n, i) => n + (i.weight ?? 0) * i.qty, 0))} of {carryingCapacity(sheet.abilities.str, sheet.size)} lb
+          </Text>
+        ) : null}
         <Text size={12} style={{ color: fire.muted }}>
           Gold: {coinText(out.gold + bgGold)}
           {bgGold ? ` (${bgGold} from your background)` : ''}
@@ -934,7 +950,7 @@ function StartingGear({
         <View key={ci} style={{ gap: 8 }}>
           {gear.choices.length > 1 ? (
             <Text size={13} weight="bold" style={{ color: fire.muted }}>
-              Choose one ({ci + 1} of {gear.choices.length})
+              {c.from === 'class' ? `From your class: ${className}` : c.from ? `From your background: ${background}` : `Choose one (${ci + 1} of ${gear.choices.length})`}
             </Text>
           ) : null}
           {c.options.map((o, oi) => (
@@ -961,7 +977,7 @@ function StartingGear({
           }}
         >
           <Text weight="bold" style={{ color: fire.ink }}>
-            Every {className.toLowerCase()} also gets
+            You also get
           </Text>
           {gear.always.length ? (
             <Text size={13} style={{ color: fire.muted }}>

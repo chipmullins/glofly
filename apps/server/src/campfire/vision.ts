@@ -720,3 +720,68 @@ export function clearBetween(scene: SceneRow, a: Point, b: Point): boolean {
 export function openBetween(scene: SceneRow, a: Point, b: Point): boolean {
   return !crossesWall(worldOf(scene, true).move, a, b);
 }
+
+/**
+ * "Reveal a room": the squares around a spot that walls and doors (open ones too) close in, marked
+ * as explored for these players. Null: it runs to the edge of the map, so it isn't a room.
+ * `rects` cover the same squares, for a scene that also has painted fog.
+ */
+export async function revealRoom(campaign: CampaignRow, scene: SceneRow, at: Point, userIds: string[]): Promise<{ rects: [Point, Point][] } | null> {
+  const lighting = normalizeLighting(scene.lighting);
+  const world = worldOf(scene, true);
+  const g = exploredGrid(scene.widthPx, scene.heightPx, world.grid);
+  const gridKey = `${g.cell}:${g.cols}:${g.rows}:${g.offsetX}:${g.offsetY}`;
+  const start = [Math.floor((at[0] - g.offsetX) / g.cell), Math.floor((at[1] - g.offsetY) / g.cell)];
+  if (start[0] < 0 || start[1] < 0 || start[0] >= g.cols || start[1] >= g.rows) return null;
+  const inside = timed(ownerOf(campaign), () => {
+    const shut = world.built.walls.map((w) => (w.door ? { ...w, door: { ...w.door, state: "closed" as const } } : w));
+    const walls = moveIndex(wallSegments({ ...world.built, walls: shut }).move, scene.widthPx, scene.heightPx);
+    const mid = (c: number, r: number): Point => [g.offsetX + (c + 0.5) * g.cell, g.offsetY + (r + 0.5) * g.cell];
+    const found = new Uint8Array(g.cols * g.rows);
+    const todo: [number, number][] = [[start[0], start[1]]];
+    found[start[1] * g.cols + start[0]] = 1;
+    while (todo.length) {
+      const [c, r] = todo.pop()!;
+      for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const [nc, nr] = [c + dc, r + dr];
+        // (The first square is judged from the spot itself, which may be off its middle.)
+        if (nc < 0 || nr < 0 || nc >= g.cols || nr >= g.rows) return null;
+        if (found[nr * g.cols + nc] || crossesWall(walls, mid(c, r), mid(nc, nr))) continue;
+        found[nr * g.cols + nc] = 1;
+        todo.push([nc, nr]);
+      }
+    }
+    return found;
+  });
+  if (!inside) return null;
+  // Rows of squares, joined downwards while they line up.
+  const rects: { c0: number; c1: number; r0: number; r1: number }[] = [];
+  for (let r = 0; r < g.rows; r++)
+    for (let c = 0; c < g.cols; c++) {
+      if (!inside[r * g.cols + c]) continue;
+      const c0 = c;
+      while (c + 1 < g.cols && inside[r * g.cols + c + 1]) c++;
+      const above = rects.find((x) => x.c0 === c0 && x.c1 === c && x.r1 === r - 1);
+      if (above) above.r1 = r;
+      else rects.push({ c0, c1: c, r0: r, r1: r });
+    }
+  if (lighting?.remember) {
+    const since = forgotten.get(scene.id) ?? 0;
+    const missing = userIds.filter((u) => !memories.has(memoryKey(scene.id, u)));
+    const rows = missing.length ? await db.select().from(campfireExplored).where(and(eq(campfireExplored.sceneId, scene.id), inArray(campfireExplored.userId, missing))) : [];
+    for (const userId of userIds) {
+      const key = memoryKey(scene.id, userId);
+      const row = rows.find((x) => x.userId === userId);
+      const had = memories.get(key) ?? (row ? { grid: row.grid, bits: new Uint8Array(row.bits), doors: { ...row.doors } } : null);
+      const memory = had && had.grid === gridKey && had.bits.length === exploredBytes(g) ? had : { grid: gridKey, bits: new Uint8Array(exploredBytes(g)), doors: {} };
+      for (let i = 0; i < inside.length; i++) if (inside[i]) memory.bits[i >> 3] |= 1 << (i & 7);
+      // The room's doors, the way they are now (a secret one still looks like a wall).
+      for (const { wall, state, spots } of world.doors.values()) if (spots.some(([x, y]) => inside[Math.floor((y - g.offsetY) / g.cell) * g.cols + Math.floor((x - g.offsetX) / g.cell)])) memory.doors[wall.id] = state;
+      if ((forgotten.get(scene.id) ?? 0) !== since) return null;
+      memories.set(key, memory);
+      await saveMemory(scene.id, userId, memory);
+    }
+  }
+  const corner = (c: number, r: number): Point => [Math.round(g.offsetX + c * g.cell), Math.round(g.offsetY + r * g.cell)];
+  return { rects: rects.map((x) => [corner(x.c0, x.r0), corner(x.c1 + 1, x.r1 + 1)]) };
+}

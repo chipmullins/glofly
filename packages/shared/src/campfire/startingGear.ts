@@ -9,7 +9,7 @@ import type { RulesItem, RulesSet } from './rulesData'
 export type GearGrant = { id: string; qty?: number }
 /** "Any simple weapon", "a holy symbol"…: the player picks the item. */
 export type GearPick = {
-  from: 'simple' | 'martial' | 'simple-melee' | 'martial-melee' | 'holy-symbol' | 'arcane-focus' | 'druidic-focus'
+  from: 'simple' | 'martial' | 'simple-melee' | 'martial-melee' | 'holy-symbol' | 'arcane-focus' | 'druidic-focus' | 'gaming-set'
   count?: number
 }
 export type GearOption = {
@@ -20,7 +20,11 @@ export type GearOption = {
   /** 2024's "or the gold": buy your own gear with it */
   shop?: boolean
 }
-export type GearChoice = { options: GearOption[] }
+export type GearChoice = {
+  options: GearOption[]
+  /** Where this package comes from (2024: the class and the background each give one) */
+  from?: 'class' | 'background'
+}
 export type ClassGear = { choices: GearChoice[]; always: GearGrant[]; alwaysPicks?: GearPick[] }
 
 const g = (id: string, qty?: number): GearGrant => (qty && qty > 1 ? { id, qty } : { id })
@@ -179,11 +183,54 @@ const SRD_2024: Record<string, ClassGear> = {
 export const STARTING_GEAR: Record<RulesSet, Record<string, ClassGear>> = { '2014': SRD_2014, '2024': SRD_2024 }
 export const gearFor = (rules: RulesSet, classId: string): ClassGear | null => STARTING_GEAR[rules]?.[classId] ?? null
 
+const HOLY: GearPick[] = [{ from: 'holy-symbol' }]
+const SET: GearPick[] = [{ from: 'gaming-set' }]
+const orGold = (options: GearOption): ClassGear => ({ choices: [{ options: [options, gold(50)] }], always: [] })
+/** What each background starts with (2024: package A, or 50 GP). */
+const BACKGROUND_GEAR: Record<RulesSet, Record<string, ClassGear>> = {
+  '2014': {
+    acolyte: { choices: [], always: [g('book'), g('block-of-incense', 5), g('vestments'), g('clothes-common'), g('pouch')], alwaysPicks: HOLY }
+  },
+  '2024': {
+    acolyte: orGold(opt('Package A', [g('calligraphers-supplies'), g('book'), g('parchment', 10), g('robe')], { picks: HOLY, gold: 8 })),
+    criminal: orGold(opt('Package A', [g('dagger', 2), g('thieves-tools'), g('crowbar'), g('pouch', 2), g('clothes-travelers')], { gold: 16 })),
+    sage: orGold(opt('Package A', [g('quarterstaff'), g('calligraphers-supplies'), g('book'), g('parchment', 8), g('robe')], { gold: 8 })),
+    soldier: orGold(opt('Package A', [g('spear'), g('shortbow'), g('arrows', 20), g('quiver'), g('healers-kit'), g('clothes-travelers')], { picks: SET, gold: 14 }))
+  }
+}
+
+/**
+ * The class's gear with the background's added. `ownGold`: the background's gold is in the packages
+ * (2024), so it isn't given on top as well.
+ */
+export function gearWithBackground(rules: RulesSet, classId: string, backgroundId: string): { gear: ClassGear; ownGold: boolean } | null {
+  const cls = gearFor(rules, classId)
+  if (!cls) return null
+  const bg = BACKGROUND_GEAR[rules]?.[backgroundId]
+  if (!bg) return { gear: cls, ownGold: false }
+  return {
+    gear: {
+      choices: bg.choices.length ? [...cls.choices.map((c) => ({ ...c, from: 'class' as const })), ...bg.choices.map((c) => ({ ...c, from: 'background' as const }))] : cls.choices,
+      always: [...cls.always, ...bg.always],
+      alwaysPicks: [...(cls.alwaysPicks ?? []), ...(bg.alwaysPicks ?? [])]
+    },
+    ownGold: bg.choices.length > 0
+  }
+}
+/** Another background: what was chosen from the class stays, the background's own line starts over. */
+export function forgetBackgroundGear(rules: RulesSet, classId: string, sel: GearSelection): GearSelection {
+  const line = gearFor(rules, classId)?.choices.length ?? 0
+  const own = gearFor(rules, classId)?.alwaysPicks?.length ?? 0
+  const picks = Object.fromEntries(Object.entries(sel.picks).filter(([k]) => !k.startsWith(`c${line}.`) && !(k.startsWith('a.') && Number(k.split('.')[1]) >= own)))
+  return { options: sel.options.slice(0, line), picks, bought: [] }
+}
+
 /** What a pick may be: weapons by category, or the focus / holy symbol items. */
 export function pickChoices(pick: GearPick, items: readonly RulesItem[]): RulesItem[] {
   const ids: Record<string, string[]> = {
     'holy-symbol': ['amulet', 'emblem', 'reliquary'],
     'arcane-focus': ['crystal', 'orb', 'rod', 'staff', 'wand'],
+    'gaming-set': ['dice', 'dice-set', 'dragonchess', 'playing-cards', 'playing-card-set', 'three-dragon-ante'],
     'druidic-focus': ['sprig-of-mistletoe', 'totem', 'wooden-staff', 'yew-wand'],
   }
   if (ids[pick.from]) return ids[pick.from].map((id) => items.find((i) => i.id === id)).filter((i): i is RulesItem => !!i)

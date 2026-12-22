@@ -1629,3 +1629,24 @@ button.cf-link {
 .cfa-list li.cfa-li--added {
   box-shadow: inset 3px 0 0 var(--cf-good);
 }
+
+/* 1.1: gear from the class and the background, and what the character starts with */
+.cfa-gear-line h3.cfa-gear-from {
+  margin: 14px 0 10px;
+  font-size: 17px;
+  color: var(--cf-ink);
+}
+.cfa-gear-start {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 4px 18px;
+  margin: 0;
+}
+.cfa-gear-start dt {
+  font-size: 12px;
+  color: var(--cf-muted);
+}
+.cfa-gear-start dd {
+  margin: 0;
+  font-weight: 700;
+}
