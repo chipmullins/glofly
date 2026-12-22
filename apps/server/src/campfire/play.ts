@@ -241,7 +241,7 @@ playRouter.post("/campaigns/:id/save-spell", actLimiter, async (req, res) => {
   const parsed = z
     .object({
       casterTokenId: z.uuid(),
-      targetTokenIds: uuidList(20).pipe(z.array(z.uuid()).min(1, "Pick who it hits.")),
+      targetTokenIds: uuidList(40).pipe(z.array(z.uuid()).min(1, "Pick who it hits.")),
       dc: z.number().int().min(1).max(40),
       ability: z.enum(ABILITIES as unknown as ["str", "dex", "con", "int", "wis", "cha"]),
       damage: z.string().max(100),

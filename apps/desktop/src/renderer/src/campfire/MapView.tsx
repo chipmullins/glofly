@@ -1,3 +1,9 @@
+import {
+  areaCorners,
+  areaRadius,
+  type AreaKind,
+  type SpellArea
+} from '@glofly/shared/campfire/areas'
 import type { DiagonalRule } from '@glofly/shared/campfire/map'
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Point, Scene, SceneVisionView, Token, TokenBar } from '@glofly/shared/campfire/types'
@@ -64,8 +70,12 @@ type Props = {
   pings: PingFx[]
   nameOf: (userId: string) => string
   prevBars: React.MutableRefObject<Map<string, (TokenBar | null)[]>>
-  /** Template tool radius in feet */
+  /** Template tool: its size in feet (a circle's radius) and shape */
   templateFt: number
+  templateKind?: AreaKind
+  /** The template left on the map, and where a new one was put */
+  area?: SpellArea | null
+  onArea?: (a: SpellArea) => void
   /** How the ruler counts a diagonal square (campaign setting) */
   diagonal?: DiagonalRule
   /** Things drawn over the map (approval box, roll card) */
@@ -638,6 +648,12 @@ function MapView(p: Props): React.JSX.Element {
     longPress.current = null
   }
 
+  const areaOf = (r: { a: Point; b: Point }): SpellArea => ({
+    kind: p.templateKind ?? 'circle',
+    ft: p.templateFt,
+    from: r.a,
+    to: r.b
+  })
   // When the last release was handled: losing capture right after it is normal, not a lost release.
   const lastUpAt = useRef(0)
   const onPointerDown = (e: React.PointerEvent<SVGSVGElement>): void => {
@@ -856,7 +872,10 @@ function MapView(p: Props): React.JSX.Element {
     const lateDrag = nextDrag.current
     nextDrag.current = null
     if (pan) setPan(null)
-    if (ruler) setRuler(null)
+    if (ruler) {
+      if (ruler.circle) p.onArea?.(areaOf(ruler))
+      setRuler(null)
+    }
     if (selBox) {
       const { a, b } = selBox
       setSelBox(null)
@@ -1327,15 +1346,13 @@ function MapView(p: Props): React.JSX.Element {
                 </text>
               </g>
             ))}
-          {ruler && (
-            <Ruler
-              a={ruler.a}
-              b={ruler.b}
-              circle={ruler.circle}
-              templateFt={p.templateFt}
-              scene={scene}
-              diagonal={p.diagonal}
-            />
+          {ruler?.circle ? (
+            <AreaShape area={areaOf(ruler)} grid={scene.grid} />
+          ) : (
+            p.area && <AreaShape area={p.area} grid={scene.grid} />
+          )}
+          {ruler && !ruler.circle && (
+            <Ruler a={ruler.a} b={ruler.b} scene={scene} diagonal={p.diagonal} />
           )}
           {drag &&
             drag.moved &&
@@ -1487,44 +1504,47 @@ function MapView(p: Props): React.JSX.Element {
   )
 }
 
+/** A spell's area: circle, cone, line or cube. */
+function AreaShape({ area, grid }: { area: SpellArea; grid: Scene['grid'] }): React.JSX.Element {
+  const r = areaRadius(area, grid)
+  const look = {
+    fill: 'rgba(239,90,74,0.18)',
+    stroke: '#ef5a4a',
+    strokeWidth: 2,
+    strokeDasharray: '6 5'
+  }
+  const corners = areaCorners(area, grid)
+  const [x, y] = area.kind === 'cone' || area.kind === 'line' ? area.from : area.to
+  const low = area.kind === 'circle' ? y + r : Math.max(...corners.map((c) => c[1]))
+  return (
+    <g pointerEvents="none" data-area={area.kind}>
+      {area.kind === 'circle' ? (
+        <circle cx={x} cy={y} r={r} {...look} />
+      ) : (
+        <polygon points={corners.map((c) => c.join(',')).join(' ')} {...look} />
+      )}
+      <g transform={`translate(${x} ${low + 6})`}>
+        <rect x={-50} width={100} height={20} rx={6} fill="#3a1a14" />
+        <text x={0} y={14} textAnchor="middle" fontSize={12} fontWeight={700} fill="#ffd08a">
+          {area.ft} ft {area.kind === 'circle' ? 'radius' : area.kind}
+        </text>
+      </g>
+    </g>
+  )
+}
+
 function Ruler({
   a,
   b,
-  circle,
-  templateFt,
   scene,
   diagonal
 }: {
   a: Point
   b: Point
-  circle: boolean
-  templateFt: number
   scene: Scene
   diagonal?: DiagonalRule
 }): React.JSX.Element {
   const ft = feetBetween(a, b, scene.grid, diagonal)
-  if (circle) {
-    const r = (templateFt / scene.grid.feet) * scene.grid.size
-    return (
-      <g pointerEvents="none">
-        <circle
-          cx={b[0]}
-          cy={b[1]}
-          r={r}
-          fill="rgba(239,90,74,0.18)"
-          stroke="#ef5a4a"
-          strokeWidth={2}
-          strokeDasharray="6 5"
-        />
-        <g transform={`translate(${b[0]} ${b[1] + r + 6})`}>
-          <rect x={-46} width={92} height={20} rx={6} fill="#3a1a14" />
-          <text x={0} y={14} textAnchor="middle" fontSize={12} fontWeight={700} fill="#ffd08a">
-            {templateFt} ft radius
-          </text>
-        </g>
-      </g>
-    )
-  }
   return (
     <g pointerEvents="none">
       <line

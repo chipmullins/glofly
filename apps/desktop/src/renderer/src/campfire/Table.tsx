@@ -41,6 +41,8 @@ import DoorCard from './DoorCard'
 import { QuickBar } from './QuickBar'
 import TablesPanel from './TablesPanel'
 import ImportMap from './ImportMap'
+import AreaCard from './AreaCard'
+import { AREA_NAMES, type AreaKind, type SpellArea } from '@glofly/shared/campfire/areas'
 import { WallsBar, WallsLayer, type NewLight, type Picked, type WallMode } from './WallsTool'
 import { normalizeGrid } from '@glofly/shared/campfire/map'
 import { checkRange, reachOfAttack, reachText, type ArmedAttack } from './attackFlow'
@@ -163,6 +165,8 @@ function TableReady({
   const [sheetId, setSheetId] = useState<string | null>(null)
   const [statBlock, setStatBlock] = useState<StatBlockFor | null>(null)
   const [templateFt, setTemplateFt] = useState(20)
+  const [templateKind, setTemplateKind] = useState<AreaKind>('circle')
+  const [area, setArea] = useState<(SpellArea & { sceneId: string; n: number }) | null>(null)
   const centerRef = useRef<(() => Point) | null>(null)
   const msgTimer = useRef<number | null>(null)
   const calls = useCalls()
@@ -802,19 +806,40 @@ function TableReady({
               )}
               <span className="cf-spacer" />
               {tool === 'template' && (
-                <label className="cf-topfield">
-                  Radius
-                  <select
-                    value={templateFt}
-                    onChange={(e) => setTemplateFt(Number(e.target.value))}
-                  >
-                    {[5, 10, 15, 20, 30, 40, 60].map((n) => (
-                      <option key={n} value={n}>
-                        {n} ft
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <>
+                  <label className="cf-topfield">
+                    Shape
+                    <select
+                      value={templateKind}
+                      onChange={(e) => {
+                        setTemplateKind(e.target.value as AreaKind)
+                        setArea(null)
+                      }}
+                    >
+                      {(Object.keys(AREA_NAMES) as AreaKind[]).map((k) => (
+                        <option key={k} value={k}>
+                          {AREA_NAMES[k]}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="cf-topfield">
+                    {templateKind === 'circle' ? 'Radius' : 'Size'}
+                    <select
+                      value={templateFt}
+                      onChange={(e) => {
+                        setTemplateFt(Number(e.target.value))
+                        setArea(area && { ...area, ft: Number(e.target.value) })
+                      }}
+                    >
+                      {[5, 10, 15, 20, 30, 40, 60, 100].map((n) => (
+                        <option key={n} value={n}>
+                          {n} ft
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </>
               )}
               {isGm && scene && (
                 <button
@@ -1081,11 +1106,22 @@ function TableReady({
                 nameOf={nameOf}
                 prevBars={ctl.prevBars}
                 templateFt={templateFt}
+                templateKind={templateKind}
+                area={tool === 'template' && area?.sceneId === scene.id ? area : null}
+                onArea={(a) => setArea({ ...a, sceneId: scene.id, n: Date.now() })}
                 centerRef={centerRef}
               >
                 <RollCardOverlay />
                 {doorWall && tool === 'select' && (
                   <DoorCard scene={scene} wall={doorWall} onClose={() => setDoorId(null)} />
+                )}
+                {area && tool === 'template' && area.sceneId === scene.id && (
+                  <AreaCard
+                    key={area.n}
+                    area={area}
+                    grid={scene.grid}
+                    onClose={() => setArea(null)}
+                  />
                 )}
                 {movement && tool === 'select' && <MovementBar />}
                 {isGm && multi.length > 1 && <GroupBar ids={multi} onClear={() => setMulti([])} />}
