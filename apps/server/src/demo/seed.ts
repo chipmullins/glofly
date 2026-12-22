@@ -42,6 +42,7 @@ import { builderData, itemById, monsterBySlug } from "../campfire/srd";
 import { demoGif } from "../messages/gifs";
 import { FACES, avatarPicture, emojiPicture, facePicture, owlIcon, sunsetPhoto, trailPhoto } from "./images";
 import { seedCrypt } from "./crypt";
+import { chipPhoto } from "./chipPhoto";
 import { DEMO_EMAIL_DOMAIN } from "./guard";
 
 // 1.0.1 demo worlds. One per visitor (or the App Store reviewer's): Riley (signed in), Sam (the
@@ -100,7 +101,7 @@ async function seedWorld(worldId: string, kind: DemoKind, expiresAt: Date | null
     id.set(p.key, randomUUID());
     avatarVersions.set(p.key, randomUUID());
   }
-  const pictures = await Promise.all(cast.map((p) => (p.key in FACES ? facePicture(p.key) : avatarPicture(p.from, p.to))));
+  const pictures = await Promise.all(cast.map((p) => (p.key === "chip" ? chipPhoto : p.key in FACES ? facePicture(p.key) : avatarPicture(p.from, p.to))));
   await Promise.all(cast.map((p, i) => storage.put(`avatars/${id.get(p.key)}/${avatarVersions.get(p.key)}.webp`, pictures[i], "image/webp")));
   const me = id.get("riley")!;
   const sam = id.get("sam")!;
@@ -174,7 +175,7 @@ async function seedWorld(worldId: string, kind: DemoKind, expiresAt: Date | null
   const welcome = kind === "visitor" ? [
     "Hi, I'm Chip. I designed and built Glofly: the apps, the server and the screens. 👋",
     "",
-    "It's a messenger for Windows, Mac, the web, iPhone and Android, nearly all of it TypeScript. The card in the corner shows the best parts in about three minutes, and what the code is doing at each one.",
+    "It's a messenger for Windows, Mac, the web, iPhone and Android, nearly all of it TypeScript. The quick demo in the corner takes about three minutes: the best parts, and what the code is doing at each one.",
     "",
     "Curious how something works? Ask me here: try \"what's the stack?\", \"how is it real time?\" or \"what was the hardest part?\"",
     "",

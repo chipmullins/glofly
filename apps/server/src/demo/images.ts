@@ -1,7 +1,7 @@
 import sharp from "sharp";
 
 // 1.0.1 demo worlds: every picture in a demo is drawn here (no stock photos, nothing of anyone
-// real): profile pictures, two photos for the chats, the constellation's icon and its custom
+// real, except Chip's own photo: chipPhoto.ts): profile pictures, two photos for the chats, the constellation's icon and its custom
 // emoji. Drawn once per server start and kept in memory (a demo is made in well under a second).
 
 const cache = new Map<string, Promise<Buffer>>();

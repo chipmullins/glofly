@@ -23,7 +23,7 @@ import './DemoBar.css'
 // deciding whether to hire him: so it says who built it and links to how, his GitHub and LinkedIn,
 // and "Behind the scenes" (BehindTheScenes.tsx) shows the live events. Riley's also offers "Be Sam
 // on your phone" (a QR code that signs a phone in as Sam, so the two can chat live; a private-window
-// link for anyone without a phone handy) and the tour card (bottom corner): six things, each ticked
+// link for anyone without a phone handy) and the quick demo card (bottom corner): six things, each ticked
 // off when the server sees it done, with Take me there (the server gets that part ready and says
 // where to go; MainScreen goes) and, once it's done, a line on how it works.
 //
@@ -211,7 +211,7 @@ function SamCard({ link, joined, onClose }: { link: string; joined: boolean; onC
 /** How long "here's how that worked" stays before it folds back to the pill. */
 const NOTE_MS = 16_000
 
-/** The tour card: six of Glofly's best parts, ticked off as the server sees them done. */
+/** The quick demo card: six of Glofly's best parts, ticked off as the server sees them done. */
 function ThingsToTry({
   demo,
   onMakeAccount,
@@ -332,11 +332,11 @@ function ThingsToTry({
   if (folded)
     return (
       <button type="button" className="demo-tries demo-tries--pill" onClick={() => fold(false)}>
-        Tour · {done} of {stops.length}
+        Quick demo · {done} of {stops.length}
       </button>
     )
   return (
-    <section className="demo-tries" aria-label={all ? 'That’s Glofly' : 'The three-minute tour'}>
+    <section className="demo-tries" aria-label={all ? 'That’s Glofly' : 'The quick demo'}>
       {all ? (
         <div className="demo-tries-done">
           <span className="demo-tries-firefly" aria-hidden="true" />
@@ -363,7 +363,7 @@ function ThingsToTry({
       ) : (
         <>
           <div className="demo-tries-head">
-            <h2>The three-minute tour</h2>
+            <h2>The quick demo</h2>
             <span className="demo-tries-count">
               {done} of {stops.length}
             </span>
