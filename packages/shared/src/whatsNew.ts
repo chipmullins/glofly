@@ -13,6 +13,18 @@ export type WhatsNewEntry = { version: string; date: string; headline: string; i
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: '1.0.3',
+    date: '2026-12-21',
+    headline: 'A livelier demo',
+    items: [
+      {
+        title: 'Try the demo, now with a watch party',
+        text: 'The demo’s friends chat on their own, Jordan hosts a watch party in the Lounge, and each thing to try has a Take me there button. Engineers can open Behind the scenes to watch the live connection at work.',
+        on: ['desktop', 'web']
+      }
+    ]
+  },
+  {
     version: '1.0.2',
     date: '2026-12-19',
     headline: 'A softer hello',
