@@ -35,7 +35,7 @@ import {
   type TableRollResult,
 } from "@glofly/shared";
 import { db } from "../db";
-import { campfireCampaigns, campfireCharacters, campfireMacros, campfireTables, campfireTokens } from "../db/schema";
+import { campfireCampaigns, campfireCharacters, campfireMacros, campfireTables, campfireTokens, users } from "../db/schema";
 import { lockedDown, LOCKDOWN_MESSAGE } from "../admin/lockdown";
 import { bad, cleanText, firstIssue, idParam, limiter, notFound, recordRoll, rollSlot, serverRng, tableOr, TOO_MANY_ROLLS } from "./http";
 import { runAttack, serverRoll, visibilityFor } from "./play";
@@ -251,8 +251,11 @@ async function run(res: Parameters<typeof tableOr>[0], t: Table, macro: Runnable
   let message: string | null = null;
   if (!problem && macro.message) {
     message = fillInline(macro.message, sheet, serverRng)?.text ?? null;
-    if (message) {
-      const text = message;
+    // It says who wrote it (nobody can pass for the game master) and counts as a roll.
+    if (message && !(await rollSlot(t.userId))) problem = { status: 429, message: TOO_MANY_ROLLS, error: "too_many_requests" };
+    else if (message) {
+      const [by] = await db.select({ name: users.displayName }).from(users).where(eq(users.id, t.userId));
+      const text = `${by?.name ?? "Someone"}: ${message}`;
       await broadcast(t.campaign, "campfire:notice", (v) => (visibility === "all" || v.gm || v.userId === t.userId ? { text } : null));
     }
   }
@@ -362,6 +365,8 @@ quickRouter.delete("/tables/:id", changeLimiter, async (req, res) => {
   res.json({ ok: true });
 });
 
+/** Tables a row may lead to: for players, only ones shared with them. */
+const linkable = (t: { gm: boolean }, all: RollTable[]) => (id: string) => all.find((x) => x.id === id && (t.gm || x.shared));
 const withoutRolls = ({ steps }: TableRollResult): TableRollResult => ({ steps });
 
 quickRouter.post("/campaigns/:id/tables/roll", changeLimiter, async (req, res) => {
@@ -375,7 +380,7 @@ quickRouter.post("/campaigns/:id/tables/roll", changeLimiter, async (req, res) =
   const table = d.tableId ? mayRoll.find((x) => x.id === d.tableId) : findTable(mayRoll, d.name ?? "");
   if (!table) return notFound(res, "There's no table by that name.");
   if (!(await rollSlot(t.userId))) return bad(res, TOO_MANY_ROLLS, 429, "too_many_requests");
-  const out = rollOnTable(table, (id) => all.find((x) => x.id === id), serverRng);
+  const out = rollOnTable(table, linkable(t, all), serverRng);
   const everyone = !t.gm || d.everyone === true;
   const first = out.rolls[0];
   if (first) {
@@ -407,7 +412,7 @@ export async function chatTableFor(text: string, conversationId: string, sender:
     const table = findTable(t.gm ? [...all, ...STARTER_TABLES] : all.filter((x) => x.shared), name);
     if (!table) continue;
     if (!(await rollSlot(sender.id))) return { status: 429, error: "too_many_requests", message: TOO_MANY_ROLLS };
-    const out = rollOnTable(table, (id) => all.find((x) => x.id === id), serverRng);
+    const out = rollOnTable(table, linkable(t, all), serverRng);
     const result = out.rolls[0];
     if (!result) continue;
     const label = tableRollText(out).slice(0, 300);

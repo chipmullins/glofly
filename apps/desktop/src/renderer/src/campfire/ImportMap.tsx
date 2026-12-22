@@ -4,6 +4,8 @@ import { CAMPFIRE_LIMITS } from '@glofly/shared/campfire/types'
 import {
   IMPORT_ACCEPT,
   IMPORT_MAX_BYTES,
+  IMPORT_MAX_PIXELS,
+  pictureSize,
   readMapFile,
   scaleImport,
   type ImportedMap
@@ -19,10 +21,13 @@ type Loaded = { map: ImportedMap; url: string; blob: Blob; name: string; bytes: 
 
 const PART = 0.6
 
-function toBlob(map: ImportedMap): Blob {
+/** Null: too big to open safely, or not a picture after all */
+function toBlob(map: ImportedMap): Blob | null {
   const raw = atob(map.image)
   const bytes = new Uint8Array(raw.length)
   for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i)
+  const size = pictureSize(bytes)
+  if (!size || size.width * size.height > IMPORT_MAX_PIXELS) return null
   return new Blob([bytes], { type: map.mime })
 }
 
@@ -69,6 +74,7 @@ export default function ImportMap({ onClose }: { onClose: () => void }): React.J
     setStep(null)
     if (!r.ok) return setProblem(r.error)
     const blob = toBlob(r.map)
+    if (!blob) return setProblem("The map's picture couldn't be read, or it's too big.")
     setName(
       file.name
         .replace(/\.[^.]+$/, '')

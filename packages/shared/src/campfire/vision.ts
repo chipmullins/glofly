@@ -10,8 +10,19 @@ import { LIGHTING_DEFAULT, type BuiltLight, type BuiltMap, type BuiltWall, type 
 /** A straight piece of wall: x1, y1, x2, y2 */
 export type Segment = [number, number, number, number]
 
-/** Straight pieces kept per scene once walls are split where they cross (the rest is dropped, sight-blocking first). */
+/** Straight pieces once walls are split where they cross (past it, crossings stay unsplit). */
 const MAX_SEGMENTS = 20_000
+/** Pairs of walls checked for crossings (a scene with everything in one spot stops there). */
+const MAX_PAIRS = 1_500_000
+
+/**
+ * How much work one sight may take, counted in walls looked at. A normal map uses a small part of
+ * it; a map made to be slow runs out, and what's left stays unseen (never the other way round).
+ */
+export type Work = { left: number }
+export const EYE_WORK = 8_000_000
+export const LAMP_WORK = 600_000
+export const LAMPS_WORK = 24_000_000
 
 /**
  * What stops sight and what stops movement. Walls and closed or locked doors stop both, windows
@@ -134,9 +145,11 @@ export function sightIndex(all: Segment[], width: number, height: number): WallI
   const cuts: number[][] = segments.map(() => [])
   let total = segments.length
   const seen = new Set<number>()
+  let pairs = 0
   for (const bucket of rough.buckets) {
-    for (let i = 0; i < bucket.length && total < MAX_SEGMENTS; i++)
-      for (let j = i + 1; j < bucket.length && total < MAX_SEGMENTS; j++) {
+    for (let i = 0; i < bucket.length && total < MAX_SEGMENTS && pairs < MAX_PAIRS; i++)
+      for (let j = i + 1; j < bucket.length && total < MAX_SEGMENTS && pairs < MAX_PAIRS; j++) {
+        pairs++
         const a = Math.min(bucket[i], bucket[j])
         const b = Math.max(bucket[i], bucket[j])
         const key = a * segments.length + b
@@ -191,7 +204,7 @@ export function pathBlocked(ix: WallIndex, points: readonly Point[]): boolean {
 export type Sight = { origin: Point; radius: number; points: Point[]; angles: Float64Array }
 
 /** How far a ray goes before a wall (or `max`). */
-function castRay(ix: WallIndex, ox: number, oy: number, dx: number, dy: number, max: number): number {
+function castRay(ix: WallIndex, ox: number, oy: number, dx: number, dy: number, max: number, work: Work): number {
   const { cell, cols, rows, x0, y0, buckets, segments } = ix
   // Leave at the map's edge.
   let limit = max
@@ -211,6 +224,8 @@ function castRay(ix: WallIndex, ox: number, oy: number, dx: number, dy: number, 
   let best = limit
   for (;;) {
     const bucket = buckets[r * cols + c]
+    work.left -= bucket.length + 1
+    if (work.left < 0) return 0
     for (let i = 0; i < bucket.length; i++) {
       const s = segments[bucket[i]]
       const ex = s[2] - s[0]
@@ -243,7 +258,8 @@ const EPS = 1e-4
 const ROUND = 72
 
 /** The visibility polygon from a spot, up to `radius` px (Infinity: to the map's edge). */
-export function visibility(origin: Point, ix: WallIndex, radius = Infinity): Sight {
+export function visibility(origin: Point, ix: WallIndex, radius = Infinity, work: Work = { left: EYE_WORK }): Sight {
+  if (work.left <= 0) return { origin, radius, points: [], angles: new Float64Array(0) }
   const [ox, oy] = origin
   const max = Math.min(radius, Math.hypot(ix.width, ix.height) + 4 * MARGIN)
   const angles: number[] = []
@@ -284,6 +300,8 @@ export function visibility(origin: Point, ix: WallIndex, radius = Infinity): Sig
           if (D > 0) for (const t of [(-B - Math.sqrt(D)) / (2 * A), (-B + Math.sqrt(D)) / (2 * A)]) if (t > 0 && t < 1) angles.push(Math.atan2(fy + ey * t, fx + ex * t))
         }
       }
+  // Sorting them all and casting a ray to each is most of the work.
+  work.left -= angles.length * 8
   for (let i = 0; i < ROUND; i++) angles.push(-Math.PI + (2 * Math.PI * i) / ROUND)
   if (!Number.isFinite(radius))
     for (const [x, y] of [[ix.x0, ix.y0], [ix.width + MARGIN, ix.y0], [ix.width + MARGIN, ix.height + MARGIN], [ix.x0, ix.height + MARGIN]]) angles.push(Math.atan2(y - oy, x - ox))
@@ -294,7 +312,13 @@ export function visibility(origin: Point, ix: WallIndex, radius = Infinity): Sig
     if (kept.length && a - kept[kept.length - 1] < 1e-9) continue
     const dx = Math.cos(a)
     const dy = Math.sin(a)
-    const d = castRay(ix, ox, oy, dx, dy, max)
+    const d = work.left > 0 ? castRay(ix, ox, oy, dx, dy, max, work) : 0
+    if (work.left <= 0) {
+      // Out of time: nothing is seen from here on round.
+      points.push([ox, oy], [ox, oy])
+      kept.push(a, Math.max(a + 1e-9, sorted[sorted.length - 1]))
+      break
+    }
     points.push([ox + dx * d, oy + dy * d])
     kept.push(a)
   }
@@ -330,14 +354,20 @@ export type Lamp = { id: string; at: Point; bright: number; dim: number; color: 
 
 export const pxPerFoot = (g: Pick<GridSettings, 'size' | 'feet'>): number => g.size / (g.feet > 0 ? g.feet : 5)
 
-export function lamp(id: string, at: Point, brightFt: number, dimFt: number, color: string, ix: WallIndex, perFoot: number): Lamp {
+export function lamp(id: string, at: Point, brightFt: number, dimFt: number, color: string, ix: WallIndex, perFoot: number, all: Work = { left: LAMPS_WORK }): Lamp {
   const bright = Math.max(0, brightFt) * perFoot
   const dim = Math.max(brightFt, dimFt, 0) * perFoot
-  return { id, at, bright, dim, color, sight: visibility(at, ix, Math.max(1, dim)) }
+  const work = { left: Math.min(LAMP_WORK, all.left) }
+  const had = work.left
+  const sight = visibility(at, ix, Math.max(1, dim), work)
+  all.left -= had - Math.max(0, work.left)
+  return { id, at, bright, dim, color, sight }
 }
 
-export const builtLamps = (lights: readonly BuiltLight[] | undefined, ix: WallIndex, perFoot: number): Lamp[] =>
-  (lights ?? []).filter((l) => l.on && !l.hidden && Math.max(l.bright, l.dim) > 0).map((l) => lamp(l.id, [l.x, l.y], l.bright, l.dim, l.color, ix, perFoot))
+export const builtLamps = (lights: readonly BuiltLight[] | undefined, ix: WallIndex, perFoot: number): Lamp[] => {
+  const all: Work = { left: LAMPS_WORK }
+  return (lights ?? []).filter((l) => l.on && !l.hidden && Math.max(l.bright, l.dim) > 0).map((l) => lamp(l.id, [l.x, l.y], l.bright, l.dim, l.color, ix, perFoot, all))
+}
 
 // ───────────── What a creature can see ─────────────
 
@@ -357,8 +387,8 @@ export function parseSenses(text: string | null | undefined): TokenVision {
 export type Eyes = { at: Point; darkvision: number; blindsight: number; truesight: number; blinded: boolean; sight: Sight }
 
 /** `los` off: walls don't stop sight (light and darkness still count). */
-export function eyesAt(at: Point, senses: TokenVision, blinded: boolean, walls: WallIndex, perFoot: number): Eyes {
-  return { at, darkvision: senses.darkvision * perFoot, blindsight: senses.blindsight * perFoot, truesight: senses.truesight * perFoot, blinded, sight: visibility(at, walls) }
+export function eyesAt(at: Point, senses: TokenVision, blinded: boolean, walls: WallIndex, perFoot: number, work?: Work): Eyes {
+  return { at, darkvision: senses.darkvision * perFoot, blindsight: senses.blindsight * perFoot, truesight: senses.truesight * perFoot, blinded, sight: visibility(at, walls, Infinity, work) }
 }
 
 /** How well a point is seen: 'bright', 'dim', 'dark' (darkvision: shades of gray), or null (not at all). */

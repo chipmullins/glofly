@@ -48,7 +48,7 @@ import { campaignRow, ensureMember, homeFor, inHome, rolesAt, settingsOf, tableF
 import { bad, cleanText, firstIssue, idParam, limiter, me, notFound, slot, tableOr, uuidList } from "./http";
 import { broadcast, charactersInfo, emitFog, emitScene, emitToken, forgetAudience, forgetSent, membersOf, sceneRow, tableState, tokensOf } from "./state";
 import { campaignOut, controls, sceneOut, tokenOut, tokenVisible, type SceneRow, type TokenRow } from "./view";
-import { moveBlocked, visionOf } from "./vision";
+import { playerMoveBlocked, visionOf } from "./vision";
 import { monsterBySlug, isSrdSlug } from "./srd";
 import { removeStored, storedKeys } from "./files";
 import { syncSheetFromToken } from "./sync";
@@ -79,6 +79,7 @@ export const coreRouter = Router();
 const createLimiter = limiter("campfire:create", 10, 60 * 60 * 1000, "That's a lot of new campaigns. Try again later.");
 const changeLimiter = limiter("campfire:change", 600, 60 * 1000, "That's a lot of changes. Wait a moment and try again.");
 // Fog and built-map changes make the server work out what every player sees: fewer of those.
+const readLimiter = limiter("campfire:read", 240, 60 * 1000, "That's a lot at once. Wait a moment and try again.");
 const mapLimiter = limiter("campfire:map", 60, 60 * 1000, "That's a lot of map changes. Wait a moment and try again.");
 
 const COORD = 100_000;
@@ -164,7 +165,7 @@ coreRouter.post("/campaigns", createLimiter, async (req, res) => {
   res.status(201).json(campaignOut(created, { role: "gm" }));
 });
 
-coreRouter.get("/campaigns/:id", async (req, res) => {
+coreRouter.get("/campaigns/:id", readLimiter, async (req, res) => {
   const t = await tableOr(res, req.params.id);
   if (!t) return;
   await ensureMember(t.campaign.id, t.userId);
@@ -405,7 +406,7 @@ export async function sceneTable(res: Parameters<typeof tableOr>[0], sceneId: un
   return { t, scene };
 }
 
-coreRouter.get("/scenes/:id", async (req, res) => {
+coreRouter.get("/scenes/:id", readLimiter, async (req, res) => {
   const found = await sceneTable(res, req.params.id);
   if (!found) return;
   const { t, scene } = found;
@@ -652,7 +653,7 @@ export async function tokenTable(res: Parameters<typeof tableOr>[0], tokenId: un
 const MOVE_TOO_FAST = "Moving too fast. Slow down a little.";
 const moveSlot = (userId: string) => slot(`campfire:move:${userId}`, CAMPFIRE_LIMITS.movesPerSecond, 1000);
 
-coreRouter.patch("/tokens/:id", async (req, res) => {
+coreRouter.patch("/tokens/:id", changeLimiter, async (req, res) => {
   const found = await tokenTable(res, req.params.id, { write: true });
   if (!found) return;
   const { t, scene, token, chars } = found;
@@ -671,7 +672,7 @@ coreRouter.patch("/tokens/:id", async (req, res) => {
     if (moving && (token.locked || settingsOf(t.campaign.settings).tokensLocked)) return bad(res, "The game master locked this token.", 403, "locked");
     if (moving && notMyTurn(t, token.id)) return bad(res, "Wait for your turn to move (the game master's table rule).", 403, "not_your_turn");
     // Conditions that stop movement come off only by the game master (or their timer running out).
-    if (d.conditions && NO_MOVE_CONDITIONS.some((c) => token.conditions.includes(c) && !d.conditions!.includes(c)))
+    if (d.conditions && [...NO_MOVE_CONDITIONS, ...(scene.lighting ? ["blinded"] : [])].some((c) => token.conditions.includes(c) && !d.conditions!.includes(c)))
       return bad(res, "The game master takes that condition off.", 403, "gm_condition");
     if (d.bars) {
       // Who sees each bar stays as the GM set it.
@@ -690,13 +691,16 @@ coreRouter.patch("/tokens/:id", async (req, res) => {
   // A move during its turn counts against its speed (refused past it for players when the
   // table moves on turns). Live drags may already have moved it: the count starts from the turn's anchor.
   const to = { x: d.x ?? token.x, y: d.y ?? token.y };
-  // Walls and closed doors stop players (apps send the way the token was dragged as its path).
-  if (moving && !t.gm) {
-    const middle = (p: { x: number; y: number }) => tokenCenter({ x: p.x, y: p.y, w: token.w, h: token.h }, normalizeGrid(scene.grid));
-    if (moveBlocked(scene, [middle(token), ...(path ?? []), middle(to)])) return bad(res, "Something's in the way. Go around it.", 403, "blocked");
-  }
-  const check = moving ? await moveCheck(t, token, scene, to, path ?? []) : null;
+  // Back where it stands: not a move (and no way to ask what's on the way there and back).
+  const stays = to.x === token.x && to.y === token.y;
+  const way = stays ? [] : (path ?? []);
+  const check = moving ? await moveCheck(t, token, scene, to, way) : null;
   if (check?.error) return bad(res, check.error, 403, "too_far");
+  // Walls and closed doors stop players (apps send the way the token was dragged as its path).
+  if (moving && !stays && !t.gm) {
+    const middle = (p: { x: number; y: number }) => tokenCenter({ x: p.x, y: p.y, w: token.w, h: token.h }, normalizeGrid(scene.grid));
+    if (await playerMoveBlocked(t.campaign, scene, t, [middle(token), ...way, middle(to)])) return bad(res, "Something's in the way. Go around it.", 403, "blocked");
+  }
   // Timers only for conditions the token has.
   if (d.conditionTimers || d.conditions) {
     const conditions = d.conditions ?? token.conditions;

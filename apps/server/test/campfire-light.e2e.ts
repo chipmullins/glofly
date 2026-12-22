@@ -394,6 +394,90 @@ test("an older app saving the map keeps its lights, windows and secret doors", {
   assert.equal(b.walls.find((w: any) => w.id === "sec").door.secret, true);
 });
 
+// ── From the independent review (Dec 22) ──
+
+test("moves can't be used to ask what's out of sight, or to walk round the map's edge", { skip }, async () => {
+  await patchScene({ built: map({ walls: [...walls(), { id: "e1", points: [pt(15, 0), pt(15, 4)] }, { id: "e2", points: [pt(15, 4), pt(15, 6)], door: { state: "closed" } }, { id: "e3", points: [pt(15, 6), pt(15, 10)] }] }) });
+  await call(`/campfire/scenes/${sceneId}/forget`, { method: "POST", token: gm.token });
+  await move(gm, tLyra, at(8, 4));
+  const round: [number, number][] = [pt(8.5, 10.5), pt(16, 10.5), pt(16, 5)];
+  assert.equal((await move(p1, tLyra, at(16, 5), round)).status, 403, "off the map");
+  assert.equal((await move(p1, tLyra, { x: 8 * CELL, y: 5000 })).status, 403);
+  await door(gm, "door", "open");
+  // Out to the far door and back, or a step to the side by way of it: the same answer open or closed.
+  const out: [number, number][] = [pt(12, 4.5), pt(14, 5), pt(16.5, 5), pt(14, 5), pt(12, 4.5)];
+  const ask = async () => [(await move(p1, tLyra, at(8, 4), out)).status, (await move(p1, tLyra, at(8, 5), out)).status];
+  await door(gm, "door", "closed");
+  const shut = await ask();
+  await door(gm, "e2", "open");
+  await move(gm, tLyra, at(8, 4));
+  assert.deepEqual(await ask(), shut);
+  await patchScene({ built: map() });
+  await move(gm, tLyra, at(8, 4));
+});
+
+test("initiative rolled for a creature out of sight is only the GM's", { skip }, async () => {
+  const a = await listen(p1);
+  await here(p1);
+  await call(`/campfire/campaigns/${cid}/combat`, { method: "POST", token: gm.token, body: { op: "start", tokenIds: [tLyra, gob] } });
+  await call(`/campfire/campaigns/${cid}/combat`, { method: "POST", token: gm.token, body: { op: "rollAll" } });
+  await wait();
+  assert.ok(!JSON.stringify(a.events).includes("Skulk"));
+  assert.ok(!JSON.stringify((await call(`/campfire/campaigns/${cid}/rolls`, { token: p1.token })).json).includes("Skulk"));
+  await call(`/campfire/campaigns/${cid}/combat`, { method: "POST", token: gm.token, body: { op: "end" } });
+});
+
+test("a secret door opened or closed out of sight looks as it last did", { skip }, async () => {
+  const sec = async () => (await table(p1)).scene.built.walls.find((w: any) => w.id === "sec");
+  await move(gm, tLyra, at(8, 7));
+  assert.equal((await sec()).door, undefined, "a wall");
+  await patchScene({ built: map({ walls: [...walls(), { id: "room", points: [pt(3, 0), pt(3, 10)] }] }) });
+  await move(gm, tLyra, at(1, 2));
+  await door(gm, "sec", "open");
+  assert.equal((await sec()).door, undefined, "still a wall");
+  await move(gm, tLyra, at(8, 7));
+  assert.equal((await sec()).door.state, "open", "now she sees it");
+  await move(gm, tLyra, at(1, 2));
+  await door(gm, "sec", "closed");
+  assert.equal((await sec()).door.state, "open", "as she remembers it");
+  await move(gm, tLyra, at(8, 7));
+  assert.equal((await sec()).door, undefined, "a wall again");
+  assert.ok(!JSON.stringify(await table(p1)).includes("secret"));
+});
+
+test("a door on the other side of a wall is out of reach", { skip }, async () => {
+  await patchScene({ built: map({ walls: [...walls(), { id: "nook", points: [pt(9, 3), pt(9, 6)] }] }), lighting: { mode: "daylight", los: true, remember: true } });
+  await move(gm, tLyra, { x: 9 * CELL - CELL - 0, y: 4 * CELL });
+  await move(gm, tWren, at(9, 5));
+  await call(`/campfire/campaigns/${cid}`, { method: "PATCH", token: gm.token, body: { settings: { partyVision: "party" } } });
+  assert.equal((await door(p1, "door", "open")).status, 403);
+  await call(`/campfire/campaigns/${cid}`, { method: "PATCH", token: gm.token, body: { settings: { partyVision: "own" } } });
+  await move(gm, tWren, at(1, 9));
+});
+
+test("a map with more walls than fit is cut to size, and stays quick for everyone else", { skip }, async () => {
+  const wild = Array.from({ length: 400 }, (_, i) => ({ id: `z${i}`, line: true, points: Array.from({ length: 200 }, (_, k) => [(i * 37 + k * 7) % 1400, (i * 53 + ((k * 13) % 90)) % 700]) }));
+  const lights = Array.from({ length: 200 }, (_, i) => ({ id: `y${i}`, x: (i * 97) % 1400, y: (i * 61) % 700, bright: 300, dim: 600, color: "#ffb347", flicker: false, on: true }));
+  let worst = 0;
+  let on = true;
+  const watch = (async () => {
+    while (on) {
+      const t = performance.now();
+      await call("/health");
+      worst = Math.max(worst, performance.now() - t);
+      await wait(20);
+    }
+  })();
+  const out = await patchScene({ built: { floors: [], objects: [], notes: [], walls: wild, lights }, lighting: { mode: "dark", los: true, remember: true } });
+  await table(p1);
+  on = false;
+  await watch;
+  const pieces = out.built.walls.reduce((n: number, w: any) => n + w.points.length - 1, 0);
+  assert.ok(pieces <= 8000, String(pieces));
+  assert.ok(worst < 2500, `someone else waited ${worst | 0} ms`);
+  await patchScene({ built: map(), lighting: { mode: "daylight", los: true, remember: true } });
+});
+
 test("a big imported map (5,000 walls) saves and loads", { skip }, async () => {
   const many = Array.from({ length: 5200 }, (_, i) => ({ id: `m${i}`, line: true, points: [[(i % 100) * 14, Math.floor(i / 100) * 13], [(i % 100) * 14 + 7, Math.floor(i / 100) * 13]] }));
   const out = await patchScene({ built: { floors: [], walls: many, objects: [], notes: [] } });

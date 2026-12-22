@@ -299,6 +299,7 @@ export function normalizeBuilt(raw: unknown): BuiltMap {
     const layer = id(v.layer)
     return { ...(v.hidden === true ? { hidden: true as const } : {}), ...(layer && layers.some((l) => l.id === layer) ? { layer } : {}) }
   }
+  let segments: number = CAMPFIRE_LIMITS.wallSegments
   // Walls and lights have limits of their own (imported maps bring thousands of walls).
   const take = <T>(x: unknown, each: (v: Record<string, unknown>, i: number) => T | null, own?: number): T[] => {
     if (!Array.isArray(x)) return []
@@ -320,7 +321,8 @@ export function normalizeBuilt(raw: unknown): BuiltMap {
     }),
     walls: take(o.walls, (v, i) => {
       const pts = points(v.points, 2, 200)
-      if (!pts) return null
+      if (!pts || pts.length - 1 > segments) return null
+      segments -= pts.length - 1
       const door = obj(v.door)
       const state = door.state === 'open' || door.state === 'closed' || door.state === 'locked' ? door.state : null
       const kind = v.kind === 'window' || v.kind === 'invisible' ? v.kind : null

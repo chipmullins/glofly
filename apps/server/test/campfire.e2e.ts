@@ -410,7 +410,8 @@ test("sheet extras (Nov 10): XP, inspiration, AC note, senses, subclass, spell d
   assert.equal(sh.xp, 6500);
   assert.equal(sh.inspiration, true);
   assert.equal(sh.acNote, "Leather");
-  assert.equal(sh.senses, "Darkvision 60 ft");
+  assert.equal(sh.senses, before.senses, "nor can they give themselves senses on it (1.1: that decides what they're sent)");
+  assert.equal((await call(`/campfire/characters/${pcId}`, { method: "PATCH", token: gm.token, body: { sheet: { ...sh, senses: extras.senses } } })).json.sheet.senses, extras.senses);
   assert.equal(sh.classes[0].subclass, "Hunter");
   assert.equal(sh.ac, before.ac, "a locked sheet keeps its AC");
   assert.equal(sh.unknown, undefined);

@@ -40,6 +40,37 @@ function pictureKind(b64: string): ImportedMap['mime'] | null {
   return null
 }
 
+/** A picture's size from its first bytes, without opening it (null: can't tell). */
+export function pictureSize(b: Uint8Array): { width: number; height: number } | null {
+  const v = new DataView(b.buffer, b.byteOffset, b.byteLength)
+  try {
+    if (b[0] === 0x89 && b[1] === 0x50) return { width: v.getUint32(16), height: v.getUint32(20) }
+    if (b[0] === 0xff && b[1] === 0xd8) {
+      for (let i = 2; i + 9 < b.length && i < 4_000_000; ) {
+        if (b[i] !== 0xff) return null
+        const kind = b[i + 1]
+        if (kind >= 0xc0 && kind <= 0xcf && kind !== 0xc4 && kind !== 0xc8 && kind !== 0xcc) return { width: v.getUint16(i + 7), height: v.getUint16(i + 5) }
+        i += kind === 0xff ? 1 : 2 + v.getUint16(i + 2)
+      }
+      return null
+    }
+    if (b[0] === 0x52 && b[8] === 0x57) {
+      const kind = String.fromCharCode(b[12], b[13], b[14], b[15])
+      if (kind === 'VP8X') return { width: 1 + (v.getUint32(24, true) & 0xffffff), height: 1 + ((v.getUint32(26, true) >>> 8) & 0xffffff) }
+      if (kind === 'VP8 ') return { width: v.getUint16(26, true) & 0x3fff, height: v.getUint16(28, true) & 0x3fff }
+      if (kind === 'VP8L') {
+        const n = v.getUint32(21, true)
+        return { width: 1 + (n & 0x3fff), height: 1 + ((n >>> 14) & 0x3fff) }
+      }
+    }
+  } catch {
+    // Cut short: not a picture we know
+  }
+  return null
+}
+/** The biggest picture an app opens to scale it down (a small file can hold a huge one). */
+export const IMPORT_MAX_PIXELS = 200_000_000
+
 export function readMapFile(text: string): { ok: true; map: ImportedMap } | { ok: false; error: string } {
   const no = (error: string) => ({ ok: false as const, error })
   let file: Rec
@@ -71,13 +102,19 @@ export function readMapFile(text: string): { ok: true; map: ImportedMap } | { ok
   let dropped = 0
   let walls: BuiltWall[] = []
   let id = 0
+  // (Room is left for the pieces that doors cut walls into.)
+  let segments = CAMPFIRE_LIMITS.wallSegments - 1500
   const addLine = (line: unknown): void => {
     let run: Point[] = []
     const flush = (): void => {
       // The map keeps up to 200 corners a wall: longer lines continue as another wall.
       for (let i = 0; i + 1 < run.length; i += 199) {
-        if (walls.length >= CAMPFIRE_LIMITS.wallPieces) dropped++
-        else walls.push({ id: `iw${id++}`, points: run.slice(i, i + 200), line: true })
+        const points = run.slice(i, i + 200)
+        if (walls.length >= CAMPFIRE_LIMITS.wallPieces || points.length - 1 > segments) dropped++
+        else {
+          segments -= points.length - 1
+          walls.push({ id: `iw${id++}`, points, line: true })
+        }
       }
       run = []
     }

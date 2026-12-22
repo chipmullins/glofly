@@ -839,6 +839,8 @@ export const CAMPFIRE_LIMITS = {
   mapLayerName: 40,
   /** Round C: walls (of the map's pieces) and lights */
   wallPieces: 5000,
+  /** Straight pieces of all walls together (a wall of 10 corners has 9) */
+  wallSegments: 8000,
   lights: 200,
   macros: 100,
   macroSteps: 10,

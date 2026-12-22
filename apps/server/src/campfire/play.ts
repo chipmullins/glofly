@@ -3,6 +3,9 @@ import { Router } from "express";
 import { z } from "zod";
 import { and, eq, sql } from "drizzle-orm";
 import {
+  isFogged,
+  normalizeGrid,
+  tokenCenter,
   ABILITIES,
   attackExpressions,
   critDice,
@@ -29,7 +32,7 @@ import {
   legendaryInfo,
 } from "@glofly/shared";
 import { db } from "../db";
-import { campfireCampaigns, campfireCharacters, campfirePending } from "../db/schema";
+import { campfireCampaigns, campfireCharacters, campfirePending, campfireScenes, campfireTokens } from "../db/schema";
 import { inHome, settingsOf, type Table } from "./perms";
 import { bad, firstIssue, idParam, limiter, notFound, recordRoll, rollSlot, serverRng, tableOr, TOO_MANY_ROLLS, uuidList } from "./http";
 import { charactersInfo, emitCharacter, emitCombat, emitPending, rollsFor, tokensWithScenes, visibleTokenIdsFor } from "./state";
@@ -39,7 +42,7 @@ import { startTurn, turnMoveOp } from "./roundB";
 import { campaignRow } from "./perms";
 import { presentAt } from "./live";
 import { visionOf } from "./vision";
-import { combatOut, controls, pendingOut, rollOut, tokenVisible, type CharacterRow, type TokenRow } from "./view";
+import { combatOut, controls, fogOf, pendingOut, rollOut, tokenVisible, type CharacterRow, type TokenRow } from "./view";
 
 // Campfire play: rolls, the hit flow (attack → hit or miss → damage → GM approves → applied),
 // save spells, healing, death saves and the turn order. Every roll is made here with crypto
@@ -475,13 +478,22 @@ playRouter.post("/campaigns/:id/combat", actLimiter, async (req, res) => {
   const playerHere = (tk: TokenRow) =>
     tk.controlledBy.some((u) => u !== t.userId && atTable.has(u)) ||
     (!!tk.characterId && (chars.get(tk.characterId)?.ownerId ?? t.userId) !== t.userId && atTable.has(chars.get(tk.characterId)!.ownerId!));
+  // On a lit or fogged map not everyone sees every creature, and a roll says its name: those the
+  // game master runs roll for the game master (the turn order shows them to whoever sees them).
+  const unseen = new Set(
+    combat || d.op === "start"
+      ? (await db.select({ id: campfireTokens.id, controlledBy: campfireTokens.controlledBy, characterId: campfireTokens.characterId, x: campfireTokens.x, y: campfireTokens.y, w: campfireTokens.w, h: campfireTokens.h, scene: campfireScenes }).from(campfireTokens).innerJoin(campfireScenes, eq(campfireScenes.id, campfireTokens.sceneId)).where(eq(campfireScenes.campaignId, t.campaign.id)))
+          .filter((k) => !k.controlledBy.length && chars.get(k.characterId ?? "")?.kind !== "pc" && (k.scene.lighting || isFogged(fogOf(k.scene), tokenCenter(k, normalizeGrid(k.scene.grid)))))
+          .map((k) => k.id)
+      : [],
+  );
   const rollInit = async (entry: CombatEntry, sheet: Sheet5e | null) => {
     const named = !hiddenNames.has(entry.tokenId);
     const rolled = serverRoll(withBonus("1d20", sheet ? initiativeBonus(sheet) : 0), named ? `${entry.name}: initiative` : "Initiative");
     if (!rolled.ok) return entry;
     tieBreaks.set(entry.tokenId, serverRng());
     if (tieBreaks.size > 50_000) tieBreaks.clear();
-    await recordRoll(t.campaign, { userId: t.userId, characterId: null, result: rolled.result, visibility: entry.hidden ? "gm" : "all" });
+    await recordRoll(t.campaign, { userId: t.userId, characterId: null, result: rolled.result, visibility: entry.hidden || unseen.has(entry.tokenId) ? "gm" : "all" });
     return { ...entry, init: rolled.result.total };
   };
   switch (d.op) {

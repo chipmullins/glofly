@@ -176,6 +176,7 @@ contentRouter.patch("/characters/:id", changeLimiter, async (req, res) => {
     sheet.locked = before.locked;
     if (before.locked) {
       sheet.ac = before.ac;
+      sheet.senses = before.senses;
       sheet.speed = before.speed;
       sheet.hp = { ...sheet.hp, max: before.hp.max, current: Math.min(sheet.hp.current, before.hp.max) };
     }
@@ -324,6 +325,7 @@ contentRouter.get("/files/:id", fileLimiter, async (req, res) => {
   sendStream(file.stream, res);
 });
 
+const tileLimiter = limiter("campfire:tiles", 60, 60 * 1000, "That's a lot of maps. Wait a moment.");
 /** A big map for a phone: how it's cut (null: use the picture itself), its overview and its tiles. */
 async function mapFile(req: Request, res: Response): Promise<FileRow | null> {
   const id = idParam.safeParse(req.params.id);
@@ -340,7 +342,7 @@ async function mapFile(req: Request, res: Response): Promise<FileRow | null> {
   }
   return f;
 }
-contentRouter.get("/files/:id/tiles", fileLimiter, async (req, res) => {
+contentRouter.get("/files/:id/tiles", tileLimiter, async (req, res) => {
   const f = await mapFile(req, res);
   if (f) res.json({ tiles: await tilesOf(f) });
 });

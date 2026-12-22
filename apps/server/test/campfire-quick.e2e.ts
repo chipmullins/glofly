@@ -149,6 +149,7 @@ test("tables: the GM's, shared ones by name only, links, and what players aren't
   assert.equal((await post(gm, `/campfire/campaigns/${cid}/tables/roll`, { name: "tavern" })).status, 200, "starters");
 });
 
+const say2 = (w: Who, body: string) => post(w, `/conversations/${groupId}/messages`, { body, clientId: randomBytes(16).toString("hex").replace(/^(.{8})(.{4}).(.{3}).(.{3})(.{12}).*$/, "$1-$2-4$3-8$4-$5") });
 test("/table in the group's chat, and only there", { skip }, async () => {
   const say = (w: Who, body: string, id = groupId) => post(w, `/conversations/${id}/messages`, { body, clientId: randomBytes(16).toString("hex").replace(/^(.{8})(.{4}).(.{3}).(.{3})(.{12}).*$/, "$1-$2-4$3-8$4-$5") });
   const r = await say(p1, "/table goblin pockets");
@@ -157,4 +158,14 @@ test("/table in the group's chat, and only there", { skip }, async () => {
   assert.match(msg.body, /Goblin pockets: \d+ copper/);
   assert.ok(msg.roll.total >= 1);
   assert.equal((await say(p1, "/table wandering")).status, 404, "not shared");
+});
+
+test("a shared table doesn't hand out an unshared one it links to", { skip }, async () => {
+  const secret = await post(gm, `/campfire/campaigns/${cid}/tables`, { name: "Twists", dice: "1d2", rows: [{ min: 1, max: 2, text: "The mayor is a dragon" }] });
+  const shared = await post(gm, `/campfire/campaigns/${cid}/tables`, { name: "Rumors", dice: "1d2", rows: [{ min: 1, max: 2, text: "They say", table: secret.json.id }], shared: true });
+  assert.equal(shared.status, 201, JSON.stringify([secret.json, shared.json]));
+  const r = await post(p1, `/campfire/campaigns/${cid}/tables/roll`, { name: "Rumors" });
+  assert.equal(r.status, 200, JSON.stringify(r.json));
+  assert.ok(!/Twists|mayor/.test(JSON.stringify(r.json)));
+  assert.ok(!/Twists|mayor/.test(JSON.stringify((await say2(p1, "/table rumors")).json)));
 });

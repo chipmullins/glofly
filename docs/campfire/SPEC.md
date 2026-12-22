@@ -457,3 +457,25 @@ wanted in one go"): copy them into `docs/design/campfire/` before building. Size
 6. Playwright GM + player (desktop and 390 pt phone web build), independent security review (vision leaks, door
    adjacency, explored writes, import parsing/decoding limits, macro refs, table loops, rate limits), privacy page
    (explored areas, macros, tables, imported maps), project docs, report with screenshots.
+
+### As built (Dec 22, 2026)
+- **Sight changes when a token is dropped**, not 10 times a second while it's dragged: otherwise a player could drag into
+  a dark room, look, and cancel. A player without a token on the map sees what the party sees.
+- **Limits:** 5,000 wall pieces and 8,000 straight wall segments a scene, 200 lights. Each sight and lamp has a work limit
+  (`EYE_WORK`, `LAMP_WORK`, `LAMPS_WORK` in `vision.ts`); past it the rest stays unseen, never the other way round. What
+  apps draw may be simplified on heavy maps; what's sent or not is always exact. One table gets about a seventh of the
+  server's time after a 4-second burst (`myTurn` in the server's `vision.ts`).
+- **Moves** (`playerMoveBlocked`): players can't leave the map, a move back to where the token stands is never checked
+  against walls, and a way through unseen parts has to lead somewhere. The answers can't be used to map the walls.
+- **Doors** look the way the player last saw them. A secret one stays a wall until they see it open. Using a door needs a
+  clear line from that token to it.
+- **Built pieces added to a place a player has explored** reach them at once. Hide the piece first to surprise them.
+- **Senses:** on an unlocked sheet players can change their own (like speed); a locked sheet keeps them. On a map with
+  lighting only the game master takes "blinded" off a token.
+- **Initiative** for creatures the game master runs is rolled for the game master only on lit or fogged maps.
+- **Macro messages** start with the name of whoever ran them and count as a roll. Shared tables lead players only to
+  other shared tables.
+- **Imports** are read in the app (`importMap.ts`); the server only ever gets the picture, walls, doors and lights. Tiles
+  (1024 px + a 2048 px overview) are cut the first time a phone opens a big map and removed with it.
+- **Phones** draw whole-map layers at 2,560 px a side at most (`MapSvg.tsx`): Android keeps each in memory at full size.
+- **Templates** are circles, cones, lines and cubes. A creature is inside when the middle of a square it stands on is.

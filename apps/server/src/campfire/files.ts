@@ -217,13 +217,21 @@ export function storedKeys(f: Pick<FileRow, "storageKey" | "tiles">): string[] {
 
 const cutting = new Map<string, Promise<MapTiles | null>>();
 let queue: Promise<unknown> = Promise.resolve();
+/** Maps that couldn't be cut, and when: not tried again for a while (phones use the picture). */
+const failed = new Map<string, number>();
 /** A map's tiles, cut now if they aren't yet (one map at a time). Null: small enough without. */
 export function tilesOf(f: FileRow): Promise<MapTiles | null> {
   if (f.tiles) return Promise.resolve(f.tiles);
   if (f.kind !== "map" || Math.max(f.width ?? 0, f.height ?? 0) <= OVERVIEW) return Promise.resolve(null);
+  if (Date.now() - (failed.get(f.id) ?? 0) < 30 * 60 * 1000) return Promise.resolve(null);
   let job = cutting.get(f.id);
   if (!job) {
-    job = queue.catch(() => undefined).then(() => cutTiles(f));
+    job = queue.catch(() => undefined).then(() => cutTiles(f)).catch((err) => {
+      console.error("Campfire: cutting a map into tiles failed:", err);
+      if (failed.size > 2000) failed.clear();
+      failed.set(f.id, Date.now());
+      return null;
+    });
     queue = job;
     cutting.set(f.id, job);
     void job.catch(() => undefined).then(() => cutting.delete(f.id));

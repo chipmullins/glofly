@@ -2,6 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { and, eq, sql } from "drizzle-orm";
 import {
+  tokenCenter,
   abilityMod,
   DOOR_REACH_FT,
   doorDistanceFt,
@@ -29,7 +30,7 @@ import { broadcast, charactersInfo, emitFog, emitRequests, emitToken, refreshSig
 import { sceneTable, tokenTable } from "./routes";
 import { controls, sceneOut, tokenOut, tokenVisible, type SceneRow, type TokenRow, type Viewer } from "./view";
 import { settingsOf, tableFor, type Table } from "./perms";
-import { forgetExplored, visionOf } from "./vision";
+import { forgetExplored, reachesDoor, visionOf } from "./vision";
 
 // Campfire 1.1: doors, lights and "See as a player". What anyone sees is worked out in vision.ts.
 //
@@ -79,7 +80,7 @@ async function doorFor(t: Table, scene: SceneRow, wallId: string, tokenId?: stri
   const grid = normalizeGrid(scene.grid);
   const chars = await charactersInfo(t.campaign.id);
   const near = (await tokensOf(scene.id)).find((tk) => (!tokenId || tk.id === tokenId) && tk.layer !== "gm" && controls(tk, t.userId, chars) && doorDistanceFt(tk, wall.points, grid) <= DOOR_REACH_FT + 0.01);
-  return near ? { wall, token: near } : "far";
+  return near && reachesDoor(scene, tokenCenter(near, grid), wall) ? { wall, token: near } : "far";
 }
 const NO_DOOR = "That door isn't available.";
 const TOO_FAR = "Move next to the door first.";
