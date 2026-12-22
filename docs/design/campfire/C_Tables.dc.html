@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Campfire: rollable tables</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#ffb347}a:hover{color:#ffd08a}
+.b{box-sizing:border-box;position:relative;overflow:hidden;background:#140f0d;font-family:'DM Sans',system-ui,sans-serif;color:#f3e6da}
+.b *{box-sizing:border-box}
+.hd{height:64px;display:flex;align-items:center;gap:14px;padding:0 20px;border-bottom:1px solid rgba(255,255,255,.10)}
+.mark{width:36px;height:36px;border-radius:11px;background:#3a2614;color:#ffb347;display:grid;place-items:center}
+.t1{font:800 18px/1.1 Outfit,sans-serif}
+.sub{font-size:12px;color:#c9b6a8}
+.btn{height:38px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:#2a201b;color:#f3e6da;font:700 13px/1 'DM Sans',sans-serif;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;cursor:pointer}
+.btn.p{background:#f47a1f;border:0;color:#2a1406}
+.btn.a{background:#3a2614;border-color:rgba(255,179,71,.45);color:#ffb347}
+.btn.r{background:#c0392b;border:0;color:#fff3ef}
+.btn.s{height:32px;padding:0 10px;font-size:12px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#3a2614;color:#ffb347;font:700 13px/1 'DM Sans',sans-serif;white-space:nowrap}
+.pill.g{background:#183a26;color:#9ce6bb}
+.pill.v{background:#2a1f33;color:#cfa8ff}
+.pill.q{background:#2a201b;color:#c9b6a8}
+.pill.bl{background:#16263a;color:#a9cff2}
+.pill.rd{background:#3a1a16;color:#ffb3a8}
+.pill.sm{padding:4px 9px;font-size:11px}
+.rail{position:absolute;left:0;top:64px;bottom:0;width:60px;border-right:1px solid rgba(255,255,255,.10);display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:14px}
+.ri{width:40px;height:40px;border-radius:10px;color:#c9b6a8;display:grid;place-items:center}
+.ri.on{background:#3a2614;color:#ffb347}
+.side{position:absolute;right:0;top:64px;bottom:0;width:360px;border-left:1px solid rgba(255,255,255,.10);display:flex;flex-direction:column}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.10)}
+.tab{padding:8px 10px;border-radius:9px;font:700 13px/1 'DM Sans';color:#c9b6a8}
+.tab.on{background:#3a2614;color:#ffb347}
+.card{border-radius:16px;background:#2a201b;box-shadow:0 0 0 1px rgba(255,255,255,.08);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.card.hot{background:#2c1d12;box-shadow:inset 0 0 0 1px rgba(255,179,71,.5)}
+.h3{font:700 15px/1.2 Outfit,sans-serif;margin:0}
+.h2{font:800 22px/1.15 Outfit,sans-serif;margin:0}
+.k{font:800 11px/1 'DM Sans';letter-spacing:.08em;text-transform:uppercase;color:#ffb347}
+.row{display:flex;align-items:center;gap:10px}
+.col{display:flex;flex-direction:column;gap:6px}
+.grow{flex:1;min-width:0}
+.muted{color:#c9b6a8}
+.small{font-size:12px}
+.sw{width:42px;height:24px;border-radius:12px;background:#f47a1f;position:relative;flex:none}
+.sw::after{content:'';position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff3df}
+.sw.off{background:#3a2a20}.sw.off::after{right:auto;left:3px;background:#8c7a6e}
+.seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:#1f1714;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+.seg span{flex:1;text-align:center;padding:8px 6px;border-radius:9px;font:700 12px/1 'DM Sans';color:#c9b6a8;white-space:nowrap}
+.seg span.on{background:#3a2614;color:#ffd08a}
+.bar{height:8px;border-radius:4px;background:rgba(255,255,255,.10);overflow:hidden;display:flex}
+.note{position:absolute;padding:6px 10px;border-radius:8px;background:#fff3df;color:#2a1406;font:700 11px/1.3 'DM Sans';box-shadow:0 6px 16px rgba(0,0,0,.4);max-width:220px}
+.field{height:38px;border-radius:10px;background:#1f1714;box-shadow:0 0 0 1px rgba(255,255,255,.10);display:flex;align-items:center;padding:0 12px;font-size:13px;color:#f3e6da;border:0;width:100%;font-family:'DM Sans',sans-serif}
+.lbl{font:700 12px/1 'DM Sans';color:#c9b6a8}
+.mono{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:12px}
+.tb{display:flex;align-items:center;gap:4px;padding:6px;border-radius:14px;background:rgba(36,23,18,.96);box-shadow:0 0 0 1px rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.45)}
+.tbi{white-space:nowrap;height:38px;min-width:38px;padding:0 10px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:7px;color:#c9b6a8;font:700 12px/1 'DM Sans';background:transparent;border:0}
+.tbi.on{background:#3a2614;color:#ffb347;box-shadow:inset 0 0 0 1px rgba(255,179,71,.45)}
+.sep{width:1px;height:24px;background:rgba(255,255,255,.12);margin:0 4px}
+.win{position:absolute;border-radius:18px;background:#1f1714;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 24px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;overflow:hidden}
+.winhd{height:52px;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid rgba(255,255,255,.10)}
+.chip{height:44px;padding:0 12px;border-radius:12px;background:#2a201b;box-shadow:0 0 0 1px rgba(255,255,255,.10);display:inline-flex;align-items:center;gap:8px;font:700 13px/1 'DM Sans';color:#f3e6da;white-space:nowrap;border:0}
+.chip .n{font:800 12px/1 'DM Sans';color:#ffb347}
+.chip.on{background:#3a2614;box-shadow:inset 0 0 0 1px rgba(255,179,71,.55)}
+.tr{display:grid;align-items:center;gap:10px;padding:9px 12px;border-radius:10px}
+.tr:nth-child(even){background:rgba(255,255,255,.03)}
+
+</style>
+</helmet>
+<div class="b" style="width:1280px;height:900px">
+<div style="height:64px;display:flex;align-items:center;gap:14px;padding:0 20px;border-bottom:1px solid rgba(255,255,255,.10)"><span class="mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z"/></svg></span><div style="display:flex;flex-direction:column;gap:3px"><b class="t1">Game master screen</b><span class="sub">The Sunken Crypt · Friday Party</span></div>
+<div class="row" style="margin-left:24px;gap:4px"><span class="tab">Encounter</span><span class="tab">Quick NPC</span><span class="tab on">Tables</span><span class="tab">Table controls</span><span class="tab">Sounds</span></div></div>
+<div style="position:absolute;left:0;top:64px;bottom:0;width:320px;border-right:1px solid rgba(255,255,255,.10);padding:14px;display:flex;flex-direction:column;gap:6px">
+<div class="row" style="margin-bottom:6px"><div class="field grow">Search tables</div><button class="btn s" aria-label="New table"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="row" style="padding:10px 12px;border-radius:12px;background:#3a2614;box-shadow:inset 0 0 0 1px rgba(255,179,71,.45)"><span style="color:#ffb347"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></span><span class="grow"><b style="font-size:13px">Wandering monsters · crypt</b><div class="small muted">1d8 · 5 rows</div></span><span class="pill q sm">Yours</span></div><div class="row" style="padding:10px 12px;border-radius:12px;"><span style="color:#c9b6a8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></span><span class="grow"><b style="font-size:13px">Goblin pockets</b><div class="small muted">1d10 · 10 rows</div></span><span class="pill q sm">Yours</span></div><div class="row" style="padding:10px 12px;border-radius:12px;"><span style="color:#c9b6a8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></span><span class="grow"><b style="font-size:13px">Tavern names</b><div class="small muted">1d20 · starter</div></span><span class="pill v sm">Glofly</span></div><div class="row" style="padding:10px 12px;border-radius:12px;"><span style="color:#c9b6a8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></span><span class="grow"><b style="font-size:13px">Quick NPC names</b><div class="small muted">1d100 · starter</div></span><span class="pill v sm">Glofly</span></div><div class="row" style="padding:10px 12px;border-radius:12px;"><span style="color:#c9b6a8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></span><span class="grow"><b style="font-size:13px">Weather on the road</b><div class="small muted">1d6 · starter</div></span><span class="pill v sm">Glofly</span></div><div class="row" style="padding:10px 12px;border-radius:12px;"><span style="color:#c9b6a8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></span><span class="grow"><b style="font-size:13px">Trinkets in a pocket</b><div class="small muted">1d20 · starter</div></span><span class="pill v sm">Glofly</span></div>
+<div style="margin-top:auto" class="small muted">Starter tables are written by Glofly (no Wizards text). Copy one to make it yours.</div>
+<button class="btn" style="justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6"/><path d="M4 20h16"/></svg>Paste or import a list</button></div>
+<div style="position:absolute;left:320px;top:64px;bottom:0;right:340px;padding:20px;display:flex;flex-direction:column;gap:14px">
+<div class="row"><div class="col grow"><span class="lbl">Table</span><div class="field" style="font-weight:700">Wandering monsters · crypt</div></div><div class="col" style="width:110px"><span class="lbl">Roll</span><div class="field">1d8</div></div></div>
+<div class="card" style="padding:8px;gap:0">
+<div class="tr small muted" style="grid-template-columns:28px 70px 1fr 160px 38px;font-weight:700"><span></span><span>Roll</span><span>Result</span><span>Links to</span><span></span></div><div class="tr" style="grid-template-columns:28px 70px 1fr 160px 38px"><span class="muted"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></svg></span><b>1–3</b><span>Nothing. Dripping water, then silence.</span><span></span><span class="muted"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span></div><div class="tr" style="grid-template-columns:28px 70px 1fr 160px 38px"><span class="muted"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></svg></span><b>4–5</b><span>[[1d4]] skeletons shuffle out of the dark</span><span><span class='pill q sm'>Skeleton · SRD</span></span><span class="muted"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span></div><div class="tr" style="grid-template-columns:28px 70px 1fr 160px 38px"><span class="muted"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></svg></span><b>6</b><span>A ghoul, hungry</span><span><span class='pill q sm'>Ghoul · SRD</span></span><span class="muted"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span></div><div class="tr" style="grid-template-columns:28px 70px 1fr 160px 38px"><span class="muted"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></svg></span><b>7</b><span>Roll on <b>Goblin pockets</b></span><span><span class='pill q sm'>Table</span></span><span class="muted"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span></div><div class="tr" style="grid-template-columns:28px 70px 1fr 160px 38px"><span class="muted"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></svg></span><b>8</b><span>A swarm of rats</span><span><span class='pill q sm'>Swarm of Rats · SRD</span></span><span class="muted"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span></div>
+<button class="btn s" style="align-self:flex-start;margin:8px 12px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add a row</button></div>
+<div class="row small muted" style="gap:16px"><span>Write <span class="mono">[[1d4]]</span> to roll inside a result</span><span>Link a monster to place it in one click</span><span>A row can roll on another table (up to 3 deep)</span></div>
+<div class="row"><span class="grow">Players can see and roll this table</span><span class="sw off"></span></div>
+<div class="row"><button class="btn a"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.2"/><circle cx="16" cy="16" r="1.2"/><circle cx="12" cy="12" r="1.2"/></svg>Roll (only me)</button><button class="btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.2"/><circle cx="16" cy="16" r="1.2"/><circle cx="12" cy="12" r="1.2"/></svg>Roll for everyone</button><span class="grow"></span><button class="btn">Copy as text</button></div></div>
+<div style="position:absolute;right:0;top:64px;bottom:0;width:340px;border-left:1px solid rgba(255,255,255,.10);padding:14px;display:flex;flex-direction:column;gap:12px">
+<div class="card hot"><div class="row"><span class="k grow">Rolled · only you</span><span class="small muted">just now</span></div>
+<b class="h3">Wandering monsters · crypt</b>
+<div class="row"><span class="mono muted">1d8</span><b style="font:800 26px/1 Outfit">5</b><span class="grow"></span><span class="pill q sm">4–5</span></div>
+<span>3 skeletons shuffle out of the dark <span class="mono muted">(1d4: 3)</span></span>
+<div class="row"><button class="btn s p" style="flex:1;justify-content:center">Place 3 Skeletons (hidden)</button></div>
+<div class="row"><button class="btn s" style="flex:1;justify-content:center">Add to encounter</button><button class="btn s" style="flex:1;justify-content:center">Reroll</button></div></div>
+<div class="card"><b class="h3">Earlier</b>
+<div class="row small"><span class="grow">Goblin pockets</span><span class="muted">7 · 3 copper and a bent key</span></div>
+<div class="row small"><span class="grow">Tavern names</span><span class="muted">14 · The Sleepy Lantern</span></div></div>
+<div class="card"><b class="h3">In chat</b><span class="small muted">Type <span class="mono">/table goblin pockets</span> in the table chat or any Glofly chat of the group.</span></div></div>
+<div class="note" style="left:700px;top:470px">Linked SRD monster: placed hidden on the GM layer</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

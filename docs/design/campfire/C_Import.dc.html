@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Campfire: importing a .dd2vtt map</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#ffb347}a:hover{color:#ffd08a}
+.b{box-sizing:border-box;position:relative;overflow:hidden;background:#140f0d;font-family:'DM Sans',system-ui,sans-serif;color:#f3e6da}
+.b *{box-sizing:border-box}
+.hd{height:64px;display:flex;align-items:center;gap:14px;padding:0 20px;border-bottom:1px solid rgba(255,255,255,.10)}
+.mark{width:36px;height:36px;border-radius:11px;background:#3a2614;color:#ffb347;display:grid;place-items:center}
+.t1{font:800 18px/1.1 Outfit,sans-serif}
+.sub{font-size:12px;color:#c9b6a8}
+.btn{height:38px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:#2a201b;color:#f3e6da;font:700 13px/1 'DM Sans',sans-serif;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;cursor:pointer}
+.btn.p{background:#f47a1f;border:0;color:#2a1406}
+.btn.a{background:#3a2614;border-color:rgba(255,179,71,.45);color:#ffb347}
+.btn.r{background:#c0392b;border:0;color:#fff3ef}
+.btn.s{height:32px;padding:0 10px;font-size:12px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#3a2614;color:#ffb347;font:700 13px/1 'DM Sans',sans-serif;white-space:nowrap}
+.pill.g{background:#183a26;color:#9ce6bb}
+.pill.v{background:#2a1f33;color:#cfa8ff}
+.pill.q{background:#2a201b;color:#c9b6a8}
+.pill.bl{background:#16263a;color:#a9cff2}
+.pill.rd{background:#3a1a16;color:#ffb3a8}
+.pill.sm{padding:4px 9px;font-size:11px}
+.rail{position:absolute;left:0;top:64px;bottom:0;width:60px;border-right:1px solid rgba(255,255,255,.10);display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:14px}
+.ri{width:40px;height:40px;border-radius:10px;color:#c9b6a8;display:grid;place-items:center}
+.ri.on{background:#3a2614;color:#ffb347}
+.side{position:absolute;right:0;top:64px;bottom:0;width:360px;border-left:1px solid rgba(255,255,255,.10);display:flex;flex-direction:column}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.10)}
+.tab{padding:8px 10px;border-radius:9px;font:700 13px/1 'DM Sans';color:#c9b6a8}
+.tab.on{background:#3a2614;color:#ffb347}
+.card{border-radius:16px;background:#2a201b;box-shadow:0 0 0 1px rgba(255,255,255,.08);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.card.hot{background:#2c1d12;box-shadow:inset 0 0 0 1px rgba(255,179,71,.5)}
+.h3{font:700 15px/1.2 Outfit,sans-serif;margin:0}
+.h2{font:800 22px/1.15 Outfit,sans-serif;margin:0}
+.k{font:800 11px/1 'DM Sans';letter-spacing:.08em;text-transform:uppercase;color:#ffb347}
+.row{display:flex;align-items:center;gap:10px}
+.col{display:flex;flex-direction:column;gap:6px}
+.grow{flex:1;min-width:0}
+.muted{color:#c9b6a8}
+.small{font-size:12px}
+.sw{width:42px;height:24px;border-radius:12px;background:#f47a1f;position:relative;flex:none}
+.sw::after{content:'';position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff3df}
+.sw.off{background:#3a2a20}.sw.off::after{right:auto;left:3px;background:#8c7a6e}
+.seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:#1f1714;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+.seg span{flex:1;text-align:center;padding:8px 6px;border-radius:9px;font:700 12px/1 'DM Sans';color:#c9b6a8;white-space:nowrap}
+.seg span.on{background:#3a2614;color:#ffd08a}
+.bar{height:8px;border-radius:4px;background:rgba(255,255,255,.10);overflow:hidden;display:flex}
+.note{position:absolute;padding:6px 10px;border-radius:8px;background:#fff3df;color:#2a1406;font:700 11px/1.3 'DM Sans';box-shadow:0 6px 16px rgba(0,0,0,.4);max-width:220px}
+.field{height:38px;border-radius:10px;background:#1f1714;box-shadow:0 0 0 1px rgba(255,255,255,.10);display:flex;align-items:center;padding:0 12px;font-size:13px;color:#f3e6da;border:0;width:100%;font-family:'DM Sans',sans-serif}
+.lbl{font:700 12px/1 'DM Sans';color:#c9b6a8}
+.mono{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:12px}
+.tb{display:flex;align-items:center;gap:4px;padding:6px;border-radius:14px;background:rgba(36,23,18,.96);box-shadow:0 0 0 1px rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.45)}
+.tbi{white-space:nowrap;height:38px;min-width:38px;padding:0 10px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:7px;color:#c9b6a8;font:700 12px/1 'DM Sans';background:transparent;border:0}
+.tbi.on{background:#3a2614;color:#ffb347;box-shadow:inset 0 0 0 1px rgba(255,179,71,.45)}
+.sep{width:1px;height:24px;background:rgba(255,255,255,.12);margin:0 4px}
+.win{position:absolute;border-radius:18px;background:#1f1714;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 24px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;overflow:hidden}
+.winhd{height:52px;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid rgba(255,255,255,.10)}
+.chip{height:44px;padding:0 12px;border-radius:12px;background:#2a201b;box-shadow:0 0 0 1px rgba(255,255,255,.10);display:inline-flex;align-items:center;gap:8px;font:700 13px/1 'DM Sans';color:#f3e6da;white-space:nowrap;border:0}
+.chip .n{font:800 12px/1 'DM Sans';color:#ffb347}
+.chip.on{background:#3a2614;box-shadow:inset 0 0 0 1px rgba(255,179,71,.55)}
+.tr{display:grid;align-items:center;gap:10px;padding:9px 12px;border-radius:10px}
+.tr:nth-child(even){background:rgba(255,255,255,.03)}
+
+</style>
+</helmet>
+<div class="b" style="width:1440px;height:900px">
+<header class="hd"><span class="mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z"/></svg></span><div style="display:flex;flex-direction:column;gap:3px"><b class="t1">The Sunken Crypt</b><span class="sub">Campfire · Friday Party · Game master · Preparing</span></div><span class="pill" style="margin-left:auto">Scenes</span><span style="display:flex;gap:6px"><span style="width:34px;height:34px;border-radius:50%;background:#c4536b;display:grid;place-items:center;font:700 12px/1 Outfit,sans-serif;color:#fff;flex:none;box-shadow:0 0 0 2px #1f1714;">C</span><span style="width:34px;height:34px;border-radius:50%;background:#5b7fa6;display:grid;place-items:center;font:700 12px/1 Outfit,sans-serif;color:#fff;flex:none;box-shadow:0 0 0 2px #1f1714;">J</span><span style="width:34px;height:34px;border-radius:50%;background:#6f8f5a;display:grid;place-items:center;font:700 12px/1 Outfit,sans-serif;color:#fff;flex:none;box-shadow:0 0 0 2px #1f1714;">A</span></span><button class="btn r">Leave table</button></header><div style="position:absolute;inset:64px 0 0 0;background:rgba(5,4,3,.65)"></div><div class="win" style="left:150px;top:70px;width:1140px;height:780px">
+<div class="winhd"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6"/><path d="M4 20h16"/></svg><b class="h3 grow">Import a map with walls</b><span class="small muted">Dungeondraft (.dd2vtt) · Universal VTT (.uvtt) · DungeonFog (.df2vtt)</span><button class="btn s" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div style="display:flex;flex:1;min-height:0">
+<div style="flex:1;padding:18px;display:flex;flex-direction:column;gap:12px;border-right:1px solid rgba(255,255,255,.10)">
+<div class="row"><b>sunken-crypt.dd2vtt</b><span class="small muted">14.2 MB</span><span class="grow"></span><span class="pill sm">Walls</span><span class="pill sm" style="background:#3a2614">Doors</span><span class="pill sm" style="color:#ffd08a">Lights</span><span class="pill v sm">Phone tiles</span></div>
+<div style="border-radius:14px;overflow:hidden;align-self:flex-start;box-shadow:0 0 0 1px rgba(255,255,255,.12)"><svg width="644" height="540" viewBox="0 0 644 540" style="display:block"><defs><pattern id="stonei" width="52" height="52" patternUnits="userSpaceOnUse"><rect width="52" height="52" fill="#3b332d"/><rect width="26" height="26" fill="#2f2823"/><rect x="26" y="26" width="26" height="26" fill="#2f2823"/></pattern>
+<pattern id="rocki" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="14" height="14" fill="#1a1411"/><path d="M0 0V14" stroke="#211915" stroke-width="5"/></pattern></defs><g transform="translate(10,10)"><rect x="-2000" y="-2000" width="5000" height="5000" fill="url(#rocki)"/><rect x="26" y="78" width="208" height="234" fill="url(#stonei)"/><rect x="234" y="182" width="130" height="52" fill="url(#stonei)"/><rect x="364" y="52" width="234" height="208" fill="url(#stonei)"/><rect x="104" y="312" width="234" height="182" fill="url(#stonei)"/><rect x="390" y="260" width="182" height="208" fill="url(#stonei)"/><g stroke="rgba(0,0,0,.35)" stroke-width="1"><path d="M26 78V312"/><path d="M52 78V312"/><path d="M78 78V312"/><path d="M104 78V312"/><path d="M130 78V312"/><path d="M156 78V312"/><path d="M182 78V312"/><path d="M208 78V312"/><path d="M234 78V312"/><path d="M26 78H234"/><path d="M26 104H234"/><path d="M26 130H234"/><path d="M26 156H234"/><path d="M26 182H234"/><path d="M26 208H234"/><path d="M26 234H234"/><path d="M26 260H234"/><path d="M26 286H234"/><path d="M26 312H234"/><path d="M234 182V234"/><path d="M260 182V234"/><path d="M286 182V234"/><path d="M312 182V234"/><path d="M338 182V234"/><path d="M364 182V234"/><path d="M234 182H364"/><path d="M234 208H364"/><path d="M234 234H364"/><path d="M364 52V260"/><path d="M390 52V260"/><path d="M416 52V260"/><path d="M442 52V260"/><path d="M468 52V260"/><path d="M494 52V260"/><path d="M520 52V260"/><path d="M546 52V260"/><path d="M572 52V260"/><path d="M598 52V260"/><path d="M364 52H598"/><path d="M364 78H598"/><path d="M364 104H598"/><path d="M364 130H598"/><path d="M364 156H598"/><path d="M364 182H598"/><path d="M364 208H598"/><path d="M364 234H598"/><path d="M364 260H598"/><path d="M104 312V494"/><path d="M130 312V494"/><path d="M156 312V494"/><path d="M182 312V494"/><path d="M208 312V494"/><path d="M234 312V494"/><path d="M260 312V494"/><path d="M286 312V494"/><path d="M312 312V494"/><path d="M338 312V494"/><path d="M104 312H338"/><path d="M104 338H338"/><path d="M104 364H338"/><path d="M104 390H338"/><path d="M104 416H338"/><path d="M104 442H338"/><path d="M104 468H338"/><path d="M104 494H338"/><path d="M390 260V468"/><path d="M416 260V468"/><path d="M442 260V468"/><path d="M468 260V468"/><path d="M494 260V468"/><path d="M520 260V468"/><path d="M546 260V468"/><path d="M572 260V468"/><path d="M390 260H572"/><path d="M390 286H572"/><path d="M390 312H572"/><path d="M390 338H572"/><path d="M390 364H572"/><path d="M390 390H572"/><path d="M390 416H572"/><path d="M390 442H572"/><path d="M390 468H572"/></g><rect x="156" y="390" width="52" height="78" rx="6" fill="#4a4038" stroke="#6b5a4d" stroke-width="2"/><rect x="260" y="390" width="52" height="78" rx="6" fill="#4a4038" stroke="#6b5a4d" stroke-width="2"/><circle cx="559.0" cy="91.0" r="9.1" fill="#5a3a1a" stroke="#ffb347" stroke-width="2"/><rect x="416" y="338" width="52" height="26" rx="4" fill="#5a4636"/><rect x="494" y="416" width="52" height="26" rx="4" fill="#5a4636"/><line x1="26" y1="78" x2="234" y2="78" stroke="#f3e6da" stroke-width="2.5" stroke-linecap="round"/><line x1="26" y1="78" x2="26" y2="312" stroke="#f3e6da" stroke-width="2.5" stroke-linecap="round"/><line x1="26" y1="312" x2="156" y2="312" stroke="#f3e6da" stroke-width="2.5" stroke-linecap="round"/><line x1="182" y1="312" x2="234" y2="312" stroke="#f3e6da" stroke-width="2.5" stroke-linecap="round"/><line x1="234" y1="78" x2="234" y2="182" stroke="#f3e6da" stroke-width="2.5" stroke-linecap="round"/><line x1="234" y1="234" x2="234" y2="312" stroke="#f3e6da" stroke-width="2.5" stroke-linecap="round"/><line x1="234" y1="182" x2="364" y2="182" stroke="#f3e6da" stroke-width="2.5" stroke-linecap="round"/><line x1="234" y1="234" x2="364" y2="234" stroke="#f3e6da" stroke-width="2.5" stroke-linecap="round"/><line x1="364" y1="52" x2="598" y2="52" stroke="#f3e6da" stroke-width="2.5" stroke-linecap="round"/><line x1="598" y1="52" x2="598" y2="260" stroke="#f3e6da" stroke-width="2.5" stroke-linecap="round"/><line x1="364" y1="52" x2="364" y2="182" stroke="#f3e6da" stroke-width="2.5" stroke-linecap="round"/><line x1="364" y1="234" x2="364" y2="260" stroke="#f3e6da" stroke-width="2.5" stroke-linecap="round"/><line x1="364" y1="260" x2="468" y2="260" stroke="#f3e6da" stroke-width="2.5" stroke-linecap="round"/><line x1="494" y1="260" x2="546" y2="260" stroke="#f3e6da" stroke-width="2.5" stroke-linecap="round"/><line x1="572" y1="260" x2="598" y2="260" stroke="#f3e6da" stroke-width="2.5" stroke-linecap="round"/><line x1="234" y1="312" x2="338" y2="312" stroke="#f3e6da" stroke-width="2.5" stroke-linecap="round"/><line x1="104" y1="312" x2="104" y2="494" stroke="#f3e6da" stroke-width="2.5" stroke-linecap="round"/><line x1="104" y1="494" x2="338" y2="494" stroke="#f3e6da" stroke-width="2.5" stroke-linecap="round"/><line x1="338" y1="312" x2="338" y2="494" stroke="#f3e6da" stroke-width="2.5" stroke-linecap="round"/><line x1="26" y1="312" x2="104" y2="312" stroke="#f3e6da" stroke-width="2.5" stroke-linecap="round"/><line x1="390" y1="260" x2="390" y2="468" stroke="#f3e6da" stroke-width="2.5" stroke-linecap="round"/><line x1="572" y1="260" x2="572" y2="468" stroke="#f3e6da" stroke-width="2.5" stroke-linecap="round"/><line x1="390" y1="468" x2="572" y2="468" stroke="#f3e6da" stroke-width="2.5" stroke-linecap="round"/><line x1="442" y1="130" x2="468" y2="130" stroke="#f3e6da" stroke-width="2.5" stroke-linecap="round"/><line x1="468" y1="130" x2="468" y2="156" stroke="#f3e6da" stroke-width="2.5" stroke-linecap="round"/><line x1="468" y1="156" x2="442" y2="156" stroke="#f3e6da" stroke-width="2.5" stroke-linecap="round"/><line x1="442" y1="156" x2="442" y2="130" stroke="#f3e6da" stroke-width="2.5" stroke-linecap="round"/><line x1="520" y1="130" x2="546" y2="130" stroke="#f3e6da" stroke-width="2.5" stroke-linecap="round"/><line x1="546" y1="130" x2="546" y2="156" stroke="#f3e6da" stroke-width="2.5" stroke-linecap="round"/><line x1="546" y1="156" x2="520" y2="156" stroke="#f3e6da" stroke-width="2.5" stroke-linecap="round"/><line x1="520" y1="156" x2="520" y2="130" stroke="#f3e6da" stroke-width="2.5" stroke-linecap="round"/><line x1="156" y1="312" x2="182" y2="312" stroke="#ffb347" stroke-width="5"/><line x1="364" y1="182" x2="364" y2="234" stroke="#ffb347" stroke-width="5"/><line x1="468" y1="260" x2="494" y2="260" stroke="#ffb347" stroke-width="5"/><line x1="546" y1="260" x2="572" y2="260" stroke="#ffb347" stroke-width="5"/><circle cx="559.0" cy="91.0" r="52" fill="rgba(255,208,138,.12)" stroke="#ffd08a" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="559.0" cy="91.0" r="5" fill="#ffd08a"/><circle cx="130" cy="130" r="52" fill="rgba(255,208,138,.12)" stroke="#ffd08a" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="130" cy="130" r="5" fill="#ffd08a"/><circle cx="260" cy="403.0" r="52" fill="rgba(255,208,138,.12)" stroke="#ffd08a" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="260" cy="403.0" r="5" fill="#ffd08a"/><g stroke="rgba(207,168,255,.55)" stroke-width="1.5" stroke-dasharray="6 6"><path d="M0 0V520"/><path d="M156 0V520"/><path d="M312 0V520"/><path d="M468 0V520"/><path d="M624 0V520"/><path d="M0 0H624"/><path d="M0 130H624"/><path d="M0 260H624"/><path d="M0 390H624"/><path d="M0 520H624"/></g></g></svg></div>
+<span class="small muted">Preview of what was found. Purple lines: how the picture will be split so phones only load the part they're looking at.</span></div>
+<div style="width:400px;padding:18px;display:flex;flex-direction:column;gap:14px">
+<div class="col"><span class="lbl">Scene name</span><div class="field">The Sunken Crypt</div></div>
+<div class="card" style="gap:8px"><span class="k">From the file</span>
+<div class="row small"><span class="grow">Size</span><b>24 × 20 squares</b></div>
+<div class="row small"><span class="grow">Picture</span><b>6144 × 5120 px · 256 px a square</b></div>
+<div class="row small"><span class="grow">Grid</span><b>Square, 5 ft · lined up from the file</b></div></div>
+<div class="card" style="gap:10px"><span class="k">Bring in</span>
+<div class="row"><span class="grow">Walls (162)</span><span class="sw"></span></div>
+<div class="row"><span class="grow">Doors (12) · as saved in the file<div class="small muted">Turn any of them into a window afterwards</div></span><span class="sw"></span></div>
+<div class="row"><span class="grow">Lights (9)</span><span class="sw"></span></div>
+<div class="row"><span class="grow">The file's darkness setting<div class="small muted">Otherwise the scene starts in Darkness</div></span><span class="sw off"></span></div></div>
+<div class="card" style="gap:8px"><span class="k">Progress</span><div class="row small"><span style="width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none;background:#183a26;color:#9ce6bb"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></span><span class="grow">Read the file on this computer</span></div><div class="row small"><span style="width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none;background:#183a26;color:#9ce6bb"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></span><span class="grow">Checked: 1 map picture, 162 walls, 12 doors, 9 lights</span></div><div class="row small"><span style="width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none;background:#3a2614;color:#ffb347"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span><span class="grow muted">Upload the picture and cut it into tiles for phones</span></div><div class="row small"><span style="width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none;background:#2a201b;color:#c9b6a8"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span><span class="grow muted">Ready to place tokens</span></div></div>
+<label class="row small" style="align-items:flex-start"><input type="checkbox" checked style="margin-top:2px;accent-color:#f47a1f"><span>I made this map or have the right to use it (bought it, or the creator allows sharing at my table).</span></label>
+<div class="row" style="margin-top:auto"><button class="btn" style="flex:1;justify-content:center">Cancel</button><button class="btn p" style="flex:1.4;justify-content:center">Import scene</button></div></div></div></div><div class="note" style="left:14px;top:300px;max-width:125px">Picture over 8192 px a side: we scale it to fit and say so</div><div class="note" style="left:14px;top:480px;max-width:125px">Also: drop the file onto the Scenes list, or anywhere on the map builder</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
