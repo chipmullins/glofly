@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { createAudioPlayer, type AudioPlayer } from 'expo-audio'
 import { create } from 'zustand'
-import { isFullCharacter, moveBudget, pathCost, speedFor, tokenCenter, type BuiltinSound, type Point, type TableState, type Token } from '@glofly/shared'
+import { isFullCharacter, moveBudget, pathCost, speedFor, tokenCenter, type BuiltinSound, type Opportunity, type Point, type TableState, type Token } from '@glofly/shared'
 import { useCall } from '@/calls/controller'
 import { authHeaders } from '@/api/http'
 import { fileUrl } from './api'
@@ -19,8 +19,10 @@ export type TableFx = {
   notice: { text: string; at: number } | null
   /** The game master is whispering to this person (from), or null */
   whisper: { from: string; at: number } | null
+  /** 1.1: creatures leaving the reach of one I run (asked one at a time) */
+  opportunities: Opportunity[]
 }
-const NO_FX: TableFx = { focus: null, notice: null, whisper: null }
+const NO_FX: TableFx = { focus: null, notice: null, whisper: null, opportunities: [] }
 
 export const useTableFx = create<{ fx: Record<string, TableFx> }>(() => ({ fx: {} }))
 
@@ -35,6 +37,25 @@ export function forgetFx(campaignId: string) {
     return { fx }
   })
 }
+
+export function dropOpportunity(campaignId: string, id: string) {
+  const list = useTableFx.getState().fx[campaignId]?.opportunities ?? []
+  if (list.some((o) => o.id === id)) setFx(campaignId, { opportunities: list.filter((o) => o.id !== id) })
+}
+
+// ───────────── Which creature I'm running ─────────────
+
+/** Players with a familiar or a summon (and game masters running a monster) pick who acts. Per table. */
+export const useActing = create<{ by: Record<string, string | null> }>(() => ({ by: {} }))
+export const setActing = (campaignId: string, tokenId: string | null) => useActing.setState((s) => ({ by: { ...s.by, [campaignId]: tokenId } }))
+
+/** The middle of the map that's showing on this phone (new creatures go there). */
+const views = new Map<string, () => Point>()
+export function noteView(campaignId: string, middle: () => Point): () => void {
+  views.set(campaignId, middle)
+  return () => void views.delete(campaignId)
+}
+export const viewMiddle = (campaignId: string): Point | null => views.get(campaignId)?.() ?? null
 
 // ───────────── Sounds ─────────────
 
@@ -79,7 +100,7 @@ export function playCampfireSound(builtin: string | null, fileId: string | null,
 
 // ───────────── Movement ─────────────
 
-export type Movement = { tokenId: string; speed: number; moved: number; left: number; dashed: boolean; lastMove: boolean; enforced: boolean }
+export type Movement = { tokenId: string; speed: number; moved: number; left: number; dashed: boolean; disengaged: boolean; lastMove: boolean; enforced: boolean }
 
 /** The turn's movement when it's mine to move (my token's turn, or any turn for the game master). */
 export function useMovement(t: TableState | undefined, meId: string): Movement | null {
@@ -96,7 +117,7 @@ export function useMovement(t: TableState | undefined, meId: string): Movement |
     const speed = speedFor(ch && isFullCharacter(ch) ? ch.sheet : null, tk.conditions)
     const moved = e.moved ?? 0
     const dashed = !!e.dashed
-    return { tokenId: tk.id, speed, moved, left: moveBudget(speed, dashed) - moved, dashed, lastMove: !!e.lastMove, enforced: !gm && !!t.campaign.settings.moveOnTurn }
+    return { tokenId: tk.id, speed, moved, left: moveBudget(speed, dashed) - moved, dashed, disengaged: !!e.disengaged, lastMove: !!e.lastMove, enforced: !gm && !!t.campaign.settings.moveOnTurn }
   }, [t, meId])
 }
 

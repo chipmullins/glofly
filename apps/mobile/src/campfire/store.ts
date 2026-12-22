@@ -1,11 +1,12 @@
 import { create } from 'zustand'
 import { router } from 'expo-router'
 import type { CampfireEvents, CharacterView, HitEvent, Roll, TableState, Token } from '@glofly/shared'
-import { addPieces } from '@glofly/shared'
+import { OPPORTUNITY_MS, addPieces } from '@glofly/shared'
+import { haptic } from '@/constellations/motion'
 import { onLive } from '@/api/realtime'
 import { campfireApi } from './api'
 import { isCampfireEvent, type CampfireEventName } from './events'
-import { forgetFx, playCampfireSound, setFx, setPlan, useMovePlan, useTableFx } from './roundB'
+import { dropOpportunity, forgetFx, playCampfireSound, setFx, setPlan, useMovePlan, useTableFx } from './roundB'
 import { useSession } from '@/state/session'
 
 // Campfire on the phone: the tables this phone has open, kept up to date by the live events.
@@ -198,6 +199,15 @@ function apply<K extends CampfireEventName>(name: K, p: CampfireEvents[K]) {
     case 'campfire:requests':
       patchTable(id, () => ({ requests: (p as CampfireEvents['campfire:requests']).requests }))
       return
+    case 'campfire:opportunity': {
+      const o = (p as CampfireEvents['campfire:opportunity']).opportunity
+      const had = useTableFx.getState().fx[id]?.opportunities ?? []
+      setFx(id, { opportunities: [...had.filter((x) => x.id !== o.id), o].slice(-6) })
+      haptic.medium()
+      // The server forgets it after a minute: so does the question.
+      later(OPPORTUNITY_MS - 2000, () => dropOpportunity(id, o.id))
+      return
+    }
     case 'campfire:roll': {
       const e = p as CampfireEvents['campfire:roll']
       patchTable(id, (t) => ({ rolls: [e.roll, ...t.rolls.filter((r) => r.id !== e.roll.id)].slice(0, 2000) }))

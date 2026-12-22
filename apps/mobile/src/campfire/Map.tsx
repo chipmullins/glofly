@@ -15,7 +15,7 @@ import { campfireApi, fileSource, tileSource } from './api'
 import { patchTable, useCampfire, type Ping } from './store'
 import { barFraction, centerOf, controls, hpColor, initialOf, tokenColors, tokenName, useFire, useStill } from './lib'
 import { HitLayer, useTokenFx } from './HitFx'
-import { centerAt, costOf, mayDrag, setPlan, useFx, useMovePlan, useMovement, useSpeakingTokens, type Movement, type MovePlan } from './roundB'
+import { centerAt, costOf, mayDrag, noteView, setPlan, useFx, useMovePlan, useMovement, useSpeakingTokens, type Movement, type MovePlan } from './roundB'
 import type { CampfireColors } from '@/ui/theme'
 import { DarkLayer, DoorHandles } from './Vision'
 import { inform } from '@/ui/dialogs'
@@ -119,6 +119,9 @@ export function CampfireMap({
   const mine = useMemo(() => table.tokens.filter((t) => t.layer !== 'gm' && controls(t, meId, table.characters)), [table.tokens, table.characters, meId])
   // "Me" on the map: my PC's token (players: else any token I control; GMs control many, so none).
   const myMain = mine.find((t) => table.characters.some((c) => c.id === t.characterId && c.ownerId === meId)) ?? (gm ? undefined : mine[0])
+
+  // Where new creatures go: the middle of what's showing.
+  useEffect(() => noteView(campaignId, () => [((box.w - rightInset) / 2 - tx.value) / sc.value, ((box.h - bottomInset) / 2 - ty.value) / sc.value]), [campaignId, box.w, box.h, rightInset, bottomInset, tx, ty, sc])
 
   // First view of a scene: a cell about 40 pt wide, centered on my token (or the middle).
   useEffect(() => {

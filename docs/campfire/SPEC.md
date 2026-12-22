@@ -482,3 +482,21 @@ wanted in one go"): copy them into `docs/design/campfire/` before building. Size
   (1024 px + a 2048 px overview) are cut the first time a phone opens a big map and removed with it.
 - **Phones** draw whole-map layers at 2,560 px a side at most (`MapSvg.tsx`): Android keeps each in memory at full size.
 - **Templates** are circles, cones, lines and cubes. A creature is inside when the middle of a square it stands on is.
+
+### Added after Round C (Dec 22, 2026, migration 0073, add-only)
+- **People at the table** (`GET /campaigns/:id/people`): everyone with a seat and everyone taken off, who took them off
+  and when, and which creatures each runs. A creature can be handed to a player and back.
+- **Familiars and summons** (`campfire_characters.companion_of`): 8 a player at most, from the rules' monsters or shared
+  homebrew. They stand beside their character, are run by its player and take their own turn. The campaign setting
+  `summons` turns them off for players.
+- **Reactions:** one a round, back at the start of the creature's turn. **Opportunity attacks** are offered to whoever runs
+  a creature when an enemy it can see leaves its melee reach on that enemy's own turn, unless it took Disengage. The offer
+  is only in memory and runs out. Setting: `opportunityAttacks`.
+- **Backups** are a zip made and read in the app (desktop and web); the server gives and takes JSON plus files and checks
+  every field again on the way in. No rolls or macros in it; owners are account ids that only count if they're in the new campaign's place. **Duplicate** copies a campaign with or without the
+  party; a scene can be copied too.
+- **Reveal a room** opens fog as far as walls and closed doors around the spot clicked.
+- **Homebrew monsters** work in table rows and encounters. **Starting gear** comes from the background too.
+- **Phones:** the GM screen (Fight, Table, Monsters), the sound board and tracks, familiars, the strike card, Disengage.
+  A monster the game master runs from a phone rolls for game masters only. Drawing maps, walls and fog, imports, table
+  editing and backups stay on computers.

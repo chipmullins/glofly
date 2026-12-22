@@ -13,6 +13,60 @@ export type WhatsNewEntry = { version: string; date: string; headline: string; i
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: '1.1.0',
+    date: '2026-12-22',
+    headline: 'Glofly’s biggest update yet',
+    items: [
+      {
+        title: 'Campfire: see what your character sees',
+        text: 'Maps can have walls, doors, windows and lights. Carry a torch into the dark, use your darkvision, open the door next to you, and find out what’s behind it when you get there.'
+      },
+      {
+        title: 'Listen together',
+        text: 'Start a shared music queue in any call from YouTube or SoundCloud. Everyone hears the same song at the same moment and can add the next one.'
+      },
+      {
+        title: 'Faster turns',
+        text: 'Your attacks and skills sit in one bar under the map. Press 1 to 9, turn on advantage, or make a macro that rolls everything at once.',
+        on: ['desktop', 'web']
+      },
+      {
+        title: 'Faster turns',
+        text: 'Your attacks, skills and pinned macros sit right under the map, with advantage and disadvantage one tap away.',
+        on: ['phone']
+      },
+      {
+        title: 'Familiars, summons and opportunity attacks',
+        text: 'Call a creature to your side and play it yourself. When an enemy walks out of your reach, Campfire asks whether you want to strike.'
+      },
+      {
+        title: 'Run your game from your phone',
+        text: 'Game masters get a full GM screen: start fights, apply damage, add and play monsters, switch scenes, and set the mood with music and a sound board.',
+        on: ['phone']
+      },
+      {
+        title: 'Bring your maps',
+        text: 'Import maps from Dungeondraft and other map apps with their walls, doors and lights already in place. Reveal a whole room in one click.',
+        on: ['desktop', 'web']
+      },
+      {
+        title: 'Rollable tables',
+        text: 'Roll for treasure, weather or trouble. An encounter can put its monsters straight on the map, your homebrew ones included.',
+        on: ['desktop', 'web']
+      },
+      {
+        title: 'Keep your campaign safe',
+        text: 'Save a backup to your computer, bring it back whenever you like, or copy a campaign or a scene to start from.',
+        on: ['desktop', 'web']
+      },
+      {
+        title: 'Characters from a PDF',
+        text: 'Pick a filled-in 5e character sheet PDF on your phone and Campfire makes the character.',
+        on: ['phone']
+      }
+    ]
+  },
+  {
     version: '1.0.3',
     date: '2026-12-21',
     headline: 'A livelier demo',

@@ -239,7 +239,7 @@ function Card({ title, meta, text, on, tag, onPress, children }: { title: string
   )
 }
 
-function Chip({ label, on, onPress, disabled }: { label: string; on: boolean; onPress: () => void; disabled?: boolean }) {
+export function Chip({ label, on, onPress, disabled }: { label: string; on: boolean; onPress: () => void; disabled?: boolean }) {
   const fire = useFire()
   return (
     <Pressable
@@ -266,7 +266,7 @@ function Chip({ label, on, onPress, disabled }: { label: string; on: boolean; on
   )
 }
 
-const Chips = ({ children }: { children: ReactNode }) => <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{children}</View>
+export const Chips = ({ children }: { children: ReactNode }) => <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{children}</View>
 
 export function Field({
   label,

@@ -3,6 +3,7 @@
 // (fog of war, GM-only layers, notes, NPC sheets, monster numbers, GM-only rolls), so a player's
 // app only ever receives what that player may see.
 
+import type { Opportunity } from './companions'
 import type { PublicUser } from '../types'
 
 // ───────────── Basics ─────────────
@@ -621,6 +622,8 @@ export type AttackInput = {
   targetTokenId: string
   attack: { id?: string; name: string; toHit: string; damage: string; damageType: DamageType; kind: AttackKind }
   advantage?: 'adv' | 'dis'
+  /** 'gm': only game masters see the rolls (their monsters') */
+  visibility?: 'all' | 'gm'
 }
 
 export type AttackResult = {
@@ -794,6 +797,8 @@ export type CampfireEvents = {
   'campfire:vision': CampfireEventBase & { sceneId: string; vision: SceneVisionView | null; tokens: Token[]; built: BuiltMap; replace: boolean }
   /** GMs: locked-door requests. Players: their own (once the GM sets a DC, they may roll) */
   'campfire:requests': CampfireEventBase & { requests: DoorRequest[] }
+  /** 1.1: a creature is leaving the reach of one I run */
+  'campfire:opportunity': CampfireEventBase & { opportunity: Opportunity }
   'campfire:roll': CampfireEventBase & { roll: Roll }
   'campfire:pending': CampfireEventBase & { pending: PendingDamage[] }
   'campfire:hit': CampfireEventBase & HitEvent

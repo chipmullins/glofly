@@ -30,9 +30,19 @@ const PLAYER: Mark[] = [
     text: 'Click a weapon on your sheet, then the creature to attack. It rolls if they’re in range (the box around you shows how far you reach), and the game master applies the damage. Ctrl+Z puts back a move you didn’t mean.'
   },
   {
+    at: 'map',
+    title: 'Light, dark and doors',
+    text: 'On some maps you only see what your character sees. Carry a torch, or use darkvision if you have it. Click a door you’re next to and open it; a locked one asks the game master.'
+  },
+  {
+    at: 'quick',
+    title: 'Quick rolls and macros',
+    text: 'Your attacks and skills in one bar, with advantage and disadvantage. Press 1 to 9 for the first ones, and make macros that roll several things at once.'
+  },
+  {
     at: 'turn',
     title: 'The turn order',
-    text: 'Who goes when. On your turn a button says “End my turn”; press it when you’re done.'
+    text: 'Who goes when. On your turn a button says “End my turn”; press it when you’re done. If an enemy walks out of your reach, Campfire asks whether you want to strike.'
   },
   {
     at: 'dice',
@@ -57,9 +67,14 @@ const GM: Mark[] = [
     text: 'Hide the map and reveal it as the party explores: a box, freehand, or corners. “See as a player” shows exactly what they see.'
   },
   {
+    at: 'walls',
+    title: 'Walls, doors and lights',
+    text: 'Draw walls and players see only what their characters could. Add doors to open or lock, windows and lamps, and set how dark it is in the Lighting tab.'
+  },
+  {
     at: 'tabs',
     title: 'Add monsters and NPCs',
-    text: 'The Add tab has the rules’ monsters and your own NPCs. Put them on the map hidden and reveal them when the party sees them.'
+    text: 'The Add tab has the rules’ monsters and your own NPCs. Put them on the map hidden and reveal them when the party sees them. Import a map there too, with its walls and doors. The Tables tab rolls for treasure, weather or who turns up.'
   },
   {
     at: 'turn',
@@ -79,7 +94,7 @@ const GM: Mark[] = [
   {
     at: 'hub',
     title: 'The campaign hub',
-    text: 'Plan sessions (players get reminders), write recaps, track quests and loot, and keep your homebrew. Settings are there too.'
+    text: 'Plan sessions (players get reminders), write recaps, track quests and loot, and keep your homebrew. People, settings and backups are there too.'
   }
 ]
 
@@ -105,7 +120,9 @@ export function Tour({
   useLayoutEffect(() => {
     const find = (): void => {
       const el = document.querySelector<HTMLElement>(`[data-tour="${mark.at}"]`)
-      setRect(el ? el.getBoundingClientRect() : null)
+      // The quick-roll bar's wrapper has no box of its own: point at what's in it.
+      const box = el?.style.display === 'contents' ? el.firstElementChild : el
+      setRect(box ? box.getBoundingClientRect() : null)
     }
     find()
     window.addEventListener('resize', find)
@@ -254,17 +271,34 @@ export function HowCampfireWorks({
             spot so others see where you mean. The fog of war hides what your character hasn’t seen
             yet: the server never sends it to you.
           </p>
+          <h2>Light, sight and doors</h2>
+          <p>
+            On maps with walls and lighting you see what your character sees: what’s lit, what their
+            darkvision reaches, and nothing behind a wall. Places you’ve been stay on the map,
+            dimmed. Click a door you’re standing next to and open it; ask about a locked one and the
+            game master picks the roll. Light a torch from your inventory to carry light with you.
+          </p>
           <h2>Rolling</h2>
           <p>
             Click any number on your sheet to roll it, use the dice tray, or type /roll in the
             call’s chat. Rolls can go to everyone, only the game master, or a whisper. Hits go to
             the game master, who applies the damage (or it lands at once if they turned that off).
           </p>
+          <p>
+            The bar under the map has your attacks and skills (keys 1 to 9), with advantage and
+            disadvantage. Macros roll several things in one press.
+          </p>
           <h2>Fights</h2>
           <p>
             The game master starts the fight and everyone rolls initiative. On your turn the top bar
             says so; press “End my turn” when you’re done. Your game master may lock tokens to their
             turn.
+          </p>
+          <p>
+            Everyone has one reaction a round. When an enemy walks out of a creature’s melee reach,
+            whoever runs that creature is asked whether to strike; use Disengage on your turn and
+            nobody can. Familiars and summoned creatures stand beside you: you move them, attack
+            with them, and they get their own place in the turn order.
           </p>
           <h2>Between sessions</h2>
           <p>
@@ -280,6 +314,18 @@ export function HowCampfireWorks({
                 maps with the map builder or upload pictures. The hub’s Settings change the rules
                 set, damage approval, what players see of monster health, rolls, leveling and
                 diagonals.
+              </p>
+              <p>
+                The walls tool draws walls, doors, windows and lamps; the Lighting tab sets how dark
+                it is and lets you see the map as one player. Reveal a whole room with one click.
+                Import maps made in Dungeondraft and other map apps with their walls already in
+                place.
+              </p>
+              <p>
+                Rollable tables pick treasure, weather or an encounter, and can put the monsters
+                straight on the map. You can save a backup of the campaign to your computer, copy a
+                campaign or a scene, and see everyone who has a seat. From a phone, the GM screen
+                runs fights, monsters, people and sound; drawing maps and walls is on a computer.
               </p>
             </>
           )}

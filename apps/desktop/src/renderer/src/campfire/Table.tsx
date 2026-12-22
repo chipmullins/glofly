@@ -729,7 +729,7 @@ function TableReady({
                     type="button"
                     className={on ? 'cf-rail-button cf-rail-button--on' : 'cf-rail-button'}
                     aria-label={r.label}
-                    data-tour={r.id === 'fog' || r.id === 'draw' ? r.id : undefined}
+                    data-tour={['fog', 'walls', 'draw'].includes(r.id) ? r.id : undefined}
                     aria-pressed={on}
                     title={r.label}
                     onClick={() => {
@@ -1242,7 +1242,11 @@ function TableReady({
                 )}
               </div>
             )}
-            {scene && <QuickBar hidden={tool !== 'select' || asPlayer} />}
+            {scene && (
+              <div data-tour="quick" style={{ display: 'contents' }}>
+                <QuickBar hidden={tool !== 'select' || asPlayer} />
+              </div>
+            )}
           </main>
 
           <aside className="cf-side" aria-label="Table panels">

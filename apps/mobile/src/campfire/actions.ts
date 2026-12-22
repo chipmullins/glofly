@@ -6,6 +6,8 @@ import { upsertCharacter } from './store'
 
 /** The next roll: twice, keeping the higher or the lower */
 export type Adv = 'adv' | 'dis' | null
+/** A monster the game master runs rolls for game masters only (players learn hit or miss). */
+const secretly = (ch: Character) => (ch.kind === 'npc' && !ch.ownerId ? ({ visibility: 'gm' } as const) : {})
 /** Who attacks, whom, and on what grid */
 export type AttackAt = { attacker: Token | null; target: Token | null; grid: Pick<GridSettings, 'size' | 'feet'> }
 /** Past normal range is disadvantage; with advantage they cancel out. */
@@ -37,12 +39,13 @@ export async function takeAction(campaignId: string, ch: Character, attack: Shee
       targetTokenId: targetId,
       attack: { id: attack.id, name: attack.name, toHit: ex.toHit, damage: ex.damage, damageType: attack.damageType, kind: attack.kind },
       ...(adv ? { advantage: adv } : {}),
+      ...secretly(ch),
     })
     if (!r.ok) void inform("Couldn't attack", r.message)
     return
   }
-  if (!(await rollAtTable(campaignId, adv ? ex.toHit.replace('1d20', adv === 'adv' ? '2d20kh1' : '2d20kl1') : ex.toHit, { label: `${attack.name}: to hit`, characterId: ch.id }))) return
-  await rollAtTable(campaignId, ex.damage, { label: `${attack.name}: damage`, characterId: ch.id })
+  if (!(await rollAtTable(campaignId, adv ? ex.toHit.replace('1d20', adv === 'adv' ? '2d20kh1' : '2d20kl1') : ex.toHit, { label: `${attack.name}: to hit`, characterId: ch.id, ...secretly(ch) }))) return
+  await rollAtTable(campaignId, ex.damage, { label: `${attack.name}: damage`, characterId: ch.id, ...secretly(ch) })
 }
 
 /**
@@ -86,6 +89,7 @@ export async function startAttack(
       targetTokenId: t.id,
       attack: { id: attack.id, name: attack.name, toHit: ex.toHit, damage: ex.damage, damageType: attack.damageType, kind: attack.kind },
       ...(how ? { advantage: how } : {}),
+      ...secretly(ch),
     })
     if (!r.ok) return void inform("Couldn't attack", r.message)
     if (!ammo) return

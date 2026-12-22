@@ -21,6 +21,8 @@ import { myCharacter, myToken, useFire } from '@/campfire/lib'
 import { PhoneTour, useTourOnce } from '@/campfire/PhoneTour'
 import { PausedCover, TableCards } from '@/campfire/BoardB'
 import { DoorCard } from '@/campfire/Vision'
+import { StrikeCard, actingAs, myCreatures } from '@/campfire/Companions'
+import { setActing, useActing } from '@/campfire/roundB'
 import { startAttack, type Adv } from '@/campfire/actions'
 import { inform } from '@/ui/dialogs'
 
@@ -94,6 +96,13 @@ function Table({ id }: { id: string }) {
     if (target && table && !table.tokens.some((t) => t.id === target)) setTarget(null)
     if (armed && table && !table.tokens.some((t) => t.id === armed.attackerId)) setArmed(null)
   }, [table, target, armed])
+  const acting = useActing((s) => s.by[id])
+  // My familiar's turn: its actions come up by themselves (and my character's on theirs).
+  const turnOf = table?.combat?.current ?? null
+  useEffect(() => {
+    const t = useCampfire.getState().tables[id]
+    if (turnOf && t && t.myRole !== 'gm' && myCreatures(t, meId).some((k) => k.id === turnOf)) setActing(id, turnOf)
+  }, [turnOf, id, meId])
   const [doorId, setDoorId] = useState<string | null>(null)
   // New handouts get a dot on their button until the panel is opened.
   useEffect(() => {
@@ -122,10 +131,10 @@ function Table({ id }: { id: string }) {
     )
   }
 
-  const character = myCharacter(table, meId)
-  const token = myToken(table, meId)
+  const main = myCharacter(table, meId)
+  const { character, token } = actingAs(table, meId, acting, { character: main, token: myToken(table, meId) })
   const gm = table.myRole === 'gm'
-  const sub = [table.combat ? `Round ${table.combat.round}` : null, gm ? 'Game master' : character ? `Playing as ${character.name}` : 'Player'].filter(Boolean).join(' · ')
+  const sub = [table.combat ? `Round ${table.combat.round}` : null, gm ? (character ? `Acting as ${character.name}` : 'Game master') : main ? `Playing as ${main.name}` : 'Player'].filter(Boolean).join(' · ')
   const people = table.present.map((uid) => table.members.find((m) => m.userId === uid)?.user).filter((u): u is NonNullable<typeof u> => !!u)
   const newHandouts = seenHandouts !== null && handouts > seenHandouts ? handouts - seenHandouts : 0
   const pending = gm ? table.pending[0] : undefined
@@ -159,6 +168,7 @@ function Table({ id }: { id: string }) {
       campaignId={id}
       table={table}
       character={character}
+      main={main}
       token={token}
       targetId={target}
       armed={armed}
@@ -215,10 +225,12 @@ function Table({ id }: { id: string }) {
             <RollToast campaignId={id} table={table} meId={meId} />
           </View>
           <PausedCover table={table} bottomInset={wide ? 0 : Math.max(0, sheetH - 12)} />
-          <View pointerEvents="box-none" style={{ position: 'absolute', left: 10, right: 10, bottom: (wide ? 0 : Math.max(0, sheetH - 12)) + 10 }}>
+          <View pointerEvents="box-none" style={{ position: 'absolute', zIndex: 10, left: 10, right: 10, bottom: (wide ? 0 : Math.max(0, sheetH - 12)) + 10, gap: 8 }}>
+            <StrikeCard campaignId={id} table={table} />
             {doorId ? <DoorCard table={table} wallId={doorId} meId={meId} onClose={() => setDoorId(null)} /> : <TableCards campaignId={id} table={table} meId={meId} />}
           </View>
           <View style={{ position: 'absolute', right: 10, top: 10, gap: 8 }}>
+            {gm ? <MapButton icon="sliders" label="GM screen" badge={table.requests?.length || undefined} onPress={() => router.push({ pathname: '/campfire/gm', params: { campaign: id } })} /> : null}
             <MapButton icon="order" label="Turn order" lit={!!table.combat} onPress={() => setPanel('order')} />
             <MapButton icon="dice" label="Rolls" onPress={() => setPanel('rolls')} />
             <MapButton
@@ -250,7 +262,17 @@ function Table({ id }: { id: string }) {
       {panel === 'rolls' ? <RollsPanel campaignId={id} table={table} meId={meId} onClose={() => setPanel(null)} /> : null}
       {panel === 'handouts' ? <HandoutsPanel campaignId={id} table={table} onClose={() => setPanel(null)} /> : null}
       {touring && !panel ? <PhoneTour gm={gm} onDone={() => setTouring(false)} /> : null}
-      {panel === 'music' ? <MusicPanel music={{ title: music.track?.title ?? null, playing: music.playing, loading: music.loading }} onClose={() => setPanel(null)} /> : null}
+      {panel === 'music' ? <MusicPanel music={{ title: music.track?.title ?? null, playing: music.playing, loading: music.loading }}
+          onClose={() => setPanel(null)}
+          onSounds={
+            gm
+              ? () => {
+                  setPanel(null)
+                  router.push({ pathname: '/campfire/sounds', params: { campaign: id } })
+                }
+              : undefined
+          }
+        /> : null}
     </View>
   )
 }

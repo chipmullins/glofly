@@ -15,6 +15,7 @@ export const CAMPFIRE_EVENTS: readonly CampfireEventName[] = [
   // 1.1: what I see changed; locked-door requests
   'campfire:vision',
   'campfire:requests',
+  'campfire:opportunity',
   'campfire:roll',
   'campfire:pending',
   'campfire:hit',

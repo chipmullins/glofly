@@ -17,6 +17,7 @@ import { Bar, FireButton } from './ui'
 import { TorchRow } from './Vision'
 import { MovementRow } from './BoardB'
 import { useMovement } from './roundB'
+import { WhoActs } from './Companions'
 import { useSession } from '@/state/session'
 import { hpColor, initialOf, signed, tokenName, useFire, useStill } from './lib'
 
@@ -31,6 +32,7 @@ export function TableSheet({
   campaignId,
   table,
   character,
+  main,
   token,
   targetId,
   armed,
@@ -44,7 +46,9 @@ export function TableSheet({
 }: {
   campaignId: string
   table: TableState
+  /** Whose actions show: my character, or a creature I run */
   character: Character | null
+  main: Character | null
   token: Token | null
   targetId: string | null
   /** An attack waiting for its target (tap a creature on the map) */
@@ -98,7 +102,7 @@ export function TableSheet({
           : token
             ? 'Tap a token to target it · long-press to ping'
             : gm
-              ? 'Run the game on a computer; roll from here.'
+              ? 'The GM screen (top right) runs the fight, people and monsters.'
               : 'You don’t have a token on this map yet.'
 
   const run = async (key: string, fn: () => Promise<unknown>) => {
@@ -174,6 +178,8 @@ export function TableSheet({
       </View>
       {hp && hp.max > 0 ? <Bar fraction={hp.current / hp.max} color={hpColor(fire, hp.current, hp.max)} /> : null}
       {mv && !paused ? <MovementRow campaignId={campaignId} mv={mv} /> : null}
+
+      {collapsed || armed ? null : <WhoActs campaignId={campaignId} table={table} meId={meId} token={gm ? (character ? token : null) : token} main={main} />}
 
       {armed ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(239,90,74,0.55)', backgroundColor: 'rgba(239,90,74,0.12)' }}>
@@ -257,7 +263,7 @@ export function TableSheet({
           {character && attacks.length ? null : !character && !gm ? (
             <FireButton label="Make your character" icon="plus" onPress={() => router.push({ pathname: '/campfire/character/[id]', params: { id: 'new', campaign: campaignId } })} />
           ) : null}
-          {character && table.scene && !paused ? (
+          {character && table.scene && !paused && !gm ? (
             <QuickRolls campaignId={campaignId} character={character} at={{ attacker: token, target: target ?? null, grid: table.scene.grid }} adv={adv} onAdv={setAdv} onRolled={settle} onArm={onArm} />
           ) : null}
           <TorchRow campaignId={campaignId} table={table} character={character} token={token} />

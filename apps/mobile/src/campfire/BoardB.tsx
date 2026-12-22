@@ -36,10 +36,10 @@ export function MovementRow({ campaignId, mv }: { campaignId: string; mv: Moveme
       setBusy(null)
     }
   }
-  const op = (o: 'dash' | 'undoMove') =>
+  const op = (o: 'dash' | 'undoMove' | 'disengage') =>
     run(o, async () => {
       const r = await campfireApi.combat(campaignId, { op: o })
-      if (!r.ok) return void inform(o === 'dash' ? "Couldn't dash" : "Couldn't undo", r.message)
+      if (!r.ok) return void inform(o === 'dash' ? "Couldn't dash" : o === 'disengage' ? "Couldn't disengage" : "Couldn't undo", r.message)
       haptic.select()
       patchTable(campaignId, () => ({ combat: r.data.combat }))
     })
@@ -116,17 +116,29 @@ export function MovementRow({ campaignId, mv }: { campaignId: string; mv: Moveme
           onPress={() => void op('dash')}
         />
         <FireButton
-          label="Move here"
-          kind="primary"
-          a11y={plan ? `Move here, ${plan.cost} feet` : 'Move here (drag your token on the map first)'}
+          label={mv.disengaged ? 'Disengaged' : 'Disengage'}
+          kind={mv.disengaged ? 'amber' : 'card'}
+          a11y={mv.disengaged ? 'Disengaged: no opportunity attacks this turn' : 'Disengage: move away without opportunity attacks'}
           height={46}
-          size={14}
-          style={{ flex: 1.3 }}
-          busy={busy === 'move'}
-          disabled={!plan || (over && mv.enforced)}
-          onPress={() => void commit()}
+          size={13}
+          style={{ flex: 1.2, paddingHorizontal: 6 }}
+          busy={busy === 'disengage'}
+          disabled={mv.disengaged}
+          onPress={() => void op('disengage')}
         />
       </View>
+      {plan ? (
+        <FireButton
+          label="Move here"
+          kind="primary"
+          a11y={`Move here, ${plan.cost} feet`}
+          height={46}
+          size={14}
+          busy={busy === 'move'}
+          disabled={over && mv.enforced}
+          onPress={() => void commit()}
+        />
+      ) : null}
     </View>
   )
 }

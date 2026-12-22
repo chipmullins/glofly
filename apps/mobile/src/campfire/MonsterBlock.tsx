@@ -33,12 +33,14 @@ import { RollModeSwitch, modeLabel, withMode, type RollMode } from './sheetParts
 export function MonsterBlockView({ campaignId, initial }: { campaignId: string; initial: Character }) {
   const fire = useFire()
   const insets = useSafeAreaInsets()
+  // Players open these for creatures they run (a familiar, a summon): their rolls are everyone's to see.
+  const gm = useCampfire((st) => st.tables[campaignId]?.myRole !== 'player')
   const live = useCampfire((st) => st.tables[campaignId]?.characters.find((c) => c.id === initial.id))
   const ch = live && 'sheet' in live ? (live as Character) : initial
   const [mode, setMode] = useState<RollMode>('normal')
   const s = ch.sheet
   const m = s.monster
-  const roll = (expr: string, label: string) => rollAtTable(campaignId, expr, { label: `${ch.name}: ${label}`, characterId: ch.id, visibility: 'gm' })
+  const roll = (expr: string, label: string) => rollAtTable(campaignId, expr, { label: `${ch.name}: ${label}`, characterId: ch.id, visibility: gm ? 'gm' : 'all' })
   const d20 = (bonus: number, label: string) => roll(withMode(withBonus('1d20', bonus), mode), modeLabel(label, mode))
   const state = hpState(s.hp.current, s.hp.max)
   const line = [m ? [s.size[0].toUpperCase() + s.size.slice(1), m.type].filter(Boolean).join(' ') : null, m?.alignment || s.alignment || null, m ? `Challenge ${crLabel(m.cr)} (${m.xp.toLocaleString('en-US')} XP)` : null].filter(Boolean).join(' · ')
@@ -73,7 +75,7 @@ export function MonsterBlockView({ campaignId, initial }: { campaignId: string; 
         <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 10, borderRadius: 999, backgroundColor: fire.gmSoft }}>
           <Icon name="eyeOff" size={14} color={fire.spell} />
           <Text size={12} weight="bold" style={{ color: fire.spell }}>
-            Only game masters see this
+            {gm ? 'Only game masters see this' : 'You run this creature'}
           </Text>
         </View>
         <RollModeSwitch mode={mode} onChange={setMode} />
@@ -143,7 +145,7 @@ export function MonsterBlockView({ campaignId, initial }: { campaignId: string; 
           {m?.legendary.map((f) => <Feature key={f.id} f={f} />)}
         </View>
         <Text size={12} style={{ color: fire.muted, lineHeight: 18 }}>
-          Players see the name, a health state (Healthy, Bloodied, Defeated) and whether attacks hit, never these numbers. Rolls from here go to game masters only. Change HP and place monsters from the map on a computer.
+          {gm ? 'Players see the name, a health state (Healthy, Bloodied, Defeated) and whether attacks hit, never these numbers. Rolls from here go to game masters only. Change HP from the GM screen.' : 'To attack, pick it below the map and tap an attack, then who it hits.'}
           {ch.srdMonster || m ? ` ${creditFor(rulesOf(useCampfire.getState().tables[campaignId]?.campaign.settings))}` : ''}
         </Text>
       </ScrollView>

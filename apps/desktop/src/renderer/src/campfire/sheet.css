@@ -1757,3 +1757,20 @@ button.cft-react:hover {
 .cft-restore {
   padding: 14px 16px;
 }
+.cft-again {
+  align-self: flex-end;
+  float: none;
+}
+.cft-copy .cf-chip,
+.cf-fogbar .cf-chip,
+.cft-block .cf-chip {
+  text-transform: none;
+}
+.cft-restore {
+  background: var(--cf-surface);
+  border-radius: 14px;
+}
+/* Damage waiting for approval sits above the movement bar, never under it */
+.cf-map:has(.cfb-move) .cf-approve {
+  bottom: 112px;
+}

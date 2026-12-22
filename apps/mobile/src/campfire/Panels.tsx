@@ -90,6 +90,11 @@ export function TurnOrderPanel({ table, meId, onClose }: { table: TableState; me
                     <Bar fraction={ch.summary.hp.max ? ch.summary.hp.current / ch.summary.hp.max : 0} color={hpColor(fire, ch.summary.hp.current, ch.summary.hp.max)} height={5} />
                   ) : null}
                 </View>
+                {e.reacted ? (
+                  <Text size={11} style={{ color: fire.muted }}>
+                    reaction used
+                  </Text>
+                ) : null}
                 {!colors.party && state ? (
                   <Text size={12} style={{ color: state === 'defeated' ? fire.redText : state === 'bloodied' ? '#FFB08A' : fire.muted }}>
                     {state === 'defeated' ? 'Defeated' : state === 'bloodied' ? 'Bloodied' : 'Healthy'}
@@ -262,7 +267,7 @@ export function HandoutsPanel({ campaignId, table, onClose }: { campaignId: stri
 }
 
 const STEPS = [0, 0.25, 0.5, 0.75, 1]
-export function MusicPanel({ music, onClose }: { music: { title: string | null; playing: boolean; loading: boolean }; onClose: () => void }) {
+export function MusicPanel({ music, onClose, onSounds }: { music: { title: string | null; playing: boolean; loading: boolean }; onClose: () => void; onSounds?: () => void }) {
   const fire = useFire()
   const { volume, muted } = useMusicPrefs()
   return (
@@ -278,6 +283,7 @@ export function MusicPanel({ music, onClose }: { music: { title: string | null; 
           </Text>
         </View>
       </View>
+      {onSounds ? <FireButton label="Sound board and tracks" icon="speaker" kind="primary" onPress={onSounds} /> : null}
       <ToggleRow value={muted} onChange={(v) => setMusicPrefs({ muted: v })} label="Mute the music for me" />
       <View style={{ gap: 8 }}>
         <Text size={14} weight="bold" style={{ color: fire.ink }}>
