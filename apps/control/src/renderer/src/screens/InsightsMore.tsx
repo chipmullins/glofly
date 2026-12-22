@@ -48,7 +48,8 @@ const MILESTONE_NAMES: Record<string, string> = {
   voice: 'Sent a voice message',
   watch: 'Watched something together',
   thread: 'Posted in the forum or started a trail',
-  look: 'Changed the constellations look'
+  look: 'Changed the constellations look',
+  bts: 'Opened Behind the scenes'
 }
 
 /** Country code → its name in English ("US" → "United States"). */

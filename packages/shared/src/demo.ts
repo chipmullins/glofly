@@ -11,6 +11,7 @@ export const DEMO_HOURS = 24
 /** Who made Glofly (the demo banner's link). */
 export const DEMO_MAKER = 'Chip Mullins'
 export const DEMO_MAKER_URL = 'https://github.com/chipmullins'
+export const DEMO_LINKEDIN_URL = 'https://www.linkedin.com/in/chipmullins'
 
 /** On the signed-in user (sign-in answer, GET /account, GET /demo/me): this is a demo account. */
 export type DemoInfo = {
@@ -28,28 +29,68 @@ export type DemoInfo = {
 }
 
 /**
+ * 1.1: one moment of the demo's Campfire scene (server demo/round.ts, the table's strip). `view`:
+ * whose screen to show it on; `tech`: what the server is doing about it, for the engineers looking.
+ */
+export type DemoSceneStep = { view: 'player' | 'gm'; as?: string; title: string; text: string; tech: string; done?: boolean }
+
+/**
  * 1.0.2 the Things to try card: Glofly's best parts, each ticked off when it's done. Every item
  * has a Take me there button (POST /demo/try, or the Campfire gateway's /campfire/demo-try): the
  * server gets that part ready if it isn't yet (Leo's game, Jordan's watch party) and says where
  * to go. "sam" opens the Be Sam card instead.
  */
-export const DEMO_TRIES: { key: DemoTryKey; label: string; hint: string }[] = [
-  { key: 'sam', label: 'Be Sam on your phone', hint: 'Scan the code and message yourself. It lands on the other screen live.' },
-  { key: 'watch', label: 'Watch a video with Jordan', hint: 'Jordan’s watch party is in Night Owls → Lounge. Join and it plays in sync for everyone.' },
-  { key: 'game', label: 'Beat Leo at tic-tac-toe', hint: 'His board is in the Friday Squad group chat. Tap a square to play.' },
-  { key: 'round', label: 'Run a round at the Campfire', hint: 'You’re the game master: Night Owls → Campfire → open the table → Try a round.' },
-  { key: 'thread', label: 'Post an idea in the forum', hint: 'Night Owls → #ideas is a forum: every post gets its own trail of replies.' },
-  { key: 'look', label: 'Give Night Owls a new look', hint: 'Settings → Constellations look: try Night Glow Galaxy or Daylight.' }
+export const DEMO_TRIES: { key: DemoTryKey; label: string; hint: string; how: string }[] = [
+  {
+    key: 'message',
+    label: 'Say something to the group',
+    hint: 'Friday Squad is busy. Ask who’s coming Saturday, and watch them answer.',
+    how: 'Saved in Postgres, then pushed over a WebSocket to every open app and phone.'
+  },
+  {
+    key: 'bts',
+    label: 'Watch it work behind the scenes',
+    hint: 'A panel with every live event as it lands. Leave it open while you look around.',
+    how: 'Those are this app’s real events and timings, straight off its connection to the server.'
+  },
+  {
+    key: 'round',
+    label: 'Play a scene at the game table',
+    hint: 'About a minute: a dark crypt, first as a player sees it, then as you do.',
+    how: 'Sight is worked out on the server, so a player’s app is never sent what it shouldn’t show.'
+  },
+  {
+    key: 'watch',
+    label: 'Watch a video with Jordan',
+    hint: 'His watch party is in the Lounge. Join and it plays in step for everyone.',
+    how: 'The server keeps the clock. Each player nudges itself back when it drifts.'
+  },
+  {
+    key: 'sam',
+    label: 'Be Sam on your phone',
+    hint: 'Scan the code and message yourself. It lands on the other screen live.',
+    how: 'The code is a private link into this same little world: two accounts, two live connections.'
+  },
+  {
+    key: 'game',
+    label: 'Beat Leo at tic-tac-toe',
+    hint: 'His board is in the Friday Squad chat. Tap a square to play.',
+    how: 'Every move is checked on the server before either board changes.'
+  }
 ]
-export type DemoTryKey = 'sam' | 'watch' | 'game' | 'round' | 'thread' | 'look'
-export const isDemoTryKey = (x: unknown): x is DemoTryKey =>
-  typeof x === 'string' && DEMO_TRIES.some((t) => t.key === x)
+/** (Older apps' cards also have "thread" and "look".) */
+export type DemoTryKey = 'message' | 'bts' | 'sam' | 'watch' | 'game' | 'round' | 'thread' | 'look'
+const TRY_KEYS: readonly string[] = [...DEMO_TRIES.map((t) => t.key), 'thread', 'look']
+export const isDemoTryKey = (x: unknown): x is DemoTryKey => typeof x === 'string' && TRY_KEYS.includes(x)
 
 /** Where Take me there goes (the answer to POST /demo/try). */
 export type DemoPlace =
   | { kind: 'chat'; conversationId: string }
-  | { kind: 'nebula'; constellationId: string; nebulaId: string }
+  | { kind: 'nebula'; constellationId: string; nebulaId: string; table?: DemoTable }
   | { kind: 'settings'; focus: string }
+
+/** 1.1: the nebula's game table, opened straight away with its scene playing. */
+export type DemoTable = { campaignId: string; conversationId: string }
 
 /** Jordan's watch party (Night Owls → Lounge): a short, family-friendly video. */
 export const DEMO_WATCH_VIDEO = 'l9GMrP-2-Wc'

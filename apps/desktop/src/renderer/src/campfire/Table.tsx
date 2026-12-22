@@ -39,6 +39,7 @@ import HiddenMenu from './HiddenMenu'
 import LightPanel from './LightPanel'
 import DoorCard from './DoorCard'
 import { QuickBar } from './QuickBar'
+import { DemoScene } from './DemoScene'
 import TablesPanel from './TablesPanel'
 import { OpportunityPrompt } from './Companions'
 import ImportMap from './ImportMap'
@@ -69,6 +70,7 @@ export default function Table({
   callId,
   placeName,
   setup,
+  playScene,
   onLeave
 }: {
   campaignId: string
@@ -77,6 +79,8 @@ export default function Table({
   placeName?: string
   /** Just made: open the game master's setup */
   setup?: boolean
+  /** The demo: play its scene right away */
+  playScene?: boolean
   onLeave: () => void
 }): React.JSX.Element {
   const ctl = useTable(campaignId)
@@ -104,6 +108,7 @@ export default function Table({
       callId={callId}
       placeName={placeName}
       setup={setup}
+      playScene={playScene}
       onLeave={onLeave}
     />
   )
@@ -115,6 +120,7 @@ function TableReady({
   callId,
   placeName,
   setup,
+  playScene,
   onLeave
 }: {
   ctl: ReturnType<typeof useTable>
@@ -122,13 +128,14 @@ function TableReady({
   callId: string | null
   placeName?: string
   setup?: boolean
+  playScene?: boolean
   onLeave: () => void
 }): React.JSX.Element {
   const t = ctl.t!
   const isGm = t.myRole === 'gm'
   const [hubOpen, setHubOpen] = useState(false)
   const [wizard, setWizard] = useState<1 | 2 | null>(setup && isGm ? 1 : null)
-  const [touring, setTouring] = useState(() => !setup && !tourSeen(isGm))
+  const [touring, setTouring] = useState(() => !setup && !me.demo && !tourSeen(isGm))
   const [help, setHelp] = useState(false)
   const [practice, setPractice] = useState(false)
   // Round B
@@ -1010,6 +1017,21 @@ function TableReady({
                   No fog
                 </button>
               </div>
+            )}
+            {me.demo && isGm && (
+              <DemoScene
+                autoPlay={!!playScene}
+                asPlayer={asPlayer}
+                seen={
+                  asPlayer && viewAs ? viewAs.tokens.filter((x) => x.layer !== 'map').length : null
+                }
+                total={t.tokens.filter((x) => x.sceneId === scene?.id && x.layer !== 'map').length}
+                onView={(as) => {
+                  setAsPlayer(as !== null)
+                  setSeeAs(as ?? seePeople[0]?.userId ?? null)
+                }}
+                onLeave={onLeave}
+              />
             )}
             {scene ? (
               <MapView

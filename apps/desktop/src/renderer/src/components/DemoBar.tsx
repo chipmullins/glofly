@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import QRCode from 'qrcode'
 import {
   DEMO_HOW_URL,
+  DEMO_LINKEDIN_URL,
   DEMO_MAKER,
   DEMO_MAKER_URL,
   DEMO_TRIES,
@@ -12,18 +13,19 @@ import {
   type DemoTryKey
 } from '@glofly/shared/demo'
 import type { SignedInUser } from '../../../preload/api-types'
+import { useCampfireOpen } from '../campfire/store'
 import { BehindTheScenes } from './BehindTheScenes'
 import './DemoBar.css'
 
 // 1.0.1 demo accounts, 1.0.2 demo round.
 //
-// DemoBar: the line at the top of a demo: "Demo · resets in 18h · Built by Chip Mullins · How it's
-// built". Riley's also offers "Be Sam on your phone" (a QR code that signs a phone in as Sam, so
-// the two can chat live; a private-window link for anyone without a phone handy) and "Make your
-// own account". Riley also gets the Things to try card (bottom corner): a few of Glofly's best
-// parts, each ticked off when the server sees it done, with Take me there (the server gets that
-// part ready and says where to go; MainScreen goes), ending on "You've seen Glofly". The bar's
-// "Behind the scenes" opens a panel of the live events (BehindTheScenes.tsx).
+// DemoBar: the line at the top of a demo. The demo is Chip's portfolio piece, made for someone
+// deciding whether to hire him: so it says who built it and links to how, his GitHub and LinkedIn,
+// and "Behind the scenes" (BehindTheScenes.tsx) shows the live events. Riley's also offers "Be Sam
+// on your phone" (a QR code that signs a phone in as Sam, so the two can chat live; a private-window
+// link for anyone without a phone handy) and the tour card (bottom corner): six things, each ticked
+// off when the server sees it done, with Take me there (the server gets that part ready and says
+// where to go; MainScreen goes) and, once it's done, a line on how it works.
 //
 // DemoSwitch: opening Sam's link in a browser that's already signed in (Riley's own browser).
 // Switching would sign this whole browser in as Sam, Riley's window too, so it says so first.
@@ -45,19 +47,21 @@ export function DemoBar({
       return false
     }
   })
+  const load = useCallback(() => {
+    void window.glofly.account.get().then((r) => {
+      if (r.ok && r.data.demo) setDemo(r.data.demo)
+    })
+  }, [])
   const showBts = (on: boolean): void => {
     setBts(on)
+    // (Only the app knows this one happened.)
+    if (on) void window.glofly.campfire.request('POST', '/campfire/demo-tried', { key: 'bts' }).then(load)
     try {
       sessionStorage.setItem('glofly.demoBts', on ? '1' : '0')
     } catch {
       // just for now
     }
   }
-  const load = useCallback(() => {
-    void window.glofly.account.get().then((r) => {
-      if (r.ok && r.data.demo) setDemo(r.data.demo)
-    })
-  }, [])
   useEffect(() => {
     load()
     // The hours left count down; what the visitor has tried is checked now and then.
@@ -67,14 +71,6 @@ export function DemoBar({
       clearInterval(timer)
       clearInterval(tried)
     }
-  }, [load])
-  // Settings → Constellations look changed: that's "Give Night Owls a new look" (only the app knows).
-  useEffect(() => {
-    const looked = (): void => {
-      void window.glofly.campfire.request('POST', '/campfire/demo-tried', { key: 'look' }).then(load)
-    }
-    window.addEventListener('glofly:cx-look', looked)
-    return () => window.removeEventListener('glofly:cx-look', looked)
   }, [load])
   const info = demo ?? (fallback ? { ...fallback, who: 'riley' as const } : null)
   if (!info) return null
@@ -88,13 +84,17 @@ export function DemoBar({
         <span className="demo-bar-text">
           <strong>Demo</strong>
           {left && <> · {left}</>}
-          {' · '}Built by{' '}
-          <a href={DEMO_MAKER_URL} target="_blank" rel="noreferrer">
-            {DEMO_MAKER}
-          </a>
-          {' · '}
+          {' · '}Designed and built by {DEMO_MAKER}
+        </span>
+        <span className="demo-bar-links">
           <a href={DEMO_HOW_URL} target="_blank" rel="noreferrer">
             How it’s built
+          </a>
+          <a href={DEMO_MAKER_URL} target="_blank" rel="noreferrer">
+            GitHub
+          </a>
+          <a href={DEMO_LINKEDIN_URL} target="_blank" rel="noreferrer">
+            LinkedIn
           </a>
         </span>
         {visitor && (
@@ -118,15 +118,6 @@ export function DemoBar({
               <PhoneIcon />
               Be Sam on your phone
             </button>
-            {visitor && onMakeAccount && (
-              <button
-                type="button"
-                className="demo-bar-button demo-bar-button--quiet"
-                onClick={() => onMakeAccount(demo?.world ?? null)}
-              >
-                Make your own account
-              </button>
-            )}
           </span>
         )}
         {demo?.who === 'sam' && (
@@ -145,7 +136,7 @@ export function DemoBar({
         visitor &&
         demo &&
         createPortal(
-          <ThingsToTry demo={demo} onMakeAccount={onMakeAccount} onBeSam={() => setSamOpen(true)} />,
+          <ThingsToTry demo={demo} onMakeAccount={onMakeAccount} onBeSam={() => setSamOpen(true)} onBehind={() => showBts(true)} />,
           document.body
         )}
       {visitor && bts && createPortal(<BehindTheScenes onClose={() => showBts(false)} />, document.body)}
@@ -217,19 +208,32 @@ function SamCard({ link, joined, onClose }: { link: string; joined: boolean; onC
   )
 }
 
-/** The Things to try card: a few of Glofly's best parts, ticked off as the server sees them. */
+/** How long "here's how that worked" stays before it folds back to the pill. */
+const NOTE_MS = 16_000
+
+/** The tour card: six of Glofly's best parts, ticked off as the server sees them done. */
 function ThingsToTry({
   demo,
   onMakeAccount,
-  onBeSam
+  onBeSam,
+  onBehind
 }: {
   demo: DemoInfo
   onMakeAccount?: (world: string | null) => void
   onBeSam: () => void
+  onBehind: () => void
 }): React.JSX.Element {
+  // On a phone's browser: the parts made for a small screen (calls and the second device aren't).
+  const [stops] = useState(() =>
+    window.matchMedia('(max-width: 760px)').matches
+      ? DEMO_TRIES.filter((t) => t.key !== 'watch' && t.key !== 'sam')
+      : DEMO_TRIES
+  )
   const tried = new Set(demo.tried ?? [])
-  const done = DEMO_TRIES.filter((t) => tried.has(t.key)).length
-  const all = done === DEMO_TRIES.length
+  const done = stops.filter((t) => tried.has(t.key)).length
+  const all = done === stops.length
+  const upNext = stops.find((t) => !tried.has(t.key))
+  const atTable = useCampfireOpen() !== null
   const [folded, setFolded] = useState(() => {
     try {
       const saved = sessionStorage.getItem('glofly.demoTriesFolded')
@@ -242,41 +246,6 @@ function ThingsToTry({
   const [dismissed, setDismissed] = useState(false)
   const [going, setGoing] = useState<DemoTryKey | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
-  async function go(key: DemoTryKey): Promise<void> {
-    setProblem(null)
-    if (key === 'sam') {
-      onBeSam()
-      return
-    }
-    setGoing(key)
-    const r = await window.glofly.campfire.request<DemoPlace>('POST', '/campfire/demo-try', { key })
-    setGoing(null)
-    if (!r.ok) {
-      setProblem(r.message || 'That didn’t work. Try again in a moment.')
-      return
-    }
-    window.dispatchEvent(new CustomEvent<DemoPlace>('glofly:demo-go', { detail: r.data }))
-    // The card folds out of the way (it opens again by itself when that thing is done).
-    fold(true)
-  }
-  // The firefly burst plays once for each thing that's newly done.
-  const seen = useRef<Set<string> | null>(null)
-  const [burst, setBurst] = useState<string | null>(null)
-  useEffect(() => {
-    if (seen.current === null) {
-      seen.current = new Set(tried)
-      return
-    }
-    const fresh = [...tried].find((k) => !seen.current!.has(k))
-    for (const k of tried) seen.current.add(k)
-    if (fresh) {
-      setBurst(fresh)
-      setFolded(false)
-      const t = setTimeout(() => setBurst(null), 1200)
-      return () => clearTimeout(t)
-    }
-    return undefined
-  }, [demo.tried]) // eslint-disable-line react-hooks/exhaustive-deps
   const fold = (f: boolean): void => {
     setFolded(f)
     try {
@@ -285,35 +254,107 @@ function ThingsToTry({
       // just for now
     }
   }
+  // Something was just done: how it worked, small and out of the way of whatever they're doing.
+  const [note, setNote] = useState<DemoTryKey | null>(null)
+  async function go(key: DemoTryKey): Promise<void> {
+    setProblem(null)
+    setNote(null)
+    if (key === 'sam') return onBeSam()
+    if (key === 'bts') {
+      fold(true)
+      return onBehind()
+    }
+    setGoing(key)
+    const r = await window.glofly.campfire.request<DemoPlace>('POST', '/campfire/demo-try', { key })
+    setGoing(null)
+    if (!r.ok) {
+      setFolded(false)
+      setProblem(r.message || 'That didn’t work. Try again in a moment.')
+      return
+    }
+    window.dispatchEvent(new CustomEvent<DemoPlace>('glofly:demo-go', { detail: r.data }))
+    // The card folds out of the way (what's done next shows how it worked, then the next one).
+    fold(true)
+  }
+  const seen = useRef<Set<string> | null>(null)
+  useEffect(() => {
+    if (seen.current === null) {
+      seen.current = new Set(tried)
+      return
+    }
+    const fresh = stops.find((t) => tried.has(t.key) && !seen.current!.has(t.key))
+    for (const k of tried) seen.current.add(k)
+    if (fresh) {
+      setNote(fresh.key)
+      setFolded(true)
+    }
+  }, [demo.tried]) // eslint-disable-line react-hooks/exhaustive-deps
+  // It waits while the game table covers it.
+  useEffect(() => {
+    if (!note || atTable) return
+    const timer = setTimeout(() => setNote(null), NOTE_MS)
+    return () => clearTimeout(timer)
+  }, [note, atTable])
   if (dismissed) return <></>
+  const noted = note ? stops.find((t) => t.key === note) : undefined
+  if (noted)
+    return (
+      <section className="demo-tries demo-tries--note" aria-label="How that worked" role="status">
+        <span className="demo-tries-burst" aria-hidden="true" />
+        <div className="demo-tries-head">
+          <span className="demo-tries-check demo-tries-check--on" aria-hidden="true">
+            <Tick />
+          </span>
+          <h2>How that worked</h2>
+          <button type="button" className="demo-tries-fold" aria-label="Close" onClick={() => setNote(null)}>
+            ×
+          </button>
+        </div>
+        <p>{noted.how}</p>
+        {upNext ? (
+          <button type="button" className="demo-tries-go" disabled={going !== null} onClick={() => void go(upNext.key)}>
+            Next: {upNext.label}
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="demo-tries-go"
+            onClick={() => {
+              setNote(null)
+              fold(false)
+            }}
+          >
+            That’s everything
+          </button>
+        )}
+      </section>
+    )
   if (folded)
     return (
       <button type="button" className="demo-tries demo-tries--pill" onClick={() => fold(false)}>
-        Things to try · {done} of {DEMO_TRIES.length}
+        Tour · {done} of {stops.length}
       </button>
     )
   return (
-    <section className="demo-tries" aria-label={all ? 'You’ve seen Glofly' : 'Things to try'}>
+    <section className="demo-tries" aria-label={all ? 'That’s Glofly' : 'The three-minute tour'}>
       {all ? (
         <div className="demo-tries-done">
           <span className="demo-tries-firefly" aria-hidden="true" />
-          <h2>You’ve seen Glofly</h2>
-          <p>Chats, games, a watch party, Constellations and the Campfire table, all real and all live.</p>
-          <p className="demo-tries-maker">
-            Built by{' '}
-            <a href={DEMO_MAKER_URL} target="_blank" rel="noreferrer">
-              {DEMO_MAKER}
-            </a>
+          <h2>That’s Glofly</h2>
+          <p>
+            Five apps and one server, designed, built and run by {DEMO_MAKER}. Everything you just used is the
+            real product.
           </p>
           <div className="demo-tries-actions">
-            <a className="demo-tries-primary" href={DEMO_HOW_URL} target="_blank" rel="noreferrer">
+            <a className="demo-tries-primary" href={DEMO_LINKEDIN_URL} target="_blank" rel="noreferrer">
+              Get in touch on LinkedIn
+            </a>
+            <a className="demo-tries-secondary" href={DEMO_HOW_URL} target="_blank" rel="noreferrer">
               How it’s built
             </a>
-            {onMakeAccount && (
-              <button type="button" className="demo-tries-secondary" onClick={() => onMakeAccount(demo.world ?? null)}>
-                Make your own account
-              </button>
-            )}
+            <a className="demo-tries-secondary" href={DEMO_MAKER_URL} target="_blank" rel="noreferrer">
+              GitHub
+            </a>
           </div>
           <button type="button" className="demo-tries-quiet" onClick={() => setDismissed(true)}>
             Keep exploring
@@ -322,9 +363,9 @@ function ThingsToTry({
       ) : (
         <>
           <div className="demo-tries-head">
-            <h2>Things to try</h2>
+            <h2>The three-minute tour</h2>
             <span className="demo-tries-count">
-              {done} of {DEMO_TRIES.length}
+              {done} of {stops.length}
             </span>
             <button type="button" className="demo-tries-fold" aria-label="Fold the list" onClick={() => fold(true)}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -333,21 +374,17 @@ function ThingsToTry({
             </button>
           </div>
           <div className="demo-tries-meter" aria-hidden="true">
-            <span style={{ width: `${(done / DEMO_TRIES.length) * 100}%` }} />
+            <span style={{ width: `${(done / stops.length) * 100}%` }} />
           </div>
           <ul>
-            {DEMO_TRIES.map((t) => {
+            {stops.map((t) => {
               const ok = tried.has(t.key)
               // Only the next thing to try says how (keeps the card small).
-              const next = !ok && DEMO_TRIES.find((x) => !tried.has(x.key))?.key === t.key
+              const next = upNext?.key === t.key
               return (
                 <li key={t.key} className={ok ? 'done' : next ? 'next' : undefined}>
                   <span className="demo-tries-check" aria-hidden="true">
-                    {ok && (
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M5 12.5l4.5 4.5L19 7" />
-                      </svg>
-                    )}
+                    {ok && <Tick />}
                   </span>
                   <span className="demo-tries-text">
                     <span className="demo-tries-label">
@@ -356,13 +393,8 @@ function ThingsToTry({
                     </span>
                     {next && <span className="demo-tries-hint">{t.hint}</span>}
                     {next && (
-                      <button
-                        type="button"
-                        className="demo-tries-go"
-                        disabled={going !== null}
-                        onClick={() => void go(t.key)}
-                      >
-                        {going === t.key ? 'Getting it ready…' : t.key === 'sam' ? 'Show the code' : 'Take me there'}
+                      <button type="button" className="demo-tries-go" disabled={going !== null} onClick={() => void go(t.key)}>
+                        {going === t.key ? 'Getting it ready…' : t.key === 'sam' ? 'Show the code' : t.key === 'bts' ? 'Open the panel' : 'Take me there'}
                       </button>
                     )}
                   </span>
@@ -380,7 +412,6 @@ function ThingsToTry({
                       </svg>
                     </button>
                   )}
-                  {burst === t.key && <span className="demo-tries-burst" aria-hidden="true" />}
                 </li>
               )
             })}
@@ -390,12 +421,28 @@ function ThingsToTry({
               {problem}
             </p>
           )}
-          <p className="demo-tries-note">These tick themselves off when you do them.</p>
+          <p className="demo-tries-note">
+            These tick themselves off.
+            {onMakeAccount && (
+              <>
+                {' '}
+                <button type="button" className="demo-tries-account" onClick={() => onMakeAccount(demo.world ?? null)}>
+                  Want a real account?
+                </button>
+              </>
+            )}
+          </p>
         </>
       )}
     </section>
   )
 }
+
+const Tick = (): React.JSX.Element => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M5 12.5l4.5 4.5L19 7" />
+  </svg>
+)
 
 export function DemoSwitch({
   user,

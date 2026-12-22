@@ -52,29 +52,71 @@ export async function noteDemoWorld(worldId: string): Promise<void> {
 
 const pick = <T>(list: readonly T[]): T => list[Math.floor(Math.random() * list.length)];
 
+// The first line that fits answers, so the particular ones come before the general ones (a hello
+// with a question in it gets the question answered).
 const FRIEND_LINES: { when: RegExp; say: string[] }[] = [
-  { when: /\b(game|play|raid|co-?op|tonight)\b/i, say: ["I'm in! What time?", "Count me in 🎮", "Only if I get to pick the map 😤", "Give me 10 min and I'm there"] },
-  { when: /\b(campfire|d20|dice|roll|tabletop|one-shot|lantern)\b/i, say: ["The Lantern Road!! I've been waiting all week 🏮", "Rolling a nat 20 on showing up", "Lyra is ready. Lyra is always ready.", "GM, please be nice to my ranger 🙏"] },
-  { when: /\b(food|pizza|tacos|ramen|snack|dinner|hungry)\b/i, say: ["Tacos. Always tacos 🌮", "I'll bring chips", "Now I'm hungry, thanks", "Pizza is a personality and I respect it"] },
-  { when: /\b(lol|lmao|haha|😂|🤣)/i, say: ["😂😂", "STOP that's so good", "I'm crying", "lmaooo"] },
+  { when: /\b(saturday|weekend|lake|trail)\b/i, say: ["Yes! Leaving around 4 so we catch the sunset 🌅", "I'm in. Jordan's driving, so we're surviving his playlist too", "Count me in for the lake. I'm bringing a blanket and zero snacks", "Saturday works! Want me to pick you up?"] },
+  { when: /\b(friday|game night|co-?op|raid|controller)\b/i, say: ["Friday 8pm at Leo's. Bring your own controller!", "I'm there. Loser does the dishes", "Yep, and I've been practicing 😤", "Game night is sacred. Of course I'm coming"] },
+  { when: /\b(campfire|d20|dice|tabletop|one-shot|lantern|crypt|skeletons?|lyra|bram|pip)\b/i, say: ["The Lantern Road!! I've been waiting all week 🏮", "Lyra is ready. Lyra is always ready.", "GM, please be nice to my ranger 🙏", "I still don't trust that door in the crypt"] },
+  { when: /\b(food|pizza|tacos?|ramen|snacks?|dinner|hungry|eat)\b/i, say: ["Tacos. Always tacos 🌮 go vote in the poll", "I'll bring chips if you bring dip", "Now I'm hungry, thanks", "Pizza is winning the poll and I'm at peace with it"] },
+  { when: /\b(photo|picture|pic|sunset|gorgeous|beautiful)\b/i, say: ["Right?? No filter, that's just what it looked like", "I'll send you the rest later!", "You have to see it in person"] },
+  { when: /\b(movie|video|watch|show|stream)\b/i, say: ["Watch party in the Lounge, come hang 🍿", "Only if it's not another three hour one", "Jordan's picking, so brace yourself"] },
+  { when: /\b(music|song|playlist)\b/i, say: ["Adding it to the playlist 🎧", "Send it over, I need something new", "Priya's in charge of music and I trust her completely"] },
+  { when: /\b(birthday|ava)\b/i, say: ["We got her a cake shaped like an owl. Don't tell her 🤫", "Cake at the table Friday 🎂", "Did you sign the card yet?"] },
+  { when: /\b(how are you|how's it going|how is it going|how are things|how you doing|what'?s up|wyd|what are you (doing|up to))\b/i, say: ["Good! Tired, but the good kind. You?", "Pretending to study. You?", "Can't complain! What's new with you?", "Just made tea and ignored my to-do list ☕"] },
+  { when: /\b(test|testing)\b/i, say: ["Loud and clear 📡", "It works! 🎉", "Received, over"] },
+  { when: /\b(real|bot|fake|human|ai)\b.*\?/i, say: ["I'm part of the demo, so my answers are pre-written. The messenger they travel through is the real one 😄"] },
+  { when: /\b(when|what time)\b.*\?/i, say: ["Eight-ish? I'll be there at eight thirty, let's be honest", "Let me check and get back to you tonight"] },
+  { when: /\b(where)\b.*\?/i, say: ["Usual place! I'll drop a pin", "Leo's, I think. Check the group"] },
+  { when: /\b(who)\b.*\?/i, say: ["Me, Jordan, Leo and Priya so far. You?", "Everyone except Leo, who says he's busy (he isn't)"] },
+  { when: /\b(can|could|would|will|want|coming|are you|do you|did you|wanna)\b.*\?/i, say: ["Yes! Definitely", "I'm in 🙌", "For you? Sure", "Yep, just tell me when"] },
+  { when: /\b(lol|lmao|haha+|😂|🤣)/i, say: ["😂😂", "STOP that's so good", "I'm crying", "lmaooo"] },
   { when: /\b(thanks|thank you|ty|thx)\b/i, say: ["Anytime 💛", "Of course!", "You got it", "🫶"] },
-  { when: /\b(love|cute|nice|cool|awesome|amazing|gorgeous)\b/i, say: ["Right?? ✨", "I know!!", "Honestly yes", "Glow up 😌"] },
-  { when: /^\W*(hi|hey|hello|yo|sup|hiya|howdy|heya)\b/i, say: ["Heyyy 👋", "Hi!! How's it going?", "Hey you ✨", "Oh hi! Didn't see you there 😄"] },
-  { when: /\?\s*$/, say: ["Hmm, good question 🤔", "Yes! Definitely", "Probably? Let me check", "I think so!", "Ask me again after coffee ☕"] },
+  { when: /\b(love|cute|nice|cool|awesome|amazing|great|wow)\b/i, say: ["Right?? ✨", "I know!!", "Honestly yes", "It really is 😌"] },
+  { when: /^\W*(hi+|hey+|hello|yo|sup|hiya|howdy|heya|good (morning|evening|afternoon))\b/i, say: ["Heyyy 👋 we were just talking about Saturday", "Hi!! Good timing, we're planning the lake", "Oh hi! Did you see the photo?", "Hey you ✨ are you coming Friday?"] },
+  { when: /\?\s*$/, say: ["Hmm, good question 🤔", "Probably? Let me check", "I think so!", "Ask me again after coffee ☕"] },
 ];
-const FRIEND_DEFAULT = ["Haha yes", "Totally", "Wait really?", "Noted 📝", "Same tbh", "Love that", "Okay okay I see you", "✨", "🙌", "lol fair"];
+const FRIEND_DEFAULT = ["Haha yes", "Totally", "Wait, really?", "Noted 📝", "Same, honestly", "Love that", "Okay okay I see you", "Tell me more", "🙌", "lol fair"];
+/** Someone else in the group joins in after the first answer. */
+const CHIME_IN = ["what they said ☝️", "seconded", "😂", "okay but who's bringing snacks", "I was about to say that", "🙌", "adding it to the group calendar"];
+
+// Chip's: what someone looking at how it's built might ask. Facts about Glofly, short, all true.
+const MAKER_FACTS: { when: RegExp; say: string }[] = [
+  { when: /\b(hire|hiring|job|role|resume|cv|contact|email|linkedin|interview|available|reach you)\b/i, say: "I'd love that. The LinkedIn and GitHub links are at the top of this page, and that's the real me. (This is a demo version, so I can't take your number here 😄)" },
+  { when: /\b(ai|claude|chatgpt|copilot|llm)\b/i, say: "That's one to ask the real me, on LinkedIn: I'm happy to talk about how I work and the tools I use." },
+  { when: /\b(hard|hardest|difficult|challeng\w*|proud|tricky|interesting)\b/i, say: "One of the hardest parts: never breaking an older app. People update when they feel like it, so every server change has to work with last month's apps. Migrations only add, and new message types carry a plain-text version that older apps can show." },
+  { when: /\b(real[- ]?time|live|socket|websocket|instant|latency)\b/i, say: "Every app holds one Socket.IO connection. A message is saved to Postgres, then pushed only to the people allowed to see it, and Redis keeps track of who's online. Open Behind the scenes at the top and send me something: you'll see the timing." },
+  { when: /\b(secur\w*|auth\w*|password|encrypt\w*|permission\w*|hack\w*|safe)\b/i, say: "Every read and write is checked on the server, never just hidden in the app. Passwords use Argon2id, sessions are random tokens stored only as hashes, and the web app signs in with an httpOnly cookie plus a CSRF header." },
+  { when: /\b(database|postgres\w*|sql|migrations?|data|schema|orm|redis)\b/i, say: "PostgreSQL on Amazon RDS, through Drizzle. More than 70 migrations so far, and each one only adds, so I can roll the server back without touching the data. Redis handles presence and rate limits." },
+  { when: /\b(host\w*|deploy\w*|aws|server|docker|cloud|scal\w*|infra\w*|ci|cd)\b/i, say: "One EC2 machine runs everything in Docker behind Caddy, with RDS for the database and S3 for files. Keeping it to one server was on purpose: it's cheap, simple to reason about, and the first thing I'd change if it grew." },
+  { when: /\b(tests?|testing|quality|bugs?)\b/i, say: "The shared rules have unit tests, and the server has end-to-end suites that run against a real Postgres and Redis. A lot of them check what a player must not be sent, not just what they should." },
+  { when: /\b(stack|tech\w*|built|build|made|make|language|framework|typescript|react|node|code|how does|how do|architecture)\b/i, say: "TypeScript nearly everywhere, with a little Swift and Kotlin for calls on phones. React in Electron for Windows and Mac, the same screens in the browser, React Native for iPhone and Android, and Node with Express and Socket.IO on the server. The rules they all share live in one package." },
+  { when: /\b(why|idea|inspir\w*|start\w*)\b/i, say: "I wanted one nice place for my friends to chat, call and run our tabletop nights, without features behind a paywall." },
+  { when: /\b(game|table|campfire|tabletop)\b/i, say: "The game table is my favorite part. The server works out what each character can see and sends only that, so there's nothing hidden in a player's app to peek at. Try the scene from the card in the corner." },
+];
 const MAKER_LINES = [
-  "Thanks for trying Glofly! 🌟 Anything you'd change? I'd love to hear it.",
-  "Hi! I'm Chip. Glofly is my passion project. Have you tried a second window as Sam yet?",
-  "Glad you're here! The Campfire table in Night Owls is my favorite part.",
-  "Thanks for the message! (I'm a demo version of me, so I'll keep it short 😄)",
+  "Thanks for looking around! Ask me about the stack, security, the database, or what was hardest to build.",
+  "Glad you're here! If you only have a minute, open Behind the scenes at the top and then play the scene at the game table.",
+  "Thanks for the message! I'm a demo version of me, so I only know a few answers. Try \"how is it real time?\"",
 ];
 
-function replyFor(text: string, maker: boolean): string {
-  if (maker) return pick(MAKER_LINES);
-  for (const l of FRIEND_LINES) if (l.when.test(text)) return pick(l.say);
-  return pick(FRIEND_DEFAULT);
+const lastSaid = new Map<string, string>();
+/** Something that fits, and not what they said last time. Exported for tests. */
+export function replyFor(text: string, maker: boolean, key = "", speaker = ""): string {
+  const fact = maker ? MAKER_FACTS.find((l) => l.when.test(text)) : undefined;
+  if (fact) return fact.say;
+  const from = maker ? MAKER_LINES : (FRIEND_LINES.find((l) => l.when.test(text))?.say ?? FRIEND_DEFAULT);
+  // (Nobody talks about themselves by name.)
+  const theirs = from.filter((l) => !speaker || !new RegExp(`\\b${speaker}\\b`).test(l));
+  const fresh = theirs.filter((l) => l !== lastSaid.get(key));
+  const say = pick(fresh.length ? fresh : theirs.length ? theirs : FRIEND_DEFAULT);
+  if (lastSaid.size > 5000) lastSaid.clear();
+  if (key) lastSaid.set(key, say);
+  return say;
 }
+
+/** What the visitor has said in each group so far: the first few things always get an answer. */
+const saidIn = new Map<string, number>();
 
 const lastReply = new Map<string, number>(); // conversationId → when a friend last answered there
 const worldReplies = new Map<string, { hour: number; n: number }>();
@@ -101,7 +143,11 @@ async function onChatMessage(conversationId: string, senderId: string, messageId
   if (!helpers.length) return;
   // 1.0.2: in a group or a nebula, a friend reacts to what the visitor said now and then.
   const friendIds = helpers.filter((h) => h.role === "friend").map((h) => h.id);
-  if (chat.kind !== "dm" && friendIds.length && Math.random() < 0.35) {
+  const nth = (saidIn.get(conversationId) ?? 0) + 1;
+  if (saidIn.size > 5000) saidIn.clear();
+  saidIn.set(conversationId, nth);
+  const early = chat.kind === "group" && nth <= 3;
+  if (chat.kind !== "dm" && friendIds.length && (nth === 1 || Math.random() < 0.35)) {
     void reactToVisitor(conversationId, messageId, friendIds).catch(() => undefined);
   }
   if (now - (lastReply.get(conversationId) ?? 0) < 6000) return;
@@ -109,13 +155,13 @@ async function onChatMessage(conversationId: string, senderId: string, messageId
   if (!who) {
     // In a group or a nebula not everyone answers everything.
     if (chat.kind === "dm") who = helpers[0];
-    else if (Math.random() < (chat.kind === "group" ? 0.6 : 0.35)) who = pick(helpers.filter((h) => h.role === "friend").length ? helpers.filter((h) => h.role === "friend") : helpers);
+    else if (early || Math.random() < (chat.kind === "group" ? 0.6 : 0.35)) who = pick(helpers.filter((h) => h.role === "friend").length ? helpers.filter((h) => h.role === "friend") : helpers);
   }
   if (!who) return;
   lastReply.set(conversationId, now);
   worldReplies.set(world, budget && budget.hour === hour ? { hour, n: budget.n + 1 } : { hour, n: 1 });
 
-  const reply = replyFor(text, who.role === "maker");
+  const reply = replyFor(text, who.role === "maker", conversationId, who.name.split(" ")[0]);
   const watchers = people.filter((p) => p.role === "riley" || p.role === "sam").map((p) => p.id);
   const nebula = chat.kind === "nebula";
   const typing = () => {
@@ -129,6 +175,16 @@ async function onChatMessage(conversationId: string, senderId: string, messageId
   setTimeout(() => {
     void postScheduledText(conversationId, who!.id, reply, null).catch((err) => console.error("Demo reply failed:", err));
   }, think + type);
+  // In the group, someone else joins in now and then (always after the first thing they say).
+  const others = helpers.filter((h) => h.role === "friend" && h.id !== who!.id);
+  if (chat.kind === "group" && others.length && (nth === 1 || Math.random() < 0.3)) {
+    const second = pick(others);
+    setTimeout(() => {
+      const to = onlineNow(watchers);
+      if (to.length) emitToUsers(to, "typing", { conversationId, userId: second.id }, false);
+    }, think + type + 1500);
+    setTimeout(() => void postScheduledText(conversationId, second.id, pick(CHIME_IN), null).catch((err) => console.error("Demo reply failed:", err)), think + type + 3600);
+  }
 }
 
 // ───────────── Presence, statuses, calls ─────────────

@@ -10,6 +10,18 @@ import { onTrace, type TraceLine } from '../lib/demoTrace'
 
 const MAX_LINES = 14
 
+/** The game table's events that are worth a line of their own. */
+const TABLE: Record<string, string> = {
+  'campfire:token': 'A creature moved or changed, sent only to people who can see it',
+  'campfire:fog': 'The map changed: each person gets their own version',
+  'campfire:vision': 'What one player can see, worked out on the server',
+  'campfire:roll': 'Dice rolled on the server with cryptographic randomness',
+  'campfire:pending': 'Damage waiting for the game master',
+  'campfire:hit': 'A hit landed: health updated for everyone',
+  'campfire:combat': 'Turn order changed',
+  'campfire:presence': 'Who’s at the table'
+}
+
 /** What a live event is, in a few words (null: not worth a line). */
 function describe(e: GloflyEvent): string | null {
   switch (e.type) {
@@ -43,7 +55,7 @@ function describe(e: GloflyEvent): string | null {
     case 'thread:updated':
       return 'A trail or forum post updated live'
     case 'campfire':
-      return 'Campfire table update (fog and GM-only parts filtered on the server first)'
+      return TABLE[e.name] ?? 'Game table update, filtered per person on the server first'
     case 'connection':
       return e.connected ? 'Live connection is up (WebSocket)' : 'Live connection dropped: reconnecting…'
     case 'conversations:changed':
@@ -54,15 +66,20 @@ function describe(e: GloflyEvent): string | null {
 }
 
 export function BehindTheScenes({ onClose }: { onClose: () => void }): React.JSX.Element {
-  const [lines, setLines] = useState<(TraceLine & { name?: string })[]>([])
+  const [lines, setLines] = useState<(TraceLine & { name?: string; times?: number })[]>([])
   const next = useRef(1_000_000)
   useEffect(() => {
     const add = (line: TraceLine & { name?: string }): void =>
-      setLines((list) => [line, ...list].slice(0, MAX_LINES))
+      // The same thing again just counts up.
+      setLines((list) =>
+        list[0]?.text === line.text && line.kind === 'live'
+          ? [{ ...list[0], at: line.at, times: (list[0].times ?? 1) + 1 }, ...list.slice(1)]
+          : [line, ...list].slice(0, MAX_LINES)
+      )
     const offTrace = onTrace(add)
     const offEvent = window.glofly.onEvent((e) => {
       const text = describe(e)
-      if (text) add({ id: next.current++, at: Date.now(), kind: 'live', text, name: e.type })
+      if (text) add({ id: next.current++, at: Date.now(), kind: 'live', text, name: e.type === 'campfire' ? e.name : e.type })
     })
     return () => {
       offTrace()
@@ -86,7 +103,10 @@ export function BehindTheScenes({ onClose }: { onClose: () => void }): React.JSX
             <li key={l.id} className={`demo-bts-line demo-bts-line--${l.kind}`}>
               <time>{new Date(l.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' })}</time>
               {l.name && <code>{l.name}</code>}
-              <span>{l.text}</span>
+              <span>
+                {l.text}
+                {(l.times ?? 1) > 1 && <b> ×{l.times}</b>}
+              </span>
             </li>
           ))}
         </ol>

@@ -54,6 +54,7 @@ export default function CampfireLayer({
           callId={open.callId}
           placeName={open.placeName}
           setup={fresh === campaignId}
+          playScene={open.scene === true}
           onLeave={() => {
             // The setup steps are for a campaign just made, once. Coming back to the
             // table later (from the call) never starts them again.

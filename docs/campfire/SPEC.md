@@ -506,3 +506,6 @@ wanted in one go"): copy them into `docs/design/campfire/` before building. Size
   a backup's files go up two at a time a person; line checks find the map once and count toward the table's server time.
 - **On purpose:** players can give their own reaction back (a wrong click). Someone taken off the table leaves their
   character and familiars on the map until a game master removes them, so they're there if they're let back.
+- **The demo's scene** (`apps/server/src/demo/{crypt,round}.ts`, `campfire/DemoScene.tsx`): a crypt with one torch, first as
+  Maya's app gets it, then as the game master does, then a fight with real dice. Every action goes through the public API
+  as the demo's accounts. Captions travel as `campfire:demo` (demo worlds only). It can be played again.

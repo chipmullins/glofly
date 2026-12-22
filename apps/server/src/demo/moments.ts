@@ -24,7 +24,7 @@ const SECONDS = 1000;
 const MOMENTS: Moment[] = [
   {
     // Maya shares a photo in Friday Squad; Jordan and Leo react.
-    at: 30 * SECONDS,
+    at: 7 * SECONDS,
     id: "photo",
     async run(w) {
       const squad = await groupOf(w.riley, "Friday Squad");
@@ -46,7 +46,7 @@ const MOMENTS: Moment[] = [
   },
   {
     // Jordan and Maya start a watch party in the Lounge (party.ts) and say so in #general.
-    at: 55 * SECONDS,
+    at: 40 * SECONDS,
     id: "party",
     async run(w) {
       if (!(await startWatchParty(w))) return;
@@ -56,7 +56,7 @@ const MOMENTS: Moment[] = [
   },
   {
     // Leo goes live (the LIVE badge and the alert card), for a few minutes.
-    at: 85 * SECONDS,
+    at: 70 * SECONDS,
     id: "live",
     async run(w) {
       const leo = P(w, "leo");
@@ -77,7 +77,7 @@ const MOMENTS: Moment[] = [
   },
   {
     // Leo challenges everyone in Friday Squad to tic-tac-toe and takes the middle (demoGameMoved plays on).
-    at: 120 * SECONDS,
+    at: 105 * SECONDS,
     id: "game",
     async run(w) {
       const squad = await groupOf(w.riley, "Friday Squad");
@@ -91,7 +91,7 @@ const MOMENTS: Moment[] = [
   },
   {
     // Priya sends a lantern: a message that fades away after it's read.
-    at: 165 * SECONDS,
+    at: 150 * SECONDS,
     id: "lantern",
     async run(w) {
       const c = await dmOf(w.riley, P(w, "priya"));
@@ -100,7 +100,7 @@ const MOMENTS: Moment[] = [
   },
   {
     // Votes come in on the Friday Squad poll; Leo's stream ends.
-    at: 210 * SECONDS,
+    at: 190 * SECONDS,
     id: "votes",
     async run(w) {
       const squad = await groupOf(w.riley, "Friday Squad");
@@ -121,7 +121,7 @@ const MOMENTS: Moment[] = [
   },
   {
     // It's Ava's birthday (the glow is on since the start): Night Owls celebrates.
-    at: 255 * SECONDS,
+    at: 230 * SECONDS,
     id: "birthday",
     async run(w) {
       const general = await groupOf(w.riley, "general");
@@ -154,8 +154,8 @@ export const demoTyping = (worldId: string): boolean => (typingUntil.get(worldId
 const doneKey = (worldId: string) => `demo:moments:${worldId}:done`;
 const lockKey = (worldId: string) => `demo:moments:${worldId}:lock`;
 
-/** Runs one moment for a world (once ever: Take me there can run it early). Never throws. */
-async function runMoment(worldId: string, m: Moment, wait = false): Promise<boolean> {
+/** Runs one moment for a world (once ever). Never throws. */
+async function runMoment(worldId: string, m: Moment): Promise<boolean> {
   // One at a time per world, even with two server timers racing.
   if ((await redis.set(lockKey(worldId), "1", { NX: true, EX: 60 }).catch(() => null)) !== "OK") return false;
   const fresh = await redis.sAdd(doneKey(worldId), m.id).catch(() => 0);
@@ -165,23 +165,22 @@ async function runMoment(worldId: string, m: Moment, wait = false): Promise<bool
     await redis.del(lockKey(worldId)).catch(() => undefined);
     return false;
   }
-  const running = m
+  void m
     .run(world)
     .catch((err) => console.error(`Demo moment ${m.id} failed:`, err))
     .finally(() => void redis.del(lockKey(worldId)).catch(() => undefined));
-  if (wait) await running;
   return true;
 }
 
-/** Take me there: a moment the visitor asked for happens now (if it hasn't yet). Waits for it. */
-export async function runMomentNow(worldId: string, id: "party" | "game"): Promise<void> {
-  const m = MOMENTS.find((x) => x.id === id)!;
-  if (await redis.sIsMember(doneKey(worldId), m.id).catch(() => false)) return;
-  // Another moment is mid-way: give it a few seconds.
-  for (let i = 0; i < 8; i++) {
-    if (await runMoment(worldId, m, true)) return;
-    if (await redis.sIsMember(doneKey(worldId), m.id).catch(() => false)) return;
-    await new Promise((r) => setTimeout(r, 1000));
+/** Take me there: a moment the visitor asked for happens now (if it hasn't yet), next to whatever else is going on. Never throws. */
+export async function momentNow(worldId: string, id: "party" | "game"): Promise<void> {
+  try {
+    if (!(await redis.sAdd(doneKey(worldId), id))) return;
+    await redis.expire(doneKey(worldId), 2 * 24 * 60 * 60);
+    const world = await loadWorld(worldId);
+    if (world) await MOMENTS.find((x) => x.id === id)!.run(world);
+  } catch (err) {
+    console.error(`Demo moment ${id} failed:`, err);
   }
 }
 

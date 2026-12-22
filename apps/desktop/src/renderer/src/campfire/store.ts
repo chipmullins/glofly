@@ -14,6 +14,8 @@ export type CampfireOpen = {
   campaignId?: string
   /** "Friday Party", the voice nebula or group's name */
   placeName?: string
+  /** The demo's Take me there: play its scene as soon as the table is up */
+  scene?: boolean
 }
 
 let open: CampfireOpen | null = null

@@ -34,7 +34,7 @@ export async function actAs(userId: string, method: string, path: string, body?:
       headers: {
         authorization: `Bearer ${token}`,
         "x-glofly-version": ACTOR_VERSION,
-        "x-glofly-features": "threads,constellations,campfire",
+        "x-glofly-features": "threads,constellations,campfire,campfire2,campfire3",
         ...(raw ? { "content-type": raw.type } : body !== undefined ? { "content-type": "application/json" } : {}),
       },
       body: raw ? new Uint8Array(raw.data) : body !== undefined ? JSON.stringify(body) : undefined,

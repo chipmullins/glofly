@@ -105,7 +105,7 @@ import { BroadcastViewer, GoLiveDialog, LivePanel } from '../components/Broadcas
 import { stopLive, useMyBroadcast } from '../lib/broadcast'
 import ConstellationsScreen from '../constellations/ConstellationsScreen'
 import CampfireLayer, { LitBanner } from '../campfire/CampfireLayer'
-import { closeCampfire } from '../campfire/store'
+import { closeCampfire, openCampfire } from '../campfire/store'
 import DmDock from '../constellations/DmDock'
 import InvitePopup from '../constellations/InvitePopup'
 import EventToasts from '../constellations/EventToasts'
@@ -1614,14 +1614,46 @@ export default function MainScreen({
       window.removeEventListener('glofly:call-person', call)
     }
   }, [])
+  // A demo opens on the busiest chat instead of the friends list (once per visit, wide windows only:
+  // on a narrow one the chat list is the better start).
+  const demoLanded = useRef(false)
+  useEffect(() => {
+    if (!user.demo || demoLanded.current || !chatsLoaded) return
+    demoLanded.current = true
+    try {
+      if (
+        sessionStorage.getItem('glofly.demoLanded') ||
+        window.matchMedia('(max-width: 760px)').matches
+      )
+        return
+      sessionStorage.setItem('glofly.demoLanded', '1')
+    } catch {
+      return
+    }
+    const squad = conversations.find((c) => c.kind === 'group')
+    if (squad && !openChatId) setOpenChatId(squad.id)
+  }, [user.demo, chatsLoaded, conversations, openChatId])
   // 1.0.2 demo: Things to try → Take me there (components/DemoBar.tsx) says where to go.
   const demoGoRef = useRef<((place: DemoPlace) => void) | null>(null)
   useEffect(() => {
     demoGoRef.current = (place) => {
       if (place.kind === 'chat') homeThen(() => setOpenChatId(place.conversationId))
-      else if (place.kind === 'nebula')
-        cx.enter(cxNavRef.current, { constellationId: place.constellationId, nebulaId: place.nebulaId })
-      else {
+      else if (place.kind === 'nebula' && place.table)
+        // Straight to the game table with its scene playing, over whatever they were doing (which
+        // is still there when they leave it).
+        openCampfire({
+          home: { kind: 'nebula', id: place.table.conversationId },
+          callId: null,
+          campaignId: place.table.campaignId,
+          placeName: 'Night Owls',
+          scene: true
+        })
+      else if (place.kind === 'nebula') {
+        cx.enter(cxNavRef.current, {
+          constellationId: place.constellationId,
+          nebulaId: place.nebulaId
+        })
+      } else {
         setSettingsFocus(place.focus)
         setSettingsOpen('general')
       }

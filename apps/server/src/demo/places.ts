@@ -2,15 +2,16 @@ import type { RequestHandler } from "express";
 import { z } from "zod";
 import { isDemoTryKey, type DemoPlace } from "@glofly/shared";
 import { rateLimit } from "../rateLimit";
-import { runMomentNow } from "./moments";
+import { momentNow } from "./moments";
 import { partyRunning, startWatchParty } from "./party";
+import { demoCampaign } from "./round";
 import { noteDemoMilestone } from "./visits";
 import { groupOf, loadWorld, worldNebula } from "./where";
 
 // 1.0.2 Things to try → Take me there. The server gets that part of the demo ready if it isn't
 // yet (Leo's tic-tac-toe game, Jordan's watch party) and answers where the app should go: a chat,
 // a nebula, or a row in Settings. Also POST …/demo-tried { key: "look" }: the one thing on the
-// list that happens only on the device (the constellations look), so the app says it was done.
+// list that happens only on the device (opening Behind the scenes), so the app says it was done.
 //
 // POST /demo/try and POST /campfire/demo-try (the Campfire gateway, which the desktop and web apps
 // already pass through: no new bridge needed), same for demo-tried. After requireAuth.
@@ -37,23 +38,30 @@ async function placeFor(me: Who & { demoWorld: string }, key: string): Promise<D
   };
   switch (key) {
     case "game": {
-      await runMomentNow(me.demoWorld, "game");
+      // Leo sets up his board while the chat opens (they see him type), so nobody waits on a button.
+      void momentNow(me.demoWorld, "game");
       const squad = await groupOf(me.id, "Friday Squad");
       return squad ? { kind: "chat", conversationId: squad } : null;
     }
     case "watch": {
       if (!(await partyRunning(me.demoWorld))) {
-        await runMomentNow(me.demoWorld, "party");
-        // The party ran before (and ended, or the server restarted): start it again.
-        if (!(await partyRunning(me.demoWorld))) {
-          const w = await loadWorld(me.demoWorld);
-          if (w) await startWatchParty(w);
-        }
+        const w = await loadWorld(me.demoWorld);
+        if (w) await startWatchParty(w);
+        // Jordan's invitation in #general follows by itself (or came earlier).
+        void momentNow(me.demoWorld, "party");
       }
       return nebula("Lounge");
     }
-    case "round":
-      return nebula("Campfire");
+    case "message": {
+      const squad = await groupOf(me.id, "Friday Squad");
+      return squad ? { kind: "chat", conversationId: squad } : null;
+    }
+    case "round": {
+      const n = await worldNebula(me.demoWorld, "Campfire");
+      const camp = await demoCampaign(me.id);
+      if (!n) return null;
+      return { kind: "nebula", constellationId: n.constellationId, nebulaId: n.nebulaId, ...(camp ? { table: { campaignId: camp.id, conversationId: n.conversationId } } : {}) };
+    }
     case "thread":
       return nebula("ideas");
     case "look":
@@ -66,7 +74,7 @@ async function placeFor(me: Who & { demoWorld: string }, key: string): Promise<D
 const tryHandler: RequestHandler = async (req, res) => {
   const me = visitorOf(res);
   const key = (req.body as { key?: unknown } | undefined)?.key;
-  if (!me || !isDemoTryKey(key) || key === "sam") {
+  if (!me || !isDemoTryKey(key) || key === "sam" || key === "bts") {
     res.status(400).json({ error: "invalid", message: "That's part of the demo." });
     return;
   }
@@ -80,12 +88,12 @@ const tryHandler: RequestHandler = async (req, res) => {
 
 const triedHandler: RequestHandler = (req, res) => {
   const me = visitorOf(res);
-  const parsed = z.object({ key: z.literal("look") }).safeParse(req.body);
+  const parsed = z.object({ key: z.enum(["look", "bts"]) }).safeParse(req.body);
   if (!me || !parsed.success) {
     res.status(400).json({ error: "invalid" });
     return;
   }
-  noteDemoMilestone(me.demoWorld, "look");
+  noteDemoMilestone(me.demoWorld, parsed.data.key);
   res.status(204).end();
 };
 

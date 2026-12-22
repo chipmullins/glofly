@@ -230,7 +230,8 @@
 .demo-tries {
   position: fixed;
   right: 20px;
-  bottom: 20px;
+  /* Clear of the message box and a call's buttons */
+  bottom: 88px;
   z-index: 50;
   width: min(340px, calc(100vw - 40px));
   box-sizing: border-box;
@@ -524,11 +525,12 @@
 }
 .demo-bts {
   position: fixed;
-  left: 20px;
-  bottom: 20px;
+  left: 8px;
+  bottom: 12px;
   z-index: 50;
-  width: min(400px, calc(100vw - 40px));
-  max-height: min(340px, calc(100vh - 120px));
+  /* As wide as the chat list under it, so the chat stays readable */
+  width: min(286px, calc(100vw - 16px));
+  max-height: min(400px, calc(100vh - 120px));
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -636,6 +638,67 @@
     top: 64px;
     bottom: auto;
     width: auto;
-    max-height: 40vh;
+    max-height: 26vh;
+  }
+}
+
+/* 1.1: who built it, and how that worked */
+.demo-bar-links {
+  display: inline-flex;
+  gap: 14px;
+}
+.demo-bar-links a {
+  color: var(--glo-link);
+  font-weight: 700;
+  text-decoration: none;
+  padding: 6px 0;
+}
+.demo-bar-links a:hover {
+  color: var(--glo-link-hover);
+  text-decoration: underline;
+}
+.demo-tries--note {
+  width: min(310px, calc(100vw - 40px));
+  padding: 12px 14px 14px;
+}
+.demo-tries--note h2 {
+  font-size: 15px;
+}
+.demo-tries--note p {
+  margin: 6px 0 10px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--glo-ink);
+}
+.demo-tries--note .demo-tries-go {
+  margin-top: 0;
+}
+.demo-tries-check--on {
+  border-color: var(--glo-accent);
+  background: var(--glo-accent);
+  color: var(--glo-on-accent);
+}
+.demo-tries-account {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: var(--glo-link);
+  cursor: pointer;
+}
+.demo-tries-account:hover {
+  text-decoration: underline;
+}
+/* A call shrunk to the corner keeps its buttons: the tour sits above it */
+body:has(.call-float) .demo-tries,
+body:has(.call-pip) .demo-tries {
+  bottom: 250px;
+}
+@media (max-width: 640px) {
+  .demo-tries.demo-tries--pill {
+    width: auto;
+  }
+  .demo-tries.demo-tries--note {
+    width: min(310px, calc(100vw - 20px));
   }
 }

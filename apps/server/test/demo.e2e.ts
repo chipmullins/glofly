@@ -91,17 +91,51 @@ test("A demo stays in its own world", { skip }, async () => {
   }
 });
 
-test("Demo friends answer", { skip }, async () => {
+test("The game table's scene: Take me there opens the table, and Maya isn't sent what her torch doesn't reach", { skip }, async () => {
+  const s = (await call("/demo/start", { method: "POST", body: {} })).json;
+  const place = await call("/campfire/demo-try", { method: "POST", token: s.token, body: { key: "round" } });
+  assert.equal(place.status, 200, JSON.stringify(place.json));
+  assert.equal(place.json.kind, "nebula", "what older apps understand");
+  const cid = place.json.table.campaignId;
+  const table = async () => (await call(`/campfire/campaigns/${cid}`, { token: s.token })).json;
+  const before = await table();
+  assert.equal(before.scene.name, "The Drowned Crypt");
+  assert.ok(before.tokens.every((k: any) => k.imageFileId), "everyone has a picture");
+  const maya = before.characters.find((c: any) => c.name === "Lyra").ownerId;
+  const asMaya = async () => (await call(`/campfire/scenes/${before.scene.id}/view-as/${maya}`, { token: s.token })).json.tokens.map((k: any) => k.name).sort();
+  assert.deepEqual(await asMaya(), ["Bram", "Lyra", "Pip"]);
+  assert.equal((await call("/campfire/demo-round", { method: "POST", token: s.token })).status, 202);
+  assert.equal((await call("/campfire/demo-round", { method: "POST", token: s.token })).status, 409, "one at a time");
+  let sawAll = false;
+  let fell = false;
+  for (let i = 0; i < 90 && !fell; i++) {
+    await new Promise((r) => setTimeout(r, 1000));
+    if (!sawAll && i < 40) sawAll = (await asMaya()).length === 5;
+    // (Nobody approves anything here: it goes on by itself.)
+    fell = (await table()).tokens.some((k: any) => k.name.startsWith("Skeleton") && k.bars[0].value === 0);
+    if (i % 20 === 0) await call(`/campfire/campaigns/${cid}/presence`, { method: "POST", token: s.token, body: {} });
+  }
+  assert.ok(sawAll, "the skeletons came into the light");
+  const after = await table();
+  assert.ok(after.combat, "a real turn order");
+  // Every monster-to-hero hit was approved, or went through by itself.
+  assert.ok(fell || after.combat.round >= 2, "it got somewhere");
+});
+
+test("The friends answer what was asked, and Chip knows how it's built", { skip }, async () => {
   const s = (await call("/demo/start", { method: "POST", body: {} })).json;
   const convs = (await call("/conversations", { token: s.token })).json.conversations as any[];
-  const maya = convs.find((c) => c.partner?.displayName === "Maya");
-  assert.equal((await call(`/conversations/${maya.id}/messages`, { method: "POST", token: s.token, body: { body: "pizza or tacos?" } })).status, 201);
-  let reply: any = null;
-  for (let i = 0; i < 20 && !reply; i++) {
-    await new Promise((r) => setTimeout(r, 500));
-    const list = (await call(`/conversations/${maya.id}/messages`, { token: s.token })).json.messages as any[];
-    const last = list[list.length - 1];
-    if (last.senderId !== s.user.id) reply = last;
-  }
-  assert.ok(reply, "Maya answered");
+  const ask = async (who: string, body: string) => {
+    const c = convs.find((x) => x.partner?.displayName === who);
+    await call(`/conversations/${c.id}/messages`, { method: "POST", token: s.token, body: { body } });
+    for (let i = 0; i < 24; i++) {
+      await new Promise((r) => setTimeout(r, 500));
+      const list = (await call(`/conversations/${c.id}/messages`, { token: s.token })).json.messages as any[];
+      if (list.at(-1).senderId !== s.user.id) return list.at(-1).body as string;
+    }
+    return "";
+  };
+  const [maya, chip] = await Promise.all([ask("Maya", "Hey! Are you coming Saturday?"), ask("Chip Mullins", "What database do you use?")]);
+  assert.match(maya, /sunset|lake|Saturday|Jordan/);
+  assert.match(chip, /PostgreSQL/);
 });

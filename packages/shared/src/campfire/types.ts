@@ -4,6 +4,7 @@
 // app only ever receives what that player may see.
 
 import type { Opportunity } from './companions'
+import type { DemoSceneStep } from '../demo'
 import type { PublicUser } from '../types'
 
 // ───────────── Basics ─────────────
@@ -817,6 +818,8 @@ export type CampfireEvents = {
   'campfire:sound': CampfireEventBase & { builtin: string | null; fileId: string | null; volume: number }
   /** The game master is (or stopped) whispering to you */
   'campfire:whisper': CampfireEventBase & { from: string; to: string; on: boolean }
+  /** Demo worlds only: what's happening in the scripted scene, for its visitor */
+  'campfire:demo': CampfireEventBase & { step: DemoSceneStep }
   /** A short line for everyone ("Bless ended on Wren") */
   'campfire:notice': CampfireEventBase & { text: string }
   /** The game master removed you from this table */

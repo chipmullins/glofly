@@ -40,7 +40,8 @@ import { iconKeyOf } from "../constellations/community";
 import { emojiKey } from "../emoji/routes";
 import { builderData, itemById, monsterBySlug } from "../campfire/srd";
 import { demoGif } from "../messages/gifs";
-import { avatarPicture, emojiPicture, owlIcon, sunsetPhoto, trailPhoto } from "./images";
+import { FACES, avatarPicture, emojiPicture, facePicture, owlIcon, sunsetPhoto, trailPhoto } from "./images";
+import { seedCrypt } from "./crypt";
 import { DEMO_EMAIL_DOMAIN } from "./guard";
 
 // 1.0.1 demo worlds. One per visitor (or the App Store reviewer's): Riley (signed in), Sam (the
@@ -99,7 +100,7 @@ async function seedWorld(worldId: string, kind: DemoKind, expiresAt: Date | null
     id.set(p.key, randomUUID());
     avatarVersions.set(p.key, randomUUID());
   }
-  const pictures = await Promise.all(cast.map((p) => avatarPicture(p.from, p.to)));
+  const pictures = await Promise.all(cast.map((p) => (p.key in FACES ? facePicture(p.key) : avatarPicture(p.from, p.to))));
   await Promise.all(cast.map((p, i) => storage.put(`avatars/${id.get(p.key)}/${avatarVersions.get(p.key)}.webp`, pictures[i], "image/webp")));
   const me = id.get("riley")!;
   const sam = id.get("sam")!;
@@ -171,13 +172,13 @@ async function seedWorld(worldId: string, kind: DemoKind, expiresAt: Date | null
 
   // The welcome from Chip: pinned at the top of Riley's (and Sam's) chats.
   const welcome = kind === "visitor" ? [
-    "Hey, I'm Chip, and I built Glofly. Thanks for trying it! 👋",
+    "Hi, I'm Chip. I designed and built Glofly: the apps, the server and the screens. 👋",
     "",
-    "The Things to try card in the corner walks you through the best parts in a few minutes, and your friends here will keep things busy while you look around.",
+    "It's a messenger for Windows, Mac, the web, iPhone and Android, nearly all of it TypeScript. The card in the corner shows the best parts in about three minutes, and what the code is doing at each one.",
     "",
-    "Want to see it across devices? Press Be Sam on your phone at the top and scan the code, then message yourself.",
+    "Curious how something works? Ask me here: try \"what's the stack?\", \"how is it real time?\" or \"what was the hardest part?\"",
     "",
-    "Everything here is yours to poke at, and it all disappears in 24 hours.",
+    "Nothing you do here can break anything. It's your own private copy, and it's gone in 24 hours.",
   ].join("\n") : [
     "Hey, I'm Chip, and I built Glofly. Thanks for trying it! 👋",
     "",
@@ -476,7 +477,9 @@ async function seedCampfire(constellationId: string, homeConversationId: string,
     { campaignId: camp.id, userId: P("jordan"), role: "player" },
     { campaignId: camp.id, userId: P("leo"), role: "player" },
   ]);
-  // A small built map: a clearing with the old mill (two rooms, a door) and a pond.
+  // The scene the demo plays (crypt.ts), open on the table.
+  await seedCrypt(camp.id, me, { maya: P("maya"), jordan: P("jordan") });
+  // And another map to look around in: a clearing with the old mill (two rooms, a door) and a pond.
   const built = normalizeBuilt({
     floors: [
       { id: "f1", points: [[140, 140], [1960, 140], [1960, 1260], [140, 1260]], material: "grass" },
@@ -493,53 +496,7 @@ async function seedCampfire(constellationId: string, homeConversationId: string,
     objects: [],
     notes: [{ id: "n1", x: 1320, y: 460, text: "Millstone (it still turns at night)" }],
   });
-  const [scene] = await db
-    .insert(campfireScenes)
-    .values({ campaignId: camp.id, name: "The Old Mill", widthPx: 2100, heightPx: 1400, grid: normalizeGrid({}), theme: "grass", built, fog: EMPTY_FOG })
-    .returning({ id: campfireScenes.id });
-  await db.update(campfireCampaigns).set({ activeSceneId: scene.id }).where(eq(campfireCampaigns.id, camp.id));
-
-  // Maya's ranger (built with the 2024 SRD builder) and two goblins from the compendium.
-  const items = ["studded-leather-armor", "scimitar", "longbow"].map((i) => itemById("2024", i)).filter((x): x is NonNullable<typeof x> => !!x);
-  const choices: BuildChoices = {
-    rules: "2024",
-    name: "Lyra",
-    speciesId: "elf",
-    subId: "elven-lineage-wood-elf",
-    classId: "ranger",
-    subclassId: "hunter",
-    level: 3,
-    backgroundId: "soldier",
-    base: { str: 10, dex: 15, con: 13, int: 8, wis: 14, cha: 12 },
-    bonus: { dex: 2, con: 1 },
-    skills: ["perception", "stealth", "survival", "insight"],
-    asi: [],
-    hp: "average",
-    spells: [],
-    equipment: items,
-  } as unknown as BuildChoices;
-  let sheet;
-  try {
-    sheet = buildSheet(builderData("2024"), choices);
-  } catch {
-    sheet = null;
-  }
-  const hpBar = (current: number, max: number) => ({ value: current, max, color: "#e0193a", show: "all" as const });
-  if (sheet) {
-    const [lyra] = await db.insert(campfireCharacters).values({ campaignId: camp.id, ownerId: P("maya"), kind: "pc", name: "Lyra", sheet }).returning({ id: campfireCharacters.id });
-    await db.insert(campfireTokens).values({ sceneId: scene.id, characterId: lyra.id, name: "Lyra", x: 840, y: 560, bars: [hpBar(sheet.hp.current, sheet.hp.max), null, null], controlledBy: [P("maya")] } as never);
-  }
-  const goblin = monsterBySlug("goblin", "2024") ?? monsterBySlug("goblin", "2014");
-  if (goblin) {
-    for (const [i, [x, y]] of ([[1400, 490], [1400, 630]] as const).entries()) {
-      const [g] = await db
-        .insert(campfireCharacters)
-        .values({ campaignId: camp.id, ownerId: null, kind: "npc", name: `${goblin.name} ${i + 1}`, sheet: goblin.sheet, srdMonster: goblin.slug })
-        .returning({ id: campfireCharacters.id });
-      const cells = sizeCells(goblin.size);
-      await db.insert(campfireTokens).values({ sceneId: scene.id, characterId: g.id, name: `${goblin.name} ${i + 1}`, x, y, w: cells, h: cells, bars: [hpBar(goblin.sheet.hp.current, goblin.sheet.hp.max), null, null] } as never);
-    }
-  }
+  await db.insert(campfireScenes).values({ campaignId: camp.id, name: "The Old Mill", widthPx: 2100, heightPx: 1400, grid: normalizeGrid({}), theme: "grass", built, fog: EMPTY_FOG, position: 1 });
 }
 
 /** Everyone in a world (for the guard, live replies and cleanup). */

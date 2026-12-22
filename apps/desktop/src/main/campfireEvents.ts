@@ -34,6 +34,7 @@ export const CAMPFIRE_EVENT_NAMES = [
   'campfire:sound',
   'campfire:whisper',
   'campfire:notice',
+  'campfire:demo',
   'campfire:removed'
 ] as const
 

@@ -1,7 +1,7 @@
 // 1.0.2 Control → Insights → Demo: the rules for what's recorded about a demo, with no imports so
 // tests (and anything else) can use them without a database (visits.ts does the recording).
 
-export const DEMO_MILESTONES = ["message", "reaction", "game", "nightOwls", "campfire", "round", "call", "voice", "watch", "thread", "look"] as const;
+export const DEMO_MILESTONES = ["message", "reaction", "game", "nightOwls", "campfire", "round", "call", "voice", "watch", "thread", "look", "bts"] as const;
 export type DemoMilestone = (typeof DEMO_MILESTONES)[number];
 
 /** "portfolio", "site", "qr": the ?demo= value from the link, cleaned (letters, digits, - and _). */
