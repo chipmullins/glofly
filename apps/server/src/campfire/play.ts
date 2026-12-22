@@ -33,7 +33,7 @@ import {
 } from "@glofly/shared";
 import { db } from "../db";
 import { campfireCampaigns, campfireCharacters, campfirePending, campfireScenes, campfireTokens } from "../db/schema";
-import { inHome, recordedGms, settingsOf, type Table } from "./perms";
+import { inHome, settingsOf, type Table } from "./perms";
 import { bad, firstIssue, idParam, limiter, notFound, recordRoll, rollSlot, serverRng, tableOr, TOO_MANY_ROLLS, uuidList } from "./http";
 import { charactersInfo, emitCharacter, emitCombat, emitPending, rollsFor, tokensWithScenes, visibleTokenIdsFor } from "./state";
 import { applyHeal, applyHit, emitHit, hitForTable, syncTokensFromSheet } from "./sync";
@@ -41,7 +41,7 @@ import { tokenTable } from "./routes";
 import { startTurn, turnMoveOp } from "./roundB";
 import { campaignRow } from "./perms";
 import { presentAt } from "./live";
-import { visionOf } from "./vision";
+import { gmsOf, visionOf } from "./vision";
 import { combatOut, controls, fogOf, pendingOut, rollOut, tokenVisible, type CharacterRow, type TokenRow } from "./view";
 
 // Campfire play: rolls, the hit flow (attack → hit or miss → damage → GM approves → applied),
@@ -149,7 +149,7 @@ async function attackTokens(t: Table, attackerId: string, targetIds: string[]) {
   const chars = await charactersInfo(t.campaign.id);
   if (!t.gm) {
     if (attacker.scene.id !== t.campaign.activeSceneId || !controls(attacker.token, t.userId, chars)) return "notYours" as const;
-    const vision = await visionOf(t.campaign, attacker.scene, [t]);
+    const vision = await visionOf(t.campaign, attacker.scene, [t], { mayRefuse: true });
     if (targets.some((x) => !tokenVisible(x!.token, x!.scene, t, chars, vision))) return null;
   }
   return { attacker: attacker.token, targets: targets.map((x) => x!.token) };
@@ -480,13 +480,15 @@ playRouter.post("/campaigns/:id/combat", actLimiter, async (req, res) => {
     (!!tk.characterId && (chars.get(tk.characterId)?.ownerId ?? t.userId) !== t.userId && atTable.has(chars.get(tk.characterId)!.ownerId!));
   // On a lit or fogged map not everyone sees every creature, and a roll says its name: those the
   // game master runs roll for the game master (the turn order shows them to whoever sees them).
-  const gms = new Set(await recordedGms(t.campaign));
-  const unseen = new Set(
+  const onMaps =
     combat || d.op === "start"
-      ? (await db.select({ id: campfireTokens.id, controlledBy: campfireTokens.controlledBy, characterId: campfireTokens.characterId, x: campfireTokens.x, y: campfireTokens.y, w: campfireTokens.w, h: campfireTokens.h, scene: campfireScenes }).from(campfireTokens).innerJoin(campfireScenes, eq(campfireScenes.id, campfireTokens.sceneId)).where(eq(campfireScenes.campaignId, t.campaign.id)))
+      ? await db.select({ id: campfireTokens.id, controlledBy: campfireTokens.controlledBy, characterId: campfireTokens.characterId, x: campfireTokens.x, y: campfireTokens.y, w: campfireTokens.w, h: campfireTokens.h, scene: campfireScenes }).from(campfireTokens).innerJoin(campfireScenes, eq(campfireScenes.id, campfireTokens.sceneId)).where(eq(campfireScenes.campaignId, t.campaign.id))
+      : [];
+  const gms = await gmsOf(t.campaign, onMaps.flatMap((k) => k.controlledBy));
+  const unseen = new Set(
+    onMaps
           .filter((k) => k.controlledBy.every((u) => gms.has(u)) && chars.get(k.characterId ?? "")?.kind !== "pc" && (k.scene.lighting || isFogged(fogOf(k.scene), tokenCenter(k, normalizeGrid(k.scene.grid)))))
-          .map((k) => k.id)
-      : [],
+          .map((k) => k.id),
   );
   const rollInit = async (entry: CombatEntry, sheet: Sheet5e | null) => {
     const named = !hiddenNames.has(entry.tokenId);

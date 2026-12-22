@@ -144,6 +144,10 @@ async function litScene(sceneId: string): Promise<SceneRow | null> {
 }
 
 /** A change on a lit scene (a token's, or null/null: something else that shapes sight, like a door). */
+/** The newest drag of each token: older ones still waiting have nothing left to show. */
+const drags = new Map<string, number>();
+let dragCount = 0;
+
 async function emitLit(campaignId: string, sceneId: string, before: TokenRow | null, after: TokenRow | null, exceptUserId?: string): Promise<void> {
   const campaign = await campaignRow(campaignId);
   const scene = await litScene(sceneId);
@@ -213,7 +217,19 @@ export async function emitToken(
   /** Not to this person (a live drag isn't sent back to whoever is dragging) */
   exceptUserId?: string,
 ): Promise<void> {
-  if (scene.lighting) return inOrder(scene.id, () => emitLit(campaign.id, scene.id, before, after, exceptUserId));
+  if (scene.lighting) {
+    const id = (after ?? before)?.id;
+    const n = ++dragCount;
+    // (A drop makes the drags before it out of date too.)
+    if (id) {
+      if (drags.size > 5000) drags.clear();
+      drags.set(id, n);
+    }
+    return inOrder(scene.id, async () => {
+      if (exceptUserId && id && (drags.get(id) ?? n) !== n) return;
+      await emitLit(campaign.id, scene.id, before, after, exceptUserId);
+    });
+  }
   const chars = await charactersInfo(campaign.id);
   const settings = settingsOf(campaign.settings);
   const vision = await visionOf(campaign, scene, []);
@@ -395,7 +411,7 @@ export async function tableState(t: Table): Promise<TableState> {
   const chars = await db.select().from(campfireCharacters).where(eq(campfireCharacters.campaignId, c.id)).orderBy(asc(campfireCharacters.createdAt));
   const info = charInfo(chars);
   const settings = settingsOf(c.settings);
-  const vision = scene ? await visionOf(c, scene, [v]) : null;
+  const vision = scene ? await visionOf(c, scene, [v], { mayRefuse: true }) : null;
   // Read before what's sent below: a change meanwhile sends them their whole view again.
   const seq = currentSeq(c.id, t.userId);
   if (scene) forgetSent(scene.id, t.userId);

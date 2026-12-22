@@ -46,7 +46,7 @@ import {
 } from "@glofly/shared";
 import { db } from "../db";
 import { campfireCharacters, campfireExplored, campfireTokens } from "../db/schema";
-import { settingsOf, type CampaignRow } from "./perms";
+import { rolesAt, settingsOf, type CampaignRow } from "./perms";
 import { fogOf, type SceneRow, type TokenRow, type Viewer } from "./view";
 
 // Campfire 1.1: what each player can see. Worked out only here, from the tokens as saved (a drag
@@ -157,27 +157,63 @@ const mayGo = (owner: string): boolean => {
   const own = bucketOf(owner).left;
   return own > 0 && (fill(everyone, SHARE_ALL).left > 0 || own > BURST_MS * 0.75);
 };
-const lines = new Map<string, { waiting: number; last: Promise<unknown> }>();
-class TooBusy extends Error {
+/** Passes running at once across the server: each reads from the database, which everything else needs too. */
+const AT_ONCE = 4;
+type Line = { running: boolean; first: (() => Promise<void>)[]; later: (() => Promise<void>)[] };
+const lines = new Map<string, Line>();
+let running = 0;
+let wake: ReturnType<typeof setTimeout> | null = null;
+export class TooBusy extends Error {
   readonly status = 429;
+  /** Shown to the person (index.ts) */
+  readonly say = "This table's map is too much for now. Try again in a moment.";
 }
-/** Runs one pass of sight work; tables that used a lot lately queue up. */
-async function inTurn<T>(owner: string, work: () => Promise<T>): Promise<T> {
-  let line = lines.get(owner);
-  if (!line && bucketOf(owner).left > BURST_MS / 2 && mayGo(owner)) return work();
-  if (!line) lines.set(owner, (line = { waiting: 0, last: Promise.resolve() }));
-  if (line.waiting >= QUEUE) throw new TooBusy("This table's map is too much for now. Try again in a moment.");
-  line.waiting++;
-  const mine = line.last.then(async () => {
-    while (!mayGo(owner)) await new Promise((done) => setTimeout(done, 50));
-    return work();
-  });
-  line.last = mine.catch(() => undefined);
-  try {
-    return await mine;
-  } finally {
-    if (--line.waiting === 0) lines.delete(owner);
+function next(): void {
+  let held = false;
+  for (const [owner, line] of [...lines]) {
+    if (running >= AT_ONCE) return;
+    if (line.running) continue;
+    if (!mayGo(owner)) {
+      held = true;
+      continue;
+    }
+    const job = line.first.shift() ?? line.later.shift();
+    if (!job) {
+      lines.delete(owner);
+      continue;
+    }
+    // To the back: every table gets its go.
+    lines.delete(owner);
+    lines.set(owner, line);
+    line.running = true;
+    running++;
+    void job().finally(() => {
+      line.running = false;
+      running--;
+      if (!line.first.length && !line.later.length) lines.delete(owner);
+      next();
+    });
   }
+  if (held && !wake)
+    wake = setTimeout(() => {
+      wake = null;
+      next();
+    }, 50);
+}
+/**
+ * Runs one pass of sight work, one at a time for the tables one person made. What was already saved
+ * must reach everyone, so live updates go first and are never refused; reads and checks (`mayRefuse`)
+ * are, once too many wait.
+ */
+function inTurn<T>(owner: string, mayRefuse: boolean, work: () => Promise<T>): Promise<T> {
+  let line = lines.get(owner);
+  if (!line) lines.set(owner, (line = { running: false, first: [], later: [] }));
+  if (mayRefuse && line.later.length >= QUEUE) return Promise.reject(new TooBusy("Campfire: too much sight work waiting"));
+  const { first, later } = line;
+  return new Promise<T>((resolve, reject) => {
+    (mayRefuse ? later : first).push(() => work().then(resolve, reject));
+    next();
+  });
 }
 let timing = false;
 function timed<T>(owner: string, work: () => T): T {
@@ -192,6 +228,21 @@ function timed<T>(owner: string, work: () => T): T {
     bucketOf(owner).left -= took;
     fill(everyone, SHARE_ALL).left -= took;
   }
+}
+
+/** Which of these people are game masters here (asked again after a few seconds). */
+const gmCache = new Map<string, { at: number; gms: Set<string> }>();
+export async function gmsOf(campaign: CampaignRow, userIds: string[]): Promise<Set<string>> {
+  const ids = [...new Set(userIds)].sort();
+  if (!ids.length) return new Set();
+  const key = `${campaign.id}:${ids.join()}`;
+  const hit = gmCache.get(key);
+  if (hit && performance.now() - hit.at < 5000) return hit.gms;
+  const roles = await rolesAt(campaign, ids);
+  const gms = new Set(ids.filter((id) => roles.get(id) === "gm"));
+  if (gmCache.size > 1000) gmCache.clear();
+  gmCache.set(key, { at: performance.now(), gms });
+  return gms;
 }
 
 /** What a player remembers of a scene. */
@@ -411,8 +462,8 @@ async function loadEyes(scene: SceneRow): Promise<Loaded> {
  * What these people see on a scene. For players it also notes newly explored squares and the
  * doors in sight. `peek`: only look (a game master's "See as" must not explore for the player).
  */
-export async function visionOf(campaign: CampaignRow, scene: SceneRow, viewers: readonly Viewer[], opts: { peek?: boolean } = {}): Promise<SceneVision> {
-  return normalizeLighting(scene.lighting) ? inTurn(ownerOf(campaign), () => workOut(campaign, scene, viewers, opts)) : workOut(campaign, scene, viewers, opts);
+export async function visionOf(campaign: CampaignRow, scene: SceneRow, viewers: readonly Viewer[], opts: { peek?: boolean; mayRefuse?: boolean } = {}): Promise<SceneVision> {
+  return normalizeLighting(scene.lighting) ? inTurn(ownerOf(campaign), opts.mayRefuse === true, () => workOut(campaign, scene, viewers, opts)) : workOut(campaign, scene, viewers, opts);
 }
 
 async function workOut(campaign: CampaignRow, scene: SceneRow, viewers: readonly Viewer[], opts: { peek?: boolean }): Promise<SceneVision> {
@@ -434,7 +485,10 @@ async function workOut(campaign: CampaignRow, scene: SceneRow, viewers: readonly
   if (players.length) {
     const { tokens, people } = await loadEyes(scene);
     const center = (t: TokenRow) => tokenCenter(t, world.grid);
-    const isParty = (t: TokenRow) => t.controlledBy.length > 0 || (!!t.characterId && people.get(t.characterId)?.kind === "pc");
+    const isPc = (t: TokenRow) => !!t.characterId && people.get(t.characterId)?.kind === "pc";
+    // A monster a game master runs isn't one of the party (its eyes and torch aren't theirs).
+    const gms = await gmsOf(campaign, tokens.filter((t) => !isPc(t)).flatMap((t) => t.controlledBy));
+    const isParty = (t: TokenRow) => isPc(t) || t.controlledBy.some((u) => !gms.has(u));
     const work = { left: LAMPS_WORK };
     // Lights carried by creatures the game master hid (or fogged) don't give them away.
     const carried = tokens
@@ -620,7 +674,7 @@ export async function playerMoveBlocked(campaign: CampaignRow, scene: SceneRow, 
   if (!lighting) return null;
   // (Where it stands doesn't count: the game master may have put it past the edge.)
   if (points.slice(1).some(([x, y]) => x < 0 || y < 0 || x > scene.widthPx || y > scene.heightPx)) return "blocked";
-  const vision = await visionOf(campaign, scene, [v]);
+  const vision = await visionOf(campaign, scene, [v], { mayRefuse: true });
   return timed(ownerOf(campaign), () => {
     const world = worldOf(scene, lighting.los);
     const cell = world.grid.size;

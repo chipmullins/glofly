@@ -286,7 +286,7 @@ async function playerMayHave(t: Table, f: FileRow): Promise<boolean> {
   const tokens = await db.select().from(campfireTokens).where(and(eq(campfireTokens.sceneId, active), eq(campfireTokens.imageFileId, f.id)));
   if (!scene || !tokens.length) return false;
   const chars = await charactersInfo(t.campaign.id);
-  const vision = await visionOf(t.campaign, scene, [t]);
+  const vision = await visionOf(t.campaign, scene, [t], { mayRefuse: true });
   return tokens.some((tk) => tokenVisible(tk, scene, t, chars, vision));
 }
 

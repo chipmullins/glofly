@@ -415,7 +415,7 @@ coreRouter.get("/scenes/:id", readLimiter, async (req, res) => {
   const { t, scene } = found;
   const chars = await charactersInfo(t.campaign.id);
   const settings = settingsOf(t.campaign.settings);
-  const vision = await visionOf(t.campaign, scene, [t]);
+  const vision = await visionOf(t.campaign, scene, [t], { mayRefuse: true });
   if (!t.gm) forgetSent(scene.id, t.userId);
   const tokens = (await tokensOf(scene.id)).filter((tk) => tokenVisible(tk, scene, t, chars, vision)).map((tk) => tokenOut(tk, t, chars, settings));
   res.json({ scene: sceneOut(scene, t, vision), tokens, vision: vision.view(t) });
@@ -648,7 +648,7 @@ export async function tokenTable(res: Parameters<typeof tableOr>[0], tokenId: un
   const t = await tableOr(res, scene.campaignId, opts);
   if (!t) return null;
   const chars = await charactersInfo(t.campaign.id);
-  if (!t.gm && (scene.id !== t.campaign.activeSceneId || !tokenVisible(token, scene, t, chars, await visionOf(t.campaign, scene, [t])))) {
+  if (!t.gm && (scene.id !== t.campaign.activeSceneId || !tokenVisible(token, scene, t, chars, await visionOf(t.campaign, scene, [t], { mayRefuse: true })))) {
     notFound(res);
     return null;
   }

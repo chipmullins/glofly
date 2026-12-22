@@ -489,6 +489,34 @@ test("a door never seen can't be asked about on the way past; a token past the e
   await move(gm, tLyra, at(8, 4));
 });
 
+test("a monster the game master runs doesn't lend its eyes to players", { skip }, async () => {
+  await patchScene({ built: map(), lighting: { mode: "daylight", los: true, remember: true } });
+  await call(`/campfire/tokens/${gob}`, { method: "PATCH", token: gm.token, body: { controlledBy: [gm.id], ...at(14, 5) } });
+  await call(`/campfire/campaigns/${cid}`, { method: "PATCH", token: gm.token, body: { settings: { partyVision: "party" } } });
+  await move(gm, tLyra, at(8, 4));
+  assert.ok(!(await table(p1)).tokens.some((t: any) => t.id === gob));
+  await call(`/campfire/campaigns/${cid}`, { method: "PATCH", token: gm.token, body: { settings: { partyVision: "own" } } });
+});
+
+test("a crowd of requests: nothing fails, and what's saved still reaches everyone", { skip }, async () => {
+  const line = (i: number) => [[(i * 37) % 1400, (i * 53) % 700], [((i * 37) % 1400) + 7, ((i * 53 + 13) % 700)]];
+  await patchScene({ built: { floors: [], objects: [], notes: [], walls: Array.from({ length: 900 }, (_, i) => ({ id: `d${i}`, points: line(i), door: { state: "closed" } })), lights: [] }, lighting: { mode: "dark", los: true, remember: true } });
+  const a = await listen(gm);
+  await here(gm);
+  const crowd = Promise.all(Array.from({ length: 150 }, (_, i) => call(`/campfire/campaigns/${cid}`, { token: i % 2 ? p1.token : p2.token })));
+  let last = 0;
+  for (let i = 0; i < 10; i++) {
+    last = 300 + i * 7;
+    assert.equal((await move(gm, tWren, { x: last, y: 300 })).status, 200);
+  }
+  const all = await crowd;
+  assert.deepEqual(all.filter((r) => ![200, 429].includes(r.status)), []);
+  await wait();
+  assert.equal(a.of("campfire:token").filter((e: any) => e.token?.id === tWren).at(-1)?.token.x, last);
+  await patchScene({ built: map(), lighting: { mode: "daylight", los: true, remember: true } });
+  await move(gm, tWren, at(1, 9));
+});
+
 test("too many walls or doors are refused; heavy maps stay quick for everyone else", { skip }, async () => {
   const line = (n: number, i: number) => Array.from({ length: n }, (_, k) => [(i * 37 + k * 7) % 1400, (i * 53 + ((k * 13) % 90)) % 700]);
   const built = (w: unknown[], lights: unknown[] = []) => ({ floors: [], objects: [], notes: [], walls: w, lights });

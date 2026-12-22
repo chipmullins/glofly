@@ -238,7 +238,7 @@ export async function moveCheck(
   const centre = (p: { x: number; y: number }): Point => tokenCenter({ ...size, x: p.x, y: p.y }, grid);
   // Players' moves price only the ground they can see (difficult ground under fog counts as plain,
   // so a refusal can't map it), and turns must lie on the map.
-  const terrain = (t.gm ? normalizeBuilt(scene.built) : builtFor(scene, t, await visionOf(t.campaign, scene, [t]))).terrain ?? [];
+  const terrain = (t.gm ? normalizeBuilt(scene.built) : builtFor(scene, t, await visionOf(t.campaign, scene, [t], { mayRefuse: true }))).terrain ?? [];
   const settings = settingsOf(t.campaign.settings);
   const margin = (grid as { size: number }).size * 2;
   const onMap = (p: Point) => p[0] >= -margin && p[1] >= -margin && p[0] <= scene.widthPx + margin && p[1] <= scene.heightPx + margin;

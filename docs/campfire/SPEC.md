@@ -465,7 +465,8 @@ wanted in one go"): copy them into `docs/design/campfire/` before building. Size
   not dropped. Each sight and lamp has a work limit (`EYE_WORK`, `LAMP_WORK`, `LAMPS_WORK` in `vision.ts`); past it the
   rest stays unseen. A player looks through 24 creatures at most. What apps draw may be simplified on heavy maps; what's
   sent or not is always exact. The tables one person made get about a seventh of the server's time after a 4-second burst,
-  all tables together about a third (`inTurn` in the server's `vision.ts`); past that they queue, then get a 429.
+  all tables together about a third, four passes at once (`inTurn` in the server's `vision.ts`). Past that they queue: live
+  updates go first and are never refused, reads get a 429 once 60 wait. Monsters a game master runs don't count as party.
 - **Moves** (`playerMoveBlocked`): players can't leave the map, a move back to where the token stands is never checked
   against walls, a way that enters unseen parts can't come back out, and no way may wander far from where it ends. The
   answers can't be used to map the walls.

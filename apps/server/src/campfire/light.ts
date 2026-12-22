@@ -75,7 +75,7 @@ async function doorFor(t: Table, scene: SceneRow, wallId: string, tokenId?: stri
   const { wall, built } = found;
   if (t.gm) return { wall, token: null };
   if ((wall.door.secret && wall.door.state !== "open") || pieceHidden(wall, built.layers)) return null;
-  const vision = await visionOf(t.campaign, scene, [t]);
+  const vision = await visionOf(t.campaign, scene, [t], { mayRefuse: true });
   if (!vision.lighting || !vision.seesWall(wall, t) || !sceneOut(scene, t, vision).built.walls.some((w) => w.id === wallId)) return null;
   const grid = normalizeGrid(scene.grid);
   const chars = await charactersInfo(t.campaign.id);
@@ -271,7 +271,7 @@ lightRouter.get("/scenes/:id/view-as/:userId", actLimiter, async (req, res) => {
   if (!them) return notFound(res, "They aren't at this table.");
   if (them.gm) return bad(res, "Game masters see everything.", 409);
   const v: Viewer = { userId: them.userId, gm: false };
-  const vision = await visionOf(found.t.campaign, found.scene, [v], { peek: true });
+  const vision = await visionOf(found.t.campaign, found.scene, [v], { peek: true, mayRefuse: true });
   const chars = await charactersInfo(found.t.campaign.id);
   const settings = settingsOf(found.t.campaign.settings);
   const tokens = (await tokensOf(found.scene.id)).filter((tk) => tokenVisible(tk, found.scene, v, chars, vision)).map((tk) => tokenOut(tk, v, chars, settings));

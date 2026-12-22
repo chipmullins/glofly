@@ -254,6 +254,10 @@ const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     res.status(413).json({ error: "too_large", message: "That file is too big." });
     return;
   }
+  if (status === 429 && typeof err.say === "string") {
+    res.status(429).json({ error: "too_many_requests", message: err.say });
+    return;
+  }
   res.status(status).json({ error: status === 500 ? "server_error" : "bad_request" });
 };
 app.use(errorHandler);
