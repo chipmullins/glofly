@@ -42,6 +42,7 @@
     "expo-updates": "~57.0.25",
     "expo-video": "~57.0.5",
     "livekit-client": "^2.22.4",
+    "pdf-lib": "^1.17.1",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-native": "0.86.3",

@@ -49,23 +49,25 @@ import { upsertCharacter } from '@/campfire/store'
 import { FireButton } from '@/campfire/ui'
 import { useFire } from '@/campfire/lib'
 import { builderFor, roundA } from '@/campfire/roundA'
+import { ImportPdf } from '@/campfire/ImportPdf'
 
 // Round A on phones ("SwitchOver"): bringing your character to the
 // table. Build one step by step (one screen per step, the same 8 steps and the same shared math
-// as the desktop builder), or copy the numbers in from another sheet (Roll20, paper). Importing a
-// character sheet PDF is on a computer.
+// as the desktop builder), import a character sheet PDF
+// (ImportPdf.tsx), or copy the numbers in from another sheet (Roll20, paper).
 
 const STEPS = ['Species', 'Class', 'Background', 'Ability scores', 'Skills', 'Equipment', 'Spells', 'Name'] as const
 
 export function BringCharacter({ campaignId, table }: { campaignId: string; table: TableState | undefined }) {
   const fire = useFire()
-  const [mode, setMode] = useState<'choose' | 'build' | 'copy'>('choose')
+  const [mode, setMode] = useState<'choose' | 'build' | 'pdf' | 'copy'>('choose')
   const rules: RulesSet = rulesOf(table?.campaign.settings)
   const [level, setLevel] = useState(1)
   useEffect(() => {
     void roundA.hub(campaignId).then((r) => r.ok && setLevel(Math.max(1, r.data.progress.level)))
   }, [campaignId])
   if (mode === 'build') return <Builder campaignId={campaignId} rules={rules} startLevel={level} onBack={() => setMode('choose')} />
+  if (mode === 'pdf') return <ImportPdf campaignId={campaignId} rules={rules} onBack={() => setMode('choose')} />
   if (mode === 'copy') return <CopyIn campaignId={campaignId} rules={rules} level={level} onBack={() => setMode('choose')} />
   return (
     <Frame title="Your character" sub={table?.campaign.name ?? ''} onClose={() => router.back()}>
@@ -78,15 +80,13 @@ export function BringCharacter({ campaignId, table }: { campaignId: string; tabl
         main
         onPress={() => setMode('build')}
       />
+      <Choice title="Import a character sheet PDF" text="Any filled-in 5e sheet. It’s read on this phone and never uploaded." onPress={() => setMode('pdf')} />
       <Choice title="Copy it in from another sheet" text="For Roll20 or paper: one page with the numbers that matter. About five minutes." onPress={() => setMode('copy')} />
-      <Text size={13} style={{ color: fire.muted }}>
-        Have a character sheet PDF? Import it from Campfire on a computer: it’s read there and never uploaded.
-      </Text>
     </Frame>
   )
 }
 
-function Frame({ title, sub, onClose, children, foot }: { title: string; sub: string; onClose: () => void; children: ReactNode; foot?: ReactNode }) {
+export function Frame({ title, sub, onClose, children, foot }: { title: string; sub: string; onClose: () => void; children: ReactNode; foot?: ReactNode }) {
   const fire = useFire()
   const insets = useSafeAreaInsets()
   return (
@@ -265,7 +265,7 @@ function Chip({ label, on, onPress, disabled }: { label: string; on: boolean; on
 
 const Chips = ({ children }: { children: ReactNode }) => <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{children}</View>
 
-function Field({
+export function Field({
   label,
   value,
   onChange,
