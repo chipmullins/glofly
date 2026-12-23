@@ -14,7 +14,7 @@ export type WhatsNewEntry = { version: string; date: string; headline: string; i
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
     version: '1.1.0',
-    date: '2026-12-22',
+    date: '2026-12-23',
     headline: 'Glofly’s biggest update yet',
     items: [
       {
@@ -57,6 +57,11 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       {
         title: 'Keep your campaign safe',
         text: 'Save a backup to your computer, bring it back whenever you like, or copy a campaign or a scene to start from.',
+        on: ['desktop', 'web']
+      },
+      {
+        title: 'Lulla-bye, a softer way out',
+        text: 'Logging off now has a sound to match Lullaby. Prefer the old one? Good-bye is still in Settings → Notifications & sounds.',
         on: ['desktop', 'web']
       },
       {

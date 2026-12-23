@@ -89,3 +89,6 @@ faint vocoded word underneath) wasn't shown. Round 9 (`glofly2026c.py <out>`): r
 (deep-c); the talking chord stays as **Glo-bot**. `python glofly2026c.py --install ../..` rewrites
 `login-duskwing.ogg` / `login-low-glow.ogg` (it renders every sound in page order, so the files match the preview).
 Glo-fly hummed and Dawn hum stay in the app but aren't offered (sound defaults 8 moves Glo-fly hummed to Duskwing).
+
+**Dec 23, 2026 log-off sounds to match Lullaby, round 12** (`glofly2026e.py <out>`): five, in Lullaby's voice over its
+chord, falling instead of rising. "Lulla-bye" (`logoff-lullabye.ogg`) is the log-off default from 1.1.

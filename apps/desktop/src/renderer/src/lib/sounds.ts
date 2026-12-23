@@ -85,6 +85,7 @@ import loginDuskwingFile from '../assets/sounds/login-duskwing.ogg'
 import loginLullabyFile from '../assets/sounds/login-lullaby.ogg'
 import loginLowGlowFile from '../assets/sounds/login-low-glow.ogg'
 import loginDawnHumFile from '../assets/sounds/login-dawn-hum.ogg'
+import logoffLullabyeFile from '../assets/sounds/logoff-lullabye.ogg'
 import logoffGoodbyeSoftFile from '../assets/sounds/logoff-goodbye-soft.ogg'
 import logoffHushHumFile from '../assets/sounds/logoff-hush-hum.ogg'
 import sentWhooshFile from '../assets/sounds/sent-whoosh.ogg'
@@ -237,6 +238,8 @@ export const SOUND_FILES: Record<
   gloflyHum: { label: 'Glo-fly hummed', url: loginGloflyHumFile },
   gloflyChord: { label: 'Glo-bot', url: loginGloflyChordFile },
   dawnHum: { label: 'Dawn hum', url: loginDawnHumFile },
+  // Lulla-bye is the default (1.1): Lullaby's voice and chord, falling instead of rising.
+  lullabye: { label: 'Lulla-bye', url: logoffLullabyeFile },
   goodbyeSoft: { label: 'Good-bye', url: logoffGoodbyeSoftFile },
   hushHum: { label: 'Hush hum', url: logoffHushHumFile },
   softWhoosh: { label: 'Soft whoosh', url: sentWhooshFile },
@@ -280,7 +283,7 @@ export const ROW_CHOICES = {
     'none'
   ],
   login: ['lullaby', 'duskwing', 'lowGlow', 'gloflyChord', 'none'],
-  logout: ['goodbyeSoft', 'hushHum', 'none'],
+  logout: ['lullabye', 'goodbyeSoft', 'hushHum', 'none'],
   messageSent: [
     'softWhoosh',
     'flick',
@@ -307,7 +310,7 @@ let settings: SoundSettings = {
   friendRequest: 'nightBreeze',
   friendOnline: 'hollowWood',
   login: 'lullaby',
-  logout: 'goodbyeSoft',
+  logout: 'lullabye',
   callConnected: 'whistleUp',
   callEnded: 'whistleDown',
   memberJoined: 'bubbleIn',
