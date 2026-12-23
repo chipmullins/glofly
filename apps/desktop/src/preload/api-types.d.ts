@@ -267,6 +267,8 @@ export type AlertSound =
   | 'gloflyChord'
   | 'dawnHum'
   | 'lullabye'
+  | 'goodNight'
+  | 'byeBye'
   | 'goodbyeSoft'
   | 'hushHum'
   | 'softWhoosh'

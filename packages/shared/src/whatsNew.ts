@@ -61,7 +61,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       },
       {
         title: 'Lulla-bye, a softer way out',
-        text: 'Logging off now has a sound to match Lullaby. Prefer the old one? Good-bye is still in Settings → Notifications & sounds.',
+        text: 'Logging off now has a sound to match Lullaby. Good-night and Bye-bye are new too, and the old Good-bye is still there, all in Settings → General → Sounds.',
         on: ['desktop', 'web']
       },
       {

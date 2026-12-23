@@ -125,7 +125,7 @@ const ROW_SOUNDS: Record<string, readonly string[]> = {
     'none'
   ],
   login: ['lullaby', 'duskwing', 'lowGlow', 'gloflyChord', 'none'],
-  logout: ['lullabye', 'goodbyeSoft', 'hushHum', 'none'],
+  logout: ['lullabye', 'goodNight', 'byeBye', 'goodbyeSoft', 'hushHum', 'none'],
   messageSent: [
     'softWhoosh',
     'flick',

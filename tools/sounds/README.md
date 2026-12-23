@@ -91,4 +91,5 @@ faint vocoded word underneath) wasn't shown. Round 9 (`glofly2026c.py <out>`): r
 Glo-fly hummed and Dawn hum stay in the app but aren't offered (sound defaults 8 moves Glo-fly hummed to Duskwing).
 
 **Dec 23, 2026 log-off sounds to match Lullaby, round 12** (`glofly2026e.py <out>`): five, in Lullaby's voice over its
-chord, falling instead of rising. "Lulla-bye" (`logoff-lullabye.ogg`) is the log-off default from 1.1.
+chord, falling instead of rising. "Lulla-bye" (`logoff-lullabye.ogg`) is the log-off default from 1.1;
+"Good-night" and "Bye-bye" are choices next to it.
