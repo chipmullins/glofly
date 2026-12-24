@@ -1,8 +1,6 @@
 # Glofly: working notes
 
 ## Git
-- Commits are authored as `Chip Mullins <62738705+chipmullins@users.noreply.github.com>`, with no
-  `Co-Authored-By` or `Claude-Session` trailers.
 - Everyday work goes on `dev`. `main` is what's live (the server deploys from it); only push to `main`
   for a release. `main` must always be an ancestor of `dev`, or `npm run release` stops.
 - Native code (Kotlin, Swift) can't be compiled locally in a sandbox. Push to a `ci/<name>` branch and
