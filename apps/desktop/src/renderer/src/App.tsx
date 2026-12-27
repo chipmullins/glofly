@@ -8,6 +8,7 @@ import UpdateRequiredScreen from './components/UpdateRequired'
 import PausedScreen from './components/Paused'
 import { playSound, playSoundToEnd } from './lib/sounds'
 import { isWeb } from './lib/platform'
+import { markWhatsNewSeen } from './lib/whatsNew'
 import { startWelcomeFlow } from './lib/welcome'
 import { DemoSwitch, demoStartedFrom, takeDemoParam } from './components/DemoBar'
 import {
@@ -72,13 +73,19 @@ export default function App(): React.JSX.Element {
   // Signed out with a friend's invite link waiting: sign-up (the link makes you friends), and
   // the code goes with it. Signed in, MainScreen asks "Add Chip as a friend?".
   const [friendCode, setFriendCode] = useState<string | null>(null)
+  // The same for a Campfire invite: sign up (or log in), then a seat at the table. `auto`: they
+  // signed up from it, so nothing more to ask.
+  const [tableInvite, setTableInvite] = useState<{ code: string; auto: boolean } | null>(null)
   const screenName = screen.name
   const onLink = useCallback(() => {
     const link = peekDeepLink()
-    if (link?.kind !== 'friend' || screenName === 'app' || screenName === 'starting') return
+    if (!link || screenName === 'app' || screenName === 'starting') return
+    if (link.kind !== 'friend' && link.kind !== 'table') return
     takeDeepLink()
-    setFriendCode(link.code)
-    setScreen((s) => (s.name === 'auth' ? { name: 'auth', form: 'register' } : s))
+    if (link.kind === 'friend') setFriendCode(link.code)
+    else setTableInvite({ code: link.code, auto: false })
+    const form = link.kind === 'table' && link.login ? 'login' : 'register'
+    setScreen((s) => (s.name === 'auth' ? { name: 'auth', form } : s))
   }, [screenName])
   useDeepLinks(onLink)
   // Logged in instead of signing up: the app asks "Add Chip as a friend?" with the same link.
@@ -87,6 +94,11 @@ export default function App(): React.JSX.Element {
     pushDeepLink({ kind: 'friend', code: friendCode })
     setFriendCode(null)
   }, [screenName, friendCode])
+  useEffect(() => {
+    if (screenName !== 'app' || !tableInvite) return
+    pushDeepLink({ kind: 'table', ...tableInvite })
+    setTableInvite(null)
+  }, [screenName, tableInvite])
 
   // On launch, try the saved session. If it's valid, go straight into the app.
   useEffect(() => {
@@ -108,7 +120,8 @@ export default function App(): React.JSX.Element {
           if (r) setScreen({ name: 'auth', form: 'login', notice: r })
           return
         }
-        const signUp = !user && peekDeepLink()?.kind === 'friend'
+        const link = user ? null : peekDeepLink()
+        const signUp = link?.kind === 'friend' || (link?.kind === 'table' && !link.login)
         // Opening Glofly signed in plays the login sound too (after the launch
         // updater, which runs before this window exists). Not when it starts hidden in the tray
         // with the computer, and not in a browser (every page load would chime).
@@ -187,7 +200,11 @@ export default function App(): React.JSX.Element {
       noteJoinedWith(result.linkedFriend ?? null)
     }
     // The welcome flow shows once the app opens (photo, look, friends).
-    startWelcomeFlow(result.user.id)
+    // Someone invited to a Campfire table goes to their seat instead.
+    if (tableInvite) {
+      setTableInvite({ ...tableInvite, auto: true })
+      markWhatsNewSeen()
+    } else startWelcomeFlow(result.user.id)
     setScreen({ name: 'takeoff', form: 'register', user: result.user, isNew: true })
     // The photo picked on the Register screen goes up while the firefly flies. If it doesn't
     // make it, the account is fine: they can add a photo later in Edit profile.
@@ -282,6 +299,7 @@ export default function App(): React.JSX.Element {
               onLogin={showForm('login')}
               busy={flying}
               friendCode={friendCode}
+              tableCode={tableInvite?.code}
             />
           )}
           {flying && (

@@ -27,6 +27,8 @@ import { MessageAttachments, UploadTray, type Upload } from './Attachments'
 import ChatPhotoViewer from './ChatPhotoViewer'
 import { CxJoinLine, CxMilestoneCard } from './CxEventLine'
 import InviteCard from '../constellations/InviteCard'
+import { TableInviteCard } from '../campfire/TableInvite'
+import { tableInviteCodeIn } from '@glofly/shared/campfire/invites'
 import { inviteCodeIn } from '../constellations/communityLib'
 import { NebulaPinsChip, NebulaPinsPopover } from './NebulaPins'
 import { prefetchedMessages } from '../lib/messagePrefetch'
@@ -1953,6 +1955,9 @@ export default function ChatView({
                     // A constellation invite link becomes a card (any chat).
                     (inviteCodeIn(m.body) ? (
                       <InviteCard code={inviteCodeIn(m.body)!} onProblem={setNotice} />
+                    ) : tableInviteCodeIn(m.body) ? (
+                      // A Campfire invite (any chat)
+                      <TableInviteCard code={tableInviteCodeIn(m.body)!} />
                     ) : cfxJoinCodeIn(m.body) ? (
                       // A FiveM / RedM server link (any chat)
                       <CfxCard code={cfxJoinCodeIn(m.body)!} />

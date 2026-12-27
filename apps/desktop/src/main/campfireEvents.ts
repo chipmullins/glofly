@@ -35,7 +35,9 @@ export const CAMPFIRE_EVENT_NAMES = [
   'campfire:whisper',
   'campfire:notice',
   'campfire:demo',
-  'campfire:removed'
+  'campfire:removed',
+  // Someone took a seat from an invite (not one of the table's numbered events)
+  'campfire:joined'
 ] as const
 
 export type CampfireEventName = (typeof CAMPFIRE_EVENT_NAMES)[number]

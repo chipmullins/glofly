@@ -319,7 +319,12 @@ export function useTable(campaignId: string): TableCtl {
 
     void load()
     const off = window.glofly.onEvent((event) => {
-      if (event.type === 'campfire' && event.data.campaignId === campaignId) handle(event)
+      if (
+        event.type === 'campfire' &&
+        event.data.campaignId === campaignId &&
+        event.name !== 'campfire:joined'
+      )
+        handle(event)
       // Reconnected: events may have been missed while offline.
       if (event.type === 'connection' && event.connected) void load()
     })

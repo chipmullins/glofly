@@ -1,0 +1,611 @@
+/* Campfire on its own: the page, New campaign, Invite players and the invite dialog. The table's
+   tokens (campfire.css .cf-skin), so High contrast follows. */
+
+.cf-skin .cfs-backdrop {
+  z-index: 70;
+  place-items: center;
+  overflow: auto;
+}
+.cfh {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 26px 30px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  background: var(--cf-bg);
+}
+.cfh > :not(.cfs-backdrop) {
+  flex: none;
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
+}
+.cfh p,
+.cfh h1,
+.cfh h2,
+.cfh h3 {
+  margin-block: 0;
+}
+.cfh-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.cfh-head > div {
+  flex: 1 1 240px;
+}
+.cfh-head h1 {
+  font: 800 30px/1.1 var(--glo-font-display);
+}
+.cfh-head p {
+  margin-top: 4px;
+  color: var(--cf-muted);
+}
+.cfh-paste {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.cfh-paste input {
+  flex: 1 1 260px;
+  height: 46px;
+  font-size: 15px;
+}
+.cfh-h2 {
+  font: 700 17px/1.2 var(--glo-font-display);
+}
+.cfh-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cfh-art svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cfh-next {
+  position: relative;
+  min-height: 300px;
+  display: flex;
+  align-items: flex-end;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--cf-line);
+}
+.cfh-next::after,
+.cfh-card-top::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(20, 15, 13, 0.1) 20%, rgba(20, 15, 13, 0.94) 92%);
+}
+.cfh-next-in {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+  padding: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 18px;
+}
+.cfh-next-text {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cfh-next h2 {
+  font: 800 34px/1.05 var(--glo-font-display);
+  overflow-wrap: anywhere;
+}
+.cfh-next-do {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.cfh-line {
+  color: var(--cf-soft);
+  overflow-wrap: anywhere;
+}
+.cfh-where {
+  color: var(--cf-muted);
+  font-size: 13px;
+}
+.cfh-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cfh-pill {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.62);
+  color: var(--cf-amber-soft);
+  font: 700 12px/1.2 var(--glo-font-body);
+}
+.cfh-pill--hot {
+  background: var(--cf-accent);
+  color: var(--cf-on-accent);
+}
+.cfh-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 16px;
+}
+.cfh-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--cf-panel);
+  box-shadow: 0 0 0 1px var(--cf-line);
+}
+.cfh-card-top {
+  position: relative;
+  height: 122px;
+}
+.cfh-card-top .cfh-pill {
+  position: absolute;
+  z-index: 1;
+  left: 12px;
+  top: 12px;
+}
+.cfh-card-top h3 {
+  position: absolute;
+  z-index: 1;
+  left: 16px;
+  right: 16px;
+  bottom: 10px;
+  font: 800 19px/1.15 var(--glo-font-display);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.cfh-card-body {
+  flex: 1;
+  padding: 12px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cfh-card-foot {
+  margin-top: auto;
+  padding-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.cfh-card-foot .cf-soft,
+.cfh-card-foot .cf-ghost {
+  height: 36px;
+}
+.cfh-faces {
+  flex: 1 1 60px;
+  display: flex;
+  align-items: center;
+}
+.cfh-faces .cf-sub {
+  margin-left: 6px;
+}
+.cfh-face {
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  overflow: hidden;
+  position: relative;
+  font-family: var(--glo-font-display);
+  font-weight: 700;
+  line-height: 1;
+}
+.cfh-faces .cfh-face {
+  box-shadow: 0 0 0 2px var(--cf-panel);
+}
+.cfh-faces .cfh-face + .cfh-face {
+  margin-left: -7px;
+}
+.cfh-card-new {
+  width: 100%;
+  height: 100%;
+  min-height: 170px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 18px;
+  border: 1.5px dashed rgba(255, 179, 71, 0.5);
+  background: transparent;
+  color: var(--cf-muted);
+  text-align: center;
+}
+.cfh-card-new:hover {
+  background: var(--cf-panel);
+}
+.cfh-card-new > span {
+  font: 700 26px/1 var(--glo-font-display);
+  color: var(--cf-amber);
+}
+.cfh-card-new b {
+  color: var(--cf-ink);
+  font-size: 15px;
+}
+.cfh-warn {
+  margin: 0;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--cf-active);
+  color: var(--cf-soft);
+  font-size: 13px;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+p.cfh-warn {
+  display: block;
+}
+.cfh-warn b {
+  color: var(--cf-ink);
+}
+.cfh-empty {
+  box-sizing: border-box;
+  padding: 56px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+.cfh-empty h2 {
+  font: 800 25px/1.15 var(--glo-font-display);
+}
+.cfh-empty p {
+  max-width: 440px;
+  line-height: 1.55;
+  color: var(--cf-muted);
+}
+.cfh-empty-fire {
+  width: 84px;
+  height: 84px;
+  border-radius: 28px;
+  display: grid;
+  place-items: center;
+  background: var(--cf-active);
+  color: var(--cf-amber);
+  box-shadow: 0 0 50px 8px rgba(255, 140, 40, 0.28);
+}
+
+/* ───── Windows ───── */
+.cfh-window {
+  width: min(960px, 100%);
+  overflow: auto;
+  background: var(--cf-panel);
+  color: var(--cf-ink);
+}
+.cfh-new {
+  width: min(720px, 100%);
+}
+.cfh-window-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 22px 26px 0;
+}
+.cfh-window-head h2 {
+  flex: 1;
+  margin: 0;
+  font: 800 23px/1.2 var(--glo-font-display);
+  overflow-wrap: anywhere;
+}
+.cfh-new-body {
+  padding: 18px 26px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.cfh-new-body fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.cfh-new-body legend {
+  padding: 0;
+  margin-bottom: 8px;
+  color: var(--cf-muted);
+  font-size: 13px;
+}
+.cfh-window .cf-field input,
+.cfh-window .cf-field select {
+  height: 44px;
+  font-size: 15px;
+}
+.cfh-window .cfa-seg button {
+  min-height: 40px;
+}
+.cfh-new-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.cfh-new-foot > span {
+  flex: 1 1 240px;
+}
+.cfh-restore {
+  margin: 18px 26px 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--cf-line);
+}
+.cfh-invite {
+  padding: 18px 26px 26px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 26px;
+}
+.cfa-wiz-body .cfh-invite {
+  padding: 0;
+}
+.cfh-invite-main,
+.cfh-invite-side {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.cfh-invite-side {
+  padding-left: 26px;
+  border-left: 1px solid var(--cf-line);
+}
+.cfh-invite p {
+  margin: 0;
+  line-height: 1.5;
+}
+.cfh-invite-none {
+  padding: 22px;
+  border-radius: 16px;
+  background: var(--cf-surface);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+.cfh-link-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.cfh-link-row input {
+  flex: 1 1 220px;
+  height: 46px;
+  font-size: 15px;
+  background: var(--cf-bg);
+}
+.cfh-what {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+  padding: 18px;
+  border-radius: 16px;
+  background: var(--cf-surface);
+}
+.cfh-what--off {
+  opacity: 0.45;
+}
+.cfh-what > div {
+  flex: 1 1 200px;
+}
+.cfh-what ol {
+  margin: 10px 0 0;
+  padding: 0 0 0 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cfh-what li::marker {
+  color: var(--cf-amber);
+  font-weight: 700;
+}
+.cfh-what li span {
+  display: block;
+  color: var(--cf-muted);
+  font-size: 13px;
+}
+.cfh-qr {
+  flex: none;
+  width: 148px;
+  height: 148px;
+  box-sizing: border-box;
+  padding: 11px;
+  border-radius: 14px;
+  background: #fff;
+}
+.cfh-qr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.cfh-two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+.cfh-invite-foot {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.cfh-invite-foot > span {
+  flex: 1 1 150px;
+}
+.cfh-invite-side h3 {
+  margin: 0 0 6px;
+  font: 700 15px/1.2 var(--glo-font-display);
+}
+.cfh-invite-side ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.cfh-invite-side li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+}
+.cfh-who {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.cfh-who b,
+.cfh-who span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cfh-who span {
+  color: var(--cf-muted);
+  font-size: 12px;
+}
+.cfh-good {
+  color: var(--cf-good);
+  font-weight: 700;
+}
+@media (max-width: 860px) {
+  .cfh {
+    padding: 18px 16px 32px;
+  }
+  .cfh-next h2 {
+    font-size: 28px;
+  }
+  .cfh-next-in {
+    padding: 18px;
+  }
+  .cfh-next-do {
+    flex: 1 1 100%;
+  }
+  .cfh-next-do button {
+    flex: 1 1 130px;
+  }
+  .cfh-invite {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 18px;
+  }
+  .cfh-invite-side {
+    padding: 18px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--cf-line);
+  }
+  .cfh-window-head,
+  .cfh-new-body {
+    padding-inline: 18px;
+  }
+  .cfh-restore {
+    margin-inline: 18px;
+  }
+  .cf-skin .cfs-backdrop {
+    padding: 12px;
+  }
+}
+
+/* ───── "Chip saved you a seat" ───── */
+.cfh-seat {
+  width: min(430px, 100%);
+  padding: 30px 28px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+.cfh-seat p,
+.cfh-seat h2 {
+  margin: 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.cfh-seat h2 {
+  font: 800 26px/1.15 var(--glo-font-display);
+}
+.cfh-seat .cfa-big {
+  align-self: stretch;
+}
+.cfh-in {
+  align-self: stretch;
+  list-style: none;
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--cf-surface);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cfh-in li {
+  position: relative;
+  padding-left: 32px;
+  color: var(--cf-muted);
+  font-size: 13px;
+}
+.cfh-in li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  top: 4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--cf-good);
+  color: #0b1f12;
+  font-weight: 800;
+  font-size: 12px;
+}
+.cfh-in b {
+  display: block;
+  color: var(--cf-ink);
+  font-size: 14px;
+}
+.cfh-chatcard {
+  max-width: 400px;
+  box-sizing: border-box;
+  margin-top: 6px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--cf-panel);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cfh-chatcard > svg {
+  flex: none;
+  color: var(--cf-amber);
+}

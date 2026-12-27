@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { friendLinkCodeFrom } from '@glofly/shared/friendLinks'
+import { TABLE_INVITE_PATTERN } from '@glofly/shared/campfire/invites'
 import type { DeepLink, PublicUser } from '../../../preload/api-types'
 
 // Where Glofly was opened from, waiting for whoever handles it.
@@ -66,10 +67,31 @@ function friendFromAddress(): string | null {
   }
 }
 
+/**
+ * chat.glofly.app/?table=<code>: a Campfire invite ("Join the party" on glofly.app/t/<code>), taken
+ * out of the address bar. `&login=1`: they said they have an account.
+ */
+function tableFromAddress(): DeepLink | null {
+  try {
+    const url = new URL(window.location.href)
+    const code = url.searchParams.get('table')
+    if (!code) return null
+    const login = url.searchParams.get('login') === '1'
+    url.searchParams.delete('table')
+    url.searchParams.delete('login')
+    window.history.replaceState(null, '', url.toString())
+    return TABLE_INVITE_PATTERN.test(code) ? { kind: 'table', code, login } : null
+  } catch {
+    return null
+  }
+}
+
 /** Starts listening for links (App.tsx, once). */
 export function startDeepLinks(): () => void {
   const code = friendFromAddress()
   if (code) pushDeepLink({ kind: 'friend', code })
+  const table = tableFromAddress()
+  if (table) pushDeepLink(table)
   const take = (): void =>
     void window.glofly.links
       .take()

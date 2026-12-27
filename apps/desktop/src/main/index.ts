@@ -30,7 +30,8 @@ import {
   register,
   restore,
   signupMode,
-  friendLinkInfo
+  friendLinkInfo,
+  tableInviteInfo
 } from './auth'
 import { reportError, setErrorReports, watchMainErrors, watchProcessCrashes } from './errors'
 import {
@@ -596,6 +597,9 @@ function registerIpcHandlers(): void {
   )
   ipcMain.handle('auth:friend-link-info', (event, code: unknown) =>
     fromApp(event) && isLinkCode(code) ? friendLinkInfo(code) : null
+  )
+  ipcMain.handle('auth:table-invite-info', (event, code: unknown) =>
+    fromApp(event) && typeof code === 'string' ? tableInviteInfo(code) : null
   )
   ipcMain.handle('links:take', (event) => (fromApp(event) ? takeDeepLink() : null))
 

@@ -83,6 +83,7 @@ import { liveAlertsRouter, startLiveAlerts, sweepUnusedWatches } from "./constel
 import { liveHooksRouter } from "./connections/hooks";
 import { publicBase, sweepStreamWatches } from "./connections/live";
 import { sweepSteamPlaying, sweepSteamSync } from "./connections/steam";
+import { tableInvitePageRouter } from "./campfire/invitePage";
 import { campfireRouter, sweepCampfirePresence, sweepDeletedCampaigns, sweepSessionReminders } from "./campfire";
 
 /** Runs a background job every so often, never two runs of it at once. */
@@ -227,6 +228,8 @@ app.use(oauthRouter);
 app.use("/c", invitePageRouter);
 // A friend invite link's page (glofly.app/i/<code>; Caddy sends /i/* here).
 app.use("/i", friendLinkPageRouter);
+// A Campfire invite's page (glofly.app/t/<code>; Caddy sends /t/* here).
+app.use("/t", tableInvitePageRouter);
 // Watch Together's video player page (the apps show the shared YouTube video through it).
 app.use("/watch", watchPageRouter);
 app.use("/reports", reportsRouter);

@@ -2661,6 +2661,56 @@ export const campfireMembers = pgTable(
   (t) => [primaryKey({ columns: [t.campaignId, t.userId] }), index("campfire_members_user_idx").on(t.userId)],
 );
 
+// One invite for everything (glofly.app/t/<code>, campfire/invites.ts): joins the campaign's
+// constellation or party group, then the campaign. One live link per campaign.
+export const campfireInvites = pgTable(
+  "campfire_invites",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    campaignId: uuid("campaign_id")
+      .notNull()
+      .references(() => campfireCampaigns.id, { onDelete: "cascade" }),
+    // Whose invite it is: it works only while they still run the campaign.
+    createdBy: uuid("created_by")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    code: text("code").notNull().unique(),
+    // A table that's only for some roles: whoever joins gets this one.
+    roleId: uuid("role_id").references(() => constellationRoles.id, { onDelete: "set null" }),
+    days: integer("days").notNull().default(7),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    maxUses: integer("max_uses").notNull(),
+    uses: integer("uses").notNull().default(0),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("campfire_invites_campaign_idx").on(t.campaignId)],
+);
+
+// Who came in through a campaign's invites. "asked": the constellation lets people in one by one,
+// so their seat is saved until someone does.
+export const campfireInviteUses = pgTable(
+  "campfire_invite_uses",
+  {
+    campaignId: uuid("campaign_id")
+      .notNull()
+      .references(() => campfireCampaigns.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    inviteId: uuid("invite_id")
+      .notNull()
+      .references(() => campfireInvites.id, { onDelete: "cascade" }),
+    status: text("status").$type<"joined" | "asked">().notNull().default("joined"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.campaignId, t.userId] }),
+    index("campfire_invite_uses_user_idx").on(t.userId),
+    index("campfire_invite_uses_invite_idx").on(t.inviteId),
+  ],
+);
+
 export const campfireScenes = pgTable(
   "campfire_scenes",
   {

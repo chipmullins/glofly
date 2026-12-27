@@ -97,18 +97,22 @@ export async function readBackup(file: File): Promise<OpenedBackup | string> {
 
 /** Puts a backup into a new campaign here. Nothing is left behind when it doesn't work. */
 export async function restoreBackup(
-  home: CampaignHome,
+  home: CampaignHome | 'party',
   { backup, files }: OpenedBackup,
   onProgress: Progress
-): Promise<{ id: string; missing: number } | string> {
-  const made = await cf.post<Campaign>('/campfire/campaigns', {
-    home,
-    name: backup.name.trim().slice(0, 60) || 'Restored campaign'
-  })
+): Promise<{ id: string; home: CampaignHome; missing: number } | string> {
+  const name = backup.name.trim().slice(0, 60) || 'Restored campaign'
+  const made =
+    home === 'party'
+      ? await cf.post<Campaign>('/campfire/parties', { name })
+      : await cf.post<Campaign>('/campfire/campaigns', { home, name })
   if (!made.ok) return made.message
   const id = made.data.id
   const undo = async (message: string): Promise<string> => {
     await cf.del(`/campfire/campaigns/${id}`)
+    // Its group was made just for it: leaving it (nobody else is there) removes it.
+    if (home === 'party' && made.data.createdBy)
+      await window.glofly.conversations.removeMember(made.data.home.id, made.data.createdBy)
     return message
   }
   try {
@@ -133,7 +137,7 @@ export async function restoreBackup(
     }
     const r = await cf.post(`/campfire/campaigns/${id}/restore`, { backup, files: now })
     if (!r.ok) return undo(r.message)
-    return { id, missing }
+    return { id, home: made.data.home, missing }
   } catch {
     return undo('That backup couldn’t be restored. It may be damaged.')
   }

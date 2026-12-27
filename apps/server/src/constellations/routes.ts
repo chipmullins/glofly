@@ -80,7 +80,7 @@ import { nebulaOfChat, rememberNebulaChat } from "./chats";
 import { can, OWNER_RANK, outranks, ranksOf, standingOf, type Standing , frozen, FROZEN_MESSAGE } from "./perms";
 import { addMember, afterJoin, ConstellationFull, removeMember, TooManyConstellations } from "./members";
 import { constellationChanged, logModeration, memberIdsOf, tellMembers } from "./activity";
-import { afterJoinSafety } from "./raid";
+import { isBanned, joinConstellation } from "./join";
 import { dropFromStages, forgetStage } from "../stages/state";
 import { removeConstellationEmoji } from "../emoji/routes";
 import { closeReportsOnBan, deleteRecentMessages } from "./nightwatch";
@@ -724,14 +724,6 @@ async function invitesBlocked(res: Response, constellationId: string): Promise<b
 const deadLink = (res: Response) =>
   res.status(404).json({ error: "not_found", message: "That invite has expired or doesn't exist. Ask for a new one." });
 
-async function isBanned(constellationId: string, userId: string): Promise<boolean> {
-  const [row] = await db
-    .select({ userId: constellationBans.userId })
-    .from(constellationBans)
-    .where(and(eq(constellationBans.constellationId, constellationId), eq(constellationBans.userId, userId)));
-  return !!row;
-}
-
 // GET /constellations/links/:code — what an invite link is (0.7.5: also who made it and when it
 // runs out, for the invite card in chats).
 constellationsRouter.get("/links/:code", previewLimiter, async (req, res) => {
@@ -751,52 +743,13 @@ constellationsRouter.get("/links/:code", previewLimiter, async (req, res) => {
 
 /** Joins, answering the request (shared by links, public joins and invites). */
 async function joinNow(res: Response, constellationId: string, userId: string, afterAdd?: (tx: Tx) => Promise<void>) {
-  // Glofly Control: no joining a frozen constellation, or as a new account during Lockdown.
-  if (await frozen(constellationId)) {
-    bad(res, FROZEN_MESSAGE, 403);
+  const r = await joinConstellation(constellationId, userId, afterAdd);
+  if (!r.ok) {
+    if (r.error) res.status(r.status).json({ error: r.error, message: r.message });
+    else bad(res, r.message, r.status);
     return;
   }
-  if (await lockedDown(userId)) {
-    bad(res, LOCKDOWN_MESSAGE.message, 403);
-    return;
-  }
-  if (await isBanned(constellationId, userId)) {
-    bad(res, "You can't join this constellation.", 403);
-    return;
-  }
-  // Raid protection (or a moderator) paused joins.
-  if (await joinsPaused(constellationId)) {
-    res.status(403).json({ error: "joins_paused", message: JOINS_PAUSED_MESSAGE });
-    return;
-  }
-  if (await deletionPending(userId)) {
-    bad(res, "Your account is set to be deleted.", 403);
-    return;
-  }
-  try {
-    const added = await db.transaction(async (tx) => {
-      await tx.select({ id: constellations.id }).from(constellations).where(eq(constellations.id, constellationId)).for("update");
-      const fresh = await addMember(tx, constellationId, userId);
-      if (fresh && afterAdd) await afterAdd(tx);
-      return fresh;
-    });
-    if (added) {
-      await afterJoin(constellationId, userId);
-      await logModeration(constellationId, userId, "joined", userId);
-      await afterJoinSafety(constellationId, userId).catch((err) => console.error("Raid check failed", err));
-    }
-    res.json({ constellation: await detailFor(constellationId, userId) });
-  } catch (err) {
-    if (err instanceof ConstellationFull) {
-      bad(res, "This constellation is full.", 409);
-      return;
-    }
-    if (err instanceof TooManyConstellations) {
-      bad(res, "You're in a lot of constellations already. Leave one first.", 409);
-      return;
-    }
-    throw err;
-  }
+  res.json({ constellation: await detailFor(constellationId, userId) });
 }
 
 // POST /constellations/links/:code/join — join with an invite link.

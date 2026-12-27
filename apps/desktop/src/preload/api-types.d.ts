@@ -391,7 +391,14 @@ export type QrPollResult =
   QrLoginState | { state: 'signed-in'; user: SignedInUser } | { state: 'error'; message: string }
 
 /** A glofly:// link Glofly was opened with: a friend's invite link or a constellation invite. */
-export type DeepLink = { kind: 'friend'; code: string } | { kind: 'constellation'; code: string }
+/** The bit of a Campfire invite the sign-up screen shows. */
+export type TableInviteInfoCard = { name: string; by: string }
+
+export type DeepLink =
+  | { kind: 'friend'; code: string }
+  | { kind: 'constellation'; code: string }
+  /** A Campfire invite. `auto`: they just signed up from it, so they're already saying yes */
+  | { kind: 'table'; code: string; auto?: boolean; login?: boolean }
 
 /** What a Jump List task or Dock menu item asks for (see `shortcuts`). */
 export type ShortcutAction =
@@ -595,6 +602,8 @@ export type GloflyApi = {
     forgotPassword: (identifier: string) => Promise<ForgotPasswordResult>
     /** Whose friend invite link this is (no sign-in needed). Null: it doesn't work. */
     friendLinkInfo: (code: string) => Promise<FriendLinkInfo | null>
+    /** Whose table a Campfire invite is for (signed out: the sign-up screen). Null: a dead one. */
+    tableInviteInfo: (code: string) => Promise<TableInviteInfoCard | null>
   }
   friends: {
     list: () => Promise<ApiResult<FriendLists>>

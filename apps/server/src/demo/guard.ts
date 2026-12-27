@@ -43,6 +43,8 @@ const RULES: Rule[] = [
   { methods: "*", path: /^\/constellations\/[^/]+\/(discord|integrations|live-alerts)(\/|$)/, message: "Bridges, bots and integrations aren't available in the demo." },
   { methods: WRITE, path: /^\/connections(\/|$)(?!friends-live|muted-live)/, message: "Linking Steam, Twitch or Kick isn't available in the demo." },
   { methods: "*", path: /^\/connections\/[^/]+\/(start|link|connect)/, message: "Linking Steam, Twitch or Kick isn't available in the demo." },
+  { methods: WRITE, path: /^\/campfire\/campaigns\/[^/]+\/invite\/?$/, message: "Invites aren't available in the demo." },
+  { methods: "*", path: /^\/campfire\/invites(\/|$)/, message: "The demo can't join other campaigns." },
   { methods: ["POST"], path: /^\/oauth\/approve\/?$/, message: "Sign in with Glofly isn't available in the demo." },
   { methods: "*", path: /^\/(developer|oauth\/apps)(\/|$)/, message: "Developer tools aren't available in the demo." },
   { methods: ["POST"], path: /^\/reports\/?$/, message: "Reports from the demo aren't sent. (Nobody here is real!)" },

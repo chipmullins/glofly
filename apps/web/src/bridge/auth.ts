@@ -1,3 +1,4 @@
+import { TABLE_INVITE_PATTERN } from '@glofly/shared/campfire/invites'
 import type {
   ForgotPasswordResult,
   ApiResult,
@@ -13,6 +14,7 @@ import type {
   SignupMode,
   UsernameCheck,
   FriendLinkInfo,
+  TableInviteInfoCard,
   PublicUser
 } from '../../../desktop/src/preload/api-types'
 import { FRIEND_LINK_PATTERN } from '@glofly/shared/friendLinks'
@@ -354,6 +356,23 @@ export async function friendLinkInfo(code: string): Promise<FriendLinkInfo | nul
     const body = (await response.json()) as Partial<FriendLinkInfo>
     return typeof body.displayName === 'string' && typeof body.username === 'string'
       ? { displayName: body.displayName.slice(0, 64), username: body.username.slice(0, 40) }
+      : null
+  } catch {
+    return null
+  }
+}
+
+/** Whose table a Campfire invite is for (signed out: the sign-up screen). */
+export async function tableInviteInfo(code: string): Promise<TableInviteInfoCard | null> {
+  if (!TABLE_INVITE_PATTERN.test(code)) return null
+  try {
+    const response = await fetch(`${API_URL}/t/${code}/info`, {
+      signal: AbortSignal.timeout(5_000)
+    })
+    if (!response.ok) return null
+    const body = (await response.json()) as { name?: unknown; by?: { displayName?: unknown } }
+    return typeof body.name === 'string' && typeof body.by?.displayName === 'string'
+      ? { name: body.name.slice(0, 80), by: body.by.displayName.slice(0, 64) }
       : null
   } catch {
     return null

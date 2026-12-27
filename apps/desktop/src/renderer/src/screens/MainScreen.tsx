@@ -106,6 +106,10 @@ import { stopLive, useMyBroadcast } from '../lib/broadcast'
 import ConstellationsScreen from '../constellations/ConstellationsScreen'
 import CampfireLayer, { LitBanner } from '../campfire/CampfireLayer'
 import { closeCampfire, openCampfire } from '../campfire/store'
+import CampfireHome from '../campfire/Home'
+import { TableInviteDialog } from '../campfire/TableInvite'
+import { SessionStarter } from '../campfire/SessionStarter'
+import { startSession } from '../campfire/session'
 import DmDock from '../constellations/DmDock'
 import InvitePopup from '../constellations/InvitePopup'
 import EventToasts from '../constellations/EventToasts'
@@ -547,7 +551,7 @@ export default function MainScreen({
   useEffect(() => loadOnlineAlertsMode(), [])
   const [filter, setFilter] = useState<FriendFilter>('all')
   /** What shows when no chat is open: Friends, or the Groups page (sidebar, under Friends) */
-  const [page, setPage] = useState<'friends' | 'groups'>('friends')
+  const [page, setPage] = useState<'friends' | 'groups' | 'campfire'>('friends')
   const [groupsNotice, setGroupsNotice] = useState<string | null>(null)
   /** Report dialog: a message (from its menu) or a person (from their profile card) */
   const [reporting, setReporting] = useState<{
@@ -1670,11 +1674,25 @@ export default function MainScreen({
   // Opened from a friend's invite link (glofly://i/<code>, chat.glofly.app/?friend=<code>):
   // "Add Chip as a friend?". A glofly://c/<code> link shows that constellation invite.
   const [friendLinkCode, setFriendLinkCode] = useState<string | null>(null)
+  // A Campfire invite (glofly://t/<code>, chat.glofly.app/?table=<code>, or its card in a chat).
+  const [tableInvite, setTableInvite] = useState<{ code: string; auto: boolean } | null>(null)
+  // Someone took a seat from my invite: say so wherever I am.
+  useEffect(
+    () =>
+      window.glofly.onEvent((e) => {
+        if (e.type !== 'campfire' || e.name !== 'campfire:joined') return
+        const { who, name } = e.data
+        if (typeof who === 'string' && typeof name === 'string')
+          setToast(`${who.slice(0, 64)} joined ${name.slice(0, 80)}`)
+      }),
+    []
+  )
   const onDeepLink = useCallback(() => {
     const link = peekDeepLink()
     if (!link) return
     takeDeepLink()
     if (link.kind === 'friend') setFriendLinkCode(link.code)
+    else if (link.kind === 'table') setTableInvite({ code: link.code, auto: link.auto === true })
     else setJoinCode(link.code)
   }, [])
   useDeepLinks(onDeepLink)
@@ -2288,6 +2306,11 @@ export default function MainScreen({
             }
             onGoLive={() => setGoLive(true)}
             onManageLive={() => setLivePanel(true)}
+            campfire={!openChat && page === 'campfire'}
+            onCampfire={() => {
+              openFromList(null)
+              setPage('campfire')
+            }}
           />
 
           <CallStrip openChatId={openChatId} onOpenChat={openFromCall} />
@@ -2490,6 +2513,12 @@ export default function MainScreen({
                   : null
               }
             />
+          ) : page === 'campfire' ? (
+            <CampfireHome
+              meId={user.id}
+              canStart={!restricted}
+              onStart={(c) => startSession(c, callControls.current, conversations, setToast)}
+            />
           ) : page === 'groups' ? (
             <GroupsPage
               me={user}
@@ -2653,6 +2682,16 @@ export default function MainScreen({
         }
       />
       <LitBanner meId={user.id} />
+      <SessionStarter />
+      {tableInvite && (
+        <TableInviteDialog
+          key={tableInvite.code}
+          code={tableInvite.code}
+          auto={tableInvite.auto}
+          onClose={() => setTableInvite(null)}
+          onSessionExpired={onSessionExpired}
+        />
+      )}
 
       {!restricted && joinCode && (
         <InviteJoinDialog code={joinCode} onClose={() => setJoinCode(null)} onProblem={setToast} />

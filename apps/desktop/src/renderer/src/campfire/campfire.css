@@ -2,7 +2,8 @@
    approved boards (docs/design/campfire: Main, Player, Start, Builder, Round), Outfit + DM Sans.
    Its colors are tokens here so High contrast (Settings → Appearance) can raise them. */
 
-.cf-layer {
+.cf-layer,
+.cf-skin {
   --cf-bg: #140f0d;
   --cf-map: #0b0807;
   --cf-panel: #1f1714;
@@ -21,18 +22,21 @@
   --cf-danger: #c0392b;
   --cf-good: #57c27a;
   --cf-focus: #ffb347;
+  color: var(--cf-ink);
+  font-family: var(--glo-font-body);
+  font-size: 14px;
+}
+.cf-layer {
   position: fixed;
   inset: 0;
   z-index: 60;
   background: var(--cf-bg);
-  color: var(--cf-ink);
-  font-family: var(--glo-font-body);
-  font-size: 14px;
   display: flex;
   flex-direction: column;
   animation: cf-in 220ms ease-out;
 }
-:root[data-contrast='high'] .cf-layer {
+:root[data-contrast='high'] .cf-layer,
+:root[data-contrast='high'] .cf-skin {
   --cf-bg: #0e0a08;
   --cf-panel: #160f0d;
   --cf-surface: #241a15;
@@ -49,25 +53,27 @@
     opacity: 0;
   }
 }
-.cf-layer :focus-visible {
+.cf-layer :focus-visible,
+.cf-skin :focus-visible {
   outline: 2px solid var(--cf-focus);
   outline-offset: 2px;
 }
-:root[data-contrast='high'] .cf-layer :focus-visible {
+:root[data-contrast='high'] .cf-layer :focus-visible,
+:root[data-contrast='high'] .cf-skin :focus-visible {
   outline-width: 3px;
 }
-:where(.cf-layer) button {
+:where(.cf-layer, .cf-skin) button {
   font: inherit;
   color: inherit;
   cursor: pointer;
 }
-:where(.cf-layer) button:disabled {
+:where(.cf-layer, .cf-skin) button:disabled {
   cursor: default;
   opacity: 0.5;
 }
-:where(.cf-layer) input,
-:where(.cf-layer) select,
-:where(.cf-layer) textarea {
+:where(.cf-layer, .cf-skin) input,
+:where(.cf-layer, .cf-skin) select,
+:where(.cf-layer, .cf-skin) textarea {
   font: 500 13px/1.3 var(--glo-font-body);
   color: var(--cf-ink);
   background: var(--cf-surface);
@@ -77,31 +83,31 @@
   height: 34px;
   min-width: 0;
 }
-:where(.cf-layer) textarea {
+:where(.cf-layer, .cf-skin) textarea {
   height: auto;
   min-height: 80px;
   padding: 8px 10px;
   resize: vertical;
 }
-:where(.cf-layer) input[type='checkbox'],
-:where(.cf-layer) input[type='radio'] {
+:where(.cf-layer, .cf-skin) input[type='checkbox'],
+:where(.cf-layer, .cf-skin) input[type='radio'] {
   width: 18px;
   height: 18px;
   padding: 0;
   accent-color: var(--cf-accent);
 }
-:where(.cf-layer) input[type='range'] {
+:where(.cf-layer, .cf-skin) input[type='range'] {
   padding: 0;
   height: auto;
   border: 0;
   background: transparent;
   accent-color: var(--cf-accent);
 }
-:where(.cf-layer) input[type='color'] {
+:where(.cf-layer, .cf-skin) input[type='color'] {
   padding: 2px;
   width: 48px;
 }
-:where(.cf-layer) ::placeholder {
+:where(.cf-layer, .cf-skin) ::placeholder {
   color: var(--cf-muted);
   opacity: 0.8;
 }

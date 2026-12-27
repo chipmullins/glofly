@@ -114,7 +114,7 @@ coreRouter.get("/homes/:kind/:id/campaigns", async (req, res) => {
 });
 
 /** The Start board's "Your character": my first player character in a campaign, in a few words. */
-async function myCharacterIn(campaignId: string, userId: string): Promise<CampaignCharacterCard | null> {
+export async function myCharacterIn(campaignId: string, userId: string): Promise<CampaignCharacterCard | null> {
   const [c] = await db
     .select({ id: campfireCharacters.id, name: campfireCharacters.name, portraitFileId: campfireCharacters.portraitFileId, sheet: campfireCharacters.sheet })
     .from(campfireCharacters)
@@ -131,7 +131,7 @@ async function myCharacterIn(campaignId: string, userId: string): Promise<Campai
 
 coreRouter.post("/campaigns", createLimiter, async (req, res) => {
   const parsed = z
-    .object({ home: z.object({ kind: z.enum(["nebula", "chat"]), id: z.uuid() }), name: cleanText(CAMPFIRE_LIMITS.campaignName, "The name") })
+    .object({ home: z.object({ kind: z.enum(["nebula", "chat"]), id: z.uuid() }), name: cleanText(CAMPFIRE_LIMITS.campaignName, "The name"), rules: z.enum(["2014", "2024"]).optional() })
     .safeParse(req.body);
   if (!parsed.success) return bad(res, firstIssue(parsed.error));
   const myId = me(res).id;
@@ -156,7 +156,7 @@ coreRouter.post("/campaigns", createLimiter, async (req, res) => {
         homeConversationId: home.home.kind === "nebula" ? home.home.conversationId : null,
         conversationId: home.home.kind === "chat" ? home.home.conversationId : null,
         createdBy: myId,
-        settings: { ...DEFAULT_CAMPAIGN_SETTINGS },
+        settings: { ...DEFAULT_CAMPAIGN_SETTINGS, ...(parsed.data.rules ? { rules: parsed.data.rules } : {}) },
       })
       .returning();
     await tx.insert(campfireMembers).values({ campaignId: row.id, userId: myId, role: "gm" });

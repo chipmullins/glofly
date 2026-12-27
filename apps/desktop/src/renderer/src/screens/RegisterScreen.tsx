@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import type { PhotoType, RegisterRequest, SignupMode } from '../../../preload/api-types'
+import type {
+  PhotoType,
+  RegisterRequest,
+  SignupMode,
+  TableInviteInfoCard
+} from '../../../preload/api-types'
 import fireflyImg from '../assets/firefly.png'
 import wordmarkImg from '../assets/glofly-wordmark.png'
 import { PRIVACY_URL, TERMS_URL } from '../lib/links'
@@ -23,6 +28,8 @@ type RegisterScreenProps = {
   busy?: boolean
   /** Signing up from a friend's invite link: "Chip invited you" above the form */
   friendCode?: string | null
+  /** Signing up from a Campfire invite: "Chip saved you a seat" */
+  tableCode?: string | null
 }
 
 const MONTHS = [
@@ -149,7 +156,8 @@ export default function RegisterScreen({
   onRegister,
   onLogin,
   busy = false,
-  friendCode = null
+  friendCode = null,
+  tableCode = null
 }: RegisterScreenProps): React.JSX.Element {
   // Whose invite link brought them here (null: none, or it doesn't work any more)
   const [inviter, setInviter] = useState<{ code: string; name: string; dead: boolean } | null>(null)
@@ -163,6 +171,18 @@ export default function RegisterScreen({
       live = false
     }
   }, [friendCode])
+  const [seat, setSeat] = useState<{ code: string; info: TableInviteInfoCard | null } | null>(null)
+  useEffect(() => {
+    if (!tableCode) return
+    let live = true
+    void window.glofly.auth.tableInviteInfo(tableCode).then((info) => {
+      if (live) setSeat({ code: tableCode, info })
+    })
+    return () => {
+      live = false
+    }
+  }, [tableCode])
+  const seatFor = seat && seat.code === tableCode ? seat : null
   const invitedBy = inviter && inviter.code === friendCode ? inviter : null
   const [email, setEmail] = useState('')
   const [username, setUsername] = useState('')
@@ -436,6 +456,21 @@ export default function RegisterScreen({
               <span>
                 That invite link doesn&apos;t work anymore. You can still sign up and add your
                 friend by username.
+              </span>
+            </div>
+          )}
+
+          {seatFor?.info && (
+            <div className="register-invited" role="status">
+              <strong>{seatFor.info.by} saved you a seat</strong>
+              <span>Sign up and you&apos;ll go straight to {seatFor.info.name}.</span>
+            </div>
+          )}
+          {seatFor && !seatFor.info && (
+            <div className="register-invited register-invited--dead" role="status">
+              <span>
+                That invite doesn&apos;t work anymore. You can still sign up, then ask your game
+                master for a new one.
               </span>
             </div>
           )}

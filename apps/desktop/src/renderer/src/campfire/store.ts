@@ -16,6 +16,8 @@ export type CampfireOpen = {
   placeName?: string
   /** The demo's Take me there: play its scene as soon as the table is up */
   scene?: boolean
+  /** Just made: the game master's setup opens with it */
+  fresh?: boolean
 }
 
 let open: CampfireOpen | null = null
@@ -32,7 +34,7 @@ export function closeCampfire(): void {
 }
 /** From one table straight to another (a copy just made). */
 export const goToCampaign = (campaignId: string): void =>
-  openCampfire({ ...(open ?? { home: null, callId: null }), campaignId })
+  openCampfire({ ...(open ?? { home: null, callId: null }), campaignId, fresh: false })
 export function useCampfireOpen(): CampfireOpen | null {
   return useSyncExternalStore(
     (l) => {

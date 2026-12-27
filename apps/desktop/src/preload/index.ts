@@ -83,7 +83,8 @@ const glofly: GloflyApi = {
     me: () => ipcRenderer.invoke('auth:me'),
     logout: () => ipcRenderer.invoke('auth:logout'),
     forgotPassword: (identifier: string) => ipcRenderer.invoke('auth:forgot-password', identifier),
-    friendLinkInfo: (code: string) => ipcRenderer.invoke('auth:friend-link-info', code)
+    friendLinkInfo: (code: string) => ipcRenderer.invoke('auth:friend-link-info', code),
+    tableInviteInfo: (code: string) => ipcRenderer.invoke('auth:table-invite-info', code)
   },
   friends: {
     list: () => ipcRenderer.invoke('friends:list'),

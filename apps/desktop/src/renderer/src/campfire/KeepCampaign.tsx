@@ -136,8 +136,9 @@ export function RestoreBackup({
   home,
   onMade
 }: {
-  home: CampaignHome
-  onMade: (id: string) => void
+  /** 'party': a group of its own (no constellation) */
+  home: CampaignHome | 'party'
+  onMade: (id: string, home: CampaignHome, name: string) => void
 }): React.JSX.Element {
   const [opened, setOpened] = useState<OpenedBackup | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
@@ -192,7 +193,7 @@ export function RestoreBackup({
                 )
                 setBusy(null)
                 if (typeof r === 'string') return setError(r)
-                onMade(r.id)
+                onMade(r.id, r.home, opened.backup.name)
               }}
             >
               {busy ?? 'Restore it here'}

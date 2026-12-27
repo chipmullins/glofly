@@ -297,6 +297,7 @@ export function createBridge(): GloflyApi {
       checkUsername: auth.checkUsername,
       signupMode: auth.signupMode,
       friendLinkInfo: auth.friendLinkInfo,
+      tableInviteInfo: auth.tableInviteInfo,
       restore: async () => {
         const user = await auth.restore()
         if (user) goLive()

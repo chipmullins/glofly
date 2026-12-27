@@ -53,7 +53,7 @@ export default function CampfireLayer({
           me={me}
           callId={open.callId}
           placeName={open.placeName}
-          setup={fresh === campaignId}
+          setup={fresh === campaignId || (open.fresh === true && open.campaignId === campaignId)}
           playScene={open.scene === true}
           onLeave={() => {
             // The setup steps are for a campaign just made, once. Coming back to the

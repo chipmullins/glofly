@@ -5,6 +5,7 @@ import { HUB_LIMITS, type CampaignHub } from '@glofly/shared/campfire/hub'
 import { cf, fileUrl, IMAGE_ACCEPT, pickFile, uploadFile } from './api'
 import { useCf } from './ctx'
 import { CfWindow } from './sheetBits'
+import { InvitePanel } from './InvitePlayers'
 import { loadHub } from './rulesApi'
 import './sheet.css'
 import './roundA.css'
@@ -479,8 +480,19 @@ export function SetupWizard({
             {step === 3 && (
               <>
                 <p className="cfa-lead">
-                  Everyone in this {where} can open the table. People who join show up here; make
-                  someone a co-game master so they can run things with you.
+                  Send one link: it signs people up, brings them into this {where} and sits them
+                  down at your table. Everyone already in the {where} can open it too.
+                </p>
+                {!me.restricted && (
+                  <InvitePanel
+                    campaignId={t.campaign.id}
+                    campaignName={name.trim() || t.campaign.name}
+                    meId={me.id}
+                  />
+                )}
+                <h3 className="cf-h3">At the table</h3>
+                <p className="cf-sub">
+                  Make someone a co-game master so they can run things with you.
                 </p>
                 <ul className="cfa-people">
                   {t.members.map((m) => (
@@ -513,8 +525,8 @@ export function SetupWizard({
                 </ul>
                 {t.members.length <= 1 && (
                   <p className="cf-sub">
-                    No one else has opened it yet. Light Campfire in a call and everyone there sees
-                    “Join”.
+                    No one else is here yet. Start a session from the Campfire page and everyone in
+                    the call sees “Join”.
                   </p>
                 )}
                 <p className="cf-sub">

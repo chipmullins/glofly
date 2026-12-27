@@ -1,11 +1,13 @@
 import { app, BrowserWindow } from 'electron'
 import { resolve } from 'path'
 import { friendLinkCodeFrom } from '@glofly/shared/friendLinks'
+import { tableInviteCodeFrom } from '@glofly/shared/campfire/invites'
 import { showWindow } from './app-settings'
 import type { DeepLink } from '../preload/api-types'
 
 // glofly:// links. "Open in Glofly" on a friend's invite page (glofly.app/i/<code>) opens
-// glofly://i/<code>; a constellation invite page (glofly.app/c/<code>) opens glofly://c/<code>.
+// glofly://i/<code>; a constellation invite page (glofly.app/c/<code>) opens glofly://c/<code>, and
+// a Campfire invite (glofly.app/t/<code>) glofly://t/<code>.
 // Windows hands the link to a new Glofly as a command-line argument, which the
 // one-Glofly-at-a-time lock passes to the running copy (second-instance); macOS sends `open-url`.
 // The window does the work, the same way as the Jump List: on a `deep-link` event, and once when
@@ -24,6 +26,10 @@ export function parseDeepLink(raw: string): DeepLink | null {
   if (/^i\//i.test(rest)) {
     const code = friendLinkCodeFrom(`i/${rest.slice(2)}`)
     return code ? { kind: 'friend', code } : null
+  }
+  if (/^t\//i.test(rest)) {
+    const code = tableInviteCodeFrom(`t/${rest.slice(2)}`)
+    return code ? { kind: 'table', code } : null
   }
   const c = rest.match(/^c\/([A-Za-z0-9]{6,16})\/?(?:[?#].*)?$/i)
   return c ? { kind: 'constellation', code: c[1] } : null

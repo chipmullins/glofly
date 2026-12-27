@@ -1,3 +1,4 @@
+import { InvitePlayers } from './InvitePlayers'
 import { useCallback, useEffect, useState } from 'react'
 import { isFullCharacter, type Character } from '@glofly/shared/campfire/types'
 import { RULES_LABEL } from '@glofly/shared/campfire/rulesData'
@@ -76,6 +77,7 @@ export function Hub({
   const { t, isGm, say, me, nameOf } = useCf()
   const [hub, setHub] = useState<CampaignHub | null>(null)
   const [tab, setTab] = useState<HubTab>('overview')
+  const [inviting, setInviting] = useState(false)
   const [leveling, setLeveling] = useState<Character | null>(null)
   const reload = useCallback(async () => {
     const h = await loadHub(t.campaign.id)
@@ -130,6 +132,14 @@ export function Hub({
 
   return (
     <div className="cfa-hub" role="dialog" aria-label={`${t.campaign.name}: campaign hub`}>
+      {inviting && (
+        <InvitePlayers
+          campaignId={t.campaign.id}
+          campaignName={t.campaign.name}
+          meId={me.id}
+          onClose={() => setInviting(false)}
+        />
+      )}
       <header className="cfa-hub-banner" style={banner}>
         <div className="cfa-hub-banner-in">
           <div>
@@ -144,6 +154,11 @@ export function Hub({
             <h1>{t.campaign.name}</h1>
             {hub.pitch && <p>{hub.pitch}</p>}
           </div>
+          {isGm && !me.restricted && (
+            <button type="button" className="cf-ghost" onClick={() => setInviting(true)}>
+              Invite players
+            </button>
+          )}
           {isGm && <PeopleButton />}
           {isGm && (
             <button type="button" className="cf-ghost" onClick={onSettings}>

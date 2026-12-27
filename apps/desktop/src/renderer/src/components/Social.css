@@ -65,6 +65,7 @@
 /* ---------- Want to hang? / Go live buttons (under your name) ---------- */
 .social-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   padding: 0 12px 10px;
 }
@@ -93,6 +94,14 @@
   color: var(--glo-ink);
 }
 .social-button:hover {
+  background: var(--glo-accent-tint);
+  border-color: var(--glo-accent-muted);
+}
+/* Campfire, on its own line under the two (the tabs above stay as they are) */
+.social-button--campfire {
+  flex: 1 1 100%;
+}
+.social-button--on {
   background: var(--glo-accent-tint);
   border-color: var(--glo-accent-muted);
 }

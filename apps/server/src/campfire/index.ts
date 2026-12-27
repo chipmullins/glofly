@@ -11,6 +11,8 @@ import { lightRouter } from "./light";
 import { quickRouter } from "./quick";
 import { companionRouter } from "./companions";
 import { backupRouter } from "./backup";
+import { mineRouter } from "./mine";
+import { inviteRouter } from "./invites";
 import { sweepPresence } from "./live";
 import { campaignRow } from "./perms";
 import { broadcast, forgetAudience } from "./state";
@@ -27,7 +29,7 @@ campfireRouter.use((req, res, next) => (/^\/(scenes\/[^/]+|campaigns\/[^/]+\/sce
 // A backup is bigger still: its route reads it itself, once it knows who's asking.
 const smallJson = express.json({ limit: "512kb" });
 campfireRouter.use((req, res, next) => (/^\/campaigns\/[^/]+\/restore\/?$/.test(req.path) ? next() : smallJson(req, res, next)));
-campfireRouter.use(coreRouter, playRouter, contentRouter, hubRouter, roundBRouter, lightRouter, quickRouter, companionRouter, backupRouter);
+campfireRouter.use(coreRouter, playRouter, contentRouter, hubRouter, roundBRouter, lightRouter, quickRouter, companionRouter, backupRouter, mineRouter, inviteRouter);
 // 1.0.2 Try a round (demo tables only): here too, so the apps reach it through Campfire's own door.
 campfireRouter.post("/demo-round", ...demoRoundRoute);
 campfireRouter.post("/demo-try", ...demoTryRoute);

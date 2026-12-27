@@ -1,5 +1,6 @@
 // 0.5.0 social extras on the computer (desktop app and browser): glows by friends' names,
 // "Want to hang?", birthdays, who's live, and the Year in Glow recap.
+import { FlameIcon } from '../campfire/icons'
 import { useEffect, useMemo, useState } from 'react'
 import {
   glowDetail,
@@ -66,7 +67,9 @@ export function SocialActions({
   now,
   live,
   onGoLive,
-  onManageLive
+  onManageLive,
+  campfire,
+  onCampfire
 }: {
   friends: PublicUser[]
   now: number
@@ -74,6 +77,9 @@ export function SocialActions({
   live: { viewers: number } | null
   onGoLive: () => void
   onManageLive: () => void
+  /** The Campfire page is showing */
+  campfire: boolean
+  onCampfire: () => void
 }): React.JSX.Element {
   const social = useSocial()
   const [picking, setPicking] = useState(false)
@@ -140,6 +146,16 @@ export function SocialActions({
           Go live
         </button>
       )}
+      <button
+        type="button"
+        className={`social-button social-button--campfire${campfire ? ' social-button--on' : ''}`}
+        aria-current={campfire ? 'page' : undefined}
+        title="Your tabletop campaigns"
+        onClick={onCampfire}
+      >
+        <FlameIcon size={16} />
+        Campfire
+      </button>
       {picking && <HangDialog friends={friends} onClose={() => setPicking(false)} />}
     </div>
   )

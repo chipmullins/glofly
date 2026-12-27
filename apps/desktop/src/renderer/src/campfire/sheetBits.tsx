@@ -23,6 +23,24 @@ export function CfWindow({
     box.current?.focus()
     return () => before?.focus?.()
   }, [])
+  // The focused button can go away (a "Send" that became "Sent"): Escape still closes the window
+  // on top, and Tab starts from it again.
+  const closeRef = useRef(onClose)
+  useEffect(() => {
+    closeRef.current = onClose
+  })
+  useEffect(() => {
+    const lost = (e: KeyboardEvent): void => {
+      if (document.activeElement && document.activeElement !== document.body) return
+      if ([...document.querySelectorAll('.cfs-window')].at(-1) !== box.current) return
+      if (e.key === 'Escape') {
+        e.stopPropagation()
+        closeRef.current()
+      } else if (e.key === 'Tab') box.current?.focus()
+    }
+    document.addEventListener('keydown', lost, true)
+    return () => document.removeEventListener('keydown', lost, true)
+  }, [])
   const onKey = (e: React.KeyboardEvent): void => {
     if (e.key === 'Escape') {
       e.stopPropagation()

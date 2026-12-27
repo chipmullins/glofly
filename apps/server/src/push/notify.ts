@@ -592,6 +592,15 @@ export async function notifySessionReminder(
   userIds: string[],
   s: { campaignName: string; sessionTitle: string; conversationId: string; nebula: boolean; constellationId: string | null; minutes: number; startsAt: Date },
 ): Promise<void> {
+  const text = s.minutes <= 45 ? `${s.sessionTitle} starts in ${s.minutes} min` : `${s.sessionTitle} is tomorrow`;
+  await campaignPush(userIds, { ...s, text, ttl: s.minutes <= 45 ? 30 * 60 : 12 * 60 * 60 });
+}
+
+type CampaignPush = { campaignName: string; text: string; conversationId: string; nebula: boolean; constellationId: string | null };
+/** News about a campaign you run ("Maya joined your campaign"): shown like a reminder, a tap opens its chat. */
+export const notifyCampaignNews = (userIds: string[], n: CampaignPush): Promise<void> => campaignPush(userIds, { ...n, ttl: 12 * 60 * 60 });
+
+async function campaignPush(userIds: string[], s: CampaignPush & { ttl: number }): Promise<void> {
   if (!pushConfigured || !userIds.length) return;
   const devices = await db
     .select({
@@ -610,13 +619,13 @@ export async function notifySessionReminder(
   if (!devices.length) return;
   const live = await liveSessions([...new Set(devices.map((d) => d.userId))]);
   const title = `🔥 ${s.campaignName.slice(0, 80)}`;
-  const text = s.minutes <= 45 ? `${s.sessionTitle} starts in ${s.minutes} min` : `${s.sessionTitle} is tomorrow`;
+  const text = s.text;
   await deliver(
     devices
       .filter((d) => !quietOrDnd(d) && !live.get(d.userId)?.has(d.sessionId))
       .map((device) => ({
         device,
-        ttl: s.minutes <= 45 ? 30 * 60 : 12 * 60 * 60,
+        ttl: s.ttl,
         data: {
           type: "message",
           conversationId: s.conversationId,
