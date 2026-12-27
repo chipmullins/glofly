@@ -509,3 +509,28 @@ wanted in one go"): copy them into `docs/design/campfire/` before building. Size
 - **The demo's scene** (`apps/server/src/demo/{crypt,round}.ts`, `campfire/DemoScene.tsx`): a crypt with one torch, first as
   Maya's app gets it, then as the game master does, then a fight with real dice. Every action goes through the public API
   as the demo's accounts. Captions travel as `campfire:demo` (demo worlds only). It can be played again.
+
+## Round E (APPROVED Dec 27, 2026): Campfire on its own, and one invite link (migration 0074, add-only)
+
+Designs: `docs/design/campfire/E_*.dc.html`. Glofly's layout around them stays as it is: a Campfire button on its own line
+above the sidebar's tabs on computers, a fourth choice in the Friends tab on phones.
+
+- **A party** is a campaign without a constellation: `POST /campfire/parties` makes a group chat (up to 25 people) and the
+  campaign in one go. It's the same campaign everywhere else, so setup, backups, the hub and calls all work.
+- **My campaigns** (`GET /campfire/mine`): every campaign I run or play in, plus seats waiting for a yes.
+  `GET /campfire/places` lists the voice nebulas where I can start one.
+- **Prep alone** opens the table with no call. **Start session** rings the party (or joins the voice nebula), lights the
+  table for that call and opens it.
+- **Invite links** (`src/campfire/invites.ts`, `glofly.app/t/<code>`): one live link a campaign, 1, 7 or 30 days, 1 to 25
+  people. Joining gives the constellation (or the party's group) and the seat together. It goes through the same
+  `joinConstellation` as every other way in, so bans, freezes, Lockdown, family accounts and "ask to join" all hold.
+  With "ask to join" the seat is saved and given once someone lets them in (`settleSeats`).
+- **Roles:** a link can give one role when the table's nebula needs it, only a role without powers that the game master
+  could hand out themselves. If the game master can't invite people to the constellation, the link is for members only.
+- **The public page** (`invitePage.ts`) shows what `site/privacy.html` says and nothing else. A new person signs up with the
+  invite waiting, skips the welcome steps and lands at "You're in".
+- **`campfire:joined`** tells game masters someone took a seat, wherever they are. It isn't one of the table's numbered
+  events: it carries the current `seq` and must be handled before the seq check. Older apps drop it.
+- **The demo** can't make or use invites.
+- **Phones** make campaigns (name, place, rules) and invites (link, QR code, friends). The five-step setup is on
+  computers, for both kinds of campaign.

@@ -35,6 +35,8 @@ export const CAMPFIRE_EVENTS: readonly CampfireEventName[] = [
   'campfire:whisper',
   'campfire:notice',
   'campfire:removed',
+  // Someone took a seat from an invite (not one of the table's numbered events)
+  'campfire:joined',
 ]
 
 export const isCampfireEvent = (name: string): name is CampfireEventName => (CAMPFIRE_EVENTS as readonly string[]).includes(name)

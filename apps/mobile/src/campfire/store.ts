@@ -308,12 +308,30 @@ function apply<K extends CampfireEventName>(name: K, p: CampfireEvents[K]) {
   }
 }
 
+/** "Maya joined The Sunken Crypt", over whatever I'm doing (campfire/LitBanner.tsx). */
+export const useSeatNews = create<{ news: { text: string; at: number } | null }>(() => ({ news: null }))
+const seatListeners = new Set<() => void>()
+/** Calls back when someone takes a seat from one of my invites. */
+export function onSeatTaken(fn: () => void): () => void {
+  seatListeners.add(fn)
+  return () => void seatListeners.delete(fn)
+}
+function seatTaken(e: CampfireEvents['campfire:joined']) {
+  if (typeof e.who !== 'string' || typeof e.name !== 'string') return
+  const at = Date.now()
+  useSeatNews.setState({ news: { text: `${e.who.slice(0, 64)} joined ${e.name.slice(0, 80)}`, at } })
+  later(5000, () => useSeatNews.getState().news?.at === at && useSeatNews.setState({ news: null }))
+  for (const fn of seatListeners) fn()
+}
+
 /** One live event: checks its number, then applies it (or loads the table again). */
 export function receive(name: string, payload: unknown) {
   if (!isCampfireEvent(name)) return
   const p = payload as { campaignId?: unknown; seq?: unknown }
   if (typeof p?.campaignId !== 'string' || typeof p.seq !== 'number') return
   const id = p.campaignId
+  // Not one of the table's numbered events: a seat was taken from my invite.
+  if (name === 'campfire:joined') return seatTaken(payload as CampfireEvents['campfire:joined'])
   const s = useCampfire.getState()
   const open = !!s.tables[id]
   if (open) {

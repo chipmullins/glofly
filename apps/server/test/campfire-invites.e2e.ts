@@ -126,7 +126,11 @@ test("one link: a brand-new person lands in the party and at the table", { skip 
   assert.ok(!html.includes(gm.username), "no usernames on the page");
   assert.ok(!/<script/i.test(html));
   assert.equal((await fetch(`${URL_}/t/${code}/banner`)).headers.get("content-type"), "image/webp");
-  assert.equal((await api(`/t/${code}/info`)).json.name, "Salt and Starlight");
+  const shown = (await api(`/t/${code}/info`)).json;
+  assert.equal(shown.name, "Salt and Starlight");
+  // Anyone can open it: no usernames or ids.
+  assert.deepEqual(Object.keys(shown.by), ["displayName"]);
+  assert.equal(shown.campaignId, undefined);
   assert.equal((await fetch(`${URL_}/t/salt-AAAAAAAA`)).status, 404);
 
   const heard = await listen(gm);

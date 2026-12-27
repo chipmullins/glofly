@@ -108,11 +108,11 @@ export type TableInviteInfo = {
 
 /** What an invite shows before joining (signed in, or on its page and the sign-up screen). */
 export type TableInvitePreview = {
-  campaignId: string
   name: string
   pitch: string
   rules: '2014' | '2024'
-  by: { displayName: string; username: string }
+  /** No username: anyone with the link sees this */
+  by: { displayName: string }
   /** The constellation (null: it's just a party, or the constellation hides its name) */
   constellation: string | null
   people: number
@@ -120,7 +120,7 @@ export type TableInvitePreview = {
   hasBanner: boolean
 }
 /** GET /campfire/invites/:code (signed in) */
-export type TableInviteForMe = TableInvitePreview & { already: boolean; mine: boolean; inConstellation: boolean; asks: boolean }
+export type TableInviteForMe = TableInvitePreview & { campaignId: string; already: boolean; mine: boolean; inConstellation: boolean; asks: boolean }
 
 /** POST /campfire/invites/:code/join */
 export type TableInviteJoined = {

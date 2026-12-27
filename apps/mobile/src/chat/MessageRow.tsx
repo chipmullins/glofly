@@ -19,6 +19,8 @@ import { Formatted } from './Formatted'
 import { GameCard, GifView, LanternTag, LinkCard, PollCard, useLanternFade } from './Extras'
 import { RollCard, chatRollOf } from '@/campfire/RollCard'
 import { InviteCard, inviteCodeIn } from '@/constellations/community'
+import { tableInviteCodeIn } from '@glofly/shared'
+import { TableInviteCard } from '@/campfire/InviteCard'
 
 // One message in a chat (0.12.0: Rows or Moments, no bubbles), reply
 // quotes, reactions, @mentions, event lines, "Seen", and the failed-to-send state.
@@ -381,6 +383,10 @@ export const MessageRow = memo(function MessageRow({ row, meId, isGroup, people,
               {!m.deleted && inviteCodeIn(m.body) ? (
                 <View style={{ alignSelf: 'flex-start' }}>
                   <InviteCard code={inviteCodeIn(m.body)!} />
+                </View>
+              ) : !m.deleted && tableInviteCodeIn(m.body) ? (
+                <View style={{ alignSelf: 'flex-start' }}>
+                  <TableInviteCard code={tableInviteCodeIn(m.body)!} />
                 </View>
               ) : !m.deleted && cfxJoinCodeIn(m.body) ? (
                 <View style={{ alignSelf: 'flex-start' }}>

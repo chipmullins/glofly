@@ -88,6 +88,8 @@ export default function RootLayout() {
             <Stack.Screen name="qr-login/[id]" />
             {/* A friend's invite link (glofly://i/<code>), signed in or not */}
             <Stack.Screen name="i/[code]" />
+            {/* A Campfire invite (glofly://t/<code>), signed in or not */}
+            <Stack.Screen name="t/[code]" />
           </Stack>
         </ErrorBoundary>
         <OverlayHosts />

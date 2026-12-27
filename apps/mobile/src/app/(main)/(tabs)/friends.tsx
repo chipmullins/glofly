@@ -25,16 +25,17 @@ import { useChipColors, useDockSpace } from '@/ui/Dock'
 import { useCxAvailable } from '@/state/constellations'
 import { NewsReplies } from '@/constellations/NewsReplies'
 import { GroupsList } from './groups'
+import { MyCampaigns } from '@/campfire/Mine'
 import { create } from 'zustand'
 
 type Filter = 'online' | 'all' | 'pending' | 'blocked'
 type Row = { kind: 'friend' | 'incoming' | 'outgoing' | 'blocked'; entry: FriendEntry }
 
-type Side = 'friends' | 'groups' | 'constellations'
+type Side = 'friends' | 'groups' | 'constellations' | 'campfire'
 
 /**
- * The Friends tab holds Friends, Groups (no longer a tab of its own) and Constellations
- * (nebulas with news, with a quick reply). The Constellations tab in the dock still opens the
+ * The Friends tab holds Friends, Groups (no longer a tab of its own), Constellations
+ * (nebulas with news, with a quick reply) and Campfire (every campaign I run or play in). The Constellations tab in the dock still opens the
  * whole night side.
  */
 export default function Friends() {
@@ -49,16 +50,19 @@ export default function Friends() {
     { key: 'friends', label: 'Friends' },
     { key: 'groups', label: 'Groups' },
     ...(cxOn ? [{ key: 'constellations' as const, label: 'Constellations' }] : []),
+    { key: 'campfire', label: 'Campfire' },
   ]
   return (
     <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top }}>
       <View style={{ paddingHorizontal: 16, paddingTop: 8, gap: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Text display size={28} style={{ flex: 1, marginLeft: 4 }} accessibilityRole="header">
-            {shown === 'groups' ? 'Groups' : shown === 'constellations' ? 'Nebulas' : 'Friends'}
+            {shown === 'groups' ? 'Groups' : shown === 'constellations' ? 'Nebulas' : shown === 'campfire' ? 'Campfire' : 'Friends'}
           </Text>
           {shown === 'groups' ? (
             <IconButton name="plus" label="Create group" onPress={() => router.push('/new-group')} color={c.ink} />
+          ) : shown === 'campfire' ? (
+            restricted ? null : <IconButton name="plus" label="New campaign" onPress={() => router.push('/campfire/new')} color={c.ink} />
           ) : shown === 'constellations' ? null : restricted ? (
             // A restricted (family-managed) account: their family adds friends (Glofly Control).
             <View style={{ paddingHorizontal: 12, height: 32, borderRadius: 16, backgroundColor: c.surface, justifyContent: 'center' }}>
@@ -70,7 +74,7 @@ export default function Friends() {
             <IconButton name="addPerson" label="Add friend" onPress={() => router.push('/add-friend')} color={c.ink} />
           )}
         </View>
-        <View accessibilityRole="tablist" accessibilityLabel="Friends, groups or constellations" style={{ flexDirection: 'row', height: 44, padding: 4, gap: 4, borderRadius: 22, backgroundColor: c.surface }}>
+        <View accessibilityRole="tablist" accessibilityLabel="Friends, groups, constellations or Campfire" style={{ flexDirection: 'row', height: 44, padding: 4, gap: 4, borderRadius: 22, backgroundColor: c.surface }}>
           {sides.map((x) => {
             const on = shown === x.key
             return (
@@ -79,9 +83,9 @@ export default function Friends() {
                 accessibilityRole="tab"
                 accessibilityState={{ selected: on }}
                 onPress={() => setSide(x.key)}
-                style={{ flex: 1, borderRadius: 18, backgroundColor: on ? c.bg : 'transparent', alignItems: 'center', justifyContent: 'center', boxShadow: on ? `0 1px 3px ${c.shadow}` : undefined }}
+                style={{ flexGrow: 1, paddingHorizontal: 6, borderRadius: 18, backgroundColor: on ? c.bg : 'transparent', alignItems: 'center', justifyContent: 'center', boxShadow: on ? `0 1px 3px ${c.shadow}` : undefined }}
               >
-                <Text size={14} weight="bold" numberOfLines={1} style={{ color: on ? c.ink : c.muted }}>
+                <Text size={13} weight="bold" numberOfLines={1} style={{ color: on ? c.ink : c.muted }}>
                   {x.label}
                 </Text>
               </Pressable>
@@ -89,7 +93,7 @@ export default function Friends() {
           })}
         </View>
       </View>
-      {shown === 'groups' ? <GroupsList /> : shown === 'constellations' ? <NewsReplies /> : <FriendsList />}
+      {shown === 'groups' ? <GroupsList /> : shown === 'constellations' ? <NewsReplies /> : shown === 'campfire' ? <MyCampaigns /> : <FriendsList />}
     </View>
   )
 }

@@ -824,6 +824,8 @@ export type CampfireEvents = {
   'campfire:notice': CampfireEventBase & { text: string }
   /** The game master removed you from this table */
   'campfire:removed': CampfireEventBase & { userId: string }
+  /** Someone took a seat from an invite: to the game masters, wherever they are (not one of the table's numbered events) */
+  'campfire:joined': CampfireEventBase & { name: string; who: string }
 }
 
 // ───────────── Limits ─────────────

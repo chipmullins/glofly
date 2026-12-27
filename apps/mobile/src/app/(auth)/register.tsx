@@ -20,6 +20,8 @@ import {
 } from '@glofly/shared'
 import { register, signupMode, usernameAvailable } from '@/api/auth'
 import { friendLinkInfo, setAvatar } from '@/api/glofly'
+import { campfireApi } from '@/campfire/api'
+import { noteSigningUp, useWaitingInvite } from '@/campfire/invite'
 import { AuthHero } from '@/ui/AuthHero'
 import { Button, Checkbox, Field, Notice, Text } from '@/ui/kit'
 import { Icon } from '@/ui/icons'
@@ -65,6 +67,14 @@ export default function Register() {
     if (!friendCode) return
     void friendLinkInfo(friendCode).then((r) => setInviter(r.ok ? { name: r.data.displayName } : 'dead'))
   }, [friendCode])
+
+  // Signing up from a Campfire invite (glofly://t/<code>): their seat's waiting (campfire/invite.ts).
+  const seatCode = useWaitingInvite((s) => s.waiting?.code ?? null)
+  const [seat, setSeat] = useState<{ by: string; name: string } | null>(null)
+  useEffect(() => {
+    if (!seatCode) return
+    void campfireApi.inviteInfo(seatCode).then((r) => setSeat(r.ok ? { by: r.data.by.displayName, name: r.data.name } : null))
+  }, [seatCode])
 
   // Live "Available" check, a moment after typing stops.
   useEffect(() => {
@@ -120,6 +130,8 @@ export default function Register() {
       return
     }
     setBusy(true)
+    // They're saying yes by signing up: straight to the table once the account's made.
+    noteSigningUp()
     const result = await register({
       email: email.trim(),
       username: username.trim(),
@@ -156,6 +168,7 @@ export default function Register() {
           ) : inviter === 'dead' ? (
             <Notice tone="info">That invite link doesn't work anymore. You can still sign up and add your friend by username.</Notice>
           ) : null}
+          {seat && seatCode ? <Notice tone="good">{`${seat.by} saved you a seat. Sign up and you'll go straight to ${seat.name}.`}</Notice> : null}
           {closed ? <Notice>Glofly isn't taking new sign-ups right now.</Notice> : null}
           {formError ? <Notice>{formError}</Notice> : null}
           <Field

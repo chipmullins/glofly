@@ -22,7 +22,7 @@ import { ThemeOverride } from '@/ui/theme'
 import { Text } from '@/ui/kit'
 import { Icon } from '@/ui/icons'
 import { confirm, inform } from '@/ui/dialogs'
-import { onHubChange, upsertCharacter, useCampfire } from '@/campfire/store'
+import { loadTable, onHubChange, upsertCharacter, useCampfire } from '@/campfire/store'
 import { FireButton } from '@/campfire/ui'
 import { useFire } from '@/campfire/lib'
 import { campfireApi } from '@/campfire/api'
@@ -53,6 +53,7 @@ function Hub({ campaignId }: { campaignId: string }) {
   const fire = useFire()
   const insets = useSafeAreaInsets()
   const meId = useSession((s) => s.user?.id ?? '')
+  const restricted = useSession((s) => s.user?.restricted === true)
   const table = useCampfire((s) => s.tables[campaignId])
   const [hub, setHub] = useState<CampaignHub | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -68,7 +69,9 @@ function Hub({ campaignId }: { campaignId: string }) {
   }, [campaignId])
   useEffect(() => {
     void load()
-  }, [load])
+    // Opened without the table underneath: its name and my part in it come from there.
+    if (!useCampfire.getState().tables[campaignId]) void loadTable(campaignId)
+  }, [campaignId, load])
   useEffect(() => onHubChange((id) => id === campaignId && void load()), [campaignId, load])
   const rules = rulesOf(table?.campaign.settings)
   useEffect(() => {
@@ -117,6 +120,9 @@ function Hub({ campaignId }: { campaignId: string }) {
           <Text size={14} style={{ color: fire.muted }}>
             {hub.pitch}
           </Text>
+        ) : null}
+        {table?.campaign.myRole === 'gm' && !restricted ? (
+          <FireButton label="Invite players" icon="addPerson" style={{ alignSelf: 'flex-start', marginTop: 4 }} onPress={() => router.push({ pathname: '/campfire/invite', params: { id: campaignId, name: table.campaign.name } })} />
         ) : null}
       </View>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 24 }}>

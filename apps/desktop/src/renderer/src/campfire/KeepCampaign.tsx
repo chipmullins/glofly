@@ -22,8 +22,8 @@ export function KeepCampaign(): React.JSX.Element {
       <h2 className="cf-h3">Keep and copy</h2>
       <p className="cf-hint">
         A backup is one file with everything here: scenes with their walls and lights, characters,
-        monsters, homebrew, tables, handouts, music, quests and the journal. Restore it from Start
-        Campfire, in any group or nebula. Rolls and macros aren’t in it.
+        monsters, homebrew, tables, handouts, music, quests and the journal. Restore it from New
+        campaign → From a backup. Rolls and macros aren’t in it.
       </p>
       {done ? (
         <div className="cf-row-buttons">

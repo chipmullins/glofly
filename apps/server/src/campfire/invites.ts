@@ -306,7 +306,7 @@ export async function liveInvite(code: string, forUser?: string): Promise<LiveIn
 }
 
 export async function previewOf({ invite, campaign }: LiveInvite): Promise<TableInvitePreview> {
-  const [by] = await db.select({ displayName: users.displayName, username: users.username }).from(users).where(eq(users.id, invite.createdBy));
+  const [by] = await db.select({ displayName: users.displayName }).from(users).where(eq(users.id, invite.createdBy));
   let constellation: string | null = null;
   if (campaign.constellationId) {
     const [c] = await db.select().from(constellations).where(eq(constellations.id, campaign.constellationId));
@@ -320,7 +320,6 @@ export async function previewOf({ invite, campaign }: LiveInvite): Promise<Table
     .orderBy(asc(campfireSessions.startsAt))
     .limit(1);
   return {
-    campaignId: campaign.id,
     name: campaign.name,
     pitch: campaign.pitch,
     rules: rulesOf(campaign.settings as { rules?: unknown }),
@@ -348,6 +347,7 @@ inviteRouter.get("/invites/:code", lookupLimiter, async (req, res) => {
   const [seat] = await db.select({ role: campfireMembers.role }).from(campfireMembers).where(and(eq(campfireMembers.campaignId, campaign.id), eq(campfireMembers.userId, user.id)));
   const body: TableInviteForMe = {
     ...(await previewOf(live)),
+    campaignId: campaign.id,
     already: !!seat && !!(await tableFor(campaign, user.id)),
     mine: live.invite.createdBy === user.id,
     inConstellation: inside,

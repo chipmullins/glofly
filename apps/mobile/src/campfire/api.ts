@@ -6,6 +6,13 @@ import type {
   CampaignHomeKind,
   CampaignSummary,
   CampfireFile,
+  CampfirePlaces,
+  MyCampaigns,
+  RulesSet,
+  TableInviteForMe,
+  TableInviteInfo,
+  TableInviteJoined,
+  TableInvitePreview,
   CampfireFileKind,
   Character,
   CharacterView,
@@ -43,11 +50,25 @@ export type TablePeople = {
   people: (Person & { role: 'gm' | 'player'; here: boolean; removable: boolean })[]
   removed: (Person & { removedAt: string; removedBy: string | null })[]
 }
+export type InviteFields = { days: number; maxUses: number; roleId?: string | null }
 export type CreatureChoices = { rule: 'familiars' | 'any' | 'gm'; monsters: SrdMonsterSummary[]; homebrew: { id: string; name: string; cr: number; type: string }[] }
 
 export const campfireApi = {
   campaigns: (kind: CampaignHomeKind, id: string) => request<{ campaigns: CampaignSummary[]; canCreate: boolean; why?: string | null }>('GET', `/campfire/homes/${kind}/${enc(id)}/campaigns`),
   create: (kind: CampaignHomeKind, id: string, name: string) => request<Campaign>('POST', '/campfire/campaigns', { home: { kind, id }, name }),
+  // Campfire on its own: my campaigns, a party without a constellation, and invites
+  mine: () => request<MyCampaigns>('GET', '/campfire/mine'),
+  places: () => request<CampfirePlaces>('GET', '/campfire/places'),
+  startParty: (name: string, rules: RulesSet) => request<Campaign>('POST', '/campfire/parties', { name, rules }),
+  startIn: (conversationId: string, name: string, rules: RulesSet) => request<Campaign>('POST', '/campfire/campaigns', { home: { kind: 'nebula', id: conversationId }, name, rules }),
+  invite: (id: string) => request<TableInviteInfo>('GET', `/campfire/campaigns/${enc(id)}/invite`),
+  makeInvite: (id: string, f: InviteFields) => request<TableInviteInfo>('POST', `/campfire/campaigns/${enc(id)}/invite`, f),
+  changeInvite: (id: string, f: Partial<InviteFields>) => request<TableInviteInfo>('PATCH', `/campfire/campaigns/${enc(id)}/invite`, f),
+  endInvite: (id: string) => request<TableInviteInfo>('DELETE', `/campfire/campaigns/${enc(id)}/invite`),
+  lookUpInvite: (code: string) => request<TableInviteForMe>('GET', `/campfire/invites/${enc(code)}`),
+  joinInvite: (code: string) => request<TableInviteJoined>('POST', `/campfire/invites/${enc(code)}/join`, {}),
+  /** What an invite is for, signed out (the sign-up screen) */
+  inviteInfo: (code: string) => request<TableInvitePreview>('GET', `/t/${enc(code)}/info`, undefined, { auth: false }),
   table: (id: string) => request<TableState>('GET', `/campfire/campaigns/${enc(id)}`),
   open: (id: string, callId: string) => request<{ ok: true; openInCallId: string }>('POST', `/campfire/campaigns/${enc(id)}/open`, { callId }),
   close: (id: string) => request<{ ok: true }>('POST', `/campfire/campaigns/${enc(id)}/close`, {}),

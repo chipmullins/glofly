@@ -27,7 +27,8 @@ import { startKeyCommands } from '@/lib/keys'
 import { KeyShortcuts } from '@/ui/KeyShortcuts'
 import { refreshFriendsLive, startFriendsLive } from '@/state/friendsLive'
 import { startCampfire } from '@/campfire/store'
-import { CampfireLitBanner } from '@/campfire/LitBanner'
+import { CampfireLitBanner, SeatNews } from '@/campfire/LitBanner'
+import { openWaitingInvite } from '@/campfire/invite'
 
 // Everything after signing in: the live connection, push notifications and calls start here.
 
@@ -56,6 +57,8 @@ export default function MainLayout() {
     startFriendsLive()
     startCampfire()
     void refreshFriendsLive()
+    // Signed up or logged in from a Campfire invite: back to it.
+    openWaitingInvite()
   }, [])
   return (
     <>
@@ -87,6 +90,7 @@ export default function MainLayout() {
       <FriendAlert />
       <InvitePopup />
       <CampfireLitBanner />
+      <SeatNews />
       {/* A brand-new account's three welcome steps, over everything but calls */}
       <WelcomeFlowHost />
       {/* what's new after an update */}

@@ -20,6 +20,8 @@ import { Text } from '@/ui/kit'
 import { Face, N } from './ui'
 import { Megaphone } from './Stage'
 import { CxJoinLine, CxMilestone, InviteCard, inviteCodeIn } from './community'
+import { tableInviteCodeIn } from '@glofly/shared'
+import { TableInviteCard } from '@/campfire/InviteCard'
 
 // One message in a nebula, drawn like the "Glofly 2.0 Mobile" canvas: a face, the name
 // in its role's color with the role's badge, the time, and the text, with @you rows washed in amber.
@@ -411,7 +413,7 @@ export const NebulaRow = memo(function NebulaRow({
                 </Pressable>
               ) : null}
               {/* A constellation invite link becomes a card */}
-              {!m.deleted && inviteCodeIn(m.body) ? <InviteCard code={inviteCodeIn(m.body)!} /> : !m.deleted && cfxJoinCodeIn(m.body) ? <CfxCard code={cfxJoinCodeIn(m.body)!} /> : null}
+              {!m.deleted && inviteCodeIn(m.body) ? <InviteCard code={inviteCodeIn(m.body)!} /> : !m.deleted && tableInviteCodeIn(m.body) ? <TableInviteCard code={tableInviteCodeIn(m.body)!} /> : !m.deleted && cfxJoinCodeIn(m.body) ? <CfxCard code={cfxJoinCodeIn(m.body)!} /> : null}
             </>
           )}
           {m.reactions.length ? (

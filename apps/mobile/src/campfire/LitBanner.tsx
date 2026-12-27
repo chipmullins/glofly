@@ -5,12 +5,36 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useCall } from '@/calls/controller'
 import { Text } from '@/ui/kit'
 import { Icon } from '@/ui/icons'
-import { dismissLit, useCampfire } from './store'
+import { dismissLit, useCampfire, useSeatNews } from './store'
 import { FireButton } from './ui'
 import { useFire, useStill } from './lib'
 
 // "Campfire is lit · Join": a game master lit a table in the call you're in.
 // Shown over everything (but not at that table), until you join or close it.
+
+/** "Maya joined The Sunken Crypt": someone used my invite. */
+export function SeatNews() {
+  const fire = useFire()
+  const still = useStill()
+  const insets = useSafeAreaInsets()
+  const news = useSeatNews((s) => s.news)
+  if (!news) return null
+  return (
+    <Animated.View
+      key={news.at}
+      entering={still ? undefined : FadeInDown.duration(260)}
+      exiting={still ? undefined : FadeOutUp.duration(180)}
+      accessibilityLiveRegion="polite"
+      pointerEvents="none"
+      style={{ position: 'absolute', left: 12, right: 12, top: insets.top + 8, zIndex: 71, alignSelf: 'center', maxWidth: 520, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 14, backgroundColor: fire.panel, borderWidth: 1, borderColor: 'rgba(255,179,71,0.3)', boxShadow: '0 14px 40px rgba(0,0,0,0.45)' }}
+    >
+      <Icon name="campfire" size={20} color={fire.amber} />
+      <Text size={14} weight="bold" numberOfLines={2} style={{ flex: 1, color: fire.ink }}>
+        {news.text}
+      </Text>
+    </Animated.View>
+  )
+}
 
 export function CampfireLitBanner() {
   const fire = useFire()
