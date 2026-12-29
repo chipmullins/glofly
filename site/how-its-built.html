@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>How Glofly is built</title>
-<meta name="description" content="How Glofly works under the hood: one TypeScript codebase for Windows, Mac, the web, iPhone and Android, a real-time Node.js server, and the problems that made it interesting.">
+<meta name="description" content="How Glofly works under the hood: one TypeScript codebase for Windows, Mac, the web, iPhone and Android, a Node.js server, and the harder problems I ran into.">
 <meta name="theme-color" content="#1b1036">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://glofly.app/how-its-built">
 <meta property="og:title" content="How Glofly is built">
-<meta property="og:description" content="One TypeScript codebase, five apps, a real-time server, and the problems that made it interesting.">
+<meta property="og:description" content="The stack behind Glofly's five apps and server, and the harder problems I ran into.">
 <meta property="og:image" content="https://glofly.app/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
@@ -118,8 +118,8 @@
   <section class="head">
     <div class="wrap">
       <span class="kicker">How it's built</span>
-      <h1>One codebase. Five apps. <em>Real time.</em></h1>
-      <p class="lede-2">Glofly is a messenger for friends and communities on Windows, Mac, the web, iPhone and Android: chats, calls with video and screen sharing, Constellations, Watch Together and a tabletop game table. It's designed, built and run by one person, Chip Mullins. Here's how it works.</p>
+      <h1>How I built <em>Glofly</em></h1>
+      <p class="lede-2">Glofly is a messenger for friends and communities on Windows, Mac, the web, iPhone and Android: chats, calls with video and screen sharing, Constellations, Watch Together and a tabletop game table. I'm Chip Mullins, and I design, build and run it on my own. All five apps come from one TypeScript codebase.</p>
       <div class="btns">
         <a class="btn glow" href="https://chat.glofly.app/?demo=how">Try the live demo</a>
         <a class="btn ghost" href="https://github.com/chipmullins">Chip on GitHub</a>
@@ -131,7 +131,7 @@
 <main>
   <section class="band" aria-labelledby="arch-title">
     <div class="wrap">
-      <h2 id="arch-title">The shape of it</h2>
+      <h2 id="arch-title">Apps and server</h2>
       <p>Every app talks to one server over HTTPS for requests and a WebSocket for everything live (messages, typing, presence, calls ringing). The rules that every app must agree on, like message shapes, permissions and the dice roller, live once in a shared TypeScript package.</p>
       <div class="apps">
         <div class="card"><h3>Windows</h3><p>A sandboxed Electron app with a locked-down main process, auto-updates and a game overlay.</p><div class="tech"><span>Electron</span><span>React</span></div></div>
@@ -157,31 +157,31 @@
 
   <section class="band" aria-labelledby="hard-title">
     <div class="wrap">
-      <h2 id="hard-title">The interesting parts</h2>
-      <p>The features are the fun part to show. These are the problems behind them.</p>
+      <h2 id="hard-title">The hard parts</h2>
+      <p>These took the most work to get right.</p>
       <div class="problems">
         <div class="card">
           <h3>Never breaking an older app</h3>
           <p>People don't update right away, so every server change has to work with last month's apps. Database changes only ever add. New message types carry a plain-text version older apps can show, and new live events only go to apps that say they understand them.</p>
         </div>
         <div class="card">
-          <h3>One set of screens, two homes</h3>
+          <h3>Using the desktop screens on the web</h3>
           <p>The web app is the desktop app's renderer running in a browser. A bridge gives it the same API the Electron main process does, so a feature is built once, and browser-only differences sit behind one flag.</p>
         </div>
         <div class="card">
           <h3>Real time for big communities</h3>
-          <p>A message in a large Constellation has to reach everyone who can see it, and nobody who can't. Visibility is decided on the server per role and nebula, fan-out is measured, and busy nebulas slow down gracefully instead of falling over.</p>
+          <p>A message in a large Constellation has to reach everyone who can see it, and nobody who can't. Visibility is decided on the server per role and nebula, fan-out is measured, and very busy nebulas get slowed down so they don't take the server with them.</p>
         </div>
         <div class="card">
-          <h3>A tabletop the players can't peek at</h3>
+          <h3>Keeping the game master's secrets</h3>
           <p>Campfire is a 5e game table inside a call. Fog of war and the game master's secrets are filtered on the server, so a player's app never receives what it shouldn't show. Dice are rolled on the server with cryptographic randomness, and damage waits for the game master.</p>
         </div>
         <div class="card">
-          <h3>An admin app that can't be reached</h3>
+          <h3>Locking down the admin app</h3>
           <p>Glofly Control, the admin app, only answers from home, or from a phone or computer holding a key that never leaves it (every request is signed with P-256), and it still needs a password and an authenticator code. Every action goes in an audit log.</p>
         </div>
         <div class="card">
-          <h3>A demo that's real, and walled off</h3>
+          <h3>A private demo for every visitor</h3>
           <p>Try the demo builds a private world for each visitor in under a second: friends, chats, a Constellation and a game table. Server rules keep it sealed off from real accounts, the friends answer through Glofly's own API, and the whole world deletes itself after a day.</p>
         </div>
       </div>
@@ -191,7 +191,6 @@
   <section class="band" aria-labelledby="facts-title">
     <div class="wrap">
       <h2 id="facts-title">By the numbers</h2>
-      <p>Counted from the code, not the users.</p>
       <div class="facts">
         <div class="card"><b>5</b><span>apps from one TypeScript codebase</span></div>
         <div class="card"><b>70+</b><span>database migrations, every one additive</span></div>
@@ -206,9 +205,9 @@
   <section class="sky finish" aria-labelledby="finish-title">
     <div class="fireflies" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="wrap">
-      <span class="kicker">See it for yourself</span>
-      <h2 id="finish-title">The best way to see Glofly is to use it.</h2>
-      <p class="lede-2">The demo needs no sign-up. It's a private world with friends who answer back, and it cleans itself up after a day.</p>
+      <span class="kicker">Demo</span>
+      <h2 id="finish-title">Try it without signing up.</h2>
+      <p class="lede-2">The demo gives you a private copy with made-up friends who answer you. It's deleted after a day.</p>
       <div class="btns">
         <a class="btn glow" href="https://chat.glofly.app/?demo=how">Try the live demo</a>
         <a class="btn ghost" href="https://www.linkedin.com/in/chipmullins">Chip on LinkedIn</a>
