@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Glofly · Glow on. Say hi.</title>
+<title>Glofly · Free chat and calls with your friends</title>
 <meta name="description" content="Glofly is a free messenger for Windows, Mac, iPhone, iPad, Android and the browser. Group chats, voice and video calls, screen sharing, watch parties, a 5e tabletop and a bridge to your Discord server.">
 <meta name="theme-color" content="#1b1036">
 <meta property="og:type" content="website">
@@ -32,7 +32,7 @@
   .hero-copy { position: relative; z-index: 2; min-width: 0; }
   h1 {
     margin: 22px 0 20px;
-    font: 800 clamp(52px, 7.6vw, 96px)/0.92 var(--font-display);
+    font: 800 clamp(44px, 6.1vw, 80px)/0.96 var(--font-display);
     letter-spacing: -0.04em;
   }
   h1 span { display: block; }
@@ -64,6 +64,7 @@
     animation: fly-in 2.4s cubic-bezier(.45,.05,.3,1) 0.2s both;
   }
   @media (max-width: 960px) { .flyer { left: auto; right: 4%; top: 200px; width: 92px; height: 69px; } }
+  @media (max-width: 420px) { .flyer { top: 158px; width: 64px; height: 48px; } }
   @keyframes fly-in { from { offset-distance: 0%; } to { offset-distance: 100%; } }
   .flyer-bob { width: 100%; height: 100%; animation: bob 3.2s ease-in-out 2.6s infinite; }
   @keyframes bob { 0%, 100% { transform: translate(0, 0) rotate(-2deg); } 50% { transform: translate(-6px, -12px) rotate(3deg); } }
@@ -468,8 +469,8 @@
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <a class="pill" href="#bridge"><b>Glofly 1.0</b> <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7h8a4 4 0 0 1 0 8h-1"/><path d="M16 17H8a4 4 0 0 1 0-8h1"/></svg> Out now, with a bridge to your Discord server</a>
-        <h1><span>Glow on.</span><span>Say hi.</span><span class="glofly">Glofly.</span></h1>
-        <p class="lede">A free messenger for <b>you and your friends</b>. It has group chats, voice and video calls, and communities called Constellations. You can run a 5e game inside a call, and if your group is already on Discord, you can link your server to Glofly.</p>
+        <h1><span>Free chat</span> <span>and calls with</span> <span class="glofly">your friends.</span></h1>
+        <p class="lede"><b>Glofly</b> has group chats, voice and video calls, and communities called Constellations. You can run a 5e game inside a call, and if your group is already on Discord, you can link your server to Glofly.</p>
         <div class="btns">
           <a class="btn glow" href="/download">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5.2 10.4 4v7.3H3zm0 13.6 7.4 1.2v-7.2H3zm8.4 1.4L21 21.6v-8.8h-9.6zm0-16.4v7.5H21V2.4z"/></svg>
