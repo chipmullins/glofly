@@ -71,7 +71,7 @@ Code: [`CallPanel.css`](apps/desktop/src/renderer/src/components/CallPanel.css),
 
 The web version updates when I deploy. Phones and desktops update when people open them, or later, so the server is always talking to several versions at once.
 
-- **Database migrations only add things.** There are 75 so far, and none of them drops a table or a column.
+- **Database migrations only add things.** There are more than 70 so far, and none of them drops a table or a column.
 - **Apps say what they understand when they connect.** New live events only go to apps that list the matching feature.
 - **New kinds of messages carry a plain-text version.** An app from before Watch Together shows "started watching … together in the call" as a normal line of text.
 
