@@ -13,6 +13,37 @@ export type WhatsNewEntry = { version: string; date: string; headline: string; i
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: '1.1.1',
+    date: '2026-12-30',
+    headline: 'Campfire for any group of friends',
+    items: [
+      {
+        title: 'Play without a constellation',
+        text: 'Campfire has its own page now, with every campaign you run or play in. Start one for just your party and Glofly makes the group chat for you. It’s the Campfire button above your chats.',
+        on: ['desktop', 'web']
+      },
+      {
+        title: 'Play without a constellation',
+        text: 'Every campaign you run or play in is under Friends → Campfire. Start one for just your party and Glofly makes the group chat for you.',
+        on: ['phone']
+      },
+      {
+        title: 'One link to join your game',
+        text: 'Invite players with a single link. Someone new to Glofly can sign up and land right in your campaign, ready to make a character. You choose how long the link works and how many people can use it.',
+        on: ['desktop', 'web']
+      },
+      {
+        title: 'One link to join your game',
+        text: 'Invite players with a single link, or show a QR code when you’re at the same table. Someone new to Glofly can sign up and land right in your campaign, ready to make a character.',
+        on: ['phone']
+      },
+      {
+        title: 'Prep alone, then start the session',
+        text: 'Game masters can open the table without a call to get the maps ready. When it’s time to play, Start session brings everyone together.'
+      }
+    ]
+  },
+  {
     version: '1.1.0',
     date: '2026-12-23',
     headline: 'Glofly’s biggest update yet',
