@@ -24,6 +24,7 @@ export function LeftPane({ hidden }: { hidden?: boolean }) {
   return (
     <View
       style={{
+        flex: 1, // full height: the pane sits in a column wrapper (main/_layout.tsx)
         width: paneWidth(width),
         display: hidden ? 'none' : 'flex',
         backgroundColor: c.bg,
